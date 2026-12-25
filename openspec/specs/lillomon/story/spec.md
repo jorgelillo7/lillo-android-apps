@@ -2,7 +2,7 @@
 
 The demo's route from home to the first stamp, the people on it, money, and the saved game.
 
-- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
+- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/story/`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
   `engine/lillomon/game/feedback.gd`, `engine/lillomon/game/atlas.gd`, `engine/lillomon/view/screens.gd`,
   `engine/lillomon/view/minimap.gd`, `engine/lillomon/view/atlas_sheet.gd`
 - **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)

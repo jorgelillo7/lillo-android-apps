@@ -1,0 +1,290 @@
+extends "res://story/encounters.gd"
+## The game set up from the command line: a screen, a place or a fight for a capture or a trial.
+## The options are listed at the top of main.gd.
+
+
+## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.
+func _beat_for_the_picture(beaten: LillomonMonster) -> void:
+	await get_tree().create_timer(1.5).timeout
+	while not battle_view.visible or battle_view.battle == null or battle_view.battle.foe != beaten:
+		await get_tree().create_timer(0.2).timeout
+	if LilloArgs.has("--yielded", OS.get_cmdline_user_args()):
+		battle_view.battle.yielded = beaten
+		battle_view._fill_menu()
+		return
+	battle_view._choose(LillomonBattle.best_choice(save.lead(), beaten))
+
+
+## Grows the creature that is out into its next form, as a win that earns it would.
+func _evolve_for_the_picture() -> void:
+	await get_tree().create_timer(1.5).timeout
+	var mine: LillomonMonster = battle_view.battle.mine
+	mine.species = LillomonBestiary.SPECIES[mine.species].evolves
+	battle_view._evolve()
+
+
+## Freezes an attack over the fight: `at` is element, flight (0 to 1), mark (0 to 1) and who throws it.
+func _strike_for_the_picture(at: PackedStringArray) -> void:
+	await get_tree().create_timer(1.2).timeout
+	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
+	var target := "mine" if thrower == "foe" else "foe"
+	var strike := LillomonEffects.strike(battle_view, at[0], battle_view._centre(thrower), battle_view._centre(target),
+		battle_view._sides[target].sprite.size.y * 0.42, battle_view.arc_ceiling())
+	strike.t = float(at[1])
+	strike.hit = float(at[2])
+	battle_view.pose(thrower, battle_view.STRIKE)
+	if strike.hit > 0.0:
+		battle_view.pose(target, battle_view.HURT)
+
+
+## Freezes the wave of the lead creature's signature `at` (0 to 1) of its crossing.
+func _sweep_for_the_picture(at: float) -> void:
+	await get_tree().create_timer(1.2).timeout
+	var own := LillomonTechniques.signature(save.lead().species)
+	LillomonEffects.sweeping(battle_view, LillomonTechniques.element(own) if own != "" else "neutral", true,
+		LillomonBattleView.face(save.lead().species)).t = at
+	battle_view.pose("mine", battle_view.WINDUP)
+
+
+## Taps through somebody's lines so a screenshot shows their question.
+func _ask_for_the_picture() -> void:
+	while not dialog._answers.visible:
+		dialog.advance()
+		await get_tree().create_timer(0.3).timeout
+
+
+func _play_for_the_picture(choice: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	if LilloArgs.has("--foe-hp", OS.get_cmdline_user_args()):
+		battle_view.battle.foe_bocatas = 0
+	battle_view._choose(choice)
+
+
+func _tap_for_the_picture(taps: int) -> void:
+	for tap in taps:
+		await get_tree().create_timer(0.4).timeout
+		if dialog.asking and dialog._index == dialog._lines.size() - 1:
+			dialog.answer(0)
+		else:
+			dialog.advance()
+
+
+func _debug_start(args: PackedStringArray) -> bool:
+	var screen := LilloArgs.value("--screen", "", args)
+	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square"]:
+		if not save.started():
+			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
+			save.give(LillomonItems.FIRST_BAG)
+		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
+		if parts.size() != 3 or not LillomonMaps.MAPS.has(parts[0]):
+			push_error("--at needs <map>,<x>,<y> with a map that exists: %s" % ",".join(parts))
+			get_tree().quit(1)
+			return true
+		save.map = parts[0]
+		save.at = Vector2i(int(parts[1]), int(parts[2]))
+		save.flags["rival"] = true
+		if LilloArgs.has("--rematch", args):
+			save.stamps = ["pano"]
+			save.flags["beat_" + LilloArgs.value("--rematch", "", args)] = true
+		if LilloArgs.has("--stamps", args):
+			save.stamps = Array(LilloArgs.value("--stamps", "pano", args).split(",", false))
+			save.flags["rematch"] = true
+			save.flags["sanfer"] = true
+			for seen in LilloArgs.value("--seen", "", args).split(",", false):
+				save.flags[LillomonAtlas.SEEN + seen] = true
+		_hall = LilloArgs.value("--hall", LEADER_SCENE, args)
+		if LilloArgs.has("--record", args):
+			save.played = float(LilloArgs.value("--record", "0", args))
+			save.flags[LillomonSave.CHAMPION_BEATEN] = true
+			save.note_champion_win(save.lineup())
+		_enter_world()
+		if LilloArgs.has("--breath", args):
+			for m: LillomonMonster in save.party:
+				m.aliento = int(LilloArgs.value("--breath", "0", args))
+		if LilloArgs.has("--face", args):
+			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
+			_people()
+			_casts = int(LilloArgs.value("--casts", "0", args))
+			world.interact.call_deferred()
+			_tap_for_the_picture(int(LilloArgs.value("--taps", "0", args)))
+		if screen == "battle":
+			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
+			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
+		elif screen == "darts":
+			pad.visible = false
+			team_button.visible = false
+			goal.visible = false
+			darts.start(texts.t("name_" + DARTS_RIVALS[0]))
+			darts.throw()
+		elif screen == "wild":
+			var met := _wild(LilloArgs.value("--foe", "liebarro", args), int(LilloArgs.value("--foe-level", "4", args)))
+			if LilloArgs.has("--known", args):
+				save.meet(met.species)
+			_fight(met, true, texts.t("wild") % met.name())
+			if LilloArgs.has("--play", args):
+				_play_for_the_picture(LilloArgs.value("--play", "", args))
+			_debug_open(LilloArgs.value("--open", "", args))
+		elif screen == "leader":
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
+			save.difficulty = LilloArgs.value("--difficulty", save.difficulty, args)
+			var team: Array = []
+			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
+				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
+			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
+			if LilloArgs.has("--nearly", args):
+				save.party[0].xp = save.party[0].xp_to_next() - 1
+			if LilloArgs.has("--state", args):
+				for m: LillomonMonster in [save.party[0], team[0]]:
+					m.state = LilloArgs.value("--state", "quemado", args)
+					m.state_turns = 3
+			var stage := int(LilloArgs.value("--stage", "0", args))
+			if stage != 0:
+				for stat in ["attack", "defence", "speed"]:
+					save.party[0].stages[stat] = stage
+					team[0].stages[stat] = -stage
+			_fight(team, false, "", true, LilloArgs.value("--trainer", "lider", args))
+			if LilloArgs.has("--play", args):
+				_play_for_the_picture(LilloArgs.value("--play", "", args))
+			if LilloArgs.has("--evolve", args):
+				_evolve_for_the_picture()
+			if LilloArgs.has("--strike", args):
+				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
+			if LilloArgs.has("--sweep", args):
+				_sweep_for_the_picture(float(LilloArgs.value("--sweep", "0.5", args)))
+		elif screen == "ask":
+			var asked := LilloArgs.value("--who", "entrenador_1", args)
+			for map: String in LillomonMaps.MAPS:
+				var who := LillomonMaps.npc(map, asked)
+				if who.has("team") or who.has("champion"):
+					if map != world.map:
+						world.show_map(map, Vector2i(who.at[0], who.at[1]) + Vector2i.DOWN, "up")
+					if who.has("champion"):
+						_insisted = CHAMPION_INSISTS
+						_champion(who)
+					else:
+						_challenge(who)
+					_ask_for_the_picture()
+		elif screen == "dialog":
+			_talk("rival", "rival", "rival_arrives")
+		elif screen == "team":
+			for id in LilloArgs.value("--team", "", args).split(",", false):
+				save.party.append(LillomonMonster.new(id, 8))
+			_open_team()
+		elif screen == "summary":
+			_open_team()
+			screens.show_summary(save, 0)
+		elif screen == "lillostela":
+			screens.show_lillostela(save)
+		elif screen == "square":
+			_gather_in_the_square()
+		elif screen == "pass":
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
+			_open_team()
+			screens.show_pass(save)
+		elif screen == "atlas":
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
+			_open_atlas()
+		elif screen == "techniques":
+			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
+			screens.show_techniques(save, 0)
+		elif screen == "shop":
+			save.money = 60
+			screens.show_shop(save, LillomonMaps.npc("realsitio", "tendero_realsitio").shop)
+		elif screen == "offer":
+			save.give({LillomonItems.PALOMITAS: 2})
+			var beaten := _wild("liebarro", 5)
+			beaten.hp = 1
+			_fight(beaten, true, "")
+			_beat_for_the_picture(beaten)
+		elif screen == "difficulty":
+			screens.show_difficulty()
+		elif screen == "demo":
+			save.stamps = ["pano"]
+			for id in LilloArgs.value("--team", "parlotin,liebarro", args).split(","):
+				save.party.append(LillomonMonster.new(id, 8))
+			_demo_end()
+		elif screen == "board":
+			_interacted("sign", "sign_incidents")
+		elif screen == "rematch":
+			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonBestiary.SPECIES[RIVAL_SECOND].name], false, "rival")
+		elif screen == "bestiary" or screen == "entry":
+			save.note_owned()
+			for id in ["nocturcio", "ciguin", "cangrillo"]:
+				save.meet(id)
+			_open_team()
+			if screen == "entry":
+				screens.show_entry(save, LilloArgs.value("--entry", "chivasco", args), 7)
+			else:
+				screens.show_bestiary(save)
+		elif screen == "bag":
+			_open_team()
+			screens.show_bag(save)
+		elif screen == "elements":
+			_open_team()
+			screens.show_elements(save)
+		elif screen == "swap":
+			for id in ["lucerna", "nocturcio", "chispin", "ciguin"]:
+				save.party.append(LillomonMonster.new(id, 8))
+			save.box.append(_wild("chivasco", 7))
+			save.box[0].hp = 0
+			_offer_swap(save.box[0])
+			if LilloArgs.has("--pick", args):
+				dialog.answer.call_deferred(0)
+			else:
+				_ask_for_the_picture()
+		elif screen == "box":
+			for id in LilloArgs.value("--box", "lucerna,nocturcio,chispin,liebarro,latacol,chispin,lagarroca", args).split(","):
+				save.box.append(_wild(id, 4))
+			_open_team()
+			screens.show_box(save, 0, ["box", 1] if LilloArgs.has("--pick", args) else [])
+		return true
+	if screen == "slots":
+		if LilloArgs.has("--starter", args):
+			var tough := LillomonSave.new()
+			tough.difficulty = "hard"
+			tough.stamps = ["pano"]
+			tough.keep(_wild(LilloArgs.value("--starter", "cangrillo", args), 14))
+			tough.map = "realsitio"
+			tough.played = 11520.0
+			screens.show_slots([tough, LillomonSave.new(), LillomonSave.new()])
+		else:
+			_show_slots()
+		return true
+	if screen == "heroes":
+		screens.show_heroes()
+		return true
+	if screen == "welcome":
+		_enter_world()
+		_introduce()
+		return true
+	if screen == "starters":
+		screens.show_starters()
+		return true
+	return false
+
+
+## Opens the fight's "bag" or "team" list once the fight is on screen, for screenshots.
+func _debug_open(list: String) -> void:
+	if list == "":
+		return
+	while not battle_view.visible or battle_view._busy:
+		await get_tree().process_frame
+	if list == "bag":
+		battle_view._open_bag()
+	elif list == "help":
+		battle_view._open_help()
+	elif list == "elements":
+		battle_view._open_elements()
+	elif list == "turn":
+		battle_view.battle.foe.state = "enredado"
+		battle_view.battle.foe.state_turns = 3
+		battle_view._refresh("foe")
+		battle_view._choose("amago")
+	elif list == "forced":
+		battle_view.battle.must_switch = true
+		battle_view._open_team(true)
+	else:
+		battle_view._open_team(false)

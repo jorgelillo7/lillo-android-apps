@@ -36,6 +36,12 @@ scripts/engine-shot.sh engine/lillomon /tmp/a.png 2 -- --fresh --lang=es --at=gr
 scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk
 ```
 
+The rules are in `game/`, the screens in `view/`, and the game's one node is scripted by a chain of
+files, each extending the one before: `story/stage.gd` (state, talk, travel), `fights.gd`, `road.gd`,
+`legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `encounters.gd` (what a word and a step lead
+to), then `staging.gd` (the game set up from the command line) and `main.gd` (start, title, input).
+A file calls what is in the files before it, never after.
+
 Options after `--` are listed at the top of `main.gd`. Tiles, actors and the icon are drawn by
 `tools/generate_*.py`; creatures and portraits come from `tools/art/` (Gemini, billed).
 
