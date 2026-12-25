@@ -343,6 +343,8 @@ func _foe_tactic() -> String:
 		var on_self: bool = family.get("on", "foe") == "self"
 		var who := foe if on_self else mine
 		var now := int(who.stages.get(family.stat, 0))
+		if not on_self and family.stat == "speed" and mine.don() == "tenaz" and mine.awake():
+			continue
 		if (on_self and int(family.by) > 0 and now < 1) or (not on_self and int(family.by) < 0 and now > -1):
 			worth.append(t)
 	return "" if worth.is_empty() else str(worth[rng.randi() % worth.size()])
@@ -635,7 +637,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		var whose := actor if on_self else target
 		var held: bool = not on_self and family.stat == "speed" and int(family.by) < 0 and target.don() == "tenaz" and target.awake()
 		var moved := 0 if held else whose.shift(family.stat, family.by)
-		if moved != 0 or not hits:
+		if moved != 0 or not hits or held:
 			events.append({"type": "stage" if moved != 0 else "maxed", "who": who if on_self else other, "stat": family.stat,
 				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages.get(family.stat, 0))) == LillomonMonster.STAGES, "held": held})
 

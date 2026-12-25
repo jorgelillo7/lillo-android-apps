@@ -176,6 +176,7 @@ fight says so in a line when it wakes.
 #### Scenario: a don wakes
 - **WHEN** a creature of each don is at level 39 and at level 40 **THEN** at 39 its don does what it always did and at 40 what it does awake, and each don has its words for it in both languages
 - **WHEN** a technique would lower the speed of a steadfast creature at 40 **THEN** its speed stays and the fight says it is steadfast
+- **WHEN** a hit that may slow lands on it, or a foe looks for a figure to lower **THEN** the fight says it is steadfast too, and the foe does not spend its turn on a trip that cannot slow it
 - *Verifies:* `test_a_don_wakes_at_level_40_and_does_more_from_then_on`
 
 ### Requirement: Pages, bestiary and box

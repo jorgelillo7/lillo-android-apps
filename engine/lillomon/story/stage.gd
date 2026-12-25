@@ -102,7 +102,8 @@ const STALL_DAY := "stall_day"
 const BIG_MATCH_COURT := ["meco", Vector2i(24, 21)]
 const BIG_MATCH_PRIZE := 1500
 
-## Javi and his partner at the court: one team that takes turns, at a leader's grade.
+## Javi and his partner at the court: one team that takes turns, `over` levels from the leader of
+## the moment.
 const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "over": -4, "scene": "pista", "agreed": true,
 	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["relampardal", 42], ["campanaria", 44]],
 	"turns": ["javi", "pareja_javi", "javi", "pareja_javi", "javi", "pareja_javi"]}

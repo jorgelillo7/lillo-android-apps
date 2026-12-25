@@ -1469,7 +1469,8 @@ func _pay(shares: Array, line_key: String) -> void:
 		await _tell_learnt(m, knew, used)
 
 
-## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank.
+## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank,
+## and that its don has woken when they took it past the level where it does.
 func _tell_rank(m: LillomonMonster, levels: int) -> void:
 	if levels > 0 and m.awake() and m.level - levels < LillomonMonster.DON_WAKES and m.don() != "":
 		await _say(texts.t("don_wakes") % [m.name(), texts.t("don_" + m.don()), texts.t("don_about_" + m.don() + "_awake")])

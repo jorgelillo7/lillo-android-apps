@@ -2773,6 +2773,24 @@ func test_a_don_wakes_at_level_40_and_does_more_from_then_on() -> void:
 				break
 		assert_eq(int(slowed.stages.get("speed", 0)), 0 if awake else -1, "steadfast at %d: its speed is lowered only while its don sleeps" % level)
 		assert_eq(events.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.get("held", false)), awake, "and the fight says so")
+		var told := false
+		var muddy := false
+		for seed in range(1, 200):
+			var muddied := LillomonMonster.new("murallon", level)
+			var mud: Array = []
+			var slinger := LillomonMonster.new("somierana", 30)
+			slinger.choose(["lodazo"])
+			_fight(slinger, muddied, false, seed)._act("mine", slinger, muddied, "lodazo", mud)
+			told = told or mud.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.get("held", false))
+			muddy = muddy or int(muddied.stages.get("speed", 0)) < 0
+		assert_eq(told, awake, "a hit that would slow it says so too at %d" % level)
+		assert_eq(muddy, not awake, "and slows it only while its don sleeps")
+		var wary := _fight(LillomonMonster.new("murallon", level), tripper, false, 1)
+		wary.foe.hp = wary.foe.max_hp()
+		var tried := false
+		for turn in 60:
+			tried = tried or wary._foe_tactic() == "zancadilla"
+		assert_eq(tried, not awake, "a foe does not spend a turn tripping one it cannot slow (%d)" % level)
 	var let_through := {}
 	for level: int in [wakes - 1, wakes]:
 		var taken := 0

@@ -802,7 +802,7 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	xp.value = m.xp
 	left.add_child(xp)
 	var left_to_go := LillomonWidgets.text(texts.t("max_level") if m.level >= LillomonMonster.MAX_LEVEL
-		else texts.t("xp_left") % [m.xp_to_next() - m.xp, m.level + 1], 22, LillomonPalette.MUTED)
+		else texts.t("xp_left") % [maxi(1, m.xp_to_next() - m.xp), m.level + 1], 22, LillomonPalette.MUTED)
 	left_to_go.custom_minimum_size.y = 30
 	left.add_child(left_to_go)
 	var right := VBoxContainer.new()

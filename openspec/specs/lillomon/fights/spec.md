@@ -118,7 +118,7 @@ Experience SHALL grow with a foe above the creature's level and shrink with one 
 A creature that fought and stands earns all of it; one that watched, or fought and fell, earns half, the same
 on every difficulty; one that was down before the fight earns nothing. A fallen creature that rises a level stays down.
 The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves
-how often a foe picks its best technique; gentle also takes a level from a leader's team and softens every foe's hit to 85 in 100, never the player's. A new game asks for normal or tough before it starts.
+how often a foe picks its best technique; gentle also takes a level from a leader's team and softens every foe's hit to 85 in 100, never the player's; the champion, played as on tough whatever the difficulty, hits in full. A new game asks for normal or tough before it starts.
 No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
 
 #### Scenario: foes far above the team

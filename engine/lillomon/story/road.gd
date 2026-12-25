@@ -484,7 +484,7 @@ func _bring(who: Dictionary) -> void:
 ## The team trainer `who` brings against a game begun with `starter` that holds `stamps` stamps, on
 ## `difficulty`: each member its species, its level and the techniques planned for it (none: its
 ## usual ones). A leader's grows with the stamps, and so does that of whoever fights at a leader's
-## grade, GRADE_OVER levels over the leader of the moment; while the player holds no stamp, that
+## grade, GRADE_OVER levels over the leader of the moment plus their own `over`; while the player holds no stamp, that
 ## one leaves at home the first `spares` of the team.
 static func challenge_team(who: Dictionary, starter: String, stamps: int, difficulty: String) -> Array:
 	var written: Array = team_of(who, starter)
