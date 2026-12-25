@@ -1434,3 +1434,24 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
 - *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
   `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`
+
+### Requirement: The two creatures of the Bar de la Esquina
+
+Cubitín and Galletín SHALL be creatures of one form, with the figures of a last form and a technique of
+their own each, met nowhere in the grass. The two keepers of the ninth stamp SHALL fight with them as
+the last two of their five, each sending his own. Once the stamp is held the keepers SHALL offer the
+two and the player picks one, which joins four levels under the player's best and never under the weakest of that team; a game that
+already holds the stamp is offered them at its next talk. The other SHALL come when the keepers' trial
+of the board has been won, at the next talk, and both at once for whoever had won it before picking.
+Each is given once.
+
+#### Scenario: who they are
+- **WHEN** the keepers' team is read **THEN** the two are its fourth and fifth, sent by the keeper each belongs to; each has one form, a technique of its own, a page in both languages, its four pictures, and lives on no map
+- *Verifies:* `test_the_keepers_of_the_bar_fight_with_their_two_and_neither_is_met_in_the_grass`
+
+#### Scenario: one picked, the other earned
+- **WHEN** a game with the ninth stamp talks to the keepers **THEN** it picks one, which joins and is saved as picked, and is not asked again
+- **WHEN** their trial of the board is won and they are spoken to **THEN** the other joins, once; whoever had won it before picking gets both in the same talk
+- *Verifies:* `test_a_game_with_the_ninth_stamp_picks_one_of_the_two_and_the_other_comes_with_their_trial`,
+  `test_whoever_won_their_trial_before_picking_gets_both_at_once`
+

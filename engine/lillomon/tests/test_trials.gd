@@ -743,3 +743,60 @@ func test_every_row_of_the_board_holds_its_lines_whole_in_both_languages() -> vo
 		game.screens.close()
 		await get_tree().process_frame
 	game.screens.texts = game.texts
+
+
+func _owned(species: String) -> Array:
+	return (game.save.party + game.save.box).filter(func(m: LillomonMonster) -> bool: return m.species == species)
+
+
+func test_the_keepers_of_the_bar_fight_with_their_two_and_neither_is_met_in_the_grass() -> void:
+	var keeper := LillomonTrials.person("primo_ruben")
+	assert_eq(keeper.offers, ["cubitin", "galletin"])
+	assert_eq(keeper.team.size(), 5)
+	assert_eq([keeper.team[3][0], keeper.team[4][0]], keeper.offers, "theirs are the last two out")
+	assert_eq([keeper.turns[3], keeper.turns[4]], ["primo_fabio", "primo_ruben"], "each sends his own")
+	for species: String in keeper.offers:
+		assert_true(LillomonBestiary.SINGULAR.has(species))
+		assert_eq(LillomonBestiary.nexts(species), [], "one form for good")
+		assert_eq(LillomonBestiary.base_of(species), species)
+		assert_ne(LillomonTechniques.signature(species), "")
+		assert_eq(LillomonMaps.homes(species), [], "%s lives nowhere" % species)
+		for language: String in ["es", "en"]:
+			assert_ne(LillomonTexts.for_language(language).t("page_" + species), "page_" + species)
+		for view: String in ["", "poses/", "back/", "back/poses/"]:
+			assert_true(ResourceLoader.exists("res://assets/creatures/%s%s.png" % [view, species]), "%s%s is drawn" % [view, species])
+
+
+func test_a_game_with_the_ninth_stamp_picks_one_of_the_two_and_the_other_comes_with_their_trial() -> void:
+	game.save.flags["beat_primo_ruben"] = true
+	game.save.store()
+	_talk_to("bar", "primo_ruben")
+	await _answer(_idle)
+	assert_eq(game.save.flags.get("picked_primo_ruben"), "cubitin", "the one picked is kept")
+	assert_eq(_owned("cubitin").size(), 1)
+	assert_eq(_owned("cubitin")[0].level, 46, "a few levels under the player's best")
+	assert_eq(_owned("galletin").size(), 0, "the other waits")
+	assert_true(game.save.caught.has("cubitin"), "and it is in the album")
+	assert_eq(LillomonSave.load_from().flags.get("picked_primo_ruben"), "cubitin", "saved")
+	_talk_to("bar", "primo_ruben")
+	await _settled()
+	assert_eq(_owned("cubitin").size(), 1, "asked once")
+	assert_eq(_owned("galletin").size(), 0)
+	game.save.flags["trial_primo_ruben"] = true
+	_talk_to("bar", "primo_ruben")
+	await _settled()
+	assert_eq(_owned("galletin").size(), 1, "their trial won, the other comes")
+	assert_true(game.save.flags.get("both_primo_ruben", false))
+	_talk_to("bar", "primo_ruben")
+	await _settled()
+	assert_eq(_owned("galletin").size(), 1, "once")
+	assert_eq(_owned("cubitin").size(), 1)
+
+
+func test_whoever_won_their_trial_before_picking_gets_both_at_once() -> void:
+	game.save.flags["beat_primo_ruben"] = true
+	game.save.flags["trial_primo_ruben"] = true
+	_talk_to("bar", "primo_ruben")
+	await _settled()
+	assert_eq(_owned("cubitin").size(), 1)
+	assert_eq(_owned("galletin").size(), 1)

@@ -14,7 +14,7 @@ guard and what follows the cup (section 9). Where this text and the game differ,
 
 - **Names**: the journey is the Way of Stamps and its end the Last Stage at the invented Casa de los
   Sellos; this text still says league, leader and president in places.
-- **Creatures**: all 118 are drawn and in `game/bestiary.gd`; the `PLANNED` table and the stand-ins
+- **Creatures**: all 120 are drawn and in `game/bestiary.gd`; the `PLANNED` table and the stand-ins
   this text speaks of are gone. The three starter lines were drawn again.
 - **Levels and rules**: the cap is 60, a level's cost stops growing at 32, the end of the road stands
   three levels over the figures here (the watchman at 43, the Last Stage from 43 to 47, Luisín at

@@ -6,7 +6,7 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
@@ -145,6 +145,8 @@ const SPECIES := {
 	"alcionin": {"name": "Alcionín", "element": "agua", "don": "arranque", "second": "luz", "hp": 48, "attack": 58, "defence": 40, "speed": 64, "techniques": [["picotazo", 1], ["chorro", 1], ["destello", 1], ["amago", 6], ["buche", 14], ["contraluz", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"cubitin": {"name": "Cubitín", "element": "oscuridad", "don": "caracter", "second": "agua", "hp": 78, "attack": 94, "defence": 72, "speed": 92, "techniques": [["embestida", 1], ["susto", 1], ["amago", 4], ["chorro", 8], ["acecho", 14], ["rociada", 20], ["coco", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"galletin": {"name": "Galletín", "element": "luz", "don": "siesta", "second": "tierra", "hp": 96, "attack": 76, "defence": 90, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["lodazo", 8], ["clarear", 14], ["polvareda", 20], ["contraluz", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 

@@ -194,6 +194,8 @@ func _challenge(who: Dictionary) -> void:
 		await _comeback(who)
 		return
 	if save.flags.get("beat_" + id, false):
+		if who.has("offers") and await _offer(who):
+			return
 		if _owes(who):
 			await _say(speaker, face, id + "_brings")
 			await _bring(who)
@@ -303,6 +305,8 @@ func _challenge(who: Dictionary) -> void:
 			await _tell(texts.t("got_" + str(who.key)))
 		if who.has("keepsake"):
 			await _tell(texts.t("got_" + str(who.keepsake)))
+		if who.has("offers"):
+			await _offer(who)
 	_show_goal()
 
 
@@ -546,6 +550,63 @@ static func team_of(who: Dictionary, starter: String) -> Array:
 ## True when beaten trainer `who` has a creature to hand over and has not yet.
 func _owes(who: Dictionary) -> bool:
 	return who.has("brings") and not save.flags.get("brought_" + str(who.id), false)
+
+
+## The flag that keeps which of a keeper's two creatures was picked, and the one set when the other
+## has come too, before the keeper's id.
+const OFFER_PICKED := "picked_"
+const OFFER_BOTH := "both_"
+
+
+## A keeper with two creatures to give offers them once the stamp is held: the player picks one, and
+## the other comes once that keeper's trial of the board is won. True when something was said.
+func _offer(who: Dictionary) -> bool:
+	var id: String = who.id
+	var speaker: String = who.get("name", id)
+	var face := _face(who)
+	var picked: String = str(save.flags.get(OFFER_PICKED + id, ""))
+	if picked == "":
+		world.locked = true
+		pad.release()
+		team_button.visible = false
+		dialog.ask(texts.t("name_" + speaker), face, texts.lines(id + "_offers"), who.offers.map(func(species: String) -> String: return str(LillomonBestiary.SPECIES[species].name)), 0)
+		var choice: int = await dialog.answered
+		team_button.visible = save.started()
+		world.locked = false
+		picked = who.offers[clampi(choice, 0, who.offers.size() - 1)]
+		save.flags[OFFER_PICKED + id] = picked
+		await _hand_over(picked, _offer_level(who))
+		await _say(speaker, face, id + "_offered")
+	elif not save.flags.get(OFFER_BOTH + id, false) and LillomonTrials.won(save, id):
+		await _say(speaker, face, id + "_other")
+	else:
+		return false
+	if not save.flags.get(OFFER_BOTH + id, false) and LillomonTrials.won(save, id):
+		save.flags[OFFER_BOTH + id] = true
+		for species: String in who.offers:
+			if species != picked:
+				await _hand_over(species, _offer_level(who))
+	return true
+
+
+## The level a keeper's gift comes at: a few under the player's best, and never under the weakest
+## of the team it was fought in.
+func _offer_level(who: Dictionary) -> int:
+	var low := LillomonMonster.MAX_LEVEL
+	for member: Array in who.team:
+		low = mini(low, int(member[1]))
+	return maxi(low, save.best_level() - DEAL_BRINGS_UNDER)
+
+
+## Creature `species` joins at `level`: the team, or the box when it is full.
+func _hand_over(species: String, level: int) -> void:
+	var friend := _wild(species, level)
+	var joined := save.keep(friend)
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("brought") % friend.name())
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
 
 
 ## Trainer `who` hands over their creature, once in a game: to the team, or to the box when it is full.

@@ -461,12 +461,21 @@ func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: Stri
 	return [won, fallen]
 
 
-## The creatures a finished game can field: every last form that grew from another, and the
-## legendaries that can be caught.
+## The creatures of one form that somebody hands over.
+static func given() -> Array:
+	var out: Array = [Game.DEAL_BRINGS]
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			out.append_array(person.get("offers", []))
+	return out
+
+
+## The creatures a finished game can field: every last form that grew from another, the
+## legendaries that can be caught and those of one form that are handed over.
 static func fielded() -> Array:
 	var out: Array = []
 	for id: String in LillomonBestiary.SPECIES:
-		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id)):
+		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or given().has(id)):
 			out.append(id)
 	return out
 

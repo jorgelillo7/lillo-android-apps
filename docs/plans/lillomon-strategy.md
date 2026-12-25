@@ -40,6 +40,22 @@ with it against the Old Ones went from 100, 100 and 77 visits won of 100 on norm
 on hard from 84, 88 and 93 to 96, 70 and 85. Only the President brings one on the road: the seeded route
 loses to him 0.0 to 1.3 times a game where it lost 0.2 to 2.2.
 
+## Cubitín and Galletín
+
+Two creatures of one form with the figures of a last form (`game/bestiary.gd`), given by the keepers of
+the ninth stamp and met nowhere else. Cubitín is oscuridad and agua, fast and fragile, with the don
+that doubles its temperament's edge; its own technique Chispa de Gas (agua) can dazzle. Galletín is luz
+and tierra, slow and sturdy, with the don that fills its bar at its first rest; its own technique
+Mojada Doble (tierra) gives back part of what it hits for. Neither pair of elements is held by any
+creature a game can own, and the keepers' team had three of rayo and none of the four.
+
+`-- rank 8 cubitin galletin`: Cubitín wins 56 duels of 100 and Galletín 62, between Relampardal and
+Navileón. In the keepers' team they stand ten levels under its strongest (33 against 43, in the place
+of Radiogrillo and Vencejet): at 40 and 43 the seeded route lost that fight 1.0 to 8.9 times a game
+where it lost 0.1 to 0.7. At 33 five of the six cells (three starters, two bots) lose it as often as
+before, 0.1 to 0.2 times a game; the bot that only hits hardest and begins with Cangrillo loses it
+1.5 times where it lost 0.7.
+
 ## The board of trials, measured
 
 `tools/playthrough.gd -- trials [fights]`: each trial played as the game plays it by three ordinary

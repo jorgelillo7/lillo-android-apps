@@ -1612,7 +1612,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 8], "to": "albufera", "land": [11, 6]}],
 		"npcs": [
-			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["radiogrillo", 38], ["urracero", 39], ["vencejet", 40], ["bafleton", 43]], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "stamp": "barrio", "key": "pulsera", "scene": "bar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
+			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["urracero", 39], ["bafleton", 43], ["cubitin", 33], ["galletin", 33]], "offers": ["cubitin", "galletin"], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "stamp": "barrio", "key": "pulsera", "scene": "bar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
 			{"id": "primo_fabio", "at": [3, 2], "actor": "primo_fabio", "facing": "left", "sides_with": "primo_ruben"},
 			{"id": "tabernero", "at": [7, 2], "actor": "tabernero", "facing": "down", "says": "tabernero"},
 			{"id": "apuntadora", "at": [3, 5], "actor": "aprendiza", "facing": "up", "team": [["altavocin", 39], ["farolera", 40]]},
