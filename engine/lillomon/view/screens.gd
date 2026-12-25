@@ -1275,7 +1275,7 @@ func show_trials(save: LillomonSave) -> void:
 		var comes := LillomonWidgets.text(texts.t("trial_none") if coming.is_empty() else texts.t("trial_comes") % ", ".join(coming.map(func(m: LillomonMonster) -> String: return m.name())), 20, LillomonPalette.ACCENT if coming.is_empty() else LillomonPalette.MUTED)
 		var prize := LillomonWidgets.text(texts.t("trial_diploma") if done else texts.t("trial_prize") % trial_prize(t), 20, LillomonPalette.GOLD_INK if done else LillomonPalette.MUTED)
 		for line: Label in [who, asks, comes, prize]:
-			LillomonWidgets.fit(line, 500.0)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			inside.add_child(line)
 		var holder := MarginContainer.new()
@@ -1287,7 +1287,19 @@ func show_trials(save: LillomonSave) -> void:
 			holder.add_theme_constant_override("margin_" + edge, 10)
 		holder.add_child(inside)
 		row.add_child(holder)
-		row.custom_minimum_size = Vector2(528.0, inside.get_combined_minimum_size().y + 20.0)
+		row.custom_minimum_size = Vector2(528.0, 4 * 30.0 + 26.0)
+		# A row is as tall as its lines come out at the width it is given, which is only known once
+		# it has been laid out.
+		var settle := func() -> void:
+			if inside.size.x < 200.0:
+				return
+			var needed := 20.0 + 2.0 * (inside.get_child_count() - 1)
+			for line: Label in inside.get_children():
+				var tall := line.get_line_count() * line.get_line_height() + 4.0
+				line.custom_minimum_size.y = tall
+				needed += tall
+			row.custom_minimum_size.y = ceilf(needed)
+		inside.resized.connect(settle)
 		row.pressed.connect(func() -> void: trial_picked.emit(str(t.id)))
 		rows.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: trial_picked.emit(""), 28, 64))

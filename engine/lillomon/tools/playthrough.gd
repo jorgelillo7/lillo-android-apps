@@ -580,8 +580,8 @@ func _trials(runs: int, only: Array = []) -> void:
 			var key := change.get_slice(":", 0)
 			var value: Variant = change.get_slice(":", 1)
 			value = int(value) if str(value).is_valid_int() else (value == "true" if ["true", "false"].has(value) else value)
-			if key == "each":
-				t.each = value
+			if key == "each" or key == "under":
+				t[key] = value
 			else:
 				t.rule = {key: value}
 		tried.append(t)

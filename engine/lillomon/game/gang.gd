@@ -46,10 +46,11 @@ static func polished(save: LillomonSave) -> Array:
 
 ## The team `id` brings back against a player whose best stands at `best`: [[species, level, plan]],
 ## moved as a rematch moves a team and never under what is written, with the `second` plan or the
-## first. `only` keeps that many of its last, the star among them (0: all six).
-static func team(id: String, best: int, second := false, only := 0) -> Array:
+## first. `only` keeps that many of its last, the star among them (0: all six); `under` is how far
+## under `best` the star stands.
+static func team(id: String, best: int, second := false, only := 0, under := UNDER) -> Array:
 	var written: Array = BACK[id]
-	var moved: Array = LillomonMaps.rematch_team(written, best, UNDER)
+	var moved: Array = LillomonMaps.rematch_team(written, best, under)
 	var out: Array = []
 	for i in moved.size():
 		var plans: Array = written[i].slice(2)

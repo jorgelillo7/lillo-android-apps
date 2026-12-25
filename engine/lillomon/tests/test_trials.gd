@@ -717,3 +717,29 @@ func test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_c
 	(game.screens.find_child("Halt_apeadero", true, false) as Button).pressed.emit()
 	await _settled()
 	assert_eq(game.world.map, "apeadero", "and back from any halt")
+
+
+func test_every_row_of_the_board_holds_its_lines_whole_in_both_languages() -> void:
+	game.save.party = [LillomonMonster.new("relampardal", 50), LillomonMonster.new("campanaria", 50), LillomonMonster.new("mangaviento", 50), LillomonMonster.new("bocarriega", 50), LillomonMonster.new("garrapinon", 50)]
+	game.save.flags["trial_sole"] = true
+	for language: String in ["es", "en"]:
+		game.screens.texts = LillomonTexts.for_language(language)
+		game.screens.show_trials(game.save)
+		for i in 6:
+			await get_tree().process_frame
+		var board: Node = game.screens.find_child("Trials", true, false)
+		assert_eq(board.get_child_count(), LillomonTrials.TRIALS.size())
+		for row: Button in board.get_children():
+			var inner := row.get_global_rect().grow(-8.0)
+			var wrapped := 0
+			for line: Label in row.find_children("", "Label", true, false):
+				var rect := line.get_global_rect()
+				assert_true(inner.encloses(rect), "%s: \"%s\" is inside its row (%s)" % [row.name, line.text, language])
+				assert_almost_eq(rect.size.y, line.get_line_count() * line.get_line_height() + 4.0, 1.5, "%s: no empty line under \"%s\" (%s)" % [row.name, line.text, language])
+				assert_lte(line.get_minimum_size().x, rect.size.x + 0.5, "no word is cut")
+				wrapped += int(line.get_line_count() > 1)
+			if row.name == "Trial_hilaria":
+				assert_gt(wrapped, 0, "a team with long names wraps the line of who comes")
+		game.screens.close()
+		await get_tree().process_frame
+	game.screens.texts = game.texts
