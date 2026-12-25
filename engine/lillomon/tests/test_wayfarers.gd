@@ -206,6 +206,14 @@ func test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins() 
 	assert_true(await _read(), "by night it does")
 	var battle: LillomonBattle = game.battle_view.battle
 	assert_eq([battle.foe.species, battle.foe.level, battle.wild, battle.rare], ["travesierpe", LillomonMaps.LEGEND_LEVEL, true, true])
+	var stage_most := 0
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if who.has("stage"):
+				for member: Array in who.team:
+					stage_most = maxi(stage_most, int(member[1]))
+	assert_eq(stage_most, 50, "the Last Stage's strongest is Luisín's last")
+	assert_gt(LillomonMaps.LEGEND_LEVEL, stage_most, "a Wayfarer stands over every creature of the Last Stage")
 	assert_eq(battle.dart, 0.0, "the dart does nothing for a legendary")
 	assert_true(game.battle_view.night, "it is fought under the night")
 	assert_eq(game.battle_view._backdrop.modulate, game.battle_view.DEEP_NIGHT_TINT, "and its place is shown by night")

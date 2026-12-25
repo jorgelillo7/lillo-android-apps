@@ -2486,7 +2486,7 @@ static func is_night(hour: int) -> bool:
 
 
 ## The level a legendary is met at, and the flag of the ending, before which its place is only a sign.
-const LEGEND_LEVEL := 48
+const LEGEND_LEVEL := 52
 const LEGEND_AFTER := "league_champion"
 
 
