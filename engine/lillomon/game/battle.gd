@@ -132,6 +132,13 @@ var marked: Array = []
 var paid: Array = []
 ## creature of the party -> the level it came to the fight with.
 var _came_at := {}
+## False for a fight that gives no experience, whoever wins it.
+var teaches := true
+## The most turns the fight may last (0: as many as it takes), and those played: a turn is one in
+## which both sides act, so sending in a creature for one that fell is not one. A fight still on
+## when they run out is lost.
+var turn_limit := 0
+var turns := 0
 var _resting := {"mine": false, "foe": false}
 
 
@@ -199,11 +206,16 @@ static func _all_down(side: Array) -> bool:
 
 
 func over() -> bool:
-	return caught != null or _all_down(party) or (_all_down(foes) and yielded == null)
+	return caught != null or _all_down(party) or (_all_down(foes) and yielded == null) or out_of_time()
 
 
 func won() -> bool:
 	return caught != null or (_all_down(foes) and yielded == null and not _all_down(party))
+
+
+## True when the turns of a fight with a limit are spent and a foe still stands.
+func out_of_time() -> bool:
+	return turn_limit > 0 and turns >= turn_limit and not _all_down(foes)
 
 
 ## Ends what only lasts a fight, on both sides, and gives the party its breath back.
@@ -711,6 +723,7 @@ func _end_of_turn(events: Array) -> void:
 		if m.state_turns <= 0 and not m.fainted():
 			events.append({"type": "recovered", "who": side[0], "state": m.state})
 			m.state = ""
+	turns += 1
 	if mine.fainted():
 		clean = false
 	if foe.fainted() and not _all_down(foes):
@@ -734,7 +747,7 @@ func _end_of_turn(events: Array) -> void:
 ## level and less from one below, and never more than room_to_grow leaves it. A creature won over
 ## with a dummy, without a fight, teaches nothing.
 func rewards(only: LillomonMonster = null) -> Array:
-	if collected:
+	if collected or not teaches:
 		return []
 	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
 	var out := []

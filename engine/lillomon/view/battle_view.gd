@@ -1156,7 +1156,8 @@ func _choose(choice: String, forced := false) -> void:
 	elif battle.must_switch:
 		_open_team(true)
 	else:
-		_message.text = _tip()
+		var tip := _tip()
+		_message.text = tip if tip != "" or battle.turn_limit == 0 else texts.t("trial_turn") % [battle.turns + 1, battle.turn_limit]
 		_set_enabled(true)
 
 
@@ -1175,7 +1176,7 @@ func _finish() -> void:
 		_end(true, false)
 	else:
 		LillomonSound.play("defeat")
-		await _say(texts.t("lost") % battle.mine.name())
+		await _say(texts.t("trial_time") if battle.out_of_time() and not battle.mine.fainted() else texts.t("lost") % battle.mine.name())
 		_end(false, false)
 
 
@@ -1422,6 +1423,9 @@ func _fall(who: String) -> void:
 func _reward() -> void:
 	if battle.caught == null:
 		LillomonSound.play("victory")
+	if not battle.teaches:
+		await _say(texts.t("trial_beaten"))
+		return
 	await _pay(battle.rewards(), "caught_gains" if battle.caught != null else "won")
 
 

@@ -80,7 +80,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -217,6 +217,11 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_demo_end()
 		elif screen == "board":
 			_interacted("sign", "sign_incidents")
+		elif screen == "trials":
+			_cover_world()
+			screens.show_trials(save)
+		elif screen == "trial":
+			_trial(LillomonTrials.trial(LilloArgs.value("--trial", "hilaria", args)))
 		elif screen == "rematch":
 			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonBestiary.SPECIES[RIVAL_SECOND].name], false, "rival")
 		elif screen == "bestiary" or screen == "entry":

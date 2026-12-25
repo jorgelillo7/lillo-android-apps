@@ -1,0 +1,362 @@
+extends GutTest
+## The board of trials: what each condition lets into a fight, and that a trial leaves nothing but
+## its prize, played through the real main scene.
+
+var SAVE := "user://test-trials-settings-%d.cfg" % OS.get_process_id()
+
+var game: Node
+
+
+func before_each() -> void:
+	LilloSettings.redirect = SAVE
+	LilloSettings.wipe(SAVE)
+	game = load("res://main.tscn").instantiate()
+	game.texts = LillomonTexts.for_language("es")
+	add_child_autofree(game)
+	game.battle_view.pause = 0.01
+	await get_tree().process_frame
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50), LillomonMonster.new("liebarro", 12)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.flags = {"rival": true, "league_champion": true}
+	game.save.bag = {"bocata": 3, "pipas": 4, "chocolate": 1}
+	game.save.money = 77
+
+
+func after_each() -> void:
+	LilloSettings.wipe(SAVE)
+	LilloSettings.redirect = ""
+
+
+func _read_the_counter() -> void:
+	game.world.show_map("sol", Vector2i(22, 6), "up")
+	game.save.map = "sol"
+	game.save.at = Vector2i(22, 6)
+	game._interacted("sign", "sign_ventanilla")
+
+
+func _board() -> Node:
+	return game.screens.find_child("Trials", true, false) if game.screens.visible else null
+
+
+func _snapshot() -> Dictionary:
+	var d: Dictionary = game.save.to_dict().duplicate(true)
+	for key: String in ["played", "seen"]:
+		d.erase(key)
+	return d
+
+
+## Plays what is on screen until `until`. On the board, `pick` (the board) is called. In a fight,
+## `met` (the battle) is called once as it starts, then the best technique is used each turn.
+func _play(until: Callable, pick: Callable, met := Callable()) -> void:
+	var fights := {}
+	for i in 30000:
+		if until.call():
+			return
+		if game.dialog.visible:
+			game.dialog.advance()
+		elif game.battle_view.visible and game.battle_view.battle != null:
+			var battle: LillomonBattle = game.battle_view.battle
+			if not fights.has(battle):
+				fights[battle] = true
+				if met.is_valid():
+					met.call(battle)
+			if battle.must_switch and game.battle_view._overlay != null:
+				game.battle_view._close_overlay()
+				game.battle_view._choose(LillomonBattle.SWITCH + str(battle.party.find(LillomonBattle._first_up(battle.party))), true)
+			elif not game.battle_view._busy:
+				game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
+		elif _board() != null:
+			pick.call(_board())
+		await get_tree().process_frame
+	fail_test("the story did not get there")
+
+
+func _fell(battle: LillomonBattle) -> void:
+	for foe: LillomonMonster in battle.foes:
+		foe.hp = 1
+
+
+func _doom(battle: LillomonBattle) -> void:
+	for mine: LillomonMonster in battle.party:
+		mine.hp = 1
+		mine.aliento = 0
+
+
+func test_every_trial_is_a_fight_that_exists_under_one_condition_with_a_prize_and_its_words() -> void:
+	var ids := {}
+	for t: Dictionary in LillomonTrials.TRIALS:
+		assert_false(ids.has(t.id), "%s is on the board once" % t.id)
+		ids[t.id] = true
+		assert_false(t.foes.is_empty())
+		for id: String in t.foes:
+			var who := LillomonTrials.person(id)
+			assert_false(who.is_empty(), "%s stands somewhere" % id)
+			assert_false(who.get("team", []).is_empty(), "%s has a team" % id)
+		assert_eq(t.rule.size(), 1 if t.foes.size() == 1 else 0, "%s asks one thing: the row is its own condition" % t.id)
+		assert_gt(int(t.coins), 0)
+		for item: String in t.get("items", {}):
+			assert_true(LillomonItems.ORDER.has(item), item)
+	assert_between(LillomonTrials.TRIALS.size(), 10, 12)
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		game.screens.texts = texts
+		var said := ""
+		for key: String in LillomonTexts.WORDS[language]:
+			if key.begins_with("trial_"):
+				said += " " + str(LillomonTexts.WORDS[language][key]).to_lower()
+		for key: String in ["trial_board", "trial_title", "trial_count", "trial_coins", "trial_terms", "trial_rule_bag", "trial_rule_team", "trial_rule_first", "trial_rule_without",
+				"trial_rule_turns", "trial_rule_row", "trial_comes", "trial_none", "trial_prize", "trial_diploma", "trial_won", "trial_again", "trial_lost", "trial_turn", "trial_time", "trial_beaten"]:
+			assert_ne(texts.t(key), key, "%s is written in %s" % [key, language])
+		for word: String in ["casino", "apuesta", "apostar", "aposta", " bet ", " bets", "betting", "odds", "cuota", "stake", "wager", "doble o nada", "double or", "jugarse", "ruleta", "lotería", "lottery", "azar", "chance", "luck", "suerte"]:
+			assert_false(said.contains(word), "a trial is not a game of chance: %s (%s)" % [word, language])
+		for t: Dictionary in LillomonTrials.TRIALS:
+			assert_false(game.screens.trial_name(t).begins_with("name_"), "%s is named in %s" % [t.id, language])
+			assert_false(game.screens.trial_rule(t.rule).begins_with("trial_"))
+
+
+func test_the_counter_opens_with_the_lillostela_and_not_before() -> void:
+	assert_true(LillomonTrials.open(game.save))
+	game.save.flags.erase("league_champion")
+	assert_false(LillomonTrials.open(game.save))
+	_read_the_counter()
+	for i in 30:
+		if not game.dialog.visible:
+			await get_tree().process_frame
+	assert_true(game.dialog.visible)
+	assert_string_contains(game.dialog._lines[0], "Cerrada")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked, Callable())
+	assert_null(_board(), "a closed counter shows no board")
+
+
+func test_first_forms_are_those_that_can_grow_and_have_not() -> void:
+	var rule := {"first": true}
+	assert_true(LillomonTrials.allowed(LillomonMonster.new("liebarro", 40), rule), "a first form of any level")
+	assert_false(LillomonTrials.allowed(LillomonMonster.new("acequion", 40), rule), "a last form")
+	assert_false(LillomonTrials.allowed(LillomonMonster.new(LillomonBestiary.nexts("cangrillo")[0], 20), rule), "a middle form")
+	for id: String in LillomonBestiary.SINGULAR:
+		assert_false(LillomonTrials.allowed(LillomonMonster.new(id, 40), rule), "%s has one form only" % id)
+	for id: String in LillomonMaps.legends():
+		assert_false(LillomonTrials.allowed(LillomonMonster.new(id, 40), rule), "%s is a Wayfarer" % id)
+	var some := 0
+	for id: String in LillomonBestiary.SPECIES:
+		if LillomonTrials.allowed(LillomonMonster.new(id, 5), rule):
+			some += 1
+			assert_eq(LillomonBestiary.base_of(id), id)
+			assert_false(LillomonBestiary.nexts(id).is_empty())
+	assert_gt(some, 30)
+
+
+func test_an_element_stays_at_home_three_come_in_the_teams_order_and_the_rest_come_whole() -> void:
+	var party: Array = game.save.party
+	assert_eq(LillomonTrials.comers(party, {"without": "agua"}).map(func(m: LillomonMonster) -> String: return m.species), ["murallon", "cardonal", "liebarro"])
+	var two := LillomonMonster.new("acequion", 30)
+	for id: String in LillomonBestiary.SPECIES:
+		if LillomonBestiary.SPECIES[id].has("second"):
+			two = LillomonMonster.new(id, 30)
+			break
+	assert_false(LillomonTrials.allowed(two, {"without": two.elements()[1]}), "its second element counts too")
+	assert_eq(LillomonTrials.comers(party, {"team": 3}).map(func(m: LillomonMonster) -> String: return m.species), ["acequion", "murallon", "cardonal"])
+	assert_eq(LillomonTrials.comers(party, {"first": true}).map(func(m: LillomonMonster) -> String: return m.species), ["liebarro"])
+	assert_eq(LillomonTrials.comers(party, {"bag": false}).size(), 4)
+	assert_eq(LillomonTrials.comers(party, {"turns": 9}).size(), 4)
+
+
+func test_a_trial_is_fought_with_rested_copies_and_a_bag_of_its_own() -> void:
+	var party: Array = game.save.party
+	party[0].hp = 3
+	party[1].hp = 0
+	var team: Array = LillomonTrials.team(party, {"team": 3})
+	assert_eq(team.size(), 3)
+	for i in 3:
+		assert_ne(team[i], party[i], "a copy")
+		assert_eq(team[i].species, party[i].species)
+		assert_eq(team[i].level, party[i].level)
+		assert_eq(team[i].hp, team[i].max_hp(), "rested")
+	team[0].hp = 1
+	team[0].gain(5000)
+	assert_eq(party[0].hp, 3, "what happens to the copy happens to nobody")
+	assert_eq(party[0].level, 50)
+	var carried: Dictionary = game.save.bag
+	assert_eq(LillomonTrials.bag(carried, {"bag": false}), {}, "a shut bag is empty")
+	var lent: Dictionary = LillomonTrials.bag(carried, {"team": 3})
+	assert_eq(lent, {"bocata": 3}, "treats and what is only for the road stay out")
+	lent["bocata"] = 0
+	assert_eq(carried, {"bocata": 3, "pipas": 4, "chocolate": 1})
+
+
+func test_a_fight_with_a_turn_limit_is_lost_when_the_turns_run_out() -> void:
+	var mine := LillomonMonster.new("liebarro", 5)
+	var wall := LillomonMonster.new("murallon", 50)
+	var battle := LillomonBattle.new([mine, LillomonMonster.new("liebarro", 5)], [wall], false, 7)
+	battle.turn_limit = 3
+	for i in 2:
+		battle.turn(LillomonTechniques.REST)
+		if battle.must_switch:
+			var before := battle.turns
+			battle.turn(LillomonBattle.SWITCH + "1")
+			assert_eq(battle.turns, before, "sending one in for a fallen one is not a turn")
+	if not battle.over():
+		assert_false(battle.out_of_time())
+		battle.turn(LillomonTechniques.REST)
+	assert_true(battle.over())
+	assert_false(battle.won())
+	var quick := LillomonBattle.new([LillomonMonster.new("murallon", 50)], [LillomonMonster.new("liebarro", 5)], false, 7)
+	quick.turn_limit = 1
+	quick.turn(LillomonBattle.best_choice(quick.mine, quick.foe))
+	assert_true(quick.over() and quick.won(), "a fight won on its last turn is won")
+	assert_false(quick.out_of_time())
+	var free := LillomonBattle.new([LillomonMonster.new("murallon", 50)], [LillomonMonster.new("murallon", 50)], false, 7)
+	for i in 3:
+		free.turn(LillomonTechniques.REST)
+	assert_false(free.over(), "no limit unless one is set")
+
+
+func test_a_fight_that_teaches_nothing_gives_no_experience() -> void:
+	var battle := LillomonBattle.new([LillomonMonster.new("murallon", 50)], [LillomonMonster.new("liebarro", 5)], false, 7)
+	battle.teaches = false
+	battle.foe.hp = 0
+	assert_eq(battle.rewards(), [])
+	assert_eq(battle.rewards(battle.foe), [])
+
+
+func test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written() -> void:
+	for t: Dictionary in LillomonTrials.TRIALS:
+		var written: Array = LillomonTrials.person(t.foes[0]).team
+		var low: Array = LillomonTrials.teams(t, 1)[0]
+		var high: Array = LillomonTrials.teams(t, 60)[0]
+		var top := 0
+		for i in written.size():
+			assert_eq(int(low[i][1]), int(written[i][1]), "%s as written for a small team" % t.id)
+			assert_eq(low[i][2], written[i][2] if written[i].size() > 2 else [], "with its plan")
+			top = maxi(top, int(high[i][1]))
+		assert_eq(top, 60 - LillomonTrials.UNDER, t.id)
+
+
+func test_a_prize_is_given_once() -> void:
+	var t := LillomonTrials.trial("casimiro")
+	assert_true(LillomonTrials.pay(game.save, t))
+	assert_eq(game.save.money, 77 + int(t.coins))
+	assert_eq(int(game.save.bag.get("tortilla", 0)), 1)
+	assert_false(LillomonTrials.pay(game.save, t))
+	assert_eq(game.save.money, 77 + int(t.coins))
+	assert_eq(LillomonTrials.diplomas(game.save), ["casimiro"])
+
+
+func test_the_board_says_who_would_come_and_a_trial_nobody_can_come_to_cannot_be_picked() -> void:
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50)]
+	_read_the_counter()
+	await _play(func() -> bool: return _board() != null, Callable())
+	var board := _board()
+	assert_eq(board.get_child_count(), LillomonTrials.TRIALS.size())
+	var first: Button = board.get_node("Trial_maximo")
+	assert_true(first.disabled, "nobody of the team is a first form")
+	assert_true(_said(first).contains(game.texts.t("trial_none")))
+	var water: Button = board.get_node("Trial_candela")
+	assert_false(water.disabled)
+	assert_true(_said(water).contains("Murallón") and not _said(water).contains("Acequión"), "the water one stays at home and the row says who comes")
+	assert_true(_said(water).contains(game.texts.t("element_agua")), "and why")
+	var three: Button = board.get_node("Trial_sole")
+	assert_true(_said(three).contains("3"))
+	game.screens.trial_picked.emit("")
+	await _play(func() -> bool: return not game.world.locked, Callable())
+	assert_null(_board())
+
+
+func _said(row: Control) -> String:
+	var words := ""
+	for label: Node in row.find_children("*", "Label", true, false):
+		words += " " + (label as Label).text
+	return words
+
+
+func test_a_trial_won_gives_its_prize_once_and_changes_nothing_else() -> void:
+	game.save.party[0].hp = 5
+	game.save.party[0].xp = 11
+	game.save.store()
+	var before := _snapshot()
+	var seen := {"fights": 0, "picked": 0}
+	var pick := func(board: Node) -> void:
+		seen.picked += 1
+		if seen.picked <= 2:
+			(board.get_node("Trial_hilaria") as Button).pressed.emit()
+		else:
+			game.screens.trial_picked.emit("")
+	var met := func(battle: LillomonBattle) -> void:
+		seen.fights += 1
+		assert_eq(battle.bag, {}, "the bag is shut")
+		assert_eq(battle.party.size(), 4)
+		assert_false(battle.party.has(game.save.party[0]), "copies fight")
+		assert_eq(battle.party[0].hp, battle.party[0].max_hp(), "rested")
+		assert_true(battle.smart, "a leader's fight")
+		assert_eq(battle.foes.map(func(m: LillomonMonster) -> int: return m.level).max(), 49)
+		var held := LillomonSave.load_from()
+		if seen.fights == 1:
+			assert_eq(held.money, 77, "a game closed here has no prize")
+		assert_eq(held.party[0].hp, 5)
+		_fell(battle)
+	_read_the_counter()
+	await _play(func() -> bool: return seen.picked == 3 and not game.world.locked, pick, met)
+	assert_eq(seen.fights, 2)
+	var t := LillomonTrials.trial("hilaria")
+	var after := _snapshot()
+	assert_eq(after.money, 77 + int(t.coins), "paid once")
+	assert_true(after.flags.get("trial_hilaria", false))
+	after.money = 77
+	after.flags.erase("trial_hilaria")
+	assert_eq(after.party, before.party, "the team is as it was: no experience, no healing, no harm")
+	assert_eq(after.bag, before.bag)
+	assert_eq(after.map, "sol")
+	var kept := LillomonSave.load_from()
+	assert_eq(kept.money, 77 + int(t.coins), "and it is on disk")
+	assert_true(LillomonTrials.won(kept, "hilaria"))
+	assert_eq(kept.party[0].hp, 5)
+	assert_eq(kept.party[0].xp, 11)
+
+
+func test_a_trial_lost_leaves_the_game_as_it_was() -> void:
+	game.save.map = "sol"
+	game.save.at = Vector2i(22, 6)
+	game.save.note_owned()
+	game.save.store()
+	var before := _snapshot()
+	var seen := {"picked": 0}
+	var pick := func(board: Node) -> void:
+		seen.picked += 1
+		if seen.picked == 1:
+			(board.get_node("Trial_luisin_etapa") as Button).pressed.emit()
+		else:
+			game.screens.trial_picked.emit("")
+	_read_the_counter()
+	await _play(func() -> bool: return seen.picked == 2 and not game.world.locked, pick, _doom)
+	var after := _snapshot()
+	for key: String in before:
+		if key != "flags":
+			assert_eq(after[key], before[key], "nothing given, nothing taken: %s" % key)
+	for flag: String in after.flags:
+		assert_true(before.flags.has(flag) or LillomonTips.ORDER.has(flag) or flag == LillomonSave.DAILY, "the only things left are a tip told and whose rematch the day has: %s" % flag)
+	assert_false(game._waking, "nobody is sent to wake")
+	assert_eq(game.world.map, "sol")
+	assert_eq(LillomonSave.load_from().to_dict().money, 77)
+	assert_eq(LillomonTrials.diplomas(game.save), [])
+
+
+func test_a_trial_with_a_turn_limit_ends_when_they_run_out() -> void:
+	game.save.party = [LillomonMonster.new("liebarro", 12)]
+	game.save.store()
+	var seen := {"picked": 0, "limit": 0}
+	var pick := func(board: Node) -> void:
+		seen.picked += 1
+		if seen.picked == 1:
+			(board.get_node("Trial_fulgencio") as Button).pressed.emit()
+		else:
+			game.screens.trial_picked.emit("")
+	var met := func(battle: LillomonBattle) -> void:
+		seen.limit = battle.turn_limit
+		battle.turn_limit = 2
+		for m: LillomonMonster in battle.party:
+			m.hp = 99999
+	_read_the_counter()
+	await _play(func() -> bool: return seen.picked == 2 and not game.world.locked, pick, met)
+	assert_eq(seen.limit, int(LillomonTrials.trial("fulgencio").rule.turns))
+	assert_eq(LillomonTrials.diplomas(game.save), [], "out of turns is not a win")

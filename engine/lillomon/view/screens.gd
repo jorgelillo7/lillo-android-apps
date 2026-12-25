@@ -13,6 +13,8 @@ signal team_closed
 signal shop_closed
 signal demo_closed
 signal lillostela_closed
+## A trial picked on the board; "" when the board is closed.
+signal trial_picked(id: String)
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
@@ -1112,6 +1114,104 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		shelf.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
+
+
+## The board of trials: each with who is fought, what it asks, which of the player's creatures
+## would come and its prize, or the diploma once won. A trial nobody can come to cannot be picked.
+func show_trials(save: LillomonSave) -> void:
+	_up = func() -> void: trial_picked.emit("")
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var wide := _wide()
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("trial_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var count := LillomonWidgets.text(texts.t("trial_count") % [LillomonTrials.diplomas(save).size(), LillomonTrials.TRIALS.size()], 24, LillomonPalette.INK)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(count)
+	var terms := LillomonWidgets.text(texts.t("trial_terms"), 20, LillomonPalette.MUTED)
+	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(terms, 1080.0 if wide else 540.0)
+	column.add_child(terms)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, get_viewport().get_visible_rect().size.y - (330.0 if wide else 430.0))
+	column.add_child(scroll)
+	var rows := GridContainer.new()
+	rows.name = "Trials"
+	rows.columns = 2 if wide else 1
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(rows)
+	for t: Dictionary in LillomonTrials.TRIALS:
+		var coming: Array = LillomonTrials.comers(save.party, t.rule)
+		var done := LillomonTrials.won(save, t.id)
+		var row := Button.new()
+		row.name = "Trial_" + str(t.id)
+		row.disabled = coming.is_empty()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
+		var inside := VBoxContainer.new()
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 2)
+		inside.modulate.a = 0.55 if coming.is_empty() else 1.0
+		var who := LillomonWidgets.text(trial_name(t) + ("  ✓" if done else ""), 26, LillomonPalette.GOLD_INK if done else LillomonPalette.INK, true)
+		var asks := LillomonWidgets.text(trial_rule(t.rule), 21, LillomonPalette.INK)
+		var comes := LillomonWidgets.text(texts.t("trial_none") if coming.is_empty() else texts.t("trial_comes") % ", ".join(coming.map(func(m: LillomonMonster) -> String: return m.name())), 20, LillomonPalette.ACCENT if coming.is_empty() else LillomonPalette.MUTED)
+		var prize := LillomonWidgets.text(texts.t("trial_diploma") if done else texts.t("trial_prize") % trial_prize(t), 20, LillomonPalette.GOLD_INK if done else LillomonPalette.MUTED)
+		for line: Label in [who, asks, comes, prize]:
+			LillomonWidgets.fit(line, 500.0)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			inside.add_child(line)
+		var holder := MarginContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for edge: String in ["left", "right"]:
+			holder.add_theme_constant_override("margin_" + edge, 14)
+		for edge: String in ["top", "bottom"]:
+			holder.add_theme_constant_override("margin_" + edge, 10)
+		holder.add_child(inside)
+		row.add_child(holder)
+		row.custom_minimum_size = Vector2(528.0, inside.get_combined_minimum_size().y + 20.0)
+		row.pressed.connect(func() -> void: trial_picked.emit(str(t.id)))
+		rows.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: trial_picked.emit(""), 28, 64))
+
+
+## Who trial `t` is fought against, as the board names it.
+func trial_name(t: Dictionary) -> String:
+	if t.has("name"):
+		return texts.t(str(t.name))
+	var who := LillomonTrials.person(t.foes[0])
+	return texts.t("name_" + str(who.get("name", who.id)))
+
+
+## What a trial's `rule` asks, in a line.
+func trial_rule(rule: Dictionary) -> String:
+	if not rule.get("bag", true):
+		return texts.t("trial_rule_bag")
+	if rule.has("team"):
+		return texts.t("trial_rule_team") % int(rule.team)
+	if rule.get("first", false):
+		return texts.t("trial_rule_first")
+	if rule.has("without"):
+		return texts.t("trial_rule_without") % texts.t("element_" + str(rule.without))
+	if rule.has("turns"):
+		return texts.t("trial_rule_turns") % int(rule.turns)
+	return texts.t("trial_rule_row")
+
+
+## The prize of trial `t` in words: the coins and whatever comes with them.
+func trial_prize(t: Dictionary) -> String:
+	var parts: Array = [texts.t("trial_coins") % int(t.get("coins", 0))]
+	for item: String in t.get("items", {}):
+		parts.append("%s ×%d" % [texts.t("item_" + item), int(t.items[item])])
+	return ", ".join(parts)
 
 
 ## Asks which creature of the party gets `item`, and gives it.

@@ -1,4 +1,4 @@
-extends "res://story/ways.gd"
+extends "res://story/trials.gd"
 ## What a word with somebody and a step on the map lead to.
 
 ## The road the rival will not let the player take before their second fight.
@@ -92,6 +92,8 @@ func _interacted(kind: String, id: String) -> void:
 			return
 		if id == "sign_incidents":
 			await _incidents()
+		elif id == TRIAL_BOARD:
+			await _trial_board()
 		elif id == DOUGHNUTS:
 			await _doughnut()
 		elif id == DARTS:

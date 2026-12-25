@@ -92,6 +92,11 @@ static func prize_of(foes: Array) -> int:
 	return PRIZE_PER_LEVEL * top
 
 
+## What a trial's fights are fought with in place of the player's own: `party`, `bag` and `turns`
+## (LillomonBattle.turn_limit). Empty for every other fight.
+var _lent := {}
+
+
 ## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
 ## `trainer` ("" for a wild one). Returns true when won.
 ## `rare`: the wild creature is the map's rare one, which a dummy does not win over.
@@ -122,7 +127,9 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	battle_view.trainer = trainer
 	for met in foes:
 		save.meet(met.species)
-	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
+	var battle := LillomonBattle.new(_lent.get("party", save.party), foes, wild, 0, _lent.get("bag", save.bag))
+	battle.teaches = _lent.is_empty()
+	battle.turn_limit = int(_lent.get("turns", 0))
 	battle.in_hour = _hour_of_the_fight()
 	battle.rare = rare
 	if wild:
@@ -150,7 +157,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.feed(foes[0].species)
 	if battle.lucky_spent:
 		save.flags[DART_DAY] = _day()
-	var cadged := save.take_coins(battle.coins, _day(), COINS_A_DAY) if result[0] else 0
+	var cadged := save.take_coins(battle.coins, _day(), COINS_A_DAY) if result[0] and _lent.is_empty() else 0
 	if is_new:
 		save.give({LillomonItems.BOCATA: 1})
 	if wild:
