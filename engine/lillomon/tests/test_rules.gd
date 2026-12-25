@@ -106,7 +106,7 @@ func test_every_creature_is_whole() -> void:
 	for id in LillomonBestiary.SPECIES:
 		var d: Dictionary = LillomonBestiary.SPECIES[id]
 		assert_true(LillomonElements.BEATS.has(d.element), id)
-		assert_between(d.catch, 0.05, 1.0, id)
+		assert_true(d.catch == 0.0 or (d.catch >= 0.05 and d.catch <= 1.0), "%s joins never, or with a chance worth an offer" % id)
 		assert_true(ResourceLoader.exists("res://assets/creatures/%s.png" % id), "%s has a picture" % id)
 		for t in d.techniques:
 			assert_true(LillomonTechniques.FAMILIES.has(t[0]), "%s knows %s" % [id, t[0]])

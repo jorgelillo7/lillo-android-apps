@@ -173,6 +173,8 @@ var _waking := false
 ## True while the fight is one whose loss leaves the player where they stand, healed.
 var _stays := false
 ## What is told on waking instead of the usual line; "" for the usual one.
+## The old ones still crossing the square at the end of the Way.
+var _crossing: Array = []
 var _wake_says := ""
 ## The picture behind the leader's fight that comes.
 var _hall := LEADER_SCENE
@@ -1356,6 +1358,10 @@ func _end_the_way() -> void:
 	for i in ENDING_CROWD.size():
 		world.remove_person(ENDING_PERSON + str(i))
 	world.remove_person(ENDING_PERSON + CHAMPION)
+	for shape: Variant in _crossing:
+		if is_instance_valid(shape):
+			world.fade_shape(shape)
+	_crossing.clear()
 	_keep()
 	await _demo_end()
 
@@ -1369,7 +1375,7 @@ func _gather_in_the_square() -> void:
 		world.add_person(ENDING_PERSON + str(i), one.actor, ENDING_ROW + Vector2i(i * 2, i % 2), "down")
 	world.add_person(ENDING_PERSON + CHAMPION, LillomonMaps.npc("luisin", CHAMPION).actor, ENDING_AT + Vector2i(1, 0), "down")
 	for i in ENDING_SHAPES:
-		world.cross("antiguo_%d" % (i + 1), ENDING_AT.y + 3 + i % 2, ENDING_CROSSING + 2.0 * i)
+		_crossing.append(world.cross("antiguo_%d" % (i + 1), ENDING_AT.y + 3 + i % 2, ENDING_CROSSING + 2.0 * i))
 
 
 ## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A

@@ -621,6 +621,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		for m: LillomonMonster in save.party:
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
+	if wild:
+		battle.fed = save.fed(foes[0].species)
 	if champion:
 		battle.set_up("hard", true)
 	else:
@@ -647,6 +649,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 	if won:
 		for share: Array in battle.rewards():
 			share[0].gain(share[1])
+	if battle.refused:
+		save.feed(foes[0].species)
 	if battle.caught != null:
 		save.captures += 1
 		if not save.caught.has(battle.caught.species):

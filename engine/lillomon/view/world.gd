@@ -809,8 +809,8 @@ func quake(strength := 3.0) -> void:
 
 
 ## Walks `picture` of res://assets/ending from the right edge of the map to the left one along
-## row `y`, in `seconds`, and takes it away: something huge going by.
-func cross(picture: String, y: int, seconds: float) -> void:
+## row `y`, in `seconds`, and takes it away: something huge going by. Returns it, gone or not.
+func cross(picture: String, y: int, seconds: float) -> Sprite2D:
 	var shape := Sprite2D.new()
 	shape.texture = _picture("res://assets/ending/%s.png" % picture)
 	shape.centered = false
@@ -821,6 +821,7 @@ func cross(picture: String, y: int, seconds: float) -> void:
 	var going := shape.create_tween()
 	going.tween_property(shape, "position:x", -float(shape.texture.get_width()), seconds)
 	going.tween_callback(shape.queue_free)
+	return shape
 
 
 ## Lets a shape shown by show_shape go back to nothing.
@@ -828,7 +829,8 @@ func fade_shape(shape: Sprite2D) -> void:
 	var fading := create_tween()
 	fading.tween_property(shape, "modulate:a", 0.0, SHAPE_SECONDS)
 	await fading.finished
-	shape.queue_free()
+	if is_instance_valid(shape):
+		shape.queue_free()
 
 
 ## `going`: the step follows one just finished with the direction still held, so the walk goes on
