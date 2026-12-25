@@ -6,11 +6,19 @@
 
 **Casual tournaments among friends — cards, ping-pong, FIFA, anything. No account, no server.**
 
+[On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.tournaments).
+
 </div>
+
+<p align="center">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="Results">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="Swiss standings">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/06.png" width="180" alt="Sharing by QR code">
+</p>
 
 ## ✨ Features
 
-- ⚔️ **Knockout** with any number of players (byes spread with standard seeding) and a
+- ⚔️ **Knockout** for 2 to 64 players (byes spread with standard seeding) and a
   **two-sided bracket**: left half, right half, final in the middle. A phone held upright reads it
   one round at a time; landscape and tablets show it whole, fitted, with pinch to zoom (and
   −/Fit/+ buttons when the screen is not short and the bracket does not fit at full size)
@@ -48,6 +56,12 @@
 
 Decisions and competitor notes: [docs/plans/tournaments.md](../../docs/plans/tournaments.md).
 
-## 📦 Commands
+## 📦 Run it
 
-See [OPERATIONS.md](OPERATIONS.md). Version history: [release-notes.md](release-notes.md).
+```bash
+source scripts/env.sh
+./gradlew :apps:tournaments:app:installDebug   # on a phone or an emulator, from the repo root
+```
+
+Every other command (tests, store graphics, release): [OPERATIONS.md](OPERATIONS.md). Look:
+[DESIGN.md](DESIGN.md). Version history: [release-notes.md](release-notes.md).

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="store/play-icon-512.png" width="112" alt="Christmas Countdown icon" />
+<img src="store/play-icon-512.png" width="112" alt="Is it Christmas yet? icon" />
 
-# 🎄 Christmas Countdown
+# 🎄 Is it Christmas yet? · ¿Ya es Navidad?
 
 **Days, hours, minutes and seconds until Christmas — with an advent calendar, a home-screen widget and carols.**
 
@@ -10,12 +10,18 @@
 
 </div>
 
+<p align="center">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="Countdown">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/04.png" width="180" alt="Advent calendar">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="A door, opened">
+</p>
+
 ## ✨ Features
 
 - ⏱️ **Live countdown** to the next Christmas, with real time left (daylight saving included)
 - 🌙 **Sleeps mode** — count the nights left, the way kids do
-- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities from a pool of 34 in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together), and Christmas Eve on the 24th; the activities are picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared, and its plan ticked off ("9 of 24 plans done")
-- 🏠 **Home-screen widget** built with Jetpack Glance: the days or sleeps left and, from 1 to 24 December, today's door while it is closed
+- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together), and Christmas Eve on the 24th; the activities are picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared, and its plan ticked off ("9 of 24 plans done")
+- 🏠 **Home-screen widget**: the days or sleeps left and, from 1 to 24 December, today's door while it is closed
 - 🎶 **Carols** played by an on-device music-box synthesiser (no audio files shipped)
 - ❄️ **Falling snow** drawn with Compose Canvas
 - 📤 **Share** the countdown as a picture
@@ -43,39 +49,14 @@ app/src/main/kotlin/com/jorgelillo/christmascountdown/
 └── widget/CountdownWidget          Glance home-screen widget
 ```
 
-## 🎨 Icon
-
-All launcher and store icons are generated from the drawn art in `tools/art/icon.png` (redrawn by `tools/art/illustrations.py`):
+## 📦 Run it
 
 ```bash
-# from the repo root
-scripts/setup-python.sh   # once
-.venv/bin/python apps/christmas-countdown/tools/generate_icon.py
+source scripts/env.sh
+./gradlew :apps:christmas-countdown:app:installDebug   # on a phone or an emulator, from the repo root
 ```
 
-## 📦 Publishing
-
-Everything uploaded to the Play listing is tracked in [`app/src/main/play/`](app/src/main/play), in the
-[Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher) layout, and published
-by CI's Release workflow (or the same `publishBundle` / `publishListing` tasks from the terminal):
-
-```
-app/src/main/play/listings/<en-US|es-ES>/
-├── title.txt, short-description.txt, full-description.txt
-└── graphics/                           icon/, feature-graphic/, phone-, tablet-
-                                        and large-tablet-screenshots/
-app/src/main/play/release-notes/<en-US|es-ES>/default.txt   this version's notes
-store/raw/<locale>/, store/raw-tablet/  raw emulator screenshots used for the framed images
-```
-
-Regenerate the framed screenshots and feature graphic after new raw captures:
-
-```bash
-# from the repo root
-.venv/bin/python apps/christmas-countdown/tools/generate_store_assets.py
-```
-
-See [OPERATIONS.md](OPERATIONS.md) for every command and signing details, [release-notes.md](release-notes.md) for the version history, and the
-[publishing guide](../../docs/publishing-on-google-play.md).
+Every other command (icon, store graphics, release): [OPERATIONS.md](OPERATIONS.md). Look:
+[DESIGN.md](DESIGN.md). Version history: [release-notes.md](release-notes.md).
 
 Privacy policy: https://jorgelillo7.github.io/privacy/christmas-countdown/

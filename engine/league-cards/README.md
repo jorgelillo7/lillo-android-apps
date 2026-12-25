@@ -1,14 +1,22 @@
-# El Gran Llorón 3.0: penalties
+# El Gran Llorón ("¿Quién llora esta jornada?")
 
-"¿Quién llora esta jornada?": a penalty shootout with cards, starring the league's seven managers.
+A penalty shootout with cards, starring the seven managers of a fantasy league.
 Behaviour: [openspec/specs/league-cards/](../../openspec/specs/league-cards/). Look:
 [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md). History:
 [release-notes.md](release-notes.md).
 
-**Status: on Google Play** (`com.jorgelillo.leaguecards`). 3.0 (versionCode 19) replaced the 2.x
-auto-battler with the same package, upload key and save store: the manager picked in 2.x carries
-over, nothing else does. The 2.x game (shop, arena replay, jornada codes, link plugin) lives in
-git history, up to the `league-cards/v18` tag.
+<p align="center">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="Home screen">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="Aiming a penalty">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/02.png" width="180" alt="Keeping one card of a pack">
+</p>
+
+Status: [on Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards).
+
+```bash
+scripts/godot.sh --path engine/league-cards     # open in the Godot editor and press play
+scripts/engine-test.sh engine/league-cards      # tests
+```
 
 ## How it plays
 - **A kick:** the strongest shooter left is chosen, or tap another, and drag to the goal: a circle
@@ -38,9 +46,11 @@ view/              penalty_view (the penalty end: camera, shooter, keeper, ball)
                    (team colours, and each fan's skin, hair and height), ui (labels, buttons,
                    cards, ribbons)
 assets/            players/ (Kenney's Animated Characters, CC0, the kit and the ball), stadium/,
-                   cards/, avatars/, art/ (icon art), ui/ (stat icons, title banner), sounds/
+                   cards/, avatars/, art/ (icon art, pitch), ui/ (stat icons, title banner),
+                   icons/ (launcher), sounds/
 tools/             pen_balance.gd, generate_kit.py, generate_sounds.py, art/ (icon, portraits,
                    UI art), store captures and graphics, smoke_test.sh, blender/
-tests/             GUT: scripts/engine-test.sh engine/league-cards
+tests/             GUT tests
+play/              the Google Play listing and the release notes
 addons/lillo_core  link to engine/core/addons/lillo_core (LilloSkin and LilloStatChart included)
 ```

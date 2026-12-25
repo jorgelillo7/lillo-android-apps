@@ -8,6 +8,12 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 
 [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.slipper). Plan and decisions: [docs/plans/slipper.md](../../docs/plans/slipper.md).
 
+<p align="center">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="Home">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/03.png" width="180" alt="The kitchen">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/04.png" width="180" alt="The hall">
+</p>
+
 ## ✨ Features
 
 - 🏃 One finger: tap to jump, hold to jump higher; the house is built ahead in chunks, so every run differs
@@ -16,6 +22,7 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 - 📅 The run of the day: the same house and slippers for everyone, today's best kept, a "not played today" tag, and the result shared as a picture with its link. The
   days in a row show from the second one
 - 🧓 **Grandma's errands**: three a day, the same for everyone, each done in a single run for a golden croqueta
+- 🩴 Croquetas eaten over all the runs unlock other slippers for her to throw
 - 🏅 A record is shared as a picture too, with the challenge link
 - 🎓 The first run ever teaches the two throws (a slow low slipper, then a slow high one), and each power-up says what it does the first time it is picked up
 - 🔗 Challenge a friend by link to the very same run (`jorgelillo7.github.io/c/#…`)
@@ -44,11 +51,16 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 
 ## 🧪 Tests
 
-`domain`: `EngineTest` (jump, buffering, hold, collisions, croquetas, determinism, challenge link,
-sprites file), `FeaturesTest` (near misses, combo, power-ups, the cat, throws, anger),
-`GoldenTest`, `LessonTest`, `DemoTest`, `ErrandsTest`, `RunReplayTest` (eight whole runs pinned step by
-step, so challenge links replay alike) and `BalanceTest` (bots over 200 seeds). `app`:
-`SlipperViewModelTest`, `StoredStateTest`, `HudAndVerdictTest`, the flows through `MainActivity`
-(`SlipperFlowTest`, `ChallengeFlowTest`, `ChallengeFromRecentsTest`, `LessonFlowTest`, `RunInterruptionTest`,
-`RunPauseTest`, `DailyAtMidnightFlowTest`, `DemoFlowTest`, `RecetarioFlowTest`)
-and screenshot tests with the accessibility checks. Release smoke test: `tools/smoke_test.sh`.
+`domain` tests the rules, plays whole runs step by step (a release that would change what a
+challenge link replays fails there) and measures the difficulty with bots; `app` tests the ViewModel, the stored state, the flows
+through `MainActivity` and every screen by screenshot, with the accessibility checks.
+
+## 📦 Run it
+
+```bash
+source scripts/env.sh
+./gradlew :apps:slipper:app:installDebug   # on a phone or an emulator, from the repo root
+```
+
+Every other command (tests, store graphics, release): [OPERATIONS.md](OPERATIONS.md). Look:
+[DESIGN.md](DESIGN.md). Version history: [release-notes.md](release-notes.md).

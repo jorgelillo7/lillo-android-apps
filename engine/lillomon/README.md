@@ -1,63 +1,82 @@
 # Lillomon
 
-A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: the whole Way of Stamps, with 122 creatures, all drawn: nine stamps, a fair at night and the Last
-Stage at the invented Casa de los Sellos, where the story ends, and after it three legendaries to
-win over and the six Antiguos at Luisín's house, fought for a cup; the road east is designed in
-`docs/plans/lillomon-stamps-4-9.md` and not built. The road: choose a hero, pick one of three
-lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
-the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the
-olive grove to Mejorada and cross the crypt under the scrap cathedral to Sole's Scrap Stamp; cross
-the iron bridge to Torrejón and beat Máximo in Parque Europa for the Model Stamp; go north through
-El Avalón up to Paracuellos and beat Amparo in the control room for the Cliff Stamp and a bike, then
-ride down the cliff and over the Viveros bridge home; ride the lane from Torrejón to Alcalá de
-Henares and beat Fulgencio in the cloister of the Old College for the Cloister Stamp and a lantern,
-which lights the galleries under the Roman ruins; come out of them on the hills, cross the white
-gullies up to Los Santos de la Humosa and beat Casimiro the plasterer for the Gypsum Stamp and a
-rod; go down to the hermitage, cross its bridge and walk the drove road, the halt and the long
-plain to Meco, and beat Candela the baker for the Loaf Stamp and a boat; take it down the Jarama
-from Mejorada to the lagoon of Rivas and beat Reme, who counts its birds, for the Reed Stamp and a
-pair of shears; cut the brush west of the cliffs into Vallecas and, in a bar on its avenue, beat the
-two who keep the Neighbourhood Stamp between them and have a dartboard to prove it; take the metro
-to a lake, cross a fair shut for the night to its watchman, ride the cable car down to a square
-fenced off for works and climb the Casa de los Sellos through six fights in a row, the last of
-them with Luisín under the clock, for the Lillostela. A closing screen then asks for feedback,
-and everything walked stays open. Five special trainers in the first towns and a sixth in Meco
-fight at a leader's grade and can wait (`docs/plans/lillomon-gang.md`).
+A creature-collecting RPG in pixel art, set in the Corredor del Henares, the towns east of Madrid.
+Pick one of three lillomon at a farm in Coslada and walk the Way of Stamps: nine towns, a stamp to
+win in each, and a Last Stage where the story ends. In Spanish and English, with no ads, no
+purchases, no account and no connection.
 
-Commands and the demo's checks are in [OPERATIONS.md](OPERATIONS.md), the look in
-[DESIGN.md](DESIGN.md), the versions in [release-notes.md](release-notes.md) and the behaviour in
-`openspec/specs/lillomon/`. On Google Play in open testing (anyone with the link): its `play/` module holds the whole listing (texts, graphics and
-release notes), and `scripts/engine-release.sh engine/lillomon --track beta` uploads a version from the Mac.
+<p align="center">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="Title screen">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/03.png" width="180" alt="Walking through a town">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/04.png" width="180" alt="A fight against a trainer">
+<img src="play/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="A wild lillomon">
+</p>
+
+**Status: a beta in open testing on Google Play.** Anyone can join from the
+[store page](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon); there is no
+production release yet.
+
+## What is in it
+
+- **The whole story**, from the first choice to the ending, and things to do after it: a board of
+  trials, three legendaries to win over, stronger rematches.
+- **122 creatures**, all drawn, that grow and change form, and a bestiary to fill in.
+- **Turn-based fights**: ten elements, techniques that spend breath, a rest that brings it back, and
+  a temperament that counts too. Three difficulties.
+- **A map that follows the real towns**, with a minimap. Stamps bring a bike, a lantern, a fishing
+  rod, a boat and shears, and each opens more road.
+- **La Subterránea**, a side trip under San Fernando: a place left half tiled, with creatures of its
+  own and something kept in their den.
+- Upright or sideways, with on-screen buttons, a controller or a keyboard. Three saved games.
+
+## Run it
+
+From the repo root:
 
 ```bash
-scripts/engine-test.sh engine/lillomon
-scripts/engine-shot.sh engine/lillomon /tmp/a.png 2 -- --fresh --lang=es --at=granja,11,9
-scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk
+scripts/godot.sh --path engine/lillomon                          # open in the Godot editor and press play
+scripts/engine-test.sh engine/lillomon                           # tests
+scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk   # an APK for a phone
 ```
 
-The rules are in `game/`, the screens in `view/`, and the game's one node is scripted by a chain of
-files, each extending the one before: `story/stage.gd` (state, talk, travel), `fights.gd`, `road.gd`,
-`legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `encounters.gd` (what a word and a step lead
-to), then `staging.gd` (the game set up from the command line) and `main.gd` (start, title, input).
-A file calls what is in the files before it, never after.
+Everything else (screenshots, balance, store graphics, releases) is in [OPERATIONS.md](OPERATIONS.md).
+The look is in [DESIGN.md](DESIGN.md), the versions in [release-notes.md](release-notes.md), the
+behaviour in [openspec/specs/lillomon/](../../openspec/specs/lillomon/) and the plans in
+[docs/README.md](../../docs/README.md#plans).
 
-Options after `--` are listed at the top of `main.gd`. Tiles, actors and the icon are drawn by
-`tools/generate_*.py`; creatures and portraits come from `tools/art/` (Gemini, billed).
+## Structure
+
+```
+game/        the rules, no nodes: creatures, techniques, fights, maps, trials, texts, the saved game
+story/       what happens: a chain of scripts, each extending the one before (below)
+view/        the drawing: the world, the fight, the dialogue, the menus, the controls
+staging.gd   sets a game up from the command line, for screenshots and tests
+main.gd      start, title and input; its header lists the options after `--`
+assets/      sprites, portraits, backdrops, sounds, the font
+tools/       generators of the art and the sounds, the balance bots, store captures, smoke test
+tests/       GUT tests
+play/        the Google Play listing and the release notes
+```
+
+The game's one node is scripted by a chain: `story/stage.gd` (state, talk, travel), `fights.gd`,
+`road.gd`, `legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `trials.gd`, `encounters.gd` (what a
+word and a step lead to), then `staging.gd` and `main.gd`. A file calls what is in the files before
+it, never after.
 
 ## Art
 
 - Every word on screen is set in Jersey 15 by The Soft Type Project Authors (SIL Open Font
-  License 1.1, `assets/fonts/OFL.txt`, from the Google Fonts repository); the demo's closing
+  License 1.1, `assets/fonts/OFL.txt`, from the Google Fonts repository); the closing
   screen credits it and the licence ships in the package.
 - The ground, the woods, the water and everything standing on a map are our own, on one grain of
-  32 pixels a tile: `tools/generate_tiles.py` draws the ground and the small things by code, and
-  `tools/art/buildings.py` the buildings and furniture with Gemini, each from its block-in in
-  `tools/generate_buildings.py`. No bought or downloaded tile
-  pack is used.
+  32 pixels a tile: `tools/generate_tiles.py` and the other `tools/generate_*.py` draw the ground, the
+  small things and some places by code, and `tools/art/buildings.py` the buildings and furniture with
+  Gemini, each from its block-in in `tools/generate_buildings.py`. No bought or downloaded tile pack
+  is used.
 - The people are our own: `tools/art/people.py` draws each walking sheet with Gemini from the
   person's entry in `tools/generate_actors.py` (build, skin, hair, clothes). A map's `actor` names
   the sheet of whoever stands there (`assets/actors/`).
-- Creatures, portraits, trainers' figures, battle backdrops, the title picture and the mascot's close-up on the icon are drawn by Gemini with
-  the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
+- Creatures, portraits, trainers' figures, battle backdrops, the title picture and the mascot's
+  close-up on the icon are drawn by Gemini with the scripts in `tools/art/` (billed per image) and
+  cut to the pixel grid; `tools/art/by_code.py` then corrects a few creatures.
 - Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.
