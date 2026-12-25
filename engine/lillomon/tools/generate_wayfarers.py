@@ -82,13 +82,29 @@ def body() -> Image.Image:
 
 
 def risen() -> Image.Image:
-    """The snake's front picture without the curl of its tail, for the scene where its body goes on along the track."""
+    """The snake's front picture without the curl of its tail, for the scene where its body goes on along the track:
+    past its last coil it bends down to where body() begins, one tile to the right in the middle of the row."""
     im = Image.open(ASSETS / "creatures" / "travesierpe.png").convert("RGBA")
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
-            if x >= 63 and y < 76:
+            if (x >= 63 and y < 76) or (x >= 58 and y >= 71):
                 px[x, y] = (0, 0, 0, 0)
+    d = ImageDraw.Draw(im)
+    first, last = 52, 63
+    for x in range(first, last + 1):
+        t = (x - first) / (last - first)
+        t = t * t * (3 - 2 * t)
+        top, low = round(58 + (73 - 58) * t), round(70 + (86 - 70) * t)
+        d.line((x, top, x, low), fill=SNAKE)
+        d.point((x, top), fill=SNAKE_INK)
+        d.point((x, low), fill=SNAKE_INK)
+        d.line((x, low - 2, x, low - 1), fill=SNAKE_DARK)
+        d.point((x, top + 1), fill=SNAKE_LIT)
+        d.point((x, top + 4), fill=RAIL)
+        d.point((x, low - 4), fill=RAIL)
+        if x % 6 == 0:
+            d.line((x, top + 4, x, low - 4), fill=RAIL)
     return im
 
 

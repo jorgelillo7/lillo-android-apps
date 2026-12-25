@@ -508,13 +508,15 @@ func _draw_stars(stars: Control) -> void:
 
 ## The size `who`'s creature is drawn at when it stands still: one that towers is larger than the
 ## rest, a little less so on a sideways screen when its picture is tall, to stay under its card.
+## The player's legendary gives way to one it faces, so the two do not overlap.
 func _full(who: String) -> Vector2:
 	var species: String = _monster(who).species
 	if not LillomonBestiary.towers(species):
 		return Vector2.ONE
 	if LillomonBestiary.legendary(species):
 		# Drawn on a grid half as large again: at this size its pixels are everybody's.
-		return Vector2.ONE * (LEGEND_SCALE_TALL if _wide() else LEGEND_SCALE)
+		var crowded: bool = who == "mine" and LillomonBestiary.legendary(_monster("foe").species)
+		return Vector2.ONE * (LEGEND_SCALE_TALL if _wide() or crowded else LEGEND_SCALE)
 	var tall: bool = _wide() and _tall(species)
 	return Vector2.ONE * (LEGEND_SCALE_TALL if tall else LEGEND_SCALE)
 

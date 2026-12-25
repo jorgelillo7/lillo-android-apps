@@ -1343,6 +1343,7 @@ func _legend_word(sign: String) -> bool:
 	battle_view.deep_night = false
 	for thing: Node in shown:
 		thing.queue_free()
+	world.watch(Vector2i(-1, -1))
 	_staged = false
 	_show_goal()
 	if not won:
@@ -1413,6 +1414,8 @@ func _legend_scene(legend: Dictionary) -> Array:
 	var at := Vector2i(legend.shown[0], legend.shown[1])
 	var left: Array = []
 	LillomonSound.hush()
+	if battle_view._wide():
+		world.watch(at)
 	await _tell(lines[0])
 	if not LillomonMaps.dark(world.map):
 		left.append(world.dim())

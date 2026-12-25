@@ -667,6 +667,10 @@ func _fit_zoom() -> void:
 		_follow()
 
 
+const WATCHED_HEIGHT := 0.36
+var watched := Vector2i(-1, -1)
+
+
 func _spot(at: Vector2i) -> Vector2:
 	return Vector2(at.x * TILE, (at.y + 1) * TILE)
 
@@ -1023,6 +1027,13 @@ func interact() -> void:
 		interacted.emit("water", "")
 
 
+## Has the screen frame the player and tile `at` together, above where the words go, until
+## watch(Vector2i(-1, -1)): a scene that would fall off a short screen.
+func watch(at: Vector2i) -> void:
+	watched = at
+	_follow()
+
+
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
 ## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
@@ -1030,6 +1041,9 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if watched != Vector2i(-1, -1):
+		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
+		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between
 	var edge := BORDER * TILE * zoom
 	for axis in 2:
 		if size[axis] <= view[axis]:
