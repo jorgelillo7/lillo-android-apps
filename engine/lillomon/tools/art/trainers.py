@@ -34,7 +34,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, plain "
   "and modest. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "primos"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "primos", "sereno"}
 ## sheet -> two people drawn in one picture: the words for both, the two names left to right, and the canvas the
 ## picture is fitted into, feet on its bottom edge. Each half is kept as a source of its own for its portrait.
 PAIRS = {
@@ -72,16 +72,17 @@ TRAINERS = {
   "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
   "maquetista": ("maximo", "The moss-green workshop coat down to his knees over brown corduroy trousers and brown shoes, a tiny model tower held up in one hand, the other hand on his hip, a proud fussy stance.", "magenta"),
   "amaya": ("amaya", "Standing relaxed, reading the open book held in both hands, the long skirt down to her boots.", "magenta"),
-  "ruben": ("ruben", "Standing with his chest out and chin up, the half-finished build of toy bricks held up in one hand, the other fist on his hip.", "green"),
-  "bruno": ("bruno", "Short and slight, clearly smaller than the grown-ups, standing with feet apart, both hands on the orange handheld console, looking down at it.", "magenta"),
+  "ruben": ("ruben", "Standing with his chest out and chin up, the half-finished build of building bricks held up in one hand, the other fist on his hip.", "green"),
+  "bruno": ("bruno", "Short and slight, standing with feet apart, both hands on the orange handheld console, looking down at it.", "magenta"),
   "emma": ("emma", "Mid dance step with one arm up and one foot lifted a little, the phone held out in the other hand.", "green"),
   "gabriel": ("gabriel", "Very short, much shorter than everyone else, standing proudly with the long wooden stick held up high in one hand.", "magenta"),
   "amparo": ("amparo", "Standing very upright, one hand raised flat like a marshal giving clearance, the other on the binoculars.", "magenta"),
   "fulgencio": ("fulgencio", "Standing straight with his heels together, the brass lantern held low at his side in one hand, the other hand resting on the key ring at his belt; both hands below the waist, nothing raised.", "magenta"),
   "casimiro": ("casimiro", "Standing square and relaxed with his feet apart, the plastering trowel held low at his side in one hand, the other thumb hooked in a dungaree strap; both hands below the chest, nothing raised. No fishing rod, no bucket, no text, no logo, no badge.", "magenta"),
-  "arturo": ("arturo", "Very short, much shorter than everyone else, standing proudly with his feet apart and a big grin, holding the toy boat up in front of his chest with BOTH hands, one hand on each end of it. The boat has no sail and no mast: it is a chunky little hull built of plain red and white toy blocks stacked like bricks, red below and white on top. The red cape hangs behind his back down to his knees. On the chest of the navy sweatshirt, one big plain solid yellow five-point star, as wide as a hand, with nothing inside it and nothing round it. No letters, no logo, no shield, no emblem other than the star, no text.", "green"),
+  "arturo": ("arturo", "Very short, much shorter than everyone else, standing proudly with his feet apart and a big grin, holding the model boat up in front of his chest with BOTH hands, one hand on each end of it. The boat has no sail and no mast: it is a chunky little hull built of plain red and white building blocks stacked like bricks, red below and white on top. The red cape hangs behind his back down to his knees. On the chest of the navy sweatshirt, one big plain solid yellow five-point star, as wide as a hand, with nothing inside it and nothing round it. No letters, no logo, no shield, no emblem other than the star, no text.", "green"),
   "reme": ("reme", "Standing upright and still with her feet together, the small field notebook held low at her side in one hand, the index finger of the other hand raised to her lips asking for silence; calm sharp eyes and a half smile. Clearly a grown woman with an adult's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "magenta"),
   "candela": ("candela", "Standing square and cheerful with her feet apart, the round golden loaf held low against her hip in one hand, the other fist resting on her hip; both hands below the chest, nothing raised. Clearly a grown woman with an adult's proportions, the head no bigger than the reference figures' heads. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
+  "sereno": ("sereno", "Standing tall and stiff with his feet together, the lit torch held up at chest height in one hand with its warm beam pointing forward, the other hand resting on the ring of keys at his belt; a stern tired look. Clearly a grown-up with a grown-up's proportions and a small head for the body, tall and thin. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "magenta"),
   "primos": ("primos", "Both stand relaxed with their feet on one line, the gap between them clear all the way down.", "green"),
 }
 

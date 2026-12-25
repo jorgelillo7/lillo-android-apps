@@ -1037,7 +1037,7 @@ func _errand(who: Dictionary) -> bool:
 		save.flags.erase(COLA_CARRIED)
 		save.flags[COLA_DONE] = true
 		_keep()
-		await _say(who.get("name", who.id), _face(who), "primo_fabio_cola")
+		await _say(who.get("name", who.id), _face(who), "primo_fabio_cola_late" if save.stamps.has(STAMPS[-1]) else "primo_fabio_cola")
 		_mark_fights()
 		return true
 	return false

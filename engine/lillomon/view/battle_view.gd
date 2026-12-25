@@ -63,6 +63,10 @@ var scene := "campo"
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
 const ONE_WIDE := 0.6
+## How far a picture of two moves aside, up on an upright screen and down on a sideways one.
+const PAIR_ASIDE := 18.0
+const PAIR_HIGHER := 64.0
+const PAIR_LOWER := 20.0
 ## foe -> the id of whoever calls it out, when the foes are brought by more than one: their
 ## `_sends` lines are said in turn as each comes out.
 var callers := {}
@@ -371,10 +375,14 @@ func _trainer_figure(tall: float) -> TextureRect:
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Centred on one spot, so a wide figure's head is as clear of the creature as a narrow one's.
 	var left: float = (_seats.trainer if _wide() else tall - 26.0) - figure.size.x / 2.0
-	if not _wide():
-		# Upright there is no room to the right: a picture of two keeps the right edge of one.
-		left -= maxf(0.0, figure.size.x - figure.size.y * ONE_WIDE) / 2.0
-	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
+	var spare := maxf(0.0, figure.size.x - figure.size.y * ONE_WIDE)
+	var lift := 0.0
+	if spare > 0.0:
+		# A picture of two: upright it keeps clear of the right edge and stands higher, over the
+		# creature in front; sideways it stands lower, under the foe's card.
+		left -= PAIR_ASIDE if _wide() else spare / 2.0 + PAIR_ASIDE
+		lift = -PAIR_LOWER if _wide() else PAIR_HIGHER
+	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y - lift)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
 

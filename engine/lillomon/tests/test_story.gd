@@ -3244,6 +3244,31 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
+func test_the_brush_is_cut_with_the_shears_and_by_no_creature() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("hornazo", 60)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game._enter_world()
+	var brush: Dictionary = LillomonMaps.obstacles("valdecarros").filter(func(o: Dictionary) -> bool: return o.has("item"))[0]
+	var opened: String = LillomonMaps.OPENED + str(brush.id)
+	game.world.show_map("valdecarros", Vector2i(brush.at[0] + 1, brush.at[1]), "left")
+	game._people()
+	game._face_obstacle(brush)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("maleza_hint")], "without the shears there is only a hint, whoever is in the team")
+	await _play(_free)
+	assert_false(game.save.flags.get(opened, false))
+	assert_true(game.world.people.has(brush.id), "and the brush stays")
+	game.save.flags["has_tijeras"] = true
+	game._face_obstacle(brush)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("maleza_opened")])
+	await _play(_free)
+	assert_true(game.save.flags.get(opened, false), "the shears open it, and it stays open")
+	assert_false(game.world.people.has(brush.id))
+
+
 func test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("cardonal", 60)]

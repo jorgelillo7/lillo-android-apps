@@ -1593,7 +1593,7 @@ const MAPS := {
 			{"id": "camarero_bar", "at": [9, 4], "actor": "aprendiz", "facing": "left", "team": [["chisparron", 39], ["radiogrillo", 40]]},
 		],
 		"finds": [],
-		"signs": [{"at": [2, 1], "text": "darts_ask"}, {"at": [4, 1], "text": "sign_marcador"}, {"at": [6, 1], "text": "sign_figuras"}, {"at": [9, 2], "text": "sign_tapas"}, {"at": [11, 2], "text": "sign_impresora"}, {"at": [2, 6], "text": "sign_vaso"}],
+		"signs": [{"at": [2, 1], "text": "darts_ask"}, {"at": [4, 1], "text": "sign_marcador"}, {"at": [6, 1], "text": "sign_figuras_bar"}, {"at": [9, 2], "text": "sign_tapas"}, {"at": [11, 2], "text": "sign_impresora"}, {"at": [2, 6], "text": "sign_vaso"}],
 		"pictures": {},
 		"looks": {"4": "diana", "5": "marcador_impreso", "6": "figuras_impresas", "7": "bufandas", "1": "barra_tapas", "2": "barra_zinc", "3": "impresora_3d", "G": "mesa_bar", "9": "vaso_cola"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],

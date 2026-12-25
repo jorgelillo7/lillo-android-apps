@@ -489,6 +489,11 @@ changes nothing.
 - **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it says the road is done
 - *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
 
+#### Scenario: the brush
+- **WHEN** the brush is faced without the shears **THEN** only a hint is said, whoever is in the team, and it stays
+- **WHEN** it is faced with them **THEN** it opens and stays open
+- *Verifies:* `test_the_brush_is_cut_with_the_shears_and_by_no_creature`
+
 #### Scenario: the bar
 - **WHEN** either of the two is spoken to before the helpers are done **THEN** the leader's waiting line is said
 - **WHEN** a game of darts is lost or tied **THEN** nothing changes, and the first one won gives its prize and counts for the second helper, once
@@ -506,7 +511,7 @@ changes nothing.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
-Five young trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
 in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
 bring four creatures whose strongest is a first creature nobody else of the five has, with the

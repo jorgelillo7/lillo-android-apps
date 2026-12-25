@@ -68,7 +68,8 @@ PROPORTIONS = {
 }
 ## The people whose build the game's story fixes, whatever the code drawing used.
 BUILD_OF = {"chica": "short", "chico": "short", "rival": "short", "gabriel": "small", "arturo": "small",
-            "primo_ruben": "grown-up", "primo_fabio": "grown-up"}
+            "primo_ruben": "grown-up", "primo_fabio": "grown-up",
+            "sereno": "grown-up"}
 
 STYLE = (
     "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
@@ -138,6 +139,7 @@ OUTFITS = {"hoodie": "a {top} hoodie and {legs} trousers", "jacket": "a {top} ja
            "robe": "a long {top} robe with {detail} trim", "apron": "a {detail} apron over a {top} shirt and {legs} trousers",
            "shorts": "a {top} t-shirt and {legs} shorts", "shawl": "a {top} shawl over a {legs} skirt", "skirt": "a {top} top and a {legs} skirt",
            "suit": "a {top} suit with a {detail} tie", "kit": "a {top} sports kit with {legs} shorts",
+           "greatcoat": "a long {top} coat down to the knees over {legs} trousers",
            "apron_dress": "a {top} dress under a {detail} apron", None: "a {top} top and {legs} trousers"}
 EXTRAS = {"pack": "a {} backpack", "cane": "a walking cane", "moustache": "a moustache", "badge": "a small badge on the chest", "glasses": "glasses",
           "scarf": "a {} scarf", "bag": "a {} handbag", "beard": "a beard", "staff": "a wooden staff", "crook": "a shepherd's crook",
@@ -157,20 +159,21 @@ WHO = {
     "amaya": ("a calm bookish character, slight of build, with light brown hair up in a short messy ponytail with a red bow, a pink tartan shirt, "
         "a long green patchwork skirt down to her feet, brown boots, an open book held in her hands"),
     "ruben": ("a cocky cheerful character, slight of build, with light sandy-brown tousled hair (brown, never red or ginger) and a long fringe, a plain red T-shirt with a small orange "
-        "flame shape on the chest, light blue jeans, bright blue trainers, a small build of coloured toy bricks in one hand"),
+        "flame shape on the chest, light blue jeans, bright blue trainers, a small build of coloured building bricks in one hand"),
     "bruno": ("a deadpan character, short and slight, with short brown curly hair, a light blue striped shirt, beige trousers, dark trainers, "
         "holding a plain orange handheld game console in both hands"),
     "emma": ("a cheerful lively character, slight of build, with dark blond hair in one big round bun on top of her head with a black ribbon, "
-        "a dot of green and red party face paint by one eye, a loose black long-sleeved top, loose black trousers with a thin "
+        "a dot of green and red face paint by one eye, a loose black long-sleeved top, loose black trousers with a thin "
         "gold belt, bright multicoloured trainers, a plain phone held in one hand; the black clothes keep a lighter grey edge"),
     "gabriel": ("a very short character, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
         "beige trousers, dark shoes, a long plain wooden stick held upright in one hand"),
     "amparo": ("Amparo, a retired air-traffic controller in her sixties who leads a town's trainers and still talks like the tower: a neat silver bob, a slim headset with a small microphone resting round her neck, a navy cardigan over a white blouse, a sky-blue neckerchief, a small paper-aeroplane brooch, grey trousers, sensible shoes, binoculars hanging on a strap"),
     "fulgencio": ("Fulgencio, the old beadle of a university, who has every key and turns off every light: a thin upright man in his late sixties, bald on top with a short fringe of white hair round the sides, bushy white eyebrows, a neat white moustache, small round gold-rimmed spectacles, a long deep brick-red porter's jacket with one row of plain round brass buttons and no badge, crest or emblem, a white shirt and a plain dark grey tie, charcoal grey trousers, polished black shoes, a big iron ring of old keys hanging from his belt at his hip, an old brass lantern carried low in one hand at his side, the same lantern in the same hand in all twelve frames"),
     "casimiro": ("Casimiro, the plasterer of a hill village who has plastered every white wall in sight, unhurried and dry-humoured: a broad, sturdy, sun-weathered man in his fifties with thick forearms, short dark hair greying at the temples under a dark brown flat cap, grey stubble on a square jaw, a plain cream short-sleeved work shirt, faded denim-blue work dungarees, both dusted and spattered with white plaster from cap to boots, tan leather work boots white with dust, a flat steel plastering trowel with a wooden handle held low in one hand, the same trowel in the same hand in all twelve frames"),
-    "arturo": ("a very short character, cheerful with a big grin, short brown hair, a red cape tied at the neck and hanging down his back over a navy blue sweatshirt with one plain five-point yellow star on the chest and nothing else on it, grey trousers, white trainers, a little toy boat built of plain red and white blocks with no logo and no text held up proudly in both hands, the boat held in both hands in front of his chest in all twelve frames, the cape behind him"),
+    "arturo": ("a very short character, cheerful with a big grin, short brown hair, a red cape tied at the neck and hanging down his back over a navy blue sweatshirt with one plain five-point yellow star on the chest and nothing else on it, grey trousers, white trainers, a model boat built of plain red and white blocks with no logo and no text held up proudly in both hands, the boat held in both hands in front of his chest in all twelve frames, the cape behind him"),
     "reme": ("Reme, who keeps the bird hide of a lagoon and asks everyone for silence: clearly a woman, a wiry woman in her sixties with a short grey bob under an olive bucket hat, small binoculars on a strap round her neck, a khaki field vest with many pockets over a cream shirt, dark green trousers tucked into green rubber boots, a small field notebook in one hand, calm sharp eyes and a half smile, the notebook in the same hand in all twelve frames"),
     "candela": ("Candela, the baker of a farming town who has the first oven lit before dawn, cheerful and sturdy: clearly a woman, a sturdy cheerful baker of about fifty with a round rosy face and a wide smile, chestnut hair gathered under a white headscarf, the sleeves of a brick-red blouse rolled to the elbows, forearms dusted white with flour, a long white apron dusted with flour over brown trousers, brown shoes, a round golden loaf of bread held low against her hip in one hand, the same loaf in the same hand in all twelve frames"),
+    "sereno": ("Nicasio, the night watchman who keeps the closed fairground by the lake and leads its trainers, stern and tired: clearly a grown-up man, tall and thin, a long dark navy coat buttoned down to his knees, a dark peaked cap, a grey moustache, a stern tired face, a ring of big iron keys hanging at his belt, a lit torch held in his right hand in all twelve frames, its warm beam pointing forward, never put down; no badge, no lettering"),
     "primo_ruben": ("Rubén, one of two cousins who run the darts at a neighbourhood bar, relaxed and easy-going: clearly a "
         "grown-up man, dark hair combed straight back into a small bun at the back of his head, a full dark beard, a plain "
         "cream T-shirt with no print, blue jeans, brown shoes, nothing in his hands"),
@@ -369,8 +372,21 @@ def lighter_legs(sheet):
     return sheet
 
 
+def torch_right_from_behind(sheet):
+    """Frames seen from behind whose flame is left of the body mirrored, so the torch stays in the right hand."""
+    wide, tall = sheet.width // 4, sheet.height // 4
+    for f in range(4):
+        box = (f * wide, 2 * tall, (f + 1) * wide, 3 * tall)
+        frame = sheet.crop(box)
+        px = frame.load()
+        flame = [x for y in range(tall) for x in range(wide) if px[x, y][3] == 255 and px[x, y][0] > 220 and 110 < px[x, y][1] and px[x, y][2] < 110]
+        if flame and sum(flame) / len(flame) < wide / 2:
+            sheet.paste(frame.transpose(Image.FLIP_LEFT_RIGHT), box)
+    return sheet
+
+
 ## sheet -> what is drawn over it once cut, where the answer reads badly at the size of the map.
-TOUCH = {"amaya": long_skirt, "emma": lighter_legs}
+TOUCH = {"amaya": long_skirt, "emma": lighter_legs, "sereno": torch_right_from_behind}
 
 
 def cut(name):

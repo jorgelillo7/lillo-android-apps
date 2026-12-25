@@ -1120,7 +1120,7 @@ func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void
 		assert_eq(lead.turns[i], ["primo_ruben", "primo_fabio"][i % 2], "and they take turns")
 	assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % lead.figure), "the two stand in one picture")
 	for who: Dictionary in [lead, beside]:
-		assert_eq(game.mark_of(lead), "leader")
+		assert_eq(game.mark_of(LillomonMaps.npc("bar", who.get("sides_with", who.id))), "leader")
 		assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % who.actor))
 	assert_false(game.ready_for(lead, {}))
 	assert_false(game.ready_for(lead, {"beat_apuntadora": true}))

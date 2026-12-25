@@ -306,7 +306,7 @@ def draw_body(f, spec, facing, frame, top, bob):
     step = frame in (1, 3)
     lead = frame == 1
     skirt = outfit in ("dress", "skirt", "coat", "apron_dress", "robe")
-    long_sleeves = outfit in ("jacket", "hoodie", "coat", "uniform", "tracksuit", "suit", "robe", "shawl", "cardigan")
+    long_sleeves = outfit in ("jacket", "hoodie", "coat", "uniform", "tracksuit", "suit", "robe", "shawl", "cardigan", "greatcoat")
     hem = FEET - leg - 1
     if facing in (DOWN, UP):
         left, right = 8 - half, 7 + half
@@ -335,7 +335,7 @@ def draw_body(f, spec, facing, frame, top, bob):
             if row == rows - 1:
                 f.box(left, y, right, y, dark)
         if skirt:
-            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit in ("coat", "robe") and leg >= 3 else 0)
+            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit in ("coat", "robe", "greatcoat") and leg >= 3 else 0)
             for y in range(top + rows + bob, low + 1):
                 f.box(left - 1, y, right + 1, y, colour if outfit != "skirt" else legs)
                 f.put(left - 1, y, dark if outfit != "skirt" else legs_dark)
@@ -672,6 +672,7 @@ CAST = {
     "reme": {"build": "adult", "skin": "tan", "hair": GREY, "style": "bob", "hat": ("bucket", (110, 130, 84)), "top": (176, 160, 116), "outfit": "vest", "detail": (236, 226, 196), "legs": (60, 100, 66), "shoes": (60, 120, 80), "extras": ["binoculars"]},
     "primo_ruben": {"build": "adult", "hair": BLACK, "style": "bun", "top": (236, 226, 196), "legs": JEANS, "shoes": (110, 84, 62), "extras": ["beard"]},
     "primo_fabio": {"build": "adult", "skin": "tan", "hair": BLACK, "style": "curly", "top": (30, 30, 36), "outfit": "hoodie", "legs": CHARCOAL, "shoes": WHITE},
+    "sereno": {"build": "tall", "hair": GREY, "style": "short", "hat": ("cap", (40, 44, 60)), "top": (40, 52, 100), "outfit": "greatcoat", "legs": (40, 40, 54), "shoes": (30, 30, 36), "extras": ["moustache"]},
     "candela": {"build": "heavy", "hair": CHESTNUT, "style": "bun", "hat": ("kerchief", WHITE), "top": (176, 76, 66), "outfit": "apron", "detail": WHITE, "legs": (110, 84, 62), "shoes": (96, 68, 54)},
 }
 
