@@ -43,6 +43,7 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 
 ## What the model gets wrong about one creature's back, said to it.
 NOTES = {
+  "radiogrillo": " It is a round bright green cricket standing upright in all four frames: from behind we see its round green back and the back of its round green head with the two grey aerial feelers, and only two SMALL grey wing cases like little shoulder pads high on its back, each no bigger than its hand. Most of its back is bright green. It has no shell: nothing like a turtle or a beetle dome.",
   "cuartillo": " It is a folded sheet of cream paper in all four frames: from behind we see its blank cream back with the fold down the middle and the turned-down corner, no face and no scribble, two tiny paper feet.",
   "incunablo": " It is an open flying book in all four frames: from behind we see its two brown leather covers with brass corners spread like wings and the spine between them, the red ribbon hanging down, no pages and no face.",
   "espartin": " It is a tied tuft of straw-yellow grass in all four frames: from behind we see only the blades and the tie round its middle, no eyes.",
