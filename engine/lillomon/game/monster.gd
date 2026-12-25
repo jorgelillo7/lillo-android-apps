@@ -3,6 +3,8 @@ class_name LillomonMonster
 extends RefCounted
 
 const MAX_LEVEL := 50
+## From this level on every level asks for the same number of fights, not for more each time.
+const XP_KNEE := 32
 ## What each stage adds to a stat, the first the most: a raise that is worth its turn, and repeats
 ## that still do something without one creature sweeping a whole team. Lowering divides by the same.
 const STAGE_STEPS := [0.4, 0.4, 0.3, 0.3, 0.2, 0.2]
@@ -212,7 +214,7 @@ func xp_to_next() -> int:
 
 ## Experience needed to leave level `at`.
 static func xp_to_leave(at: int) -> int:
-	return 10 + at * at * 2
+	return 10 + 2 * at * mini(at, XP_KNEE)
 
 
 ## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level. At

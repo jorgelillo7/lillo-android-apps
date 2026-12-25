@@ -11,7 +11,9 @@ bestiary and box that keep them.
 
 ### Requirement: Growth
 
-A creature SHALL gain levels with experience and grow into its line's next form at that line's own
+A creature SHALL gain levels with experience: each level asks for more than the one before, by the
+square of the level up to level 32 and by the same step from there on, so the last levels ask for about
+as many fights each as level 32 did. It SHALL grow into its line's next form at that line's own
 level; lines do not all grow at the same levels, and five grow another way (below). The mascot (Parlotín) SHALL grow into
 a middle form (Parlanchón) at level 16 whatever its temperament, and that one into the form of its
 temperament at level 32: Pregonal for an early bird, Siestal for a napper, Chulapal for a night owl (its id stays `verbenal`, so saved games and its pictures are untouched).
@@ -37,6 +39,10 @@ before, and a beaten trainer's creature still grows by level along its line.
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
 - *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: the curve bends
+- **WHEN** the experience each level asks for is listed **THEN** it rises with the square of the level below level 32 and by one same step from there to the highest level
+- *Verifies:* `test_a_level_asks_for_more_each_time_up_to_a_point_and_the_same_from_there`
 
 #### Scenario: five that never grow by level
 - **WHEN** one of the five reaches the top level **THEN** it is still its first form, and can still grow its own way

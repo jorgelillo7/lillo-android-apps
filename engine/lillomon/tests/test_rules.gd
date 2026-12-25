@@ -2658,3 +2658,17 @@ func test_the_trust_a_kind_gained_is_spent_when_one_of_it_joins() -> void:
 	assert_eq(save.fed("liebarro"), 2)
 	save.keep(LillomonMonster.new("liebarro", 3))
 	assert_eq([save.fed("liebarro"), save.fed("ciguin")], [0, 1], "the next one of its kind starts from nothing, and no other kind loses any")
+
+
+func test_a_level_asks_for_more_each_time_up_to_a_point_and_the_same_from_there() -> void:
+	var knee := LillomonMonster.XP_KNEE
+	for level in range(1, LillomonMonster.MAX_LEVEL):
+		var step := LillomonMonster.xp_to_leave(level + 1) - LillomonMonster.xp_to_leave(level)
+		assert_gt(step, 0, "level %d asks for more than the one before" % (level + 1))
+		if level < knee:
+			assert_eq(LillomonMonster.xp_to_leave(level), 10 + 2 * level * level, "below the bend, the square of the level")
+		else:
+			assert_eq(step, 2 * knee, "from the bend on, the same more each level")
+	assert_gt(knee, 0)
+	assert_lt(knee, LillomonMonster.MAX_LEVEL)
+
