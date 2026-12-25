@@ -1,9 +1,10 @@
 Beta 0.19.0
-- A Board of Trials at the Single Counter: twelve fights under a condition, a diploma for each
-- The gang come back after the Lillostela with teams of six
-- A train between the halts you have walked
-- Pick your name for the Lillostela
-- The Old Ones' cup, on the shelf at home
-- Two new lillomon at the Bar de la Esquina: 120 in all
-- Backdrops, creatures and portraits redrawn
-- Pretorión, rebalanced
+- The whole story: from one stamp to nine, and an ending
+- New towns as far as Alcalá, Meco, Rivas and Vallecas
+- From 37 to 120 lillomon, some of them legends
+- The three starters, redrawn
+- A bike, a lantern, a fishing rod, a boat and a train
+- A crypt, dark galleries and a fair at night
+- Errands for neighbours, special trainers and trials after the ending
+- A minimap with your goal
+- Your game goes on where you left it

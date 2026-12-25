@@ -1,9 +1,10 @@
 Beta 0.19.0
-- Tablón de Pruebas en la Ventanilla Única: doce combates con condición, un diploma cada uno
-- La pandilla vuelve tras la Lillostela con equipos de seis
-- Tren entre las paradas que ya has pisado
-- Elige tu nombre para la Lillostela
-- La copa de los Antiguos, en la balda de casa
-- Dos lillomon nuevos en el Bar de la Esquina: ya son 120
-- Fondos, criaturas y retratos redibujados
-- Pretorión, ajustado
+- La historia entera: de uno a nueve sellos, y un final
+- Pueblos nuevos hasta Alcalá, Meco, Rivas y Vallecas
+- De 37 a 120 lillomon, alguno de leyenda
+- Los tres iniciales, redibujados
+- Bici, linterna, caña de pescar, barca y tren
+- Una cripta, galerías a oscuras y una feria de noche
+- Encargos de vecinos, entrenadores especiales y retos tras el final
+- Minimapa con tu objetivo
+- Tu partida sigue donde la dejaste
