@@ -308,6 +308,10 @@ up, strikes and is hit.
 - **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture
 - *Verifies:* `test_every_creature_has_its_fighting_poses`
 
+#### Scenario: a pose keeps the creature's size
+- **WHEN** the figure drawn in each pose of any creature is measured against its still picture, from the front and from behind **THEN** it is between six tenths and fourteen tenths as tall, so the creature does not shrink or swell as it attacks or is hurt
+- *Verifies:* `test_a_pose_is_as_big_as_the_picture_it_replaces_from_the_front_and_from_behind`
+
 #### Scenario: feet on the ground
 - **WHEN** a creature whose picture is drawn above the foot of its frame is shown in a fight, from the front or from behind **THEN** it is moved down by the clear rows under its feet, so it stands on its shadow like its poses do
 - *Verifies:* `test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight`

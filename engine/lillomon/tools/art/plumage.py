@@ -180,10 +180,58 @@ def recoloured(im, name, picture, cells=1):
     return out
 
 
+## Seen from behind, a smooth body of one flat colour: the shares of the figure's height between which its
+## shading is taken off, so that a round back reads as a back and nothing else.
+PLAIN_BACK = {"grafiton": (0.38, 0.9)}
+
+
+def plain_back(im, name, cells=1):
+    """`im`, a back picture or a strip of `cells` back poses, with the inside of the figure in one flat colour
+    between the heights PLAIN_BACK gives. The outline and its coloured rims stay. A picture passed again comes out
+    the same."""
+    out = im.convert("RGBA").copy()
+    px = out.load()
+    wide = out.width // cells
+    low, high = PLAIN_BACK[name]
+    for cell in range(cells):
+        box = out.crop((cell * wide, 0, (cell + 1) * wide, out.height)).getbbox()
+        if not box:
+            continue
+        left = cell * wide
+
+        def inside(x, y, far=3):
+            for dx in range(-far, far + 1):
+                for dy in range(-far, far + 1):
+                    nx, ny = x + dx, y + dy
+                    if not (left <= nx < left + wide and 0 <= ny < out.height) or px[nx, ny][3] == 0:
+                        return False
+            return True
+
+        def rim(colour):
+            r, g, b, _ = colour
+            return (g > r + 25 and g > b + 10) or (r > g + 30 and r > b)
+
+        body = [(x, y) for y in range(box[1], box[3]) for x in range(left + box[0], left + box[2])
+            if px[x, y][3] and not rim(px[x, y]) and inside(x, y)]
+        if not body:
+            continue
+        counts = {}
+        for x, y in body:
+            counts[px[x, y]] = counts.get(px[x, y], 0) + 1
+        flat = max(counts, key=counts.get)
+        top, bottom = box[1] + (box[3] - box[1]) * low, box[1] + (box[3] - box[1]) * high
+        for x, y in body:
+            if top <= y <= bottom:
+                px[x, y] = flat
+    return out
+
+
 def recolour_file(path, name, picture, cells=1):
     """Recolours the picture at `path` in place."""
     if name in FORMS or name in LIT or name in CLAYED:
         recoloured(Image.open(path), name, picture, cells).save(path)
+    if name in PLAIN_BACK and picture in ("back", "backposes"):
+        plain_back(Image.open(path), name, cells).save(path)
 
 
 def show(path):

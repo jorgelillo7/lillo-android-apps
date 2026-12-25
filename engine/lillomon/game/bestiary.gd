@@ -117,6 +117,34 @@ const SPECIES := {
 	"porrazo": {"name": "Porrazo", "element": "fuego", "don": "fuelle", "second": "roca", "hp": 80, "attack": 92, "defence": 78, "speed": 44, "techniques": [["embestida", 1], ["ascua", 1], ["zancadilla", 5], ["pedrada", 11], ["chamusquina", 16], ["parapeto", 22], ["fogonazo", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0},
 	"garabato": {"name": "Garabato", "element": "oscuridad", "don": "arranque", "hp": 40, "attack": 54, "defence": 38, "speed": 56, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "grafiton", "at": 39},
 	"grafiton": {"name": "Grafitón", "element": "oscuridad", "don": "arranque", "second": "luz", "hp": 70, "attack": 88, "defence": 64, "speed": 72, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24},
+	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38},
+	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
+	"yesin": {"name": "Yesín", "element": "roca", "don": "caparazon", "hp": 46, "attack": 44, "defence": 62, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "cristalejo", "at": 28},
+	"cristalejo": {"name": "Cristalejo", "element": "roca", "don": "caparazon", "second": "luz", "hp": 62, "attack": 62, "defence": 84, "speed": 49, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "rosayeso", "at": 42},
+	"rosayeso": {"name": "Rosayeso", "element": "roca", "don": "caparazon", "second": "luz", "hp": 84, "attack": 86, "defence": 110, "speed": 53, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0},
+	"cubillo": {"name": "Cubillo", "element": "agua", "don": "sacudida", "hp": 42, "attack": 50, "defence": 44, "speed": 52, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "barrenon", "at": 28},
+	"barrenon": {"name": "Barreñón", "element": "agua", "don": "sacudida", "second": "metal", "hp": 60, "attack": 68, "defence": 70, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "bocarriega", "at": 42},
+	"bocarriega": {"name": "Bocarriega", "element": "agua", "don": "sacudida", "second": "metal", "hp": 84, "attack": 94, "defence": 96, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"ninfilla": {"name": "Ninfilla", "element": "agua", "don": "arranque", "hp": 40, "attack": 48, "defence": 40, "speed": 60, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "libelin", "at": 26},
+	"libelin": {"name": "Libelín", "element": "agua", "don": "arranque", "second": "rayo", "hp": 54, "attack": 66, "defence": 54, "speed": 83, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "libelulon", "at": 40},
+	"libelulon": {"name": "Libelulón", "element": "agua", "don": "arranque", "second": "rayo", "hp": 72, "attack": 92, "defence": 70, "speed": 99, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"caballitin": {"name": "Caballitín", "element": "metal", "don": "caracter", "hp": 44, "attack": 50, "defence": 48, "speed": 46, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "tiovivon", "at": 43},
+	"tiovivon": {"name": "Tiovivón", "element": "rayo", "don": "caracter", "second": "luz", "hp": 76, "attack": 84, "defence": 80, "speed": 54, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0},
+	"almendrin": {"name": "Almendrín", "element": "planta", "don": "caparazon", "hp": 46, "attack": 44, "defence": 60, "speed": 38, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "garrapinon", "at": 26},
+	"garrapinon": {"name": "Garrapiñón", "element": "planta", "don": "caparazon", "second": "fuego", "hp": 74, "attack": 80, "defence": 92, "speed": 48, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "", "at": 0},
+	"gravilla": {"name": "Gravilla", "element": "roca", "don": "tenaz", "hp": 48, "attack": 50, "defence": 58, "speed": 32, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "graveron", "at": 37},
+	"graveron": {"name": "Graverón", "element": "roca", "don": "tenaz", "second": "agua", "hp": 84, "attack": 82, "defence": 92, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "", "at": 0},
+	"retrasin": {"name": "Retrasín", "element": "metal", "don": "siesta", "hp": 46, "attack": 46, "defence": 56, "speed": 40, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28]], "catch": 0.35, "evolves": "", "at": 34, "branches": {"madrugador": "adelanton", "siestero": "paradon", "trasnochador": "retrason"}},
+	"adelanton": {"name": "Adelantón", "element": "metal", "don": "siesta", "second": "rayo", "hp": 62, "attack": 82, "defence": 60, "speed": 86, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["calambre", 34], ["descarga", 36]], "catch": 0.35, "evolves": "", "at": 0},
+	"paradon": {"name": "Paradón", "element": "metal", "don": "siesta", "second": "tierra", "hp": 90, "attack": 62, "defence": 96, "speed": 42, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["lodazo", 34], ["polvareda", 36]], "catch": 0.35, "evolves": "", "at": 0},
+	"retrason": {"name": "Retrasón", "element": "metal", "don": "siesta", "second": "oscuridad", "hp": 72, "attack": 86, "defence": 76, "speed": 56, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["susto", 34], ["acecho", 36]], "catch": 0.35, "evolves": "", "at": 0},
+	"birretin": {"name": "Birretín", "element": "luz", "don": "caracter", "hp": 50, "attack": 52, "defence": 50, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["contraluz", 12], ["clarear", 18], ["amago", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0},
+	"miliarin": {"name": "Miliarín", "element": "roca", "don": "tenaz", "hp": 60, "attack": 50, "defence": 70, "speed": 32, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["fichar", 8], ["parapeto", 15], ["polvareda", 22], ["brio", 28]], "catch": 0.2, "evolves": "", "at": 0},
+	"charquin": {"name": "Charquín", "element": "agua", "don": "siesta", "second": "tierra", "hp": 54, "attack": 50, "defence": 58, "speed": 50, "techniques": [["mordisco", 1], ["chorro", 1], ["lodazo", 1], ["guardia", 6], ["buche", 14], ["polvareda", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"alcionin": {"name": "Alcionín", "element": "agua", "don": "arranque", "second": "luz", "hp": 48, "attack": 58, "defence": 40, "speed": 64, "techniques": [["picotazo", 1], ["chorro", 1], ["destello", 1], ["amago", 6], ["buche", 14], ["contraluz", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
 }
 
 
@@ -130,57 +158,13 @@ static func legendary(id: String) -> bool:
 	return SPECIES.has(id) and SPECIES[id].get("legend", false)
 
 
-## Creatures designed and not drawn yet, as SPECIES holds them, each with `stand_in`: the drawn species
-## that fights in its place wherever a map or a team names it. A creature is drawn by adding its
-## pictures and moving its line from here to SPECIES, without `stand_in`.
-const PLANNED := {
-	"almendrin": {"name": "Almendrín", "element": "planta", "don": "caparazon", "hp": 46, "attack": 44, "defence": 60, "speed": 38, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "garrapinon", "at": 26, "stand_in": "aceitun"},
-	"garrapinon": {"name": "Garrapiñón", "element": "planta", "don": "caparazon", "second": "fuego", "hp": 74, "attack": 80, "defence": 92, "speed": 48, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "castanazo"},
-	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24, "stand_in": "latacol"},
-	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38, "stand_in": "bidoncol"},
-	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "murallon"},
-	"birretin": {"name": "Birretín", "element": "luz", "don": "caracter", "hp": 50, "attack": 52, "defence": 50, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["contraluz", 12], ["clarear", 18], ["amago", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "lucerna"},
-	"yesin": {"name": "Yesín", "element": "roca", "don": "caparazon", "hp": 46, "attack": 44, "defence": 62, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "cristalejo", "at": 28, "stand_in": "torrejin"},
-	"cristalejo": {"name": "Cristalejo", "element": "roca", "don": "caparazon", "second": "luz", "hp": 62, "attack": 62, "defence": 84, "speed": 49, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "rosayeso", "at": 42, "stand_in": "torreon"},
-	"rosayeso": {"name": "Rosayeso", "element": "roca", "don": "caparazon", "second": "luz", "hp": 84, "attack": 86, "defence": 110, "speed": 53, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "murallon"},
-	"miliarin": {"name": "Miliarín", "element": "roca", "don": "tenaz", "hp": 60, "attack": 50, "defence": 70, "speed": 32, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["fichar", 8], ["parapeto", 15], ["polvareda", 22], ["brio", 28]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "chatarraca"},
-	"retrasin": {"name": "Retrasín", "element": "metal", "don": "siesta", "hp": 46, "attack": 46, "defence": 56, "speed": 40, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28]], "catch": 0.35, "evolves": "", "at": 34, "branches": {"madrugador": "adelanton", "siestero": "paradon", "trasnochador": "retrason"}, "stand_in": "bidoncol"},
-	"adelanton": {"name": "Adelantón", "element": "metal", "don": "siesta", "second": "rayo", "hp": 62, "attack": 82, "defence": 60, "speed": 86, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["calambre", 34], ["descarga", 36]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "radiogrillo"},
-	"paradon": {"name": "Paradón", "element": "metal", "don": "siesta", "second": "tierra", "hp": 90, "attack": 62, "defence": 96, "speed": 42, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["lodazo", 34], ["polvareda", 36]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "somierana"},
-	"retrason": {"name": "Retrasón", "element": "metal", "don": "siesta", "second": "oscuridad", "hp": 72, "attack": 86, "defence": 76, "speed": 56, "techniques": [["embestida", 1], ["chatarrazo", 1], ["zancadilla", 5], ["guardia", 11], ["limadura", 16], ["fichar", 22], ["amago", 28], ["susto", 34], ["acecho", 36]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "extravion"},
-	"charquin": {"name": "Charquín", "element": "agua", "don": "siesta", "second": "tierra", "hp": 54, "attack": 50, "defence": 58, "speed": 50, "techniques": [["mordisco", 1], ["chorro", 1], ["lodazo", 1], ["guardia", 6], ["buche", 14], ["polvareda", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "barbazo"},
-	"ninfilla": {"name": "Ninfilla", "element": "agua", "don": "arranque", "hp": 40, "attack": 48, "defence": 40, "speed": 60, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "libelin", "at": 26, "stand_in": "chispin"},
-	"libelin": {"name": "Libelín", "element": "agua", "don": "arranque", "hp": 54, "attack": 66, "defence": 54, "speed": 83, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "libelulon", "at": 40, "stand_in": "chisparron"},
-	"libelulon": {"name": "Libelulón", "element": "agua", "don": "arranque", "second": "rayo", "hp": 72, "attack": 92, "defence": 70, "speed": 99, "techniques": [["mordisco", 1], ["chorro", 1], ["amago", 5], ["calambre", 11], ["buche", 16], ["rafaga", 22], ["descarga", 28], ["rociada", 33]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "relampardal"},
-	"gravilla": {"name": "Gravilla", "element": "roca", "don": "tenaz", "hp": 48, "attack": 50, "defence": 58, "speed": 32, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "graveron", "at": 37, "stand_in": "torrejin"},
-	"graveron": {"name": "Graverón", "element": "roca", "don": "tenaz", "second": "agua", "hp": 84, "attack": 82, "defence": 92, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "torreon"},
-	"alcionin": {"name": "Alcionín", "element": "agua", "don": "arranque", "second": "luz", "hp": 48, "attack": 58, "defence": 40, "speed": 64, "techniques": [["picotazo", 1], ["chorro", 1], ["destello", 1], ["amago", 6], ["buche", 14], ["contraluz", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "estelilla"},
-	"cubillo": {"name": "Cubillo", "element": "agua", "don": "sacudida", "hp": 42, "attack": 50, "defence": 44, "speed": 52, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "barrenon", "at": 28, "stand_in": "cangrillo"},
-	"barrenon": {"name": "Barreñón", "element": "agua", "don": "sacudida", "second": "metal", "hp": 60, "attack": 68, "defence": 70, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "bocarriega", "at": 42, "stand_in": "barbazo"},
-	"bocarriega": {"name": "Bocarriega", "element": "agua", "don": "sacudida", "second": "metal", "hp": 84, "attack": 94, "defence": 96, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "acequion"},
-	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "farolera"},
-	"caballitin": {"name": "Caballitín", "element": "metal", "don": "caracter", "hp": 44, "attack": 50, "defence": 48, "speed": 46, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "tiovivon", "at": 43, "stand_in": "latacol"},
-	"tiovivon": {"name": "Tiovivón", "element": "metal", "don": "caracter", "second": "luz", "hp": 76, "attack": 84, "defence": 80, "speed": 54, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "bidoncol"},
-	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "trasnochon"},
-}
-
-
-## The drawn species that stands for `id`: itself, or its stand-in while it is not drawn.
-static func drawn(id: String) -> String:
-	return PLANNED[id].stand_in if PLANNED.has(id) else id
-
-
-## `ids` as drawn species, each once.
-static func all_drawn(ids: Array) -> Array:
+## `ids`, each once, in their order.
+static func each_once(ids: Array) -> Array:
 	var out: Array = []
 	for id: String in ids:
-		if not out.has(drawn(id)):
-			out.append(drawn(id))
+		if not out.has(id):
+			out.append(id)
 	return out
-
-
-static func _any(id: String) -> Dictionary:
-	return SPECIES[id] if SPECIES.has(id) else PLANNED[id]
 
 
 ## The elements of species `id`: one, or two.
@@ -225,21 +209,21 @@ static func next_of(id: String, temperament: String) -> String:
 
 ## Every species `id` can grow into at its next step.
 static func nexts(id: String) -> Array:
-	var d: Dictionary = _any(id)
+	var d: Dictionary = SPECIES[id]
 	return d.branches.values() if d.has("branches") else ([d.evolves] if d.evolves != "" else [])
 
 
 ## The first form of `id`'s line.
 static func base_of(id: String) -> String:
-	for other: String in SPECIES.keys() + PLANNED.keys():
+	for other: String in SPECIES.keys():
 		if nexts(other).has(id):
 			return base_of(other)
 	return id
 
 
-## What `base` has grown into by `level`; a line not drawn yet grows as designed.
+## What `base` has grown into by `level`, along its line.
 static func grown(base: String, level: int) -> String:
 	var id := base
-	while _any(id).evolves != "" and level >= _any(id).at:
-		id = _any(id).evolves
+	while SPECIES[id].evolves != "" and level >= SPECIES[id].at:
+		id = SPECIES[id].evolves
 	return id

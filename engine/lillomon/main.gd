@@ -1697,12 +1697,12 @@ func _grows_by(way: String) -> LillomonMonster:
 ## `m` grows into its next form out in the world: the old and the new picture flicker in the
 ## middle of the screen, and it is said and saved.
 func _grow_scene(m: LillomonMonster) -> void:
-	var old: Texture2D = load("res://assets/creatures/%s.png" % LillomonBestiary.drawn(m.species))
+	var old: Texture2D = load("res://assets/creatures/%s.png" % m.species)
 	if not m.grow():
 		return
 	save.note_owned()
 	_keep()
-	var new: Texture2D = load("res://assets/creatures/%s.png" % LillomonBestiary.drawn(m.species))
+	var new: Texture2D = load("res://assets/creatures/%s.png" % m.species)
 	var shade := ColorRect.new()
 	shade.name = "Growing"
 	shade.color = Color(0, 0, 0, 0.55)
@@ -2366,7 +2366,7 @@ static func challenge_team(who: Dictionary, starter: String, stamps: int, diffic
 		team = LillomonMaps.leader_team(written, stamps, over)
 	var out: Array = []
 	for i in team.size():
-		out.append([LillomonBestiary.drawn(team[i][0]), team[i][1], written[i][2] if written[i].size() > 2 else []])
+		out.append([team[i][0], team[i][1], written[i][2] if written[i].size() > 2 else []])
 	return out.slice(int(who.get("spares", 0)) if stamps == 0 else 0)
 
 

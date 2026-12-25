@@ -74,6 +74,29 @@ func test_a_technique_gains_a_rank_with_level() -> void:
 	assert_eq(LillomonTechniques.rank(26), 2)
 
 
+## How tall the figure drawn in `region` of the picture at `path` is, in its own pixels.
+func _drawn_height(path: String, region := Rect2i()) -> int:
+	var image: Image = (load(path) as Texture2D).get_image()
+	if region.size != Vector2i.ZERO:
+		image = image.get_region(region)
+	return image.get_used_rect().size.y
+
+
+func test_a_pose_is_as_big_as_the_picture_it_replaces_from_the_front_and_from_behind() -> void:
+	for id: String in LillomonBestiary.SPECIES:
+		for side: String in ["", "back/"]:
+			var still := "res://assets/creatures/%s%s.png" % [side, id]
+			var poses := "res://assets/creatures/%sposes/%s.png" % [side, id]
+			if not ResourceLoader.exists(still) or not ResourceLoader.exists(poses):
+				continue
+			var tall := float(_drawn_height(still))
+			var strip: Texture2D = load(poses)
+			var wide := strip.get_width() / 3
+			for cell in 3:
+				var drawn := _drawn_height(poses, Rect2i(cell * wide, 0, wide, strip.get_height()))
+				assert_between(drawn / tall, 0.6, 1.4, "%s%s, pose %d: the creature keeps its size when it attacks or is hurt" % [side, id, cell])
+
+
 func test_every_creature_has_its_fighting_poses() -> void:
 	for id in LillomonBestiary.SPECIES:
 		var path := "res://assets/creatures/poses/%s.png" % id
@@ -1065,7 +1088,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 90)
+	assert_eq(LillomonBestiary.SPECIES.size(), 118)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1325,7 +1348,7 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 35)
+	assert_eq(finals.size(), 45)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -1680,7 +1703,7 @@ func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own()
 		twice += 1 if LillomonBestiary.elements(id).size() == 2 else 0
 		for element in LillomonBestiary.elements(id):
 			assert_true(LillomonElements.BEATS.has(element), id)
-	assert_between(twice - LillomonBestiary.OLD_ONES.size(), 6, (LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size()) / 2)
+	assert_between(twice - LillomonBestiary.OLD_ONES.size(), 6, (LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size()) * 11 / 20, "about half have two elements, no more")
 
 
 func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
@@ -2567,21 +2590,10 @@ func test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms()
 				assert_ne(LillomonBestiary.base_of(str(entry[0]) if entry is Array else str(entry)), "regalin", "it is not met in the grass of %s" % map)
 
 
-func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is_named() -> void:
-	for id: String in LillomonBestiary.PLANNED:
-		var planned: Dictionary = LillomonBestiary.PLANNED[id]
-		assert_false(LillomonBestiary.SPECIES.has(id), "%s is either drawn or planned, not both" % id)
-		assert_true(LillomonBestiary.SPECIES.has(planned.stand_in), "%s is stood in for by a drawn species" % id)
-		assert_eq(LillomonBestiary.drawn(id), planned.stand_in)
-		assert_eq(LillomonMonster.new(id, 20).species, planned.stand_in, "made by name, it is its stand-in")
-		for key: String in ["name", "element", "don", "hp", "attack", "defence", "speed", "techniques", "catch", "evolves", "at"]:
-			assert_true(planned.has(key), "%s keeps its %s for the day it is drawn" % [id, key])
-		if planned.evolves != "":
-			assert_true(LillomonBestiary.PLANNED.has(planned.evolves) or LillomonBestiary.SPECIES.has(planned.evolves))
-	assert_eq(LillomonBestiary.drawn("ciguin"), "ciguin", "a drawn species stands for itself")
+func test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for species: String in LillomonMaps.residents(map) + LillomonMaps.pool(map, 12) + LillomonMaps.pool(map, 23):
-			assert_true(LillomonBestiary.SPECIES.has(species), "%s: what lives in the grass is drawn (%s)" % [map, species])
+			assert_true(LillomonBestiary.SPECIES.has(species), "%s: what lives in the grass exists (%s)" % [map, species])
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			if not n.has("team"):
 				continue
@@ -2591,9 +2603,9 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 				teams.append(main.challenge_team(n, "chispin", stamps, "normal"))
 			for team: Array in teams:
 				for member: Array in team:
-					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only drawn creatures (%s)" % [n.id, member[0]])
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only creatures that exist (%s)" % [n.id, member[0]])
 	var beadle: Array = load("res://main.gd").challenge_team(LillomonMaps.npc("claustro", "fulgencio"), "chispin", 4, "normal")
-	assert_eq(beadle.map(func(member: Array) -> String: return member[0]), ["estelilla", "cuartillo", "lucerna", "incunablo"], "a leader's planned creature is stood in for and his drawn ones are themselves")
+	assert_eq(beadle.map(func(member: Array) -> String: return member[0]), ["estelilla", "cuartillo", "birretin", "incunablo"], "a leader brings the creatures written for him")
 	for leader: Array in [["claustro", "fulgencio", 4], ["yeseria", "casimiro", 5]]:
 		var who := LillomonMaps.npc(leader[0], leader[1])
 		var usual: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "normal")

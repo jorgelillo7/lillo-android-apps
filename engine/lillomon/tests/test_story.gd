@@ -479,7 +479,7 @@ func test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_
 		await get_tree().process_frame
 	assert_eq(game.dialog._lines, [game.texts.t("silbato_suena")], "the whistle says that it has acted")
 	await _play(func() -> bool: return game.battle_view.visible)
-	assert_eq(game.battle_view.battle.foe.species, LillomonBestiary.drawn(LillomonMaps.MAPS[map].rare), "the first meeting of the day is the rare one")
+	assert_eq(game.battle_view.battle.foe.species, LillomonMaps.MAPS[map].rare, "the first meeting of the day is the rare one")
 	assert_eq(game.save.flags.get(game.WHISTLE_DAY), 500)
 	assert_eq([game.battle_view.battle.dart, game.battle_view.battle.lucky], [game.DART_PULL, 0.0], "and the dart is there to throw, not thrown")
 	await _win_and_offer(false)

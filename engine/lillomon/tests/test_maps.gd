@@ -2,7 +2,7 @@ extends GutTest
 ## The maps hold together.
 
 ## What the eighth leader fields against whoever holds seven stamps.
-const REME := [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["torrejin", 35], ["espadanon", 39]]
+const REME := [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["gravilla", 35], ["espadanon", 39]]
 
 
 func test_every_map_is_a_rectangle_of_known_tiles() -> void:
@@ -372,7 +372,7 @@ func test_both_languages_have_the_same_words() -> void:
 				for key in [n.id, n.id + "_lost", n.id + "_after"]:
 					assert_true(LillomonTexts.WORDS.es.has(key), key)
 				for member in n.team:
-					assert_true(LillomonBestiary.SPECIES.has(LillomonBestiary.drawn(member[0])), n.id)
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), n.id)
 			elif not n.get("vet", false) and not n.has("shop") and not ["tere", "madre"].has(n.id):
 				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
 
@@ -932,7 +932,7 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 	assert_eq(casimiro.key, "cana")
 	assert_eq(casimiro.needs, ["peon", "enlucidora"])
 	var team: Array = load("res://main.gd").challenge_team(casimiro, "chispin", 5, "normal")
-	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["torrejin", "barrizal", "raposin", "espartin", "alpargaton"], "five different creatures while some of his own are not drawn")
+	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["yesin", "barrizal", "raposin", "espartin", "alpargaton"], "five different creatures")
 	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5)
 	for o: Array in [["zanja_carcavas", "barrizal"], ["zanja_carcavas", "lagarrisco"], ["secano_carcavas", "anadon"], ["secano_carcavas", "erizal"]]:
 		var obstacle: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(x: Dictionary) -> bool: return x.id == o[0])[0]
@@ -1073,7 +1073,7 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	var reme := LillomonMaps.npc("observatorio", "reme")
 	assert_eq([reme.stamp, reme.key, reme.needs], ["carrizo", "tijeras", ["anillador", "censista"]])
 	var team: Array = game.challenge_team(reme, "chispin", 7, "normal")
-	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), REME, "five different creatures, three of them stood in for until they are drawn")
+	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), REME, "five different creatures")
 	var names := {}
 	for member: Array in team:
 		names[member[0]] = true
@@ -1111,7 +1111,7 @@ func test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp() -> void
 		assert_false(who.has("stamp") or who.has("grade"), "%s fights as written" % id)
 		var seen := {}
 		for member: Array in game_team(who):
-			seen[LillomonBestiary.drawn(member[0])] = true
+			seen[member[0]] = true
 		assert_eq(seen.size(), game_team(who).size(), "%s brings no picture twice" % id)
 		var up: Array = LillomonMaps.MAPS[rooms[i]].exits.filter(func(e: Dictionary) -> bool: return e.has("after"))
 		if i < rooms.size() - 1:
@@ -1157,7 +1157,7 @@ func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_g
 		assert_eq(LillomonAtlas.sheet_of(map), 6)
 	assert_false(LillomonMaps.night_at("albufera", 12))
 	assert_true(LillomonMaps.dark("bruja"), "the witch train is dark, and lit only round the player")
-	assert_true(LillomonMaps.pool("feria", 12).has(LillomonBestiary.drawn("trasnochon")), "the creatures of the night are out at any hour")
+	assert_true(LillomonMaps.pool("feria", 12).has("trasnochon"), "the creatures of the night are out at any hour")
 	for exit: Dictionary in LillomonMaps.MAPS.feria.exits + LillomonMaps.MAPS.rusa.exits:
 		if exit.to == "bruja":
 			assert_eq(exit.stamp, "claustro", "nobody goes into the dark without the lantern")
@@ -1166,7 +1166,7 @@ func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_g
 	assert_eq(watchman.team.size(), 6)
 	var pictures := {}
 	for member: Array in watchman.team:
-		pictures[LillomonBestiary.drawn(member[0])] = true
+		pictures[member[0]] = true
 	assert_eq(pictures.size(), 6, "six different creatures stand before the player")
 	assert_false(LillomonMaps.trainers().has("sereno"), "and he asks for no daily rematch")
 	for from: String in ["feria", "noria"]:

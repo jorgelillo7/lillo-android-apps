@@ -86,7 +86,6 @@ func test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them() ->
 		var row: Dictionary = LillomonBestiary.SPECIES[id]
 		assert_eq(float(row.catch), 0.0, "%s joins nobody" % id)
 		assert_true(row.get("old", false) and LillomonBestiary.towers(id) and not row.get("legend", false), id)
-		assert_false(LillomonBestiary.PLANNED.has(id), "%s is drawn: no stand-in" % id)
 		assert_eq(str(row.evolves), "")
 		totals[int(row.hp) + int(row.attack) + int(row.defence) + int(row.speed)] = true
 		for path: String in ["res://assets/creatures/%s.png", "res://assets/creatures/poses/%s.png"]:
