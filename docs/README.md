@@ -30,7 +30,7 @@ One entry per document. Runbooks first, then setup, then reference.
 
 | App | Operations | Release notes |
 |---|---|---|
-| Is it Christmas yet? (Christmas countdown) | [`OPERATIONS.md`](../apps/christmas-countdown/OPERATIONS.md) | [`release-notes.md`](../apps/christmas-countdown/release-notes.md) |
+| Is it Christmas yet? (countdown and advent calendar) | [`OPERATIONS.md`](../apps/christmas-countdown/OPERATIONS.md) | [`release-notes.md`](../apps/christmas-countdown/release-notes.md) |
 | What next? (decision wheel) | [`OPERATIONS.md`](../apps/decision-wheel/OPERATIONS.md) | [`release-notes.md`](../apps/decision-wheel/release-notes.md) |
 | Who's lying? (impostor game) | [`OPERATIONS.md`](../apps/whos-lying/OPERATIONS.md) | [`release-notes.md`](../apps/whos-lying/release-notes.md) |
 | Last one standing? (tournaments) | [`OPERATIONS.md`](../apps/tournaments/OPERATIONS.md) | [`release-notes.md`](../apps/tournaments/release-notes.md) |
@@ -51,10 +51,13 @@ Design decisions of apps that needed a plan before coding:
 [`plans/tournaments.md`](plans/tournaments.md), [`plans/stadium-events.md`](plans/stadium-events.md),
 [`plans/slipper.md`](plans/slipper.md),
 [`plans/games-improvements.md`](plans/games-improvements.md),
-[`plans/minigolf.md`](plans/minigolf.md), [`plans/monster-rpg.md`](plans/monster-rpg.md), [`plans/lillomon-strategy.md`](plans/lillomon-strategy.md),
+[`plans/minigolf.md`](plans/minigolf.md); Lillomon's [`plans/monster-rpg.md`](plans/monster-rpg.md) (the first study),
+[`plans/lillomon-strategy.md`](plans/lillomon-strategy.md), [`plans/lillomon-catching.md`](plans/lillomon-catching.md),
+[`plans/lillomon-stamps-4-9.md`](plans/lillomon-stamps-4-9.md), [`plans/lillomon-gang.md`](plans/lillomon-gang.md),
+[`plans/lillomon-andariegos.md`](plans/lillomon-andariegos.md) and [`plans/lillomon-subterranea.md`](plans/lillomon-subterranea.md);
 [`plans/league-cards-2.0.md`](plans/league-cards-2.0.md) and [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md) (both superseded by 3.0),
 [`plans/slipper-art-pass.md`](plans/slipper-art-pass.md), [`plans/summandos-art-pass.md`](plans/summandos-art-pass.md),
 [`plans/whos-lying-art-pass.md`](plans/whos-lying-art-pass.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
 
-Shared scripts: [`scripts/`](../scripts). Branding: [`branding/`](../branding).
-Claude Code skills: [`.claude/skills/`](../.claude/skills) — `new-android-app`, `release-android-app`, `upgrade-android-deps`, `check-android-env`, `play-status`, `engine-game`, `slim-engine`.
+Shared scripts: [`scripts/README.md`](../scripts/README.md). Branding: [`branding/`](../branding).
+Claude Code skills: [`.claude/skills/`](../.claude/skills) — `new-android-app`, `release-android-app`, `upgrade-android-deps`, `check-android-env`, `play-status`, `engine-game`, `slim-engine`, `lillomon-top`.

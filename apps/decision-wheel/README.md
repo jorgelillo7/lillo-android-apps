@@ -6,7 +6,15 @@
 
 **¿Qué hacemos? · Ruleta** — spin to decide where to eat, what to do this weekend, or anything else.
 
+[On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.decisionwheel).
+
 </div>
+
+<p align="center">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="The wheel">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/03.png" width="180" alt="A result">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="Ready-made wheels">
+</p>
 
 ## ✨ Features
 
@@ -39,20 +47,14 @@ is why slice size = probability, with no hidden weighting.
 "Sunset" segments on warm paper by day and plum wine by night: coral, orange, sun, teal, blue, lilac (`ui/theme/WheelTheme.kt`).
 Neighbouring slices never share a colour, and each option keeps its colour when others are vetoed.
 
-## 🛍️ Store listing
-
-Texts and images in [`app/src/main/play/`](app/src/main/play) (Gradle Play Publisher layout). Regenerate after UI changes
-(the capture script installs a clean debug build itself):
+## 📦 Run it
 
 ```bash
-scripts/emulator.sh start
-apps/decision-wheel/tools/capture_store_screenshots.sh                         # phone: store/raw/
-CAPTURE_DEVICE=tablet apps/decision-wheel/tools/capture_store_screenshots.sh   # tablet: store/raw-tablet/
-.venv/bin/python apps/decision-wheel/tools/generate_store_assets.py
+source scripts/env.sh
+./gradlew :apps:decision-wheel:app:installDebug   # on a phone or an emulator, from the repo root
 ```
 
-## 📦 Commands
-
-See [OPERATIONS.md](OPERATIONS.md). Version history: [release-notes.md](release-notes.md).
+Every other command (tests, store graphics, release): [OPERATIONS.md](OPERATIONS.md). Look:
+[DESIGN.md](DESIGN.md). Version history: [release-notes.md](release-notes.md).
 
 Privacy policy: https://jorgelillo7.github.io/privacy/decision-wheel/

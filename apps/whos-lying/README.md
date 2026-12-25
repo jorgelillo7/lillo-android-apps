@@ -6,7 +6,16 @@
 
 **The impostor word game for groups, on one phone. Free forever: every pack, no ads, no subscriptions.**
 
+[On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.whoslying).
+
 </div>
+
+<p align="center">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/01.png" width="180" alt="A secret card">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/03.png" width="180" alt="The vote">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/04.png" width="180" alt="The result">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/05.png" width="180" alt="Drawing mode">
+</p>
 
 ## ✨ Features
 
@@ -15,7 +24,7 @@
 - 🌀 **Chaos:** Original with hints and a random number of impostors up to half the group; one game in five goes past it, one in five everyone is an impostor (no hints); never scored
 - 👥 Impostors and journalists together are at most half the group; setup warns at the cap
 - 📦 21 built-in packs, 600+ words per language (Spanish, English), each with two similar words, written for this app; multi-select grid
-- 🎄 **Seasonal packs** shipped in the app: the Christmas pack (32 words per language) is offered first, with a "new" tag, from 1 December to 6 January, and not at all outside it
+- 🎄 **Seasonal packs** shipped in the app: the Christmas pack is offered first, with a "new" tag, from 1 December to 6 January, and not at all outside it
 - 🧪 **Sample round** for a host with no group yet: three made-up players, one fixed Original deal, played on the real screens; nothing is saved
 - 📝 **Your own packs:** one word per line, `word / similar / similar…` (similar words are optional; the impostor gets one at random), with an emoji of your choice
 - 🔁 No word repeats until ~90% of the chosen packs were played, then the oldest come back first; setup shows how many are left
@@ -43,6 +52,12 @@
 In Mysterious impostors see exactly the same screen as civilians (just a different word), so nothing
 gives them away; only journalists are told their role. Original and Chaos tell everyone theirs.
 
-## 📦 Commands
+## 📦 Run it
 
-See [OPERATIONS.md](OPERATIONS.md). Version history: [release-notes.md](release-notes.md).
+```bash
+source scripts/env.sh
+./gradlew :apps:whos-lying:app:installDebug   # on a phone or an emulator, from the repo root
+```
+
+Every other command (tests, store graphics, release): [OPERATIONS.md](OPERATIONS.md). Look:
+[DESIGN.md](DESIGN.md). Version history: [release-notes.md](release-notes.md).

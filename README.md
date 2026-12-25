@@ -36,9 +36,9 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 | | Game | Status | Folder |
 |---|---|---|---|
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
-| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards); 3.0 is a penalty shootout with cards | `engine/league-cards` |
+| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards), a penalty shootout with cards | `engine/league-cards` |
 | <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) | `engine/minigolf` |
-| <img src="engine/lillomon/assets/icons/main_192.png" width="48" alt=""> | 🐦 [Lillomon, a monster-taming RPG in the Corredor del Henares](engine/lillomon) | [In open testing on Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) | `engine/lillomon` |
+| <img src="engine/lillomon/assets/icons/main_192.png" width="48" alt=""> | 🐦 [Lillomon · A creature-collecting RPG in the Corredor del Henares](engine/lillomon) | [In open testing on Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) | `engine/lillomon` |
 
 ## 🗂️ Repository layout
 
@@ -50,6 +50,7 @@ docs/                              Runbook, Google Play guide, decisions, lesson
 scripts/                           Shared scripts, indexed in scripts/README.md: env, emulator, UI driver, smoke / capture libs, store graphics, engine tools
 branding/                          Developer-profile graphics for Google Play (drawn by lillorepo's site_share_images.py)
 .claude/                           Claude Code notes, skills and hooks for this repo
+.github/                           CI, release and smoke test workflows
 .githooks/                         pre-commit: no bought asset files (git config core.hooksPath .githooks, once per clone)
 build-logic/                       Gradle convention plugins: Android, Compose, screenshots, Robolectric, baseline profiles, publishing
 gradle/libs.versions.toml          Single source of truth for every dependency version
@@ -61,7 +62,7 @@ core/
 ├── testing/                       What every unit test shares (main dispatcher rule, Turbine helpers)
 ├── reminders/                     Notifications and reminder jobs (WorkManager), with the R8 rule it needs
 └── baselineprofile/               Baseline profile generator and startup Macrobenchmark every app builds on
-apps/                              One folder per app (table above), all with the same layout:
+apps/                              One folder per app (table above), with this layout (penultima, a wrapper of a web page, has only app/):
 └── <app>/
     ├── app/                       :apps:<app>:app — Android app (UI, resources)
     │   ├── src/main/play/         Google Play listing and release notes (Gradle Play Publisher)
@@ -78,7 +79,8 @@ apps/                              One folder per app (table above), all with th
 
 ### Principles
 
-- **Each app is a self-contained folder** under `apps/`, with its own `app` and `domain` modules.
+- **Each app is a self-contained folder** under `apps/`, with its own `app` and `domain` modules;
+  each game, one under `engine/`, with its rules in `game/` and its drawing in `view/`.
 - **Domain modules are pure Kotlin** (no `android.*`): fast to test.
 - **Reuse first.** Before writing something, look in `core/`, `build-logic/`, `scripts/` and the
   other apps; the second copy of anything moves to `core` in the same change.
@@ -96,30 +98,33 @@ Every change goes the same way, small enough to review in one sitting:
    ./gradlew spotlessApply                 # format (ktlint + Compose rules)
    ./gradlew test verifyRoborazziDebug lintDebug
    ```
-   Every app has screenshot tests, a ViewModel test and a whole-flow test through its real
-   `MainActivity`, all on the JVM (seconds, no emulator).
+   Every Compose app has screenshot tests, a ViewModel test and a whole-flow test through its real
+   `MainActivity`, all on the JVM (no emulator). A game runs `scripts/engine-test.sh engine/<game>`.
    A deliberate UI change re-records its screenshots (`./gradlew recordRoborazziDebug`); the new
    images go in the PR and are reviewed like code.
 3. **A pull request**, checked by CI (all four required): **Lint** (format + Android lint),
    **Test** (unit, flow and screenshot tests with their accessibility checks), **Release** (R8
    build of every app, Play listing check) and **Smoke** (the release build of each app the PR
-   touches, on an emulator; every app when shared code changes). Gradle's build cache, saved from
-   `master`, means untouched modules aren't rebuilt.
+   touches, on an emulator; every app when shared code changes). A change under `engine/` also runs
+   the games' tests. Gradle's build cache, saved from `master`, means untouched modules aren't rebuilt.
 4. **Squash merge** when green. Dependency updates arrive the same way, as weekly Renovate PRs.
 5. **Releases**: a PR with the version bump and the notes in every language (the
    `release-android-app` skill), then the **Release** workflow publishes it from `master`: to
-   internal testing, promoted to production, or straight to production (which waits for an
-   approval), store listing included. No Play Console visit after an app's first release
+   internal testing, on to open testing or production (which waits for an approval), store listing
+   included. A game's bundle is uploaded from the Mac instead (`scripts/engine-release.sh`), since it
+   can carry bought models that are not in the repo; the workflow promotes it and
+   publishes its listing
    ([docs/publishing-on-google-play.md](docs/publishing-on-google-play.md#6-release)).
 
-What every app gets from the shared pieces: the same page and components, per-app language,
+What every Compose app gets from the shared pieces: the same page and components, per-app language,
 compact layouts for landscape and handhelds, readable width and two panes on tablets, edge-to-edge
 and predictive back, screenshot, accessibility, ViewModel and flow tests, release smoke tests,
 baseline profiles, phone and tablet store graphics, publishing from CI.
 
 ## 🚀 Building
 
-Requirements: Android Studio 2026.2+ and Android SDK 37. See [docs/setup/toolchain.md](docs/setup/toolchain.md).
+Requirements: Android Studio 2026.2+ and the Android SDK platform 37.2. The apps run on Android 7.0
+(API 24) or newer. See [docs/setup/toolchain.md](docs/setup/toolchain.md).
 
 ```bash
 source scripts/env.sh                                      # Android Studio's JDK, adb, SDK paths
@@ -129,10 +134,17 @@ source scripts/env.sh                                      # Android Studio's JD
 ./gradlew :apps:christmas-countdown:app:bundleRelease      # Play Store bundle
 ```
 
+A game needs only Godot, which the script downloads at the pinned version:
+
+```bash
+scripts/engine-assets.sh engine/summandos                  # its 3D models (only Summandos has any to fetch)
+scripts/godot.sh --path engine/summandos                   # open it in the editor and press play
+```
+
 ## ➕ Adding a new app
 
-Three Gradle files of a few lines each (app, domain, baseline profile), plus registering them in
-`settings.gradle.kts`.
+`scripts/new_app.py` generates a Compose app that builds and passes its tests, and registers it in
+`settings.gradle.kts`; a game starts from the [`engine-game`](.claude/skills/engine-game/SKILL.md) skill.
 Full recipe (modules, icon, privacy policy, store assets): [docs/adding-a-new-app.md](docs/adding-a-new-app.md).
 
 ## 📚 Docs
