@@ -986,6 +986,43 @@ def sleeping_hills():
     return art
 
 
+def free_wall():
+    """The wall lent for painting, four tiles long and two high: a brick base and coping, a rendered face and,
+    on it, bright shapes that are no letter and no word."""
+    art = Image.new("RGBA", (128, 64), CLEAR)
+    d = ImageDraw.Draw(art)
+    d.rectangle((2, 8, 125, 61), fill=B(CONCRETE))
+    d.rectangle((2, 8, 125, 12), fill=L(CONCRETE))
+    d.rectangle((2, 52, 125, 61), fill=B(FLAT_BRICK))
+    for y in (52, 57):
+        d.line((2, y, 125, y), fill=D(FLAT_BRICK))
+        for x in range(6 if y == 52 else 12, 126, 12):
+            d.line((x, y, x, y + 4), fill=D(FLAT_BRICK))
+    d.rectangle((0, 3, 127, 8), fill=B(FLAT_BRICK))
+    d.line((0, 3, 127, 3), fill=L(FLAT_BRICK))
+    d.line((0, 8, 127, 8), fill=D(FLAT_BRICK))
+    rng = random.Random(91)
+    for _ in range(26):
+        x, y = rng.randint(4, 122), rng.randint(14, 50)
+        d.point((x, y), fill=D(CONCRETE))
+    paint = [(236, 86, 128), (72, 190, 120), (250, 200, 60), (70, 150, 230), (150, 96, 210), (244, 130, 50)]
+    d.ellipse((10, 18, 34, 42), fill=paint[2])
+    for k in range(8):
+        a = k * math.pi / 4
+        d.line((22 + 15 * math.cos(a), 30 + 15 * math.sin(a), 22 + 19 * math.cos(a), 30 + 19 * math.sin(a)), fill=paint[5], width=2)
+    d.arc((40, 16, 84, 60), 200, 340, fill=paint[0], width=4)
+    d.arc((44, 21, 80, 57), 200, 340, fill=paint[3], width=4)
+    d.arc((48, 26, 76, 54), 200, 340, fill=paint[1], width=4)
+    d.ellipse((92, 18, 118, 44), outline=paint[4], width=3)
+    d.ellipse((99, 25, 111, 37), outline=paint[0], width=2)
+    d.rectangle((104, 30, 106, 32), fill=paint[2])
+    for x, y, c in ((92, 46, 0), (104, 18, 1), (116, 46, 2), (60, 44, 5), (36, 46, 3)):
+        d.rectangle((x, y, x + 3, y + 3), fill=paint[c])
+    for x, c in ((30, 2), (57, 0), (99, 4)):
+        d.line((x, 44, x, 44 + rng.randint(4, 7)), fill=paint[c])
+    return outlined(art, INK)
+
+
 PICTURES = {
     "buildings/iglesia_torre_7.png": church_with_tower,
     "buildings/bloque_5.png": flats,
@@ -1008,6 +1045,7 @@ PICTURES = {
     "objects/mesa_bar.png": bar_table,
     "objects/vaso_cola.png": cola_table,
     "objects/lomas_niebla.png": sleeping_hills,
+    "buildings/muro_4.png": free_wall,
 }
 
 
