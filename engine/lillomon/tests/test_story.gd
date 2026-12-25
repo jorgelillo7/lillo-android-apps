@@ -227,6 +227,27 @@ func _bag_row(item: String) -> Button:
 	return null
 
 
+## True when the person `id` of `map`, spoken to about the Big Match, joined it.
+func _said_yes(map: String, id: String) -> bool:
+	var before: int = game.save.partners()
+	_talk_to(map, id)
+	await _play(_free)
+	return game.save.partners() == before + 1
+
+
+func test_a_lost_fight_is_remembered_as_fought() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("lucerna", 2)]
+	game.save.flags = {"rival": true}
+	game._enter_world()
+	_talk_to("canada", "entrenador_1")
+	await _play(func() -> bool: return game.battle_view.visible)
+	await _play(_free, "lagarroca", 20000)
+	assert_false(game.save.flags.has("beat_entrenador_1"))
+	assert_true(game.save.flags.get(game.FOUGHT + "entrenador_1", false), "lost, and fought")
+	assert_true(LillomonSave.load_from().flags.get(game.FOUGHT + "entrenador_1", false), "and saved")
+
+
 func test_javi_gets_up_a_big_match_with_one_partner_from_each_zone() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("acequion", 60)]
@@ -254,6 +275,10 @@ func test_javi_gets_up_a_big_match_with_one_partner_from_each_zone() -> void:
 	assert_eq(game.save.partners(), 1)
 	assert_false(await game._big_match_word(LillomonMaps.npc("casco", "bruno")), "and says it once")
 	assert_false(await game._big_match_word(LillomonMaps.npc("valleaguado", "emma")), "one never fought has a fight to offer first")
+	assert_false(await game._big_match_word(LillomonMaps.npc("realsitio", "amaya")))
+	game.save.flags[game.FOUGHT + "amaya"] = true
+	assert_true(await _said_yes("realsitio", "amaya"), "one fought and never beaten says yes too")
+	game.save.flags.erase("partner_sanfer")
 	assert_false(await game._big_match_word(LillomonMaps.npc("alcala", "jubilado_alcala")), "and most people are not asked")
 	_talk_to("mejorada", "corredor_mejorada")
 	await _play(_free)
@@ -281,8 +306,12 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	game._enter_world()
 	assert_eq(game.save.partners(), LillomonSave.PARTNERS)
 	assert_string_contains(game.goal.text, game.texts.t("partido_goal_ready"))
+	game.world.show_map("alcala", Vector2i(28, 21), "up")
+	game._mark_fights()
+	assert_true(game.world.marked("javi"), "a mark hangs over him with the eight in")
 	_talk_to("alcala", "javi")
 	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(_asked, 1, "asked once, at his court")
 	assert_eq(game.world.map, game.BIG_MATCH_COURT[0], "the match is at the courts of Meco")
 	assert_true(game.world.people.has(game.BIG_MATCH.id), "where he stands")
 	assert_eq(game.battle_view.trainer, "javi_pareja")

@@ -108,7 +108,7 @@ const BIG_MATCH_PRIZE := 1500
 ## A creature that winning the match brings, "" for none.
 const BIG_MATCH_BRINGS := ""
 ## Javi and his partner at the court: one team that takes turns, at a leader's grade.
-const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "scene": "pista",
+const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "scene": "pista", "agreed": true,
 	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["relampardal", 42], ["campanaria", 44]],
 	"turns": ["javi", "pareja_javi", "javi", "pareja_javi", "javi", "pareja_javi"]}
 ## Before a trainer's id: fought once, won or lost. Before a person's: has said they will cheer.
@@ -829,6 +829,9 @@ func _mark_fights() -> void:
 		var lead: Dictionary = LillomonMaps.npc(world.map, n.sides_with) if n.has("sides_with") else n
 		var waits: bool = lead.has("team") and save.started() and not save.flags.get("beat_" + lead.id, false) and ready_for(lead, save.flags)
 		world.mark(n.id, waits or n.id == again, mark_of(lead))
+		if n.get("court", false):
+			var played: bool = save.flags.get(LillomonSave.BIG_MATCH_WON, false)
+			world.mark(n.id, save.big_match() >= LillomonSave.PARTNERS or (played and int(save.flags.get(JAVI_DAY, -1)) < _day()), "grade")
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
@@ -1275,7 +1278,9 @@ func _challenge(who: Dictionary) -> void:
 		await _say(partner.id, _face(partner), partner.id + "_first")
 	var staged_run: bool = who.has("stage")
 	var greets := id + "_again" if who.get("final", false) and save.beat_champion() else id
-	if not await _ask_to_fight(speaker, face, greets, [texts.t("grade_warning")] if graded else []):
+	if who.get("agreed", false):
+		await _say(speaker, face, greets)
+	elif not await _ask_to_fight(speaker, face, greets, [texts.t("grade_warning")] if graded else []):
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
@@ -1449,7 +1454,7 @@ func _big_match_word(who: Dictionary) -> bool:
 func _javi(who: Dictionary) -> void:
 	var face := _face(who)
 	if save.flags.get(LillomonSave.BIG_MATCH_WON, false):
-		if int(save.flags.get(JAVI_DAY, -1)) == _day() or save.worn_out() or not await _ask_to_fight(who.id, face, "javi_rematch"):
+		if int(save.flags.get(JAVI_DAY, -1)) >= _day() or save.worn_out() or not await _ask_to_fight(who.id, face, "javi_rematch"):
 			await _say(who.id, face, "javi_after")
 			return
 		var day := _day()
@@ -1489,7 +1494,7 @@ func _javi(who: Dictionary) -> void:
 		return
 	world.locked = true
 	pad.release()
-	dialog.ask(texts.t("name_" + who.id), face, texts.lines("javi_ready") + [texts.t("javi_go")], [texts.t("yes"), texts.t("not_now")], 1)
+	dialog.ask(texts.t("name_" + who.id), face, texts.lines("javi_ready") + [texts.t("grade_warning"), texts.t("javi_go")], [texts.t("yes"), texts.t("not_now")], 1)
 	var picked: int = await dialog.answered
 	world.locked = false
 	if picked != 0:

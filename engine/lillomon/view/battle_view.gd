@@ -82,7 +82,7 @@ const TRAINER_TALL := 320.0
 const TRAINER_CLEAR := 150.0
 ## A figure wider than this is two people side by side, with a head near each edge: the foe's box
 ## on a sideways screen ends before the whole of it.
-const TRAINER_PAIR := 240.0
+const TRAINER_PAIR := 290.0
 ## The space between two things that must not touch, sideways.
 const APART := 8.0
 const ARENA_GAP := 16
