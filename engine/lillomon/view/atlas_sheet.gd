@@ -102,7 +102,7 @@ func _draw() -> void:
 func _thumb(map: String, frame: Rect2) -> void:
 	if not _thumbs.has(map):
 		var tiles := LillomonMaps.size(map)
-		var image := Image.create(tiles.x, tiles.y, false, Image.FORMAT_RGBA8)
+		var image := Image.create_empty(tiles.x, tiles.y, false, Image.FORMAT_RGBA8)
 		for y in tiles.y:
 			for x in tiles.x:
 				image.set_pixel(x, y, LillomonMinimap.ink(map, Vector2i(x, y)))

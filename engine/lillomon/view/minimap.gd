@@ -74,7 +74,7 @@ static func ways_out(of_map: String) -> Array:
 func _painted() -> Texture2D:
 	if _ground == null or _drawn_for != map:
 		var tiles := LillomonMaps.size(map)
-		var image := Image.create(tiles.x, tiles.y, false, Image.FORMAT_RGBA8)
+		var image := Image.create_empty(tiles.x, tiles.y, false, Image.FORMAT_RGBA8)
 		for y in tiles.y:
 			for x in tiles.x:
 				image.set_pixel(x, y, ink(map, Vector2i(x, y)))
