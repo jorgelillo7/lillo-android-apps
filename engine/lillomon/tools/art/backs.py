@@ -55,18 +55,9 @@ NOTES = {
   "espadanon": " It is a brown bulrush head with a white fluffy wig in all four frames: from behind we see the wig, the plain brown back of the head, the long green sword leaves and the ball of mud, no face.",
   "altavocin": " It is a small cream and orange speaker box in all four frames: from behind we see its plain orange back panel with a few vent slots, the carry handle on top and the wire tail, no grille and no eyes; no sparks.",
   "bafleton": " It is a tall black speaker cabinet on castor wheels in all four frames: from behind we see its plain black back panel with a metal plate and corner guards and its two cable arms, no grilles and no eyes.",
-  "mayriton": (" It is a long low newt on four short legs in all four frames and never stands upright: from behind we see "
-    "its dark olive-grey back, the back of its wide flat head, its long flat paddle tail toward the viewer, and along "
-    "each flank one row of small glowing orange embers with pale flint tips. Two small wisps of white steam rise from its "
-    "back. No flame, no fins, no crest."),
-  "cantanoche": (" It is a squat toad in all four frames, wider than tall: from behind we see its broad dark "
-    "indigo-violet back with a few paler round warts and one thin bright yellow line running straight down the middle "
-    "of it, like the line painted down the middle of a road, the back of its head with the two eye bumps, and at one "
-    "side just the edge of its round midnight-blue throat sac full of tiny stars. It leans and shuffles, it does not leap."),
-  "travesierpe": (" It is a legless snake in all four frames, one smooth thick body with no limbs, lying in two loose coils "
-    "on the ground with its neck raised: from behind we see the back of its rounded head and, along the whole of its back, "
-    "the two thin dark lines joined by short rungs, like a railway track seen from above. No hood, no fangs, no forked "
-    "tongue, no body rings."),
+  "mayriton": ' It is the same tall teal newt on four slender legs in all four frames: from behind we see its back and the back of its broad flat head, the flint ribs glowing orange spreading to both sides like a fan, and nearest to us the tail turning into a curling sheet of pale-blue water; no face.',
+  "cantanoche": ' It is the same tall violet toad on four long legs in all four frames: from behind we see mostly the wide pointed mantle of darker violet night spread over its back with white stars on its hem, the back of its wide head with the two raised eyes as bumps and the two long comet ribbons streaming back toward us; only the rim of the bright globe shows under the jaw, glowing pale blue.',
+  "travesierpe": ' It is the same great legless snake in all four frames, one smooth midnight-blue body reared up in an S: from behind we see the back of its head with the crest of thin wire arcs and white sparks, and the golden track of two bright lines and rungs running down the whole back toward us; no face.',
   "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
     "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
     "nothing like a turtle or a tortoise."),

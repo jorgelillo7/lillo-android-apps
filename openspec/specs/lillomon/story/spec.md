@@ -1032,7 +1032,9 @@ creature of the team pays the breath of a technique of Darkness, which opens not
 A team worn out or a bag with no treat stops there and says why. Then its scene is played, with
 the goal, the minimap and the controls away, the map darkened and the creature shown far larger
 than any other, and it is fought as a rare wild creature at a fixed level, announced in words of
-its own and drawn larger than ordinary creatures. Where the night brought it the place of the
+its own and drawn larger than ordinary creatures: its picture is on a grid half as large again, shown at
+everybody's pixel size. Its bright parts breathe, specks of its own drift off it, a wild one comes
+out of the dark as a shadow before the light finds it, and it is fought to a Stampkeeper's tune. Where the night brought it the place of the
 fight is shown in the dead of night, with stars on its sky for the toad, and the gallery stays the dark place it is;
 the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
 is beaten, and remembers a treat refused; until it joins, the meeting can be had again without

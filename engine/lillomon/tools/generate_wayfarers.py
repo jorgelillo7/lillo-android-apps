@@ -14,7 +14,7 @@ DEEP, DEEP_LIT = (18, 22, 44, 255), (40, 60, 98, 255)
 NIGHT, NIGHT_LIT, STAR = (28, 30, 72, 255), (58, 62, 120, 255), (250, 246, 214, 255)
 MUD, SAND, SAND_LIT, SAND_DARK = (120, 104, 84, 255), (214, 190, 140, 255), (236, 218, 172, 255), (170, 142, 100, 255)
 STAMP_INK = (52, 78, 138, 255)
-SNAKE, SNAKE_LIT, SNAKE_DARK, SNAKE_INK, RAIL = (234, 183, 92, 255), (249, 226, 166, 255), (199, 135, 68, 255), (0, 0, 66, 255), (38, 46, 70, 255)
+SNAKE, SNAKE_LIT, SNAKE_DARK, SNAKE_INK, RAIL = (44, 50, 104, 255), (72, 82, 150, 255), (28, 32, 72, 255), (0, 0, 66, 255), (255, 204, 44, 255)
 
 
 def well() -> Image.Image:
@@ -57,37 +57,37 @@ def pond() -> Image.Image:
 
 
 def body() -> Image.Image:
-    """The snake's body lying along a track, eight tiles long at twice its size: ochre, the two rails and their rungs on its
-    back, its left end the thicker one and its right end the tip of the tail."""
-    long, tall = 128, 16
+    """The snake's body lying along a track, eight tiles long: midnight blue, the two golden rails and their rungs on
+    its back, its left end the thicker one and its right end the tip of the tail."""
+    long, tall = 256, 20
     im = Image.new("RGBA", (long, tall), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for x in range(long):
-        half = 6 if x < 70 else max(1, round(6 * (long - 1 - x) / (long - 71)))
-        wave = round(1.2 * math.sin(x / 9.0))
-        top, low = 8 - half + wave, 8 + half - 1 + wave
+        half = 7 if x < 150 else max(1, round(7 * (long - 1 - x) / (long - 151)))
+        wave = round(1.6 * math.sin(x / 14.0))
+        top, low = 10 - half + wave, 10 + half - 1 + wave
         d.line((x, top, x, low), fill=SNAKE)
         d.point((x, top), fill=SNAKE_INK)
         d.point((x, low), fill=SNAKE_INK)
         if half > 2:
-            d.point((x, low - 1), fill=SNAKE_DARK)
+            d.line((x, low - 2, x, low - 1), fill=SNAKE_DARK)
             d.point((x, top + 1), fill=SNAKE_LIT)
-        if half > 3:
-            d.point((x, top + 3), fill=RAIL)
-            d.point((x, low - 3), fill=RAIL)
-            if x % 5 == 0:
-                d.line((x, top + 3, x, low - 3), fill=RAIL)
-    d.point((long - 1, 8), fill=SNAKE_INK)
+        if half > 4:
+            d.point((x, top + 4), fill=RAIL)
+            d.point((x, low - 4), fill=RAIL)
+            if x % 6 == 0:
+                d.line((x, top + 4, x, low - 4), fill=RAIL)
+    d.point((long - 1, 10), fill=SNAKE_INK)
     return im
 
 
 def risen() -> Image.Image:
-    """The snake's front picture without the tip of its tail, for the scene where its body goes on along the track."""
+    """The snake's front picture without the curl of its tail, for the scene where its body goes on along the track."""
     im = Image.open(ASSETS / "creatures" / "travesierpe.png").convert("RGBA")
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
-            if (y >= 42 and x >= 49) or (y >= 50 and x >= 47) or (y >= 55 and x >= 43) or (y >= 57 and x >= 40) or y >= 59:
+            if x >= 63 and y < 76:
                 px[x, y] = (0, 0, 0, 0)
     return im
 

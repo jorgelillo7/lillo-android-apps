@@ -80,7 +80,9 @@ func test_every_creature_has_its_fighting_poses() -> void:
 		assert_true(ResourceLoader.exists(path), "%s has its poses" % id)
 		var strip: Texture2D = load(path)
 		assert_eq(strip.get_width() % 3, 0, "%s: three cells in a row" % id)
-		assert_between(strip.get_height(), 32, 72, "%s: as tall as its picture, about" % id)
+		var side: int = (load("res://assets/creatures/%s.png" % id) as Texture2D).get_height()
+		assert_between(strip.get_height(), side / 2, side + 8, "%s: as tall as its picture, about" % id)
+		assert_eq(side, 96 if LillomonBestiary.legendary(id) else 64, "%s: a legendary is drawn on a larger grid, at everybody's pixel" % id)
 
 
 func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight() -> void:

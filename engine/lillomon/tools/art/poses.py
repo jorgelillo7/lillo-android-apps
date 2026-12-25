@@ -46,17 +46,9 @@ NOTES = {
   "avutarca": " It is a tall great bustard on two long sturdy legs in all four frames, chest out, with a long thick neck, a small pale grey head with long pale whiskers swept back, brown and black bars across its back and folded wings, and a short low tail. It never flies, never opens its wings wide and never fans its tail; to attack it stretches its long neck forward and pecks.",
   "martinebla": " It is a hunched short-necked heron standing on thin legs with its wings folded in all four frames, with one round red eye, two long white head plumes and wisps of white mist at its wing tips. It never spreads its wings; to attack it shoots its thick beak forward.",
   "sietelomas": " It is an immense lizard lying low on its belly in all four frames, with the row of green grassy hillocks on its back, violet flanks and its long tail curled round a small street lamp. It never stands upright and never loses its hills; to attack it lifts its broad head and lunges with its mouth open.",
-  "mayriton": (" It is a long low newt on four short legs in all four frames and never stands upright. The single row of "
-    "small glowing orange embers with pale flint tips stays along its flank in every frame, and the two small wisps of "
-    "white steam stay above its back. No flame, no fins, no crest, no teeth."),
-  "cantanoche": (" It is a squat toad in all four frames, wider than tall, and the big round throat sac, midnight blue "
-    "and full of tiny stars with one pale band across it, stays in front of its chest in every frame: it swells a little "
-    "bigger when the toad attacks and never bursts or empties. The thin yellow line stays down the middle of its back. "
-    "It leans and shuffles, it does not leap. No tongue, no teeth."),
-  "travesierpe": (" It is a legless snake in all four frames, one smooth thick body with no limbs: its two loose coils stay "
-    "on the ground and only its neck and head move. The two thin dark lines joined by short rungs, like a railway track, run "
-    "along its back in every frame. No hood, no fangs, no forked tongue, no body rings: attacking, it darts its head forward "
-    "with its small mouth open and nothing showing inside."),
+  "mayriton": ' It is the same tall teal newt standing on four slender legs in all four frames, with its broad flat head held high; the fan of flint ribs glowing orange on each flank and the tail that turns into a curling sheet of pale-blue water stay in every frame. It attacks by sweeping the water of its tail forward over its back while the ribs flare brighter; when hurt it lowers its head and the ribs fold. It never stands on two legs. No flames on the head, no wings.',
+  "cantanoche": " It is the same tall violet toad on four long legs in all four frames, with its wide toad's face and raised eyes; the huge bright globe of starry sky under its jaw, the two long comet ribbons above its eyes and the pointed mantle on its back stay in every frame. It attacks by swelling the globe even bigger and brighter with its head thrown back; when hurt it shrinks behind its mantle. No tongue, no wings.",
+  "travesierpe": ' It is the same great legless snake in all four frames, one smooth midnight-blue body with no limbs, reared up with its head high; the golden track along its back and the crest of thin wire arcs with white sparks behind its head stay in every frame. It attacks by lunging its head forward and down, the crest sparking; when hurt it recoils with its head thrown back. No hood, no fangs, no forked tongue.',
   "huchin": (" It is a round clay jar on two short legs in all four frames: no snout, no ears, no tail, no lid; the coin slot "
     "stays on top and the cork stays in its belly. It sways and hops on its short legs, it never opens."),
   "tortillin": (" It stays sitting on its small white plate in all four frames, the plate under it like a saucer, and the "

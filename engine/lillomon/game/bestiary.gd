@@ -116,7 +116,12 @@ const SPECIES := {
 
 ## True for a creature far larger than the rest: it is drawn so in a fight.
 static func towers(id: String) -> bool:
-	return SPECIES[id].get("legend", false) or SPECIES[id].get("old", false)
+	return legendary(id) or SPECIES[id].get("old", false)
+
+
+## True for a legendary: one of a kind, drawn on a larger grid, with a glow and an entrance of its own.
+static func legendary(id: String) -> bool:
+	return SPECIES.has(id) and SPECIES[id].get("legend", false)
 
 
 ## Creatures designed and not drawn yet, as SPECIES holds them, each with `stand_in`: the drawn species

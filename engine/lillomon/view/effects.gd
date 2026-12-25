@@ -487,8 +487,9 @@ static func shake(node: Control, strength := 14.0) -> void:
 	tween.tween_property(node, "position", home, 0.035)
 
 
-## A shader that washes a sprite white by `flash` (0 to 1): a creature that has just been hit.
-const FLASH := "shader_type canvas_item;\nuniform float flash = 0.0;\nvoid fragment() {\n\tCOLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);\n}\n"
+## A shader that washes a sprite white by `flash` (0 to 1), a creature that has just been hit, and
+## makes its bright parts breathe by `glow`: a legendary's gold, embers or stars.
+const FLASH := "shader_type canvas_item;\nuniform float flash = 0.0;\nuniform float glow = 0.0;\nvoid fragment() {\n\tfloat bright = max(COLOR.r, max(COLOR.g, COLOR.b));\n\tCOLOR.rgb += COLOR.rgb * glow * (0.5 + 0.5 * sin(TIME * 2.4)) * smoothstep(0.5, 0.85, bright);\n\tCOLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);\n}\n"
 static var _flash_shader: Shader
 
 
@@ -500,6 +501,60 @@ static func flashing(sprite: CanvasItem) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = _flash_shader
 	sprite.material = material
+
+
+## Makes the bright parts of `sprite` breathe by `amount`; 0 stops it.
+static func glowing(sprite: CanvasItem, amount: float) -> void:
+	if sprite.material is ShaderMaterial:
+		sprite.material.set_shader_parameter("glow", amount)
+
+
+## What drifts off a legendary: `colours` it starts in, how many, how long each lasts, where it
+## heads, how fast and what pulls it.
+const AURAS := {
+	"travesierpe": {"colours": [Color(1.0, 0.98, 0.86), Color(1.0, 0.8, 0.17)], "amount": 9, "life": 0.45, "towards": Vector2.UP, "spread": 180.0, "speed": [50.0, 130.0], "pull": Vector2.ZERO},
+	"mayriton": {"colours": [Color(1.0, 0.55, 0.12), Color(1.0, 0.86, 0.4), Color(0.6, 0.86, 1.0)], "amount": 12, "life": 1.3, "towards": Vector2.UP, "spread": 35.0, "speed": [25.0, 60.0], "pull": Vector2(0, -24)},
+	"cantanoche": {"colours": [Color(1.0, 1.0, 1.0), Color(0.72, 0.84, 1.0)], "amount": 10, "life": 2.0, "towards": Vector2.DOWN, "spread": 50.0, "speed": [6.0, 20.0], "pull": Vector2(0, 26)},
+}
+const AURA := "Aura"
+
+
+## Takes away what drifted off whoever `sprite` showed and, for a legendary, sets its own drifting
+## off a picture `side` wide, in specks `speck` wide.
+static func aura(sprite: Control, species: String, side: float, speck: float) -> void:
+	var old := sprite.get_node_or_null(AURA)
+	if old != null:
+		sprite.remove_child(old)
+		old.queue_free()
+	if not AURAS.has(species):
+		return
+	var how: Dictionary = AURAS[species]
+	var specks := CPUParticles2D.new()
+	specks.name = AURA
+	specks.amount = how.amount
+	specks.lifetime = how.life
+	specks.preprocess = how.life
+	specks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	specks.emission_rect_extents = Vector2(side * 0.32, side * 0.3)
+	specks.position = Vector2(side * 0.5, side * 0.52)
+	specks.direction = how.towards
+	specks.spread = how.spread
+	specks.initial_velocity_min = how.speed[0]
+	specks.initial_velocity_max = how.speed[1]
+	specks.gravity = how.pull
+	specks.scale_amount_min = speck
+	specks.scale_amount_max = speck
+	var ramp := Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array(range(how.colours.size()).map(func(i: int) -> float: return float(i) / how.colours.size()))
+	ramp.colors = PackedColorArray(how.colours)
+	specks.color_initial_ramp = ramp
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0))
+	specks.color_ramp = fade
+	specks.use_parent_material = false
+	sprite.add_child(specks)
 
 
 ## Washes `sprite` white and lets it fade back.

@@ -2436,7 +2436,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	var hurried := battle_view._hurried()
 	if not hurried:
 		LillomonSound.play("encounter")
-		LillomonSound.music(fight_tune(wild, leader or champion))
+		LillomonSound.music(fight_tune(wild, leader or champion, wild and LillomonBestiary.legendary(foes[0].species)))
 		if wild:
 			await world.surprise()
 		await transition.into_fight()
@@ -2801,7 +2801,9 @@ const COURTYARDS := ["claustro"]
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.
-static func fight_tune(wild: bool, leader: bool) -> String:
+static func fight_tune(wild: bool, leader: bool, legend := false) -> String:
+	if legend:
+		return LillomonSound.first_tune(LEADER_TUNES)
 	if wild:
 		return "combate"
 	return LillomonSound.first_tune(LEADER_TUNES) if leader else "rival"

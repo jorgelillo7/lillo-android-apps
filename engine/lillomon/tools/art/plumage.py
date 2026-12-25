@@ -18,9 +18,14 @@ DOWN = [(132, 138, 156), (180, 186, 200), (220, 224, 232)]
 ORANGE = [(198, 76, 40), (242, 120, 56), (250, 160, 96)]
 WHITE = [(196, 196, 200), (236, 234, 228), (250, 248, 242)]
 BAND = (30, 34, 56)
-## The two slates of a marking inked darker, dark then light, and the creatures that have one.
-RAIL = [(38, 46, 70), (60, 70, 96)]
-INKED = {"travesierpe"}
+## A legendary's own colours: its body turned to one hue and its glowing parts to a clean bright ramp.
+## body: (from hue, to hue, the hue it becomes, how much richer); glow: (from hue, to hue, least saturation,
+## darkest to lightest); pale: what the palest of the glow becomes.
+LIT = {
+  "travesierpe": {"body": (205, 300, 228, 1.3), "glow": (22, 62, 0.28, [(176, 104, 16), (232, 160, 24), (255, 204, 44), (255, 236, 128)]), "pale": (255, 252, 236)},
+  "mayriton": {},
+  "cantanoche": {},
+}
 ## Drawn pink where it is dry clay: darkest to lightest, the moss of its back, and where its cracks start (as
 ## shares of the figure's box) with the steps each takes.
 CLAYED = {"alcarrion"}
@@ -66,17 +71,26 @@ def cream(c):
     return 25 < h < 50 and l >= 0.63 and s > 0.2
 
 
-def inked(im):
-    """`im` with its cool mid greys, a marking drawn too pale to read at game size, as two dark slates. A picture
-    passed again comes out the same."""
+def lit(im, name):
+    """`im` in the legendary `name`'s own colours. A picture passed again comes out the same."""
+    tones = LIT[name]
     out = im.convert("RGBA").copy()
+    if not tones:
+        return out
     px = out.load()
+    low, high, hue, richer = tones["body"]
+    first, last, least, ramp = tones["glow"]
     for y in range(out.height):
         for x in range(out.width):
             c = px[x, y]
+            if not c[3]:
+                continue
             h, l, s = _hls(c)
-            if c[3] and 170 <= h <= 260 and s < 0.4 and l >= 0.325:
-                px[x, y] = (RAIL[1] if l >= 0.38 else RAIL[0]) + (c[3],)
+            if first <= h <= last and s >= least and l > 0.2:
+                px[x, y] = (tones["pale"] if l > 0.8 else ramp[min(len(ramp) - 1, int((l - 0.2) / 0.6 * len(ramp)))]) + (c[3],)
+            elif low <= h <= high and s > 0.08 and l < 0.75:
+                r, g, b = colorsys.hls_to_rgb(hue / 360, l, min(1.0, max(s, 0.3) * richer if abs(h - hue) > 1 else s))
+                px[x, y] = (round(r * 255), round(g * 255), round(b * 255), c[3])
     return out
 
 
@@ -119,8 +133,8 @@ def clayed(im, cells=1):
 def recoloured(im, name, picture, cells=1):
     """`im` in the colours of form `name`: `picture` is "front", "back", "poses" or "backposes"; a strip has `cells`
     cells across. Other names come back as they are."""
-    if name in INKED:
-        return inked(im)
+    if name in LIT:
+        return lit(im, name)
     if name in CLAYED:
         return clayed(im, cells)
     if name not in FORMS:
@@ -168,7 +182,7 @@ def recoloured(im, name, picture, cells=1):
 
 def recolour_file(path, name, picture, cells=1):
     """Recolours the picture at `path` in place."""
-    if name in FORMS or name in INKED or name in CLAYED:
+    if name in FORMS or name in LIT or name in CLAYED:
         recoloured(Image.open(path), name, picture, cells).save(path)
 
 

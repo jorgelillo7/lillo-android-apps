@@ -76,6 +76,14 @@ const STAR_SKY := 0.6
 const LEGEND_SCALE := 1.5
 const LEGEND_SCALE_TALL := 1.25
 const LEGEND_TALL := 54
+## How much a legendary's bright parts breathe, and its entrance: how long it is a shadow coming
+## out of the dark, how long it stays one, and how long the light takes.
+const LEGEND_GLOW := 0.45
+const LEGEND_SHADOW := 0.6
+const LEGEND_HELD := 0.5
+const LEGEND_LIGHT := 0.45
+const LEGEND_DARK := 0.62
+const LEGEND_PIVOT := 0.8
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -504,6 +512,9 @@ func _full(who: String) -> Vector2:
 	var species: String = _monster(who).species
 	if not LillomonBestiary.towers(species):
 		return Vector2.ONE
+	if LillomonBestiary.legendary(species):
+		# Drawn on a grid half as large again: at this size its pixels are everybody's.
+		return Vector2.ONE * (LEGEND_SCALE_TALL if _wide() else LEGEND_SCALE)
 	var tall: bool = _wide() and _tall(species)
 	return Vector2.ONE * (LEGEND_SCALE_TALL if tall else LEGEND_SCALE)
 
@@ -527,6 +538,11 @@ func _refresh(who: String) -> void:
 	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
 	side.sprite.scale = _full(who)
+	# A legendary grows away from the edge of the screen, not past it.
+	var from_edge := (LEGEND_PIVOT if who == "foe" else 1.0 - LEGEND_PIVOT) if LillomonBestiary.legendary(m.species) else 0.5
+	side.sprite.pivot_offset.x = SPRITE * PIXEL * from_edge
+	LillomonEffects.glowing(side.sprite, LEGEND_GLOW if LillomonBestiary.legendary(m.species) else 0.0)
+	LillomonEffects.aura(side.sprite, "" if _hurried() else m.species, float(SPRITE * PIXEL), PIXEL / _full(who).x)
 	pose(who, REST)
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
@@ -695,7 +711,31 @@ func _enter(after := 0.0) -> void:
 			return
 		sprite.modulate.a = 1.0
 	for who in _sides:
-		_slide_in(who)
+		if who == "foe" and battle.wild and LillomonBestiary.legendary(battle.foe.species) and not _hurried():
+			_dawn(who)
+		else:
+			_slide_in(who)
+
+
+## A legendary's entrance: the screen darkens, its shadow comes out of the dark, and the light finds it.
+func _dawn(who: String) -> void:
+	var sprite: Control = _sides[who].sprite
+	var dark := ColorRect.new()
+	dark.color = Color(0.02, 0.02, 0.08, 0.0)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	sprite.modulate = Color(0, 0, 0, 0)
+	var dawn := sprite.create_tween()
+	dawn.tween_property(dark, "color:a", LEGEND_DARK, 0.3)
+	dawn.tween_property(sprite, "modulate", Color(0, 0, 0, 1), LEGEND_SHADOW)
+	dawn.tween_interval(LEGEND_HELD)
+	dawn.tween_callback(func() -> void:
+		LillomonSound.play("strong")
+		LillomonEffects.hit_flash(sprite))
+	dawn.tween_property(sprite, "modulate", Color.WHITE, LEGEND_LIGHT)
+	dawn.parallel().tween_property(dark, "color:a", 0.0, LEGEND_LIGHT)
+	dawn.tween_callback(dark.queue_free)
 
 
 func _slide_in(who: String) -> void:
