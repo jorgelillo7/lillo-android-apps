@@ -1242,3 +1242,27 @@ func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void
 			assert_false(told.lines(who + "_sends").is_empty())
 			for line: String in told.lines(who + "_sends"):
 				assert_true("%s" in line, "each call names the creature")
+
+
+func test_a_creature_handed_over_is_the_one_its_giver_names() -> void:
+	var givers := 0
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if not who.has("brings"):
+				continue
+			givers += 1
+			assert_true(LillomonBestiary.SPECIES.has(who.brings), "%s hands over a creature of the game" % who.id)
+			assert_eq(LillomonMonster.new(who.brings, 10).species, who.brings, "and that very one joins")
+			for language: String in ["es", "en"]:
+				var words := LillomonTexts.for_language(language)
+				for key: String in [who.id + "_brings", who.id + "_after", who.id + "_after_2"]:
+					for line: String in words.lines(key):
+						for other: String in LillomonBestiary.SPECIES:
+							var named: String = LillomonBestiary.SPECIES[other].name
+							if other != who.brings and line.contains(named) and not str(LillomonBestiary.SPECIES[who.brings].name).contains(named):
+								fail_test("%s names %s and hands over %s (%s)" % [who.id, named, who.brings, language])
+	assert_gt(givers, 1, "somebody hands a creature over")
+	var hose := LillomonMaps.npc("palomeras", "chavala_manguera")
+	assert_eq(hose.brings, "cubillo")
+	assert_string_contains(LillomonTexts.for_language("es").lines("chavala_manguera_brings")[0], "Cubillo")
+

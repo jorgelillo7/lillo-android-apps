@@ -142,6 +142,11 @@ and the levels an easier difficulty takes off a leader do not take a form back.
 - **WHEN** a beaten trainer with a Raposín asks for a rematch high enough **THEN** it is a Raposal
 - *Verifies:* `test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game`
 
+#### Scenario: a gift is what its giver says
+- **WHEN** somebody hands a creature over **THEN** it is the species written for them, and no line of theirs, in either language, names another creature
+- **WHEN** the girl with the hose in Vallecas is beaten **THEN** she names Cubillo and a Cubillo joins
+- *Verifies:* `test_a_creature_handed_over_is_the_one_its_giver_names`
+
 ### Requirement: Dons
 
 Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or
