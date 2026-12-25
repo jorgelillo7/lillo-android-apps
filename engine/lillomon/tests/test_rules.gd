@@ -1609,6 +1609,18 @@ func test_both_languages_have_the_same_texts() -> void:
 		assert_ne(en.t(key), key, "en: " + key)
 
 
+func test_nothing_a_player_reads_speaks_of_a_league() -> void:
+	var word := RegEx.create_from_string("(?i)\\b(liga|ligas|league|leagues)\\b")
+	for language: String in LillomonTexts.WORDS:
+		var said: Dictionary = LillomonTexts.WORDS[language]
+		for key: String in said:
+			assert_null(word.search(str(said[key])), "%s: %s" % [language, key])
+	for listed in ["es-ES/full-description.txt", "en-US/full-description.txt", "es-ES/short-description.txt", "en-US/short-description.txt"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/listings/" + listed)), listed)
+	for noted in ["es-ES", "en-US"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/release-notes/%s/default.txt" % noted)), noted)
+
+
 func test_the_feedback_message_says_how_the_game_went_and_asks_three_questions() -> void:
 	var save := LillomonSave.new()
 	save.party = [LillomonMonster.new("cangrillo", 10), LillomonMonster.new("parlotin", 8)]

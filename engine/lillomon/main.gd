@@ -1,7 +1,7 @@
 extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
@@ -83,7 +83,7 @@ const TERE_BASKETS := 5
 const RIVAL_SECOND := "nocturcio"
 ## The highest his strongest stands in that fight: two under the first leader's.
 const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
-## The league's champion, at home in the Casco: tips first, and a fight for whoever insists.
+## The holder of the Lillostela, at home in the Casco: tips first, and a fight for whoever insists.
 const CHAMPION := "luisin"
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.

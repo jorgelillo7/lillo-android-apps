@@ -1493,7 +1493,7 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		assert_true(game.save.stamps.is_empty(), "no stamp comes of it")
 		assert_eq(game.save.champion_record.team, [["acequion", 50], ["murallon", 50], ["cardonal", 50]], "the team of the first win is on record, in its order")
 		assert_between(int(game.save.champion_record.seconds), 4000, 4100, "with the time played by then")
-		assert_false(game.save.won_league(), "and the league is not won at his house")
+		assert_false(game.save.won_league(), "and the Last Stage is not won at his house")
 	assert_eq(_asked, 2, "he was fought twice")
 
 
@@ -1508,7 +1508,7 @@ func test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_lead
 	game.screens.show_pass(game.save)
 	await get_tree().process_frame
 	var apart: Node = game.screens.find_child("ChampionStamp", true, false)
-	assert_not_null(apart, "winning the league puts it on the pass")
+	assert_not_null(apart, "winning the Last Stage puts it on the pass")
 	var words: Array = game.screens.find_children("", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_has(words, game.texts.t("stamp_campeon"))
 	assert_has(words, game.texts.t("pass_count") % [1, 9], "and the leaders' stamps are counted without it")
@@ -1553,7 +1553,7 @@ func test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_th
 	for picture: TextureRect in pictures:
 		assert_eq(picture.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "pixels kept sharp")
 	assert_lte(record.get_combined_minimum_size().x, 560.0, "six fit across the pass")
-	assert_null(game.screens.find_child("ChampionStamp", true, false), "without the stamp, which is the league's")
+	assert_null(game.screens.find_child("ChampionStamp", true, false), "without the stamp, which is the Last Stage's")
 	game.screens.close()
 
 

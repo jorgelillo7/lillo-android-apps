@@ -51,9 +51,9 @@ var stamps: Array = []
 var rest_map := ""
 var rest_at := Vector2i.ZERO
 
-## The flag of having beaten the league's champion at his house.
+## The flag of having beaten Luisín at his house.
 const CHAMPION_BEATEN := "beat_luisin"
-## The flag of having won the league, and the stamp given for it: on the pass, apart from the
+## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
 const CHAMPION_STAMP := "campeon"

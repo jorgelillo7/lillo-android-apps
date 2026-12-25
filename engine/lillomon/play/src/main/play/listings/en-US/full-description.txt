@@ -1,11 +1,11 @@
-A creature-collecting role-playing game set in the Corredor del Henares, east of Madrid. You pick a lillomon at Aunt Tere's farm in Coslada and set out for your first stamp: the one held by the leader of San Fernando de Henares.
+A creature-collecting role-playing game set in the Corredor del Henares, east of Madrid. You pick a lillomon at Aunt Tere's farm in Coslada and set out on the Way of Stamps: nine towns, nine stamps on your pass and, with all nine, the Last Stage.
 
 THIS IS A BETA
-The demo runs to the first stamp, with the road along the Vega del Jarama open after it. More towns, more stamps and the league are still to come. Your game is saved on the phone.
+The Way runs to the ninth stamp, in Vallecas, and on through a fair at night by the Lake. The Last Stage is still being built. Your game is saved on the phone.
 
 🐣 LOCAL LILLOMON
 • Three to start with: Cangrillo (water), Lagarroca (rock) and Chispín (lightning).
-• 37 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids… This beta has the first of them.
+• 63 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids…
 • They grow and change form as they level up.
 • A bestiary that fills in with the ones you see and the ones you catch.
 
@@ -14,15 +14,17 @@ The demo runs to the first stamp, with the road along the Vega del Jarama open a
 • Breath: every technique spends it, and resting a turn brings it back. Hit hard or hold back, your call.
 • Each lillomon uses three techniques at a time; you choose which.
 • Early birds, nappers and night owls: temperament counts too, and each gets the better of another.
-• Trainers along the way, a rival who comes back and a leader with her stamp.
+• Trainers along the way, a rival who comes back and nine leaders, each with a stamp.
+• Six special trainers who fight like leaders.
 • With your first stamp, a rematch a day.
 • Three difficulties, chosen when a game starts.
 
 🗺️ A MAP THAT EXISTS
-• Coslada: Valleaguado, the old town, the wetland, Barrio del Puerto and the station.
-• San Fernando de Henares: its two squares, the Cañada and the Paseo de los Chopos.
-• The Vega del Jarama, on the way to Mejorada.
-• Neighbours with something to say, shops, a vet and signs to read.
+• From Coslada and San Fernando de Henares to Mejorada, Torrejón, Paracuellos, Alcalá, Los Santos de la Humosa, Meco, Rivas and Vallecas.
+• A crypt under a scrap cathedral, galleries in the dark, a river run by boat and a fair shut for the night.
+• A bike, a lantern, a fishing rod, a boat and shears: every stamp opens more road.
+• A minimap with your goal, and a map of the Corredor on your pass.
+• Neighbours with something to say, shops, vets and signs to read.
 
 🎮 EASY TO PLAY
 • Upright or sideways, on a phone or a tablet.

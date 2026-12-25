@@ -1,4 +1,4 @@
-# Lillomon: stamps 4 to 9, the fairground, the league and Luisín's final
+# Lillomon: stamps 4 to 9, the fairground, the Last Stage and Luisín's final
 
 Design for the chapters after the first full release (three stamps, 52 creatures). Written to be
 built stamp by stamp: each numbered section is whole on its own (maps, people, teams, every line
@@ -19,7 +19,7 @@ Status of this document, section by section:
 | 6 | Stamp 8, Rivas-Vaciamadrid | done |
 | 7 | Stamp 9, Vallecas | done |
 | 8 | The fairground at night | done |
-| 9 | The league, the President and Luisín | done |
+| 9 | The Last Stage, the President and Luisín | done |
 | 10 | Open questions and what could not be verified | done |
 
 <!-- S1 -->
@@ -80,7 +80,7 @@ cable car. Stations of Lejanías (fast travel once seen): `casco`, `estacion`, `
                           palomeras
    villa ⇒ lago ⇄ feria ⇄ bruja ⇄ rusa ⇄ noria ⇒ sol                   [fairground]
    (the gate of `feria` needs `pulsera`)
-   sol ⇄ sala_1 ⇄ sala_2 ⇄ sala_3 ⇄ sala_4 ⇄ despacho ⇄ reloj          [league]
+   sol ⇄ sala_1 ⇄ sala_2 ⇄ sala_3 ⇄ sala_4 ⇄ despacho ⇄ reloj          [Last Stage]
 ```
 
 Stamps 2 and 3 leave three guards that this document removes: on Torrejón's Alcalá road, on
@@ -102,7 +102,7 @@ under the next leader; wild creatures one to three under the trainers.
 | 8 Rivas | 31–35 | 34–36 | 36, 37 | 39 | — |
 | 9 Vallecas | 35–39 | 38–40 | 40, 41 | 43 | 42 |
 | Fairground | 39–43 | 42–45 | — | boss 46 | — |
-| League | — | — | — | 46, 47, 47, 48, President 49 | 46 (first fight of the league) |
+| Last Stage | — | — | — | 46, 47, 47, 48, President 49 | 46 (first fight of the Last Stage) |
 | Final | — | — | — | Luisín 50 (the cap) | — |
 | Home, after | — | — | — | Luisín's six Antiguos at 60 | — |
 
@@ -122,7 +122,7 @@ beats the player's (grown to its level); levels follow the player's best, as tod
 | 5 | `alcala`, under the arcades | on arriving, before the university | RIVAL best−1, trasnochon best−2, vencejet best−2, radiogrillo best−3 |
 | 6 | `apeadero`, on the platform, waiting for a train | on arriving from the Cañada | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−3 |
 | 7 | `villa`, at Vallecas' station (his train did come) | on arriving from Valdecarros | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 |
-| 8 | `sala_1`, the first fight of the league | — | RIVAL 46, trasnochon 45, vencejet 45, radiogrillo 45, incunablo 44, mangaviento 44 |
+| 8 | `sala_1`, the first fight of the Last Stage | — | RIVAL 46, trasnochon 45, vencejet 45, radiogrillo 45, incunablo 44, mangaviento 44 |
 
 He softens as he goes: from "aparta o pelea" to keeping the player's seat on the train. He never
 learns to lose well.
@@ -134,7 +134,7 @@ The boring machine, christened **La Puntual**, got stuck under the square years 
 turning ever since: nobody can switch it off, because switching it off needs the green form, and
 the green form ran out (the clerk of El Casco says so in the first hour of the game:
 `funcionario_2`). Its hum travels down the river terraces and wakes, one by one, six creatures that
-slept under the Corredor: **los Antiguos**. Nobody is a villain. When the player wins the league,
+slept under the Corredor: **los Antiguos**. Nobody is a villain. When the player wins the Last Stage,
 the President rules that a pass with every stamp on it outranks any form, stamps it once more and
 the machine stops. The six are awake for good and do not fit anywhere, so Luisín takes them home:
 they are the team he fights with afterwards, at level 60.
@@ -152,7 +152,7 @@ clue that points west.
 | 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some fifteen kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
 | 9 | Sietelomas, on the Cerro: one evening there are eight hills | the lights of the neighbourhood dip each time the machine turns |
 | Fairground | — | the night watchman has complained of the noise every night for eleven years, on the blue form |
-| League | all six, in the square, when the hum stops | the President, the green form, the pass |
+| Last Stage | all six, in the square, when the hum stops | the President, the green form, the pass |
 
 ### 1.6 Creatures: 52 → 111
 
@@ -230,11 +230,11 @@ Each is small, and each is named where it is first used.
 | E10 | The rival as data | a list `RIVAL_FIGHTS` [{id, map, at, when (a flag or stamp), team}] in place of the two fights written into `main.gd` |
 | E11 | Goals as data | each section gives its goals as `key: condition`; `screens.goal_line` walks them in order |
 | E12 | Lejanías | `STATIONS := {map: [x, y]}`; the ticket clerk of each offers every station whose `seen_<map>` flag is set |
-| E13 | The league | rooms entered in order with no vet between; flag `league_champion` on winning the last; the home champion's list changes with it (section 9) |
+| E13 | The Last Stage | rooms entered in order with no vet between; flag `league_champion` on winning the last; the home champion's list changes with it (section 9) |
 | E14 | `STAMPS` in `main.gd` | `["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]` |
 | E15 | A trainer who stands in the way | `"steps_aside": [x, y]`: he moves there when beaten (the Sereno, the President) |
 | E16 | Maps that are always night | `"sky": "night"` (the fairground): drawn dark and using the night list at any hour |
-| E17 | A door that waits for a fight | an exit's `"after": "<npc or rival fight id>"`, text `road_needs_<id>`; an exit's `"stamps": 9` for the league's door |
+| E17 | A door that waits for a fight | an exit's `"after": "<npc or rival fight id>"`, text `road_needs_<id>`; an exit's `"stamps": 9` for the Last Stage's door |
 | E18 | A creature handed over | an NPC's `"gives_lillomon": [species, level]` with `"after": [trainer ids]` (Cubillo, in Palomeras); optional, see 7.4 |
 | E19 | Trainers afloat | on a `"boat"` map an NPC may stand on `w` (the Jarama, the lake) |
 | E20 | Records and the cup | optional save keys `league_record`, `antiguos_record`; flag `beat_antiguos`; the cup `copa` as a picture at home; the champion's `"champion_after"` list |
@@ -259,12 +259,12 @@ Retries are budgeted at 40 %.
 | 8 Rivas | 24 | 3 | 3 | 1 | 8: centro_5, observatorio_5, ventanuco, lamina_aves, telescopio, botas_agua, tijeras_podar, cuaderno_campo | 16 | 55 | 2.20 |
 | 9 Vallecas | 24 | 3 | 3 | 1 | 6: iglesia_torre_7, bloque_5, bar_5, mercado_5, bafle, tarima | 15 | 52 | 2.08 |
 | Fairground | 15 | 3 | — | 1 | 17: quiosco_4, tren_bruja_5, caseta_tiro_5, caseta_churros_5, caseta_tombola_5, tiovivo, suelo_feria, peluches, bruja_carton, caldero, telaranas, via_tren, via_madera, andamio, vagoneta, teleferico_5, noria | 15 | 51 | 2.04 |
-| League | — | 12 (President and three councillors) | — | 2 | 43: casa_reloj_9, ventanilla_5, pozo_obra, farola_sol, valla_obra, adoquin, tapiz, retrato_serio, paraguero, banco_espera, planta_oficina, numero_turno, plano_obra, casco_obra, maqueta_tunel, cono, pala, valla_mini, sello_goma, torre_papel, ventanilla_mini, bandeja_entrada, bandeja_salida, jardinera, cartel_parque, regadera, maceta, banco_parque, papelera, bandera_lisa, globo_terraqueo, perchero, sello_gigante, armario_formularios, mesa_presidente, esfera_reloj, engranaje, pesas, campana, maquinaria, bola_dorada, la_puntual, impreso_verde | 23 | 80 | 3.20 |
+| Last Stage | — | 12 (President and three councillors) | — | 2 | 43: casa_reloj_9, ventanilla_5, pozo_obra, farola_sol, valla_obra, adoquin, tapiz, retrato_serio, paraguero, banco_espera, planta_oficina, numero_turno, plano_obra, casco_obra, maqueta_tunel, cono, pala, valla_mini, sello_goma, torre_papel, ventanilla_mini, bandeja_entrada, bandeja_salida, jardinera, cartel_parque, regadera, maceta, banco_parque, papelera, bandera_lisa, globo_terraqueo, perchero, sello_gigante, armario_formularios, mesa_presidente, esfera_reloj, engranaje, pesas, campana, maquinaria, bola_dorada, la_puntual, impreso_verde | 23 | 80 | 3.20 |
 | **Total** | 159 | 33 | 18 | 9 | 122 | 140 | 481 | **19.24** |
 
 The same list with no retries is 341 images, 13.64 US$. The props column names every picture a
 map asks for in `pictures` or `looks` that the game does not have yet, counted where first
-used. The league's 43 are six props for each of six rooms and the square: giving the four lower
+used. The Last Stage's 43 are six props for each of six rooms and the square: giving the four lower
 rooms one shared set saves 18 pictures and their retries (about 1 US$).
 
 <!-- S2 -->
@@ -557,7 +557,7 @@ For `FAMILIES`:
 | `antenillo` | grass of `avalon`, `cuesta`, `berrocales` | A bright green cricket with a big head and two long telescopic aerials for feelers, one bent. One hind leg taps as if keeping time. | The genre's musical cricket: ours carries no instrument, only radio parts. |
 | `radiogrillo` | — | A stout dark-green cricket with grey metal plates, feelers ending in small crossed aerials, a round speaker grille on the belly, hind legs planted like a tripod. Small sparks between the feelers. | as above |
 | `estelilla` | rare on `cuesta` | A thin streak of white cloud shaped like a comma: a round sleepy face at the front, the tail drawn out to nothing. Its underside glows pink and gold as at sunset. | The genre's cloud and cotton creatures are puffs; this one is a line. |
-| `cortadon` | glimpsed at `paracuellos`; Luisín's after the league | An enormous vulture seen from below, wings spread without a beat. The body is flat layers of ochre, cream and grey stone, with dark round holes like nest burrows across the chest and gaps in the wing tips where the wind whistles; a pale bald head with a ruff of dry grass, heavy-lidded old eyes. | The genre's bone-wearing vulture and its sleek legendary birds: ours is a piece of cliff, with no bones, flames, ice or lightning. |
+| `cortadon` | glimpsed at `paracuellos`; Luisín's after the Last Stage | An enormous vulture seen from below, wings spread without a beat. The body is flat layers of ochre, cream and grey stone, with dark round holes like nest burrows across the chest and gaps in the wing tips where the wind whistles; a pale bald head with a ruff of dry grass, heavy-lidded old eyes. | The genre's bone-wearing vulture and its sleek legendary birds: ours is a piece of cliff, with no bones, flames, ice or lightning. |
 
 ### 2.5 Texts
 
@@ -1129,7 +1129,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 | `cuartillo` | rare on `garena`, grass of `isla` | A sheet of cream paper folded once, one corner turned down like a fringe, two ink dots for eyes; rows of scribble that are not letters. It flutters. | Paper and book creatures are few in the genre; old RPGs have flying spell books. Ours has a face on the page and no magic signs. |
 | `incunablo` | — | A thick old book flying open, its leather covers beating like wings, brass clasps, warm light coming off the pages, a red ribbon marker as a tail. The pages show blocks of grey lines and one large ornament, no readable letter. | as above |
 | `birretin` | rare in `galerias` | A round black academic cap with a fringe of pale blue threads all round its rim, floating like a small jellyfish; two shy eyes under the brim. | The genre's witch-hat line: ours is a tasselled cap with no body, hair or hat brim to grow. |
-| `teselonte` | glimpsed in `galerias`; Luisín's after the league | A large broad fish made wholly of small square stone tiles in ochre, white, black, terracotta and blue-green, half inside a wall as if the wall were water, the tiles rippling round it. Light shows through where tiles are missing. A round calm eye of ringed tiles. | Nothing close found from memory; the genre's angular digital creature is polygons, not stone tiles. |
+| `teselonte` | glimpsed in `galerias`; Luisín's after the Last Stage | A large broad fish made wholly of small square stone tiles in ochre, white, black, terracotta and blue-green, half inside a wall as if the wall were water, the tiles rippling round it. Light shows through where tiles are missing. A round calm eye of ringed tiles. | Nothing close found from memory; the genre's angular digital creature is polygons, not stone tiles. |
 
 ### 3.5 Texts
 
@@ -1714,7 +1714,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 | `espartin` | grass of `cerros`, `carcavas`, `ermita` | A tuft of dry straw-yellow esparto grass tied round the middle with a loop of the same grass, two eyes peering out between the blades. It walks on its frayed ends. | The genre's walking weed: ours is dry grass, tied, and grows into footwear. |
 | `alpargaton` | — | A big rope-soled espadrille woven of esparto, the toe curled up like a nose, a face woven into the canvas upper, two canvas ribbons for arms. It stamps. | No shoe creature known in the genre leader. |
 | `miliarin` | rare on `cerros`, `carcavas` | A short stone milestone, a weathered cylinder with a cap of moss and worn strokes that are not numbers; two small eyes in a crack. It hops. | The genre's standing-stone and compass-nose rocks: ours is small, plain and upright. |
-| `alcarrion` | glimpsed in `carcavas`; Luisín's after the league | An enormous wild boar lying like a hill: a hide of cracked sun-baked clay with thyme and a small olive bush growing on it, a ridge of tall translucent gypsum blades down the spine, clear crystal tusks, one amber eye half open. | The genre's shaggy ice boar and mammoth, and its fire pig: ours is hairless clay and crystal. |
+| `alcarrion` | glimpsed in `carcavas`; Luisín's after the Last Stage | An enormous wild boar lying like a hill: a hide of cracked sun-baked clay with thyme and a small olive bush growing on it, a ridge of tall translucent gypsum blades down the spine, clear crystal tusks, one amber eye half open. | The genre's shaggy ice boar and mammoth, and its fire pig: ours is hairless clay and crystal. |
 
 ### 4.5 Texts
 
@@ -1962,7 +1962,7 @@ the houses, the name of the fiestas (a child mentions that floats go through the
 | `galiana` | Cañada Real Galiana | 28×20 | route: a broad drove road; a fence with a flock of sheep in its gap (`rebano`: agua or planta, rank 2) or the way round through the pasture; a sown plot behind sparrows (`bandada`: oscuridad or viento, rank 2) with a find; 3 trainers | S `ermita`, N `apeadero` |
 | `apeadero` | the halt of Meco, the Alameda | 28×14 | Lejanías, a shelter, the fountain and its poplars, two patches of grass (the clock creature at night), 1 trainer, Izan on the platform | S `galiana`, W `llanos` |
 | `llanos` | the plain of El Listón | 60×11 | route, the widest map of the game: a straight road with five signs counting down, seven patches of grass, the dry bed of a lagoon, the glimpse of Avutarca crossing the road, an old bread oven only Hornada lights (side reward), 3 trainers | E `apeadero`, W `meco` |
-| `meco` | Casco: the church, Plaza de la Villa | 30×18 | town: church with a dome, shop, vet, the square, the bakery's door, 1 trainer, a guard on the road to Villanueva de la Torre (after the league) | E `llanos`, door `tahona` |
+| `meco` | Casco: the church, Plaza de la Villa | 30×18 | town: church with a dome, shop, vet, the square, the bakery's door, 1 trainer, a guard on the road to Villanueva de la Torre (after the Last Stage) | E `llanos`, door `tahona` |
 | `tahona` | invented: a bakery | 11×9 | Candela after her two bakers; a folded boat in a corner | `meco` |
 
 ```gdscript
@@ -2210,7 +2210,7 @@ does, and each of its three last forms has a signature.
 | `paradon` | grown from a napper | A fat square clock half sunk in a block of concrete, both hands on twelve, a cobweb in one corner, heavy eyelids. | as above |
 | `retrason` | grown from a night owl | A tall thin two-faced clock on a post, dark blue, each face showing a different wrong time, a small red lamp lit on top. No words on it. | as above |
 | `charquin` | rare on `llanos` | A plump tadpole with a clay-coloured back cracked like dry mud, asleep in a puddle no bigger than itself, a single blade of reed stuck to its head. | The genre's round tadpole with a spiral belly, and its dome-shelled fossil: ours has neither spiral nor shell (a tadpole shrimp was the first idea and was dropped for being too near that fossil). |
-| `avutarca` | glimpsed on `llanos`; Luisín's after the league | A huge great bustard in mid-stride: heavy body, long neck, plumage in bars of stubble gold and burnt umber like ploughed fields seen from the air, long white whiskers like the beards of wheat, the tail turned up and over in a fan whose edge glows like burning stubble. A proud half-closed eye. | The genre's three-headed running bird and its flaming legendary birds: one head, no wings of fire, the colours of a field. |
+| `avutarca` | glimpsed on `llanos`; Luisín's after the Last Stage | A huge great bustard in mid-stride: heavy body, long neck, plumage in bars of stubble gold and burnt umber like ploughed fields seen from the air, long white whiskers like the beards of wheat, the tail turned up and over in a fan whose edge glows like burning stubble. A proud half-closed eye. | The genre's three-headed running bird and its flaming legendary birds: one head, no wings of fire, the colours of a field. |
 
 ### 5.5 Texts
 
@@ -2392,7 +2392,7 @@ does, and each of its three last forms has a signature.
 	"repartidora": ["I deliver the bread by bike. Alcalá: twenty minutes. Meco station: half an hour. That is how far it is."],
 	"repartidora_lost": ["My bread has gone cold."],
 	"repartidora_after": ["The boss bakes at four in the morning and hers are all early birds. Bring a night owl and you start ahead. I said nothing."],
-	"guardia_villanueva": ["That way lies Villanueva de la Torre. That is Guadalajara already: another province, other stamps.", "Win the League first. Then talk to the guard over there. If you can find him."],
+	"guardia_villanueva": ["That way lies Villanueva de la Torre. That is Guadalajara already: another province, other stamps.", "Win the Last Stage first. Then talk to the guard over there. If you can find him."],
 	"amasador": ["I have been kneading since three. By this time I am not sure whether the dough is me."],
 	"amasador_lost": ["I have no strength left. Like weak flour."],
 	"amasador_after": ["Lately the dough rises without yeast. The ground shakes, and up it goes. We save a fortune and sleep terribly."],
@@ -2733,7 +2733,7 @@ Alpargatón.
 | `gravilla` | grass of `riosur`, `cantiles`; the rod | A handful of wet rounded river pebbles in greys and ochres stuck together, the largest carrying two eyes; it rattles when it walks. | The genre's rock with arms and its rolling boulder: ours is many small cobbles and has no arms. |
 | `graveron` | — | A heap of river cobbles the size of a small car, hollow on top, the hollow full of clear water with one reed growing in it: a walking gravel pit turned lagoon. Small bright eyes under a brow of flat stones. | The genre's stone giants and its turtle with cannons: no shell, no guns; the water sits still. |
 | `alcionin` | rare on `riosur`; rare on the rod | A kingfisher chick: a round turquoise back, an orange belly, a beak a little too long for it that catches the light like a blade. | The genre's water birds are a penguin, a duck, a pelican and a cormorant. No kingfisher among the well-known ones. |
-| `martinebla` | glimpsed on `rivas`; Luisín's after the league | A night heron as tall as a house standing on one leg on the water: hunched, short-necked, a slate-black cap and back, wings of grey that fray into mist at the tips, one round red eye, two long white plumes down its nape that drift like smoke. | The genre's legendary birds (ice, lightning, fire, a silver guardian of the sea, a rainbow one): ours spreads no wings, has no element in its feathers and is hunched and still. |
+| `martinebla` | glimpsed on `rivas`; Luisín's after the Last Stage | A night heron as tall as a house standing on one leg on the water: hunched, short-necked, a slate-black cap and back, wings of grey that fray into mist at the tips, one round red eye, two long white plumes down its nape that drift like smoke. | The genre's legendary birds (ice, lightning, fire, a silver guardian of the sea, a rainbow one): ours spreads no wings, has no element in its feathers and is hunched and still. |
 
 ### 6.5 Texts
 
@@ -3202,7 +3202,7 @@ boards (`looks`), and the fight's backdrop is the city at sunset.
 1. Valdecarros: the shears cut the way in; a surveyor still carries the plans of flats that are
    "about to start". Goal: `goal_vallecas`.
 2. Villa de Vallecas: Izan steps off a train, delighted: the station is inside the place. Fight 7.
-   When he loses he says where he is going next: the league. "With eight stamps and a letter
+   When he loses he says where he is going next: the Last Stage. "With eight stamps and a letter
    from my mother."
 3. The avenue: the street lights dip all at once, every few minutes. Nobody looks up any more.
 4. Palomeras: the water fight. Three neighbours with buckets, and no way through the square
@@ -3210,7 +3210,7 @@ boards (`looks`), and the fight's backdrop is the city at sunset.
 5. The hill at dusk: the riggers, then Paqui at her mixing desk. Goal: `goal_barrio`. On the way
    up, the player counts the hills: there are eight, and the eighth breathes (`saw_sietelomas`).
 6. She stamps the pass and hands over a staff wristband. She has followed the dip in the voltage
-   along the lines: it comes from under Sol. The league is at Sol too, in the building with the
+   along the lines: it comes from under Sol. The Last Stage is at Sol too, in the building with the
    clock, and its street door has been closed for works for years; the way in is from above, by
    the old cable car of the fairground she keeps the wiring of. Lejanías now sells a ticket to
    "Casa de Campo". Goal: `goal_feria` (section 8).
@@ -3280,7 +3280,7 @@ Campanaria.
 | `garabato` | grass of `valdecarros`, `palomeras`, `tiopio` | A scribble come off a wall: a tangle of one thick black line with two dots for eyes, three drips for legs. Flat, like a drawing standing up. | The genre's painter dog with a brush tail and its ink squid: ours is the mark, not the painter, and has no brush. |
 | `grafiton` | — | A big rounded bubble-letter shape (no real letter) in black with a fluorescent green and pink outline that glows, arrow tips for hands, a halo of spray dots, drips for feet. | as above |
 | `atardecin` | rare on `valdecarros`, `tiopio` | A small round cloud lit from below: rose on top, burning orange underneath, two half-closed contented eyes, a wisp of a tail going violet. | The genre's weather sprite that changes shape with the sky and its cotton-winged bird: ours is one evening cloud and never changes. |
-| `sietelomas` | glimpsed on `tiopio`; Luisín's after the league | An immense lizard asleep along a skyline: its back is seven rounded grassy hillocks with paths and a bench on one, dusk-violet flanks, a tail curled round a street lamp, pale threads of lightning running from hump to hump like tram wires, one eye open like an amber street light. | The genre's ground and sky dragons and its three thunder beasts: no wings, no mane of cloud, no fangs; a park lying down. |
+| `sietelomas` | glimpsed on `tiopio`; Luisín's after the Last Stage | An immense lizard asleep along a skyline: its back is seven rounded grassy hillocks with paths and a bench on one, dusk-violet flanks, a tail curled round a street lamp, pale threads of lightning running from hump to hump like tram wires, one eye open like an amber street light. | The genre's ground and sky dragons and its three thunder beasts: no wings, no mane of cloud, no fangs; a park lying down. |
 
 **Cubillo's place.** At levels 35 to 38 a wild Cubillo would already be Barreñón, so the wild
 one in `palomeras` is Barreñón and Cubillo is **given**: `nina_palomeras` hands one over at level
@@ -3474,7 +3474,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"taquillero_villa": ["Lejanías, Vallecas station. The station is in Vallecas. Do not laugh: there are places where it is not."],
 	"rival_villa": ["LOOK! Look where the station is! INSIDE! You get off the train and there you are!", "I cycled to Coslada, took the train here and got in BEFORE you. For the first time in my life.", "I am not wasting it. Fight!"],
 	"rival_villa_no": ["No? Fine. I shall stay on the platform, enjoying it. Look how near everything is."],
-	"rival_villa_lost": ["…Well. I did get here first. You cannot take that away.", "You know what? I am going to the League. To Sol. I have eight stamps and a letter from my mother.", "It says I am “very persistent”. If that does not get me in, they have no mothers."],
+	"rival_villa_lost": ["…Well. I did get here first. You cannot take that away.", "You know what? I am going to the Last Stage. To Sol. I have eight stamps and a letter from my mother.", "It says I am “very persistent”. If that does not get me in, they have no mothers."],
 	"rival_villa_won": ["I WON! AND I GOT HERE FIRST! Somebody take my picture with the station behind me."],
 	"repartidor_villa": ["I deliver all over Vallecas. I know every doorway, every dog and every third floor without a lift."],
 	"repartidor_villa_lost": ["Nobody in at the time of delivery."],
@@ -3529,7 +3529,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"paqui_wait": ["Nobody comes on stage without a sound check: Chema first, then Lore. I plug in nobody untested."],
 	"paqui_no": ["No hurry. We do not start until the sun goes."],
 	"paqui_lost": ["You have blown my fuses. The ones in the box and the spares.", "Hand me the pass. The Neighbourhood Stamp. Nine out of nine. All Madrid can see you up here, just so you know.", "Now listen, because I am not putting this through the speakers."],
-	"paqui_after": ["The light dips every five minutes. I have followed the drop cable by cable, from one substation to the next. It ends under Sol. Something very big is turning down there and will not stop.", "The League is at Sol too, in the building with the clock. But its street door has been closed for works for years. The way in is from above: the old cable car of the fairground in the Casa de Campo.", "I keep their wiring. Take my crew wristband: it opens the turnstile. At night it is shut and nobody is there… nearly nobody. The station will sell you a ticket there now."],
+	"paqui_after": ["The light dips every five minutes. I have followed the drop cable by cable, from one substation to the next. It ends under Sol. Something very big is turning down there and will not stop.", "The Last Stage is at Sol too, in the building with the clock. But its street door has been closed for works for years. The way in is from above: the old cable car of the fairground in the Casa de Campo.", "I keep their wiring. Take my crew wristband: it opens the turnstile. At night it is shut and nobody is there… nearly nobody. The station will sell you a ticket there now."],
 	"paqui_after_2": ["I know about the hill too many. I have earthed it. It did not complain."],
 	"page_cubillo": "A beach bucket full to the brim. Tip it over and it gets cross, and gives the water back with interest.",
 	"page_barrenon": "A zinc washtub of the old kind. It sleeps face down in the yards and wakes when it hears a tap.",
@@ -3591,7 +3591,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 - The road: the west exits of `cantiles` ask for the Reed Stamp; the brush in `valdecarros` is an
   obstacle with `item` (E2 as a one-line rule): the shears the player holds open it, no creature
   does. The wall of crates is a technique-only obstacle like the others (Barrel Slam).
-- The league is named as the invented Casa de los Sellos wherever a line mentioned its building.
+- The Last Stage is named as the invented Casa de los Sellos wherever a line mentioned its building.
 - No fast travel: the station of the Villa has a clerk and Izan, who fights there, and no trains.
   The girl of Palomeras gives nothing; the girl with the hose hands over Cubillo once beaten
   (`brings`). The glimpse on the hill is a shape drawn by code (`lomas_niebla`).
@@ -3949,7 +3949,7 @@ Bafletón.
 	"sereno_lost": ["…Tú no eres el ruido.", "Calla. Escucha. …¿Lo oyes? Sigue. Once años así. Cuatro mil diecisiete formularios azules. Uno por noche.", "Me contestan siempre lo mismo: «Para ruidos, el verde». Y el verde se acabó."],
 	"sereno_after": ["El teleférico baja a Sol. No sale en ningún plano: lo pusieron para una inauguración, cortaron la cinta y se les olvidó quitarlo. Yo lo engraso.", "Sube. Y si ahí abajo encuentras a alguien que mande, dile que Nicasio, el de la feria, sigue esperando contestación. Sin prisa. Ya son once años."],
 	"sereno_after_2": ["Si ves formularios verdes, cógeme uno. Dos, por si me equivoco al rellenarlo."],
-	"sereno_after_league": ["Esta noche no se oye nada. NADA. He dado la ronda entera esperando el zumbido.", "No sé qué hacer con tanto silencio. He pedido un formulario para quejarme. Era el verde. Ya hay."],
+	"sereno_after_Last Stage": ["Esta noche no se oye nada. NADA. He dado la ronda entera esperando el zumbido.", "No sé qué hacer con tanto silencio. He pedido un formulario para quejarme. Era el verde. Ya hay."],
 	"page_churrin": "Churro recién hecho, con lazo. Va dejando un rastro de azúcar y a los niños detrás.",
 	"page_porrazo": "Una porra de ayer. Dura como un ladrillo, y con la misma conversación. Con chocolate se ablanda, pero nadie se atreve.",
 	"page_caballitin": "Caballito que se soltó del tiovivo. Sigue dando vueltas, por costumbre, a todo lo que le gusta.",
@@ -4026,7 +4026,7 @@ Bafletón.
 	"sereno_lost": ["…You are not the noise.", "Quiet. Listen. …Hear it? Still going. Eleven years of that. Four thousand and seventeen blue forms. One a night.", "The answer never changes: “For noise, the green one.” And the green one has run out."],
 	"sereno_after": ["The cable car goes down to Sol. It is on no map: they put it up for an opening, cut the ribbon and forgot to take it away. I keep it greased.", "Go on up. And if you find anyone in charge down there, say that Nicasio, from the fair, is still waiting for an answer. No hurry. It has only been eleven years."],
 	"sereno_after_2": ["If you see any green forms, get me one. Two, in case I fill it in wrong."],
-	"sereno_after_league": ["There is nothing to hear tonight. NOTHING. I did my whole round waiting for the hum.", "I do not know what to do with this much silence. I asked for a form to complain. It was the green one. They have them now."],
+	"sereno_after_Last Stage": ["There is nothing to hear tonight. NOTHING. I did my whole round waiting for the hum.", "I do not know what to do with this much silence. I asked for a form to complain. It was the green one. They have them now."],
 	"page_churrin": "A freshly fried churro, tied in a bow. It leaves a trail of sugar, and of children following.",
 	"page_porrazo": "Yesterday's fried dough. Hard as a brick, with the same conversation. Chocolate softens it, but nobody dares.",
 	"page_caballitin": "A little horse that came off the carousel. Out of habit it still goes round and round whatever it likes.",
@@ -4071,7 +4071,7 @@ starts): he is the one trainer in the game who stands on the way.
   the wristband comes, and the same stairs at the lake lead back. The turnstile line is not said.
 - `"sky": "night"` is built (`LillomonMaps.night_at`); an exit's `"after"` is built; `steps_aside`
   is not: the watchman stands beside the cable car's door, which is shut and has a sign until
-  the league exists, and his after-lines say the cable car is being greased.
+  the Last Stage exists, and his after-lines say the cable car is being greased.
 - The dark ride asks for the Cloister Stamp, as the galleries do, not for an item.
 - The carousel and the big wheel are buildings (`tiovivo_4`, `noria_5`); the coaster's track is
   boards, its tiers are edged by trestles (`andamio`) and its parked cars are `vagoneta`.
@@ -4085,10 +4085,10 @@ starts): he is the one trainer in the game who stands on the way.
 - The five creatures of 8.4 are in `PLANNED` with stand-ins; their two own techniques wait.
 
 <!-- S9 -->
-## 9. The league at the Puerta del Sol, the President and Luisín
+## 9. The Last Stage at the Puerta del Sol, the President and Luisín
 
 The cable car comes down inside a square fenced off for works for eleven years. The building
-with the clock is open to whoever carries nine stamps. Inside, the league is a queue: a waiting
+with the clock is open to whoever carries nine stamps. Inside, the Last Stage is a queue: a waiting
 room, three departments, the President's office and, at the top, under the clock, the champion.
 The champion is Luisín, who has been saying so from his sofa since the first hour of the game.
 
@@ -4100,7 +4100,7 @@ badge, flag or likeness. **Not used**: the statue of the bear, any coat of arms 
 building's real name and use, any broadcast, presenter or brand of New Year's Eve (the golden ball of the clock is a prop
 that is stuck; the ending has one line about nobody having grapes, and that is all).
 
-### 9.1 How the league works (E13)
+### 9.1 How the Last Stage works (E13)
 
 - **The door** asks for nine stamps: an exit's `"stamps": 9` (text `road_needs_nine`).
 - **Six fights in a row**: Izan (46), Don Fermín (47), Doña Marga (47), Doña Elvira (48), the
@@ -4358,7 +4358,7 @@ flag `rival_liga`.
 | `luisin_liga` (Luisín) | `luisin` | `reloj` | campanaria 50, acequion 50, hornazo 50, cardonal 50, relampardal 50, trasnochon 50 | the ending |
 
 Each of the three councillors is a wall of one kind, so a team of six different elements is
-what the league asks for: Fermín is Roca, Metal and Tierra (Agua and Planta); Marga is Luz and
+what the Last Stage asks for: Fermín is Roca, Metal and Tierra (Agua and Planta); Marga is Luz and
 Oscuridad with a thief (no single answer: she is the one to out-speed); Elvira is Planta, Agua
 and Viento (Fuego for three, Rayo for two, and each covers the other). The President has one
 last form from each stretch of the road, in the order walked: Alcalá, Los Santos, Meco, Vallecas,
@@ -4396,8 +4396,8 @@ and nothing is replayed.
 
 | A save has | It keeps | What changes |
 |---|---|---|
-| `beat_luisin` | the flag, the scarf and `champion_record` ("You beat Luisín · N played" stays on the pass screen, reworded `champion_record` → "You beat Luisín at home · N played") | at the clock he opens with `luisin_liga_again` ("that was a friendly") instead of `luisin_liga`; winning the league does not give a second scarf |
-| no `beat_luisin` | — | the home fight at 60 stays on offer before the league exactly as now, and still gives the scarf and the record; winning the league first also gives the scarf (`got_scarf`), from his neck, in the ending |
+| `beat_luisin` | the flag, the scarf and `champion_record` ("You beat Luisín · N played" stays on the pass screen, reworded `champion_record` → "You beat Luisín at home · N played") | at the clock he opens with `luisin_liga_again` ("that was a friendly") instead of `luisin_liga`; winning the Last Stage does not give a second scarf |
+| no `beat_luisin` | — | the home fight at 60 stays on offer before the Last Stage exactly as now, and still gives the scarf and the record; winning the Last Stage first also gives the scarf (`got_scarf`), from his neck, in the ending |
 | `league_champion` | all of the above | the home team is the Antiguos; `luisin_again` and `luisin_offer` are replaced by `luisin_home_after`, `luisin_antiguos_offer` |
 
 The save format gains two optional keys (`league_record`, `antiguos_record`) read with a default
@@ -4422,11 +4422,11 @@ already taken it.
 	"road_needs_marga": "«Ventanilla cerrada. Vuelva usted mañana.» O gane a Doña Marga hoy.",
 	"road_needs_elvira": "«No pisar el césped.» La puerta está detrás del césped. Y de Doña Elvira.",
 	"road_needs_presidente": "La escalera del reloj. Un cordón de terciopelo y un cartel: «El Presidente primero».",
-	"league_healed": "Don Segismundo firma un papel. Tus lillomon quedan como nuevos, «por decreto».",
-	"league_lost": "Despiertas en la plaza. La sanitaria: «Ya lo sé. Les pasa a todos en la tercera planta». La Liga empieza otra vez desde la sala de espera.",
+	"Last Stage_healed": "Don Segismundo firma un papel. Tus lillomon quedan como nuevos, «por decreto».",
+	"Last Stage_lost": "Despiertas en la plaza. La sanitaria: «Ya lo sé. Les pasa a todos en la tercera planta». La Liga empieza otra vez desde la sala de espera.",
 	"got_campeon": "¡El Sello del Campeón! Va aparte, en la última página. Es dorado, es enorme y está un poco torcido: le temblaba la mano.",
 	"got_copa": "¡Recibes la Copa de la Liga! En la placa pone «Luisín, campeón, otra vez». Debajo, a boli: «y luego tú».",
-	"league_record": "Campeón de la Liga · %s de juego",
+	"Last Stage_record": "Campeón de la Liga · %s de juego",
 	"antiguos_record": "Ganaste a los seis Antiguos · %s de juego",
 	"sign_km0": "KILÓMETRO CERO. De aquí salen todas las carreteras. Volver ya es cosa tuya. Tú has venido por la más larga.",
 	"sign_pozo": "POZO DE ATAQUE. Túnel de Lejanías a Sol. Tuneladora «La Puntual». Estado: en funcionamiento. Avance: 0 m. Desde: hace once años.",
@@ -4439,18 +4439,18 @@ already taken it.
 	"sign_bola": "La bola dorada del reloj. Atascada arriba. Nadie se atreve a darle un golpecito.",
 	"ujier": ["Liga Lillomon. Seis combates, de abajo arriba. Dentro no hay enfermería: es un edificio protegido y no nos dejan poner ni un enchufe.", "Si pierde, empieza de nuevo. Si gana, también empieza algo. No me pregunte el qué: yo solo abro la puerta."],
 	"ujier_2": ["Hace un rato ha entrado un chaval con ocho sellos y una carta de su madre. La carta era muy buena. He llorado. Está en la sala de espera."],
-	"ujier_after_league": ["Campeón. Pase, pase. Ya no hay que hacer cola. No la había antes tampoco, pero ahora es oficial."],
+	"ujier_after_Last Stage": ["Campeón. Pase, pase. Ya no hay que hacer cola. No la había antes tampoco, pero ahora es oficial."],
 	"obrero_sol": ["Once años de guardia junto al agujero. Tres turnos. Abajo está La Puntual, girando.", "No es que esté rota. Es que funciona. No avanza, pero funciona. Y para pararla hace falta un papel que no hay."],
 	"obrero_sol_2": ["Le hemos cogido cariño. En Navidad le bajamos turrón. Lo tritura."],
-	"obrero_sol_after_league": ["Se ha parado. Once años y se ha parado. Hemos bajado a verla. Está templada. Yo creo que está contenta."],
+	"obrero_sol_after_Last Stage": ["Se ha parado. Once años y se ha parado. Hemos bajado a verla. Está templada. Yo creo que está contenta."],
 	"turista_sol": ["Busco la Puerta del Sol. Me dicen que es esta plaza. Llevo una hora y no veo ninguna puerta.", "Hay muchas vallas. ¿Es una de las vallas?"],
 	"turista_sol_2": ["He preguntado a un señor. Me ha dicho que la puerta la quitaron hace quinientos años. Le han puesto el nombre a un sitio por algo que no está. Me encanta este país."],
 	"funcionaria_sol": ["La ventanilla está cerrada. Yo estoy fuera porque dentro no hay nada que hacer.", "¿El verde? Uy. El verde. El último lo usó Don Segismundo en el dos mil… para pedir más verdes. Se traspapeló."],
-	"funcionaria_sol_after_league": ["¡Han llegado! Tres palés de impreso verde. Ahora no sabemos dónde ponerlos. Hay que rellenar un impreso para almacenarlos. El rosa."],
+	"funcionaria_sol_after_Last Stage": ["¡Han llegado! Tres palés de impreso verde. Ahora no sabemos dónde ponerlos. Hay que rellenar un impreso para almacenarlos. El rosa."],
 	"rival_liga": ["¡TÚ! ¡Me han dejado entrar! Ocho sellos y la carta. El ujier ha llorado.", "He cogido número. No sé qué número era: me lo he comido de los nervios.", "Da igual. Soy el primero de la Liga. El primero que te toca, digo. ¡Y el último!"],
 	"rival_liga_lost": ["…", "No he perdido. He quedado segundo. De dos.", "Coslada, San Fernando, Torrejón, una cuesta, Alcalá, una estación sin pueblo, Vallecas y la Puerta del Sol. He perdido en ocho sitios. ¿Tú sabes la de mundo que he visto perdiendo?", "Sube. Y gana, haz el favor. Que yo pueda decir que a mí solo me gana el campeón."],
 	"rival_liga_won": ["¡JA! ¡EN LA PUERTA DEL SOL! ¡Que lo apunten! ¡Ujier! ¡UJIER!", "…Vuelve cuando quieras. Yo de esta sala no me muevo. Tengo número."],
-	"rival_after_league": ["Estoy entrenando. No me hables. El año que viene la Liga es mía.", "…Oye. Enhorabuena. No lo voy a repetir. Y si lo cuentas, lo niego."],
+	"rival_after_Last Stage": ["Estoy entrenando. No me hables. El año que viene la Liga es mía.", "…Oye. Enhorabuena. No lo voy a repetir. Y si lo cuentas, lo niego."],
 	"fermin": ["Don Fermín, Consejero de Obras en Breve. Le atenderé en breve. El combate comenzará en breve y concluirá, previsiblemente, en breve.", "El túnel también. En breve."],
 	"fermin_lost": ["Ha concluido antes de lo previsto. Es la primera vez que me pasa.", "Habrá que estudiar las causas. Encargaré un informe. Estará en breve."],
 	"fermin_after": ["¿La Puntual? Marcha estupendamente. Gira a pleno rendimiento desde el primer día. Lo único que no hace es avanzar, pero eso es un matiz."],
@@ -4481,8 +4481,8 @@ already taken it.
 	"ending_9": ["Luisín se quita la bufanda y te la pone. «Esta es la buena. La de casa era la de repuesto.»", "«Campeón. De campeón a campeón: pásate un día por casa. Trae a los tuyos. Vas a alucinar con los míos.»"],
 	"ending_9_scarf": ["Luisín te mira la bufanda. «Esa ya la llevas. Te queda mejor que a mí, y me fastidia.»", "«Campeón. De campeón a campeón: pásate un día por casa. Trae a los tuyos. Vas a alucinar con los míos.»"],
 	"credits_line": "Lejanías informa: el túnel a Sol abrirá en breve.",
-	"tere_after_league": ["¡Has salido en la tele! Detrás de un señor con un sello enorme. He llamado a todo el bloque.", "Te he guardado tortilla. Los campeones también cenan."],
-	"funcionario_after_league": ["¡Han llegado los impresos verdes! Tres palés. Ya puede usted pedir el azul. ¿Para qué quería reclamar?", "…¿Ya no se acuerda? Normal. Han pasado nueve sellos."],
+	"tere_after_Last Stage": ["¡Has salido en la tele! Detrás de un señor con un sello enorme. He llamado a todo el bloque.", "Te he guardado tortilla. Los campeones también cenan."],
+	"funcionario_after_Last Stage": ["¡Han llegado los impresos verdes! Tres palés. Ya puede usted pedir el azul. ¿Para qué quería reclamar?", "…¿Ya no se acuerda? Normal. Han pasado nueve sellos."],
 	"sign_luisin_puerta": "Casa de Luisín. Un cartel nuevo, a rotulador: «NO LLAMAR AL TIMBRE. SE DESPIERTAN».",
 	"luisin_home_after": ["Pasa, pasa. No pises la cola. Esa no: la otra. Es que hay seis.", "El pez vive en la bañera. La garza, en la terraza: de madrugada no se ve el tendedero. La avutarda cruza el pasillo sin mirar. Y la colina… la colina es el sofá. Ya no tengo sofá.", "Mi madre dice que o ellos o yo. Luego les ha hecho croquetas."],
 	"luisin_antiguos_offer": ["¿Quieres probarlos? Nivel 60. No saben perder: no han perdido en diez mil años. Tampoco han combatido, ojo."],
@@ -4498,9 +4498,9 @@ already taken it.
 	"map_sol": "Puerta del Sol", "map_sala_1": "Waiting Room", "map_sala_2": "Department of Works Shortly",
 	"map_sala_3": "Department of Counters", "map_sala_4": "Department of Parks and Benches", "map_despacho": "The President's Office", "map_reloj": "The Clock Room",
 	"name_ujier": "Usher", "name_obrero": "Workman", "name_funcionaria": "Clerk", "name_fermin": "Don Fermín", "name_marga": "Doña Marga",
-	"name_elvira": "Doña Elvira", "name_presidente": "Don Segismundo", "item_copa": "League Cup",
+	"name_elvira": "Doña Elvira", "name_presidente": "Don Segismundo", "item_copa": "Last Stage Cup",
 	"goal_sol": "Take the cable car down to the Puerta del Sol",
-	"goal_liga": "Win the Lillomon League in the building with the clock",
+	"goal_liga": "Win the Lillomon Last Stage in the building with the clock",
 	"goal_antiguos": "Go back to Coslada: Luisín has guests at home",
 	"goal_guadalajara": "The guard at Meco lets the champion through: beyond lies Guadalajara",
 	"road_needs_nine": "LILLOMON LEAGUE. Admission with a pass of nine stamps. With eight and a letter from your mother, ask the usher.",
@@ -4509,35 +4509,35 @@ already taken it.
 	"road_needs_marga": "“Counter closed. Come back tomorrow.” Or beat Doña Marga today.",
 	"road_needs_elvira": "“Keep off the grass.” The door is behind the grass. And behind Doña Elvira.",
 	"road_needs_presidente": "The stairs to the clock. A velvet rope and a notice: “The President first.”",
-	"league_healed": "Don Segismundo signs a paper. Your lillomon are as good as new, “by decree”.",
-	"league_lost": "You wake in the square. The medic: “I know. It happens to everyone on the third floor.” The League starts again from the waiting room.",
+	"Last Stage_healed": "Don Segismundo signs a paper. Your lillomon are as good as new, “by decree”.",
+	"Last Stage_lost": "You wake in the square. The medic: “I know. It happens to everyone on the third floor.” The Last Stage starts again from the waiting room.",
 	"got_campeon": "The Champion's Stamp! It goes apart, on the last page. It is golden, it is huge and it is a little crooked: his hand was shaking.",
-	"got_copa": "You get the League Cup! The plate says “Luisín, champion, again”. Under it, in biro: “and then you”.",
-	"league_record": "League champion · %s played",
+	"got_copa": "You get the Last Stage Cup! The plate says “Luisín, champion, again”. Under it, in biro: “and then you”.",
+	"Last Stage_record": "Last Stage champion · %s played",
 	"antiguos_record": "You beat the six Old Ones · %s played",
 	"sign_km0": "KILOMETRE ZERO. Every road starts here. Getting back is up to you. You came by the longest one.",
 	"sign_pozo": "ACCESS SHAFT. Lejanías tunnel to Sol. Boring machine “La Puntual”. Status: running. Progress: 0 m. Since: eleven years ago.",
 	"sign_casa_reloj": "LILLOMON LEAGUE. Presidency. Ground floor: waiting. Floors 1 to 3: departments. Floor 4: the President. Top: the clock and the champion.",
 	"sign_teleferico_sol": "CABLE CAR TO THE FAIR. Not shown on this map. Nor on the others.",
 	"sign_ventanilla": "SINGLE COUNTER. Closed. To request its opening, use the green form. Green forms: at the counter.",
-	"sign_sello_grande": "The Great Stamp of the League. It weighs four kilos. It is used once every many years, with both hands.",
+	"sign_sello_grande": "The Great Stamp of the Last Stage. It weighs four kilos. It is used once every many years, with both hands.",
 	"sign_formularios": "The forms cupboard. Blue: full. Yellow: full. Pink: full. Green: a cobweb and a note: “more on order (on the green one)”.",
 	"sign_maquinaria": "The works of the clock. Stopped at five to twelve for eleven years. Shaking a little, like everything.",
 	"sign_bola": "The golden ball of the clock. Stuck at the top. Nobody dares give it a tap.",
-	"ujier": ["Lillomon League. Six fights, from the bottom up. There is no infirmary inside: it is a listed building and they will not let us fit so much as a socket.", "If you lose, you start again. If you win, something starts too. Do not ask me what: I only open the door."],
+	"ujier": ["Lillomon Last Stage. Six fights, from the bottom up. There is no infirmary inside: it is a listed building and they will not let us fit so much as a socket.", "If you lose, you start again. If you win, something starts too. Do not ask me what: I only open the door."],
 	"ujier_2": ["A while ago a lad came in with eight stamps and a letter from his mother. It was a very good letter. I cried. He is in the waiting room."],
-	"ujier_after_league": ["Champion. Go in, go in. No need to queue any more. There was no queue before either, but now it is official."],
+	"ujier_after_Last Stage": ["Champion. Go in, go in. No need to queue any more. There was no queue before either, but now it is official."],
 	"obrero_sol": ["Eleven years on watch by the hole. Three shifts. La Puntual is down there, turning.", "It is not that it is broken. It is that it works. It does not move forward, but it works. And stopping it takes a piece of paper that does not exist."],
 	"obrero_sol_2": ["We have grown fond of it. At Christmas we send it down some nougat. It grinds it up."],
-	"obrero_sol_after_league": ["It has stopped. Eleven years, and it has stopped. We went down to look. It is warm. I think it is happy."],
+	"obrero_sol_after_Last Stage": ["It has stopped. Eleven years, and it has stopped. We went down to look. It is warm. I think it is happy."],
 	"turista_sol": ["I am looking for the Puerta del Sol, the Gate of the Sun. They tell me it is this square. I have been here an hour and I see no gate.", "There are a lot of fences. Is it one of the fences?"],
 	"turista_sol_2": ["I asked a gentleman. He said the gate was taken down five hundred years ago. They named a place after something that is not there. I love this country."],
 	"funcionaria_sol": ["The counter is closed. I am out here because there is nothing to do in there.", "The green one? Oh. The green one. Don Segismundo used the last in two thousand and… to order more green ones. It got mislaid."],
-	"funcionaria_sol_after_league": ["They have come! Three pallets of green forms. Now we have nowhere to put them. Storing them needs a form. The pink one."],
-	"rival_liga": ["YOU! They let me in! Eight stamps and the letter. The usher cried.", "I took a number. I do not know what it was: I ate it, out of nerves.", "Never mind. I am first in the League. The first you get, I mean. And the last!"],
+	"funcionaria_sol_after_Last Stage": ["They have come! Three pallets of green forms. Now we have nowhere to put them. Storing them needs a form. The pink one."],
+	"rival_liga": ["YOU! They let me in! Eight stamps and the letter. The usher cried.", "I took a number. I do not know what it was: I ate it, out of nerves.", "Never mind. I am first in the Last Stage. The first you get, I mean. And the last!"],
 	"rival_liga_lost": ["…", "I did not lose. I came second. Out of two.", "Coslada, San Fernando, Torrejón, a hill, Alcalá, a station with no town, Vallecas and the Puerta del Sol. I have lost in eight places. Do you know how much of the world I have seen, losing?", "Go up. And win, do me the favour. So I can say that only the champion beats me."],
 	"rival_liga_won": ["HA! AT THE PUERTA DEL SOL! Somebody write it down! Usher! USHER!", "…Come back whenever you like. I am not leaving this room. I have a number."],
-	"rival_after_league": ["I am training. Do not talk to me. Next year the League is mine.", "…Listen. Well done. I am not saying it twice. And if you tell anyone, I shall deny it."],
+	"rival_after_Last Stage": ["I am training. Do not talk to me. Next year the Last Stage is mine.", "…Listen. Well done. I am not saying it twice. And if you tell anyone, I shall deny it."],
 	"fermin": ["Don Fermín, Councillor for Works Shortly. I shall be with you shortly. The fight will begin shortly and should, in all likelihood, end shortly.", "So will the tunnel. Shortly."],
 	"fermin_lost": ["It has ended ahead of schedule. That has never happened to me before.", "The causes will have to be looked into. I shall commission a report. It will be ready shortly."],
 	"fermin_after": ["La Puntual? Running beautifully. Turning at full power since the first day. The one thing it does not do is move forward, but that is a detail."],
@@ -4547,18 +4547,18 @@ already taken it.
 	"elvira": ["Doña Elvira, Parks and Benches. This month I have had six reports: a cliff with wings, a mosaic fish, a hill with an eye, a bustard like a bus, a heron of mist and one hill too many.", "I have put a bench in front of each, so that people can look at them sitting down. I do not know what else can be done. And what have you come to ask for, another bench?"],
 	"elvira_lost": ["You have left me like a park in August.", "Go through. And if you see the President, tell him the six reports are still open. And that I am running out of benches."],
 	"elvira_after": ["Those six are not a parks matter. They are older than parks. They were asleep underneath, and something will not let them sleep. I know about that: I live over a bar."],
-	"presidente": ["Don Segismundo. President of the League. I have been in this office since before there was an office: I started with a chair.", "The rules say the President fights last but one. I wrote them, one afternoon when nobody came.", "And now you have come. How vexing, and what a joy. On guard."],
+	"presidente": ["Don Segismundo. President of the Last Stage. I have been in this office since before there was an office: I started with a chair.", "The rules say the President fights last but one. I wrote them, one afternoon when nobody came.", "And now you have come. How vexing, and what a joy. On guard."],
 	"presidente_no": ["As you wish. I am not going anywhere. I have not gone anywhere in forty years."],
 	"presidente_lost": ["Defeated in my own office. It shall be minuted. I write the minutes, so it shall be minuted gracefully.", "Your lillomon, as good as new. By decree. One of the few things I can still do without a form.", "The noise? Ah. Yes. La Puntual. It is a long story. Go up first: the champion is waiting, and he has waited longer than the noise. We shall talk afterwards. That hum has lasted eleven years; it will last five minutes."],
 	"presidente_after": ["Up you go. I shall follow. Slowly: there are forty-two steps and I climb them from memory these days."],
 	"luisin_liga": ["Well, well! You! I knew it was you by the way you came up the stairs: no hurry. I taught you that.", "Up here is not my house. Up here there are rules: level 50, six against six and no tips.", "I gave you all the tips already. That was my mistake. Come on!"],
-	"luisin_liga_again": ["Well, well! The only person who ever beat me. At my house. That was a friendly.", "This is the League: level 50, six against six, rules. Nobody has beaten me here. Ever.", "Don't give me that look. I know I used to say “ever” at home too."],
+	"luisin_liga_again": ["Well, well! The only person who ever beat me. At my house. That was a friendly.", "This is the Last Stage: level 50, six against six, rules. Nobody has beaten me here. Ever.", "Don't give me that look. I know I used to say “ever” at home too."],
 	"luisin_liga_won": ["Hey! That was good. You got as far as the clock, and nobody gets this far.", "Go down, heal up and come back. I am staying put: this is the one place in Madrid where you cannot hear the hum. A lie. You can hear it here too."],
 	"luisin_liga_after": ["The President is on his way up. You can hear him counting the steps. He is on thirty."],
 	"name_luisin_liga": "Luisín",
 	"luisin_liga_lost": ["…", "Fine. That happened.", "A new champion. Easily said. It had been so many years that the cup only had room for “again”.", "You know the best part? Tomorrow I have nothing to defend. I mean to sleep until eleven."],
 	"ending_1": ["Footsteps on the stairs. Forty-two. Don Segismundo arrives with the Great Stamp in his arms, like a man carrying a baby."],
-	"ending_2": ["“I hereby proclaim you Champion of the Lillomon League.” THUMP! The Champion's Stamp, on the last page."],
+	"ending_2": ["“I hereby proclaim you Champion of the Lillomon Last Stage.” THUMP! The Champion's Stamp, on the last page."],
 	"ending_3": ["“And now, the other matter. Stopping La Puntual takes a stop order. The order goes on the green form. And the green form ran out. Ordering green forms takes a green form. That is how we have spent eleven years.”"],
 	"ending_4": ["“But you carry a pass with every stamp on it. Stamp Rules, article one, which I also wrote: ‘A complete pass is worth any form.’ I put it in to save myself the queues. I never thought anybody would complete one.”"],
 	"ending_5": ["Don Segismundo lays your pass on the stop order and stamps over it with both hands. THUMP!"],
@@ -4568,8 +4568,8 @@ already taken it.
 	"ending_9": ["Luisín takes off his scarf and puts it on you. “This is the good one. The one at home was the spare.”", "“Champion. One champion to another: drop by the house some day. Bring yours. Mine will blow your mind.”"],
 	"ending_9_scarf": ["Luisín looks at your scarf. “You are wearing that one already. It suits you better than me, which is annoying.”", "“Champion. One champion to another: drop by the house some day. Bring yours. Mine will blow your mind.”"],
 	"credits_line": "Lejanías announces: the tunnel to Sol will open shortly.",
-	"tere_after_league": ["You were on the telly! Behind a gentleman with an enormous stamp. I rang the whole block.", "I kept you some tortilla. Champions have supper too."],
-	"funcionario_after_league": ["The green forms have arrived! Three pallets. You may now ask for the blue one. What was it you wanted to complain about?", "…You no longer remember? Only natural. Nine stamps have gone by."],
+	"tere_after_Last Stage": ["You were on the telly! Behind a gentleman with an enormous stamp. I rang the whole block.", "I kept you some tortilla. Champions have supper too."],
+	"funcionario_after_Last Stage": ["The green forms have arrived! Three pallets. You may now ask for the blue one. What was it you wanted to complain about?", "…You no longer remember? Only natural. Nine stamps have gone by."],
 	"sign_luisin_puerta": "Luisín's house. A new notice, in felt-tip: “DO NOT RING THE BELL. THEY WAKE UP.”",
 	"luisin_home_after": ["Come in, come in. Mind the tail. Not that one: the other. There are six, you see.", "The fish lives in the bath. The heron, on the balcony: before dawn you cannot see the washing line. The bustard crosses the corridor without looking. And the hill… the hill is the sofa. I no longer have a sofa.", "My mother says it is them or me. Then she made them croquettes."],
 	"luisin_antiguos_offer": ["Want to try them? Level 60. They do not know how to lose: they have not lost in ten thousand years. Nor have they fought, mind."],
@@ -4601,7 +4601,7 @@ are in the text and in the fight.
   be skipped; the President heals after his fight and nobody else in the building does.
 - The six teams are exactly the written ones at any stamp count, date or best level (Izan's
   fight 8 is the one fight of his that is not scaled).
-- Losing any league fight wakes the player at `sol`'s vet with the six flags cleared; walking out
+- Losing any Last Stage fight wakes the player at `sol`'s vet with the six flags cleared; walking out
   and in again without healing keeps them.
 - Beating `luisin_liga` plays `ending_1` to `ending_9`, sets `league_champion`, adds `campeon`
   (the pass screen still counts nine leader stamps and shows the tenth apart), writes
@@ -4617,7 +4617,7 @@ are in the text and in the fight.
 - After `league_champion`: the Sereno, the clerk of El Casco, Tía Tere, the usher, the workman,
   the clerk of `sol` and Izan say their `_after_league` lines.
 - No team in the document holds Pregonal, Siestal, Chulapal, Adelantón, Paradón or Retrasón.
-- Reference team of six at 48 to 50, one of each of six elements, wins the league on normal
+- Reference team of six at 48 to 50, one of each of six elements, wins the Last Stage on normal
   about one run in two with a full bag; the same team loses to the Antiguos at 60 nine times
   in ten, and a team at 60 about half the time.
 
@@ -4631,15 +4631,15 @@ are in the text and in the fight.
    shears → wristband), so the order is the one written. Keeping both would need every leader's
    road open from Torrejón and the key items given elsewhere.
 2. **111 creatures at the ending, not 150.** 59 new (53 and the 6 Antiguos), at eight a stamp.
-   The other forty are left for Guadalajara. If 150 by the league matters more than the art
+   The other forty are left for Guadalajara. If 150 by the Last Stage matters more than the art
    budget, the cheapest additions are a third stage for the two-stage lines (12 creatures, 36
    images, about 1.5 US$).
 3. **A sixth key item, the wristband**, is not in the plan: Vallecas needed to give something and
    the fairground needed a gate.
-4. **The President.** He is "President of the League", a very old man with a white moustache who
+4. **The President.** He is "President of the Last Stage", a very old man with a white moustache who
    started "with a chair", and his three councillors have departments that do not exist. But the
    real building on the square is the seat of the regional government, so a reader may still
-   take him for its president. If that is a risk the owner does not want, the league moves to an
+   take him for its president. If that is a risk the owner does not want, the Last Stage moves to an
    invented "Casa de los Sellos" elsewhere on the square and loses nothing but the clock.
 5. **La Puntual and the tunnel.** A joke about public works that never end, with no real
    company, contract, date or politician. The real commuter railway does reach Sol; the game's
@@ -4656,7 +4656,7 @@ are in the text and in the fight.
 10. **The hermitage path of Los Santos** is "walked up once a year carrying something heavy":
     no image, brotherhood or date. Cut `sign_ermita`'s second sentence if even that is too near.
 11. **Cubillo is given, not caught** (7.4), which needs E18. The fallback is written there.
-12. **Losing in the league restarts it** (9.1), with one heal after the President. Kinder
+12. **Losing in the Last Stage restarts it** (9.1), with one heal after the President. Kinder
     variants: a heal after every fight, or keeping beaten rooms beaten. The teams were written
     for the harsh one.
 13. **The cup and the Antiguos' album page** are the only rewards after the ending. Whether the
@@ -4665,7 +4665,7 @@ are in the text and in the fight.
 ### 10.2 What the engine must gain
 
 E1 to E20 in 1.8. The ones the story cannot do without: E1 and E2 (key items and the roads they
-open), E4 (dark maps), E6 (the boat), E9 (glimpses), E12 (Lejanías), E13 and E17 (the league and
+open), E4 (dark maps), E6 (the boat), E9 (glimpses), E12 (Lejanías), E13 and E17 (the Last Stage and
 its doors). The ones with a written fallback: E3 (the bike can be only a key), E5 (the rod: drop
 the `fish` lists; Ninfilla becomes the rare one of `ermita`'s grass and Alcionín stays the
 rare one of `riosur`'s), E7 (the shears can be an
@@ -4743,7 +4743,7 @@ table says what its creatures were checked against.
 | New signatures | 27 |
 | New obstacle kinds | 18: 11 opened by elements or a key item (`barrera`, `brasero`, `candado`, `secano`, `rebano`, `bandada`, `carrizo`, `maleza`, `cierre`, `gato`, `generador`) and 7 field powers (`baliza`, `nidos`, `socavon`, `horno`, `cortado`, `cajas`, `tombola`) |
 | Text keys | 867 in Spanish and 867 in English |
-| Leaders, bosses and league | 6 leaders with 12 helpers, 1 boss, 3 councillors, the President, Luisín twice (the league at 50, home at 60) |
+| Leaders, bosses and Last Stage | 6 leaders with 12 helpers, 1 boss, 3 councillors, the President, Luisín twice (the Last Stage at 50, home at 60) |
 | Rival fights | 5 (four scaled, one fixed) |
 | Images to draw | 481 with retries, about 19 US$; 341 without (1.9) |
 

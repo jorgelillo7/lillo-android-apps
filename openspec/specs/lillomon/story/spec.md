@@ -156,7 +156,7 @@ bookcase and the television SHALL each have something to say.
 ### Requirement: The champion's house
 
 The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
-a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the league's
+a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
 level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
@@ -165,7 +165,7 @@ Beating him SHALL dress the hero on the map in a champion's scarf from then on. 
 SHALL be kept on record with the game, the team used and the time played by then, never written
 over, and told on the pass; a game with a win but no record takes it from its next win. The Champion's
 Stamp is not his to give at home: the pass SHALL show it, apart from the leaders' stamps and never
-counted with them, once the league is won, which nothing in the demo does.
+counted with them, once the Last Stage is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
 - **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
@@ -210,9 +210,9 @@ counted with them, once the league is won, which nothing in the demo does.
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 #### Scenario: the Champion's Stamp
-- **WHEN** the league has been won **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes
+- **WHEN** the Last Stage has been won **THEN** the pass shows the Lillostela, in gold, outside the leaders' boxes
 - **WHEN** the pass counts its stamps or a road asks for one **THEN** the Champion's Stamp is not among them
-- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the league is not won
+- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the Last Stage is not won
 - *Verifies:* `test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_leaders`,
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
@@ -846,6 +846,18 @@ less, and is where the player wakes after a lost fight.
   `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
   `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
   `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
+
+### Requirement: The journey is a pilgrimage
+
+What a player reads SHALL call the journey the Way of Stamps ("el Camino de los Sellos"), its
+end the Last Stage ("la Última Etapa") and what is won there the Lillostela, a certificate; no
+text, store listing or release note in either language speaks of a league. Aunt Tere says it
+once at the start: nine stamps, then the Last Stage. Ids and saved flags of published versions
+keep their names, so that older games load.
+
+#### Scenario: no league
+- **WHEN** every text of both languages, the store listings and the release notes are read **THEN** none holds the word league
+- *Verifies:* `test_nothing_a_player_reads_speaks_of_a_league`
 
 ### Requirement: The fair by the lake, at night
 
