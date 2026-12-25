@@ -442,7 +442,7 @@ func show_starters() -> void:
 		cards[id] = card
 		card.pressed.connect(func() -> void:
 			chosen.id = id
-			about.text = texts.t("about_" + id)
+			about.text = texts.t("tere_says_" + id) + "\n" + texts.t("about_" + id)
 			about.add_theme_color_override("font_color", LillomonPalette.INK)
 			pick.disabled = false
 			for other in cards:

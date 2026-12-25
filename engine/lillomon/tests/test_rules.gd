@@ -123,7 +123,7 @@ func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a
 			else:
 				assert_eq((stood as AtlasTexture).region.end.y, float(feet), "%s is cut at its feet" % path)
 				assert_eq((stood as AtlasTexture).margin.position.y, float(picture.get_height() - feet), "%s is moved down to the foot" % path)
-	var raised: Texture2D = load("res://assets/creatures/back/cangrillo.png")
+	var raised: Texture2D = load("res://assets/creatures/back/cardillo.png")
 	assert_lt(raised.get_image().get_used_rect().end.y, raised.get_height(), "the case this guards is still drawn")
 
 
