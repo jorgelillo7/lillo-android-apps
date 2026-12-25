@@ -2549,7 +2549,7 @@ func test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say(
 	var duck := LillomonMonster.new("anadon", 40)
 	duck.choose(["chapoteo"])
 	_fight(duck, wall.call()).turn(LillomonBattle.at("chapoteo", 2))
-	assert_gt(int(duck.stages.get("speed", 0)), 0, "Chapoteo raises its own speed")
+	assert_gt(int(duck.stages.get("speed", 0)), 0, "Aguadilla raises its own speed")
 	var magpie := LillomonMonster.new("urracero", 40)
 	magpie.choose(["rapina"])
 	var raid := _fight(magpie, wall.call())

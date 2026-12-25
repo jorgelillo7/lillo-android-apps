@@ -117,7 +117,7 @@ for it left as it was. A creature that grows into nothing and from nothing has n
 - **WHEN** a creature grows into its last form in a fight **THEN** "has learnt its own technique" names it
 - **WHEN** a saved last form with three techniques chosen is loaded **THEN** it uses those three and may choose its signature
 - **WHEN** Derrumbe, Trasnochada, Siestón or Pregón is used **THEN** its user's defence rises, it goes first, its user heals, the foe's attack falls
-- **WHEN** Magosto, Vareo, Chapoteo, Rapiña, Rasante or Gatuperio is used **THEN** its user heals, the foe's defence falls, its own speed rises, the foe loses breath, it goes first, the foe's attack falls
+- **WHEN** Magosto, Vareo, Aguadilla, Rapiña, Rasante or Gatuperio is used **THEN** its user heals, the foe's defence falls, its own speed rises, the foe loses breath, it goes first, the foe's attack falls
 - *Verifies:* `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`,
   `test_a_creature_gets_its_signature_on_growing_into_its_last_form_and_an_old_one_has_it_to_choose`,
   `test_each_signature_does_what_its_card_says`,
