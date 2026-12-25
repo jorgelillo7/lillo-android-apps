@@ -21,6 +21,13 @@ BAND = (30, 34, 56)
 ## The two slates of a marking inked darker, dark then light, and the creatures that have one.
 RAIL = [(38, 46, 70), (60, 70, 96)]
 INKED = {"travesierpe"}
+## Drawn pink where it is dry clay: darkest to lightest, the moss of its back, and where its cracks start (as
+## shares of the figure's box) with the steps each takes.
+CLAYED = {"alcarrion"}
+CLAY = [(112, 98, 84), (150, 134, 108), (186, 172, 138), (212, 200, 166)]
+MOSS = [(122, 158, 84), (84, 118, 74)]
+CRACKS = [(0.42, 0.38, [(0, 1), (1, 1), (0, 1), (-1, 1), (0, 1), (1, 1)]), (0.66, 0.34, [(0, 1), (-1, 1), (0, 1), (1, 1), (1, 1)]),
+    (0.8, 0.5, [(0, 1), (-1, 1), (0, 1), (-1, 1)]), (0.54, 0.6, [(1, 0), (1, 1), (1, 0), (1, 1)]), (0.3, 0.62, [(1, 1), (0, 1), (1, 1)])]
 ## name -> the head's colours, the body's (None keeps the rufous), the wing tips' bands and how far they reach;
 ## "cap" greys only the top half of the head, a grey crown coming in.
 FORMS = {
@@ -73,11 +80,49 @@ def inked(im):
     return out
 
 
+def clayed(im, cells=1):
+    """`im` with its pink skin as dry clay, a few cracks across it and a cap of moss along its back, cell by cell.
+    A picture passed again comes out the same."""
+    out = im.convert("RGBA").copy()
+    px = out.load()
+    wide = out.width // cells
+    for cell in range(cells):
+        left = cell * wide
+        box = out.crop((left, 0, left + wide, out.height)).getbbox()
+        if not box:
+            continue
+        x0, y0, x1, y1 = box[0] + left, box[1], box[2] + left, box[3]
+        skin = set()
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                c = px[x, y]
+                h, l, s = _hls(c)
+                if c[3] and (h < 36 or h > 345) and s > 0.27 and 0.3 < l < 0.9:
+                    skin.add((x, y))
+                    px[x, y] = CLAY[0 if l < 0.5 else 1 if l < 0.66 else 2 if l < 0.8 else 3] + (c[3],)
+        if not skin:
+            continue
+        for x in range(x0, x1):
+            top = [y for y in range(y0, y1) if (x, y) in skin][:3]
+            if top and top[0] < y0 + 0.5 * (y1 - y0):
+                for k, y in enumerate(top):
+                    px[x, y] = MOSS[0 if k < 2 else 1] + (255,)
+        for fx, fy, steps in CRACKS:
+            x, y = round(x0 + fx * (x1 - x0)), round(y0 + fy * (y1 - y0))
+            for dx, dy in steps:
+                x, y = x + dx, y + dy
+                if (x, y) in skin and px[x, y][:3] in CLAY[1:]:
+                    px[x, y] = CLAY[0] + (255,)
+    return out
+
+
 def recoloured(im, name, picture, cells=1):
     """`im` in the colours of form `name`: `picture` is "front", "back", "poses" or "backposes"; a strip has `cells`
     cells across. Other names come back as they are."""
     if name in INKED:
         return inked(im)
+    if name in CLAYED:
+        return clayed(im, cells)
     if name not in FORMS:
         return im
     form, places = FORMS[name], PLACES[name]
@@ -123,7 +168,7 @@ def recoloured(im, name, picture, cells=1):
 
 def recolour_file(path, name, picture, cells=1):
     """Recolours the picture at `path` in place."""
-    if name in FORMS or name in INKED:
+    if name in FORMS or name in INKED or name in CLAYED:
         recoloured(Image.open(path), name, picture, cells).save(path)
 
 
