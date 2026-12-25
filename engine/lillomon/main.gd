@@ -60,6 +60,8 @@ const PLAYED_FRAME_MOST := 1.0
 ## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Tere's
 ## pocket money with the first bag.
 const VET_FEE := 10
+## The most coins a day that hits which put coins aside pay.
+const COINS_A_DAY := 40
 const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
@@ -95,6 +97,18 @@ const STAGE_DECREE := "presidente"
 const ENDING := ["ending_1", "ending_2", "ending_3", "ending_4", "ending_5", "ending_6", "ending_7", "ending_8"]
 ## The flag that keeps how long the game had been played when the Last Stage was won.
 const STAGE_SECONDS := "stage_seconds"
+## The deals of the park: the stake, [for no stamps, more for each one]; the sign on their table; who
+## at Meco bought a ticket and what they want back, nothing for the one who wants an apology in
+## writing; the creature the one who deals hands over once out, and how far under the team's best.
+const DEAL_STAKE := [20, 10]
+const DEAL_TABLE := "sign_negocios"
+const DEAL_REFUNDS := {"vecina_meco": 40, "jugadora_padel": 40, "jubilado_meco": 0}
+const DEAL_BRINGS := "huchin"
+const DEAL_BRINGS_UNDER := 4
+const REFUND := "refund_"
+const APOLOGY_ASKED := "apology_asked"
+const APOLOGY_GIVEN := "apology_given"
+const STALL_DAY := "stall_day"
 ## The Big Match. Who may say yes, by zone: the first of a zone to be asked plays, the others of
 ## it come to cheer. A trainer says yes only once fought.
 const BIG_MATCH_ZONES := {"coslada": ["gabriel", "bruno", "emma"], "sanfer": ["amaya", "ruben"], "mejorada": ["corredor_mejorada"], "torrejon": ["patinadora_torrejon"], "paracuellos": ["mirona"], "lossantos": ["chaval_santos"], "rivas": ["fotografo"], "vallecas": ["patinadora_albufera"]}
@@ -319,6 +333,8 @@ func _ready() -> void:
 		save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	for flag: String in LilloArgs.value("--flags", "", args).split(",", false):
 		save.flags[flag] = true
+	if LilloArgs.has("--money", args):
+		save.money = int(LilloArgs.value("--money", "0", args))
 	if LilloArgs.has("--league", args):
 		save.flags[LillomonSave.LEAGUE_WON] = true
 	if LilloArgs.has("--party", args):
@@ -382,6 +398,12 @@ func _play_for_the_picture(choice: String) -> void:
 	battle_view._choose(choice)
 
 
+func _tap_for_the_picture(taps: int) -> void:
+	for tap in taps:
+		await get_tree().create_timer(0.4).timeout
+		dialog.advance()
+
+
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
 	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square"]:
@@ -418,6 +440,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
 			_people()
 			world.interact.call_deferred()
+			_tap_for_the_picture(int(LilloArgs.value("--taps", "0", args)))
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
@@ -672,6 +695,12 @@ func _people() -> void:
 
 	if world.map == "valleaguado" and save.flags.get("rival", false) and not save.flags.get(MASCOT, false) and not world.people.has(MASCOT):
 		world.add_person(MASCOT, MASCOT, MASCOT_AT + (Vector2i.RIGHT if world.player_at == MASCOT_AT else Vector2i.ZERO), "down")
+	if not save.flags.get(LillomonSave.DEAL_HELD, false) and save.deals_over() and _day() > int(save.flags.get(LillomonSave.DEAL_DAY, -1)):
+		save.flags[LillomonSave.DEAL_HELD] = true
+		save.store()
+	for who: Dictionary in LillomonMaps.MAPS[world.map].npcs:
+		if world.people.has(who.id) and not LillomonMaps.present(who, save.flags):
+			world.remove_person(who.id)
 	for find: Dictionary in LillomonMaps.finds(world.map):
 		if not save.flags.get(LillomonMaps.FOUND + find.id, false) and not world.people.has(find.id):
 			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
@@ -983,6 +1012,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _doughnut()
 		elif id == DARTS:
 			await _play_darts()
+		elif id == DEAL_TABLE:
+			await _deal_table()
 		else:
 			await _tell(texts.t(id))
 		return
@@ -1021,8 +1052,10 @@ func _interacted(kind: String, id: String) -> void:
 		CHAMPION:
 			await _champion(who)
 		_:
-			if await _big_match_word(who):
+			if await _side_word(who):
 				pass
+			elif who.has("deal"):
+				await _deal_word(who)
 			elif who.get("court", false):
 				await _javi(who)
 			elif who.has("shop"):
@@ -1406,6 +1439,180 @@ func _end_the_way() -> void:
 	_staged = false
 	_keep()
 	await _demo_end()
+
+
+## What somebody has to say before their usual lines, about a side story that is going on. True
+## when they said it.
+func _side_word(who: Dictionary) -> bool:
+	return await _refund_word(who) or await _big_match_word(who)
+
+
+## What a stake in the deals of the park is, for a game with so many `stamps`.
+static func deal_stake(stamps: int) -> int:
+	return DEAL_STAKE[0] + DEAL_STAKE[1] * stamps
+
+
+## Somebody of the deals of the park is spoken to: the one who deals, the three held at Meco, or
+## the guard who lets them go.
+func _deal_word(who: Dictionary) -> void:
+	match str(who.deal):
+		"dealer":
+			if save.flags.get(LillomonSave.DEAL_FREED, false):
+				await _stall(who)
+			else:
+				await _deal(who)
+		"held":
+			if save.flags.get(APOLOGY_ASKED, false) and not save.flags.get(APOLOGY_GIVEN, false):
+				save.flags[APOLOGY_GIVEN] = true
+				_keep()
+				await _say(who.name, _face(who), "retenido_disculpa")
+				LillomonSound.play("heal")
+				await _tell(texts.t("got_disculpa"))
+			else:
+				await _say(who.name, _face(who), "retenido_listo" if refunds_left(save.flags).is_empty() else who.id)
+		"guard":
+			if not save.dealers_held():
+				await _say(who.name, _face(who), "guardia_cuartelillo")
+			elif not refunds_left(save.flags).is_empty():
+				await _say(who.name, _face(who), "guardia_retenidos")
+			else:
+				await _free_dealers(who)
+
+
+## The one who deals: tells how the last deal went, and once a day offers three to put a stake in.
+func _deal(who: Dictionary) -> void:
+	var face := _face(who)
+	var day := _day()
+	if save.deal_due(day):
+		var kind := str(save.flags[LillomonSave.DEAL_KIND])
+		var paid := save.settle_deal()
+		_keep()
+		await _say(who.id, face, "deal_result_" + kind)
+		await _tell(texts.t("deal_back") % paid if paid > 0 else texts.t("deal_nothing"))
+	if day <= int(save.flags.get(LillomonSave.DEAL_DAY, -1)):
+		await _say(who.id, face, "deal_tomorrow")
+		return
+	var stake := deal_stake(save.stamps.size())
+	if save.money - stake < VET_FEE:
+		await _say(who.id, face, "deal_short")
+		return
+	world.locked = true
+	pad.release()
+	var lines: Array = texts.saying(who.id, _spoken.get(who.id, 0)).duplicate()
+	_spoken[who.id] = int(_spoken.get(who.id, 0)) + 1
+	lines.append(texts.t("deal_ask") % stake)
+	team_button.visible = false
+	var answers: Array = LillomonSave.DEALS.keys().map(func(kind: String) -> String: return texts.t("deal_" + kind))
+	dialog.ask(texts.t("name_" + who.id), face, lines, answers + [texts.t("not_now")], answers.size(), true)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	if picked >= answers.size():
+		await _say(who.id, face, "deal_no")
+		return
+	var chosen: String = LillomonSave.DEALS.keys()[picked]
+	save.deal(chosen, stake, day)
+	_keep()
+	await _say(who.id, face, "deal_taken_" + chosen)
+	await _tell(texts.t("deal_paid") % stake)
+
+
+## The folding table of the deals: its sign, or, with the three taken away, the note left on it,
+## which tells it, pays the deal that was waiting and says where they are.
+func _deal_table() -> void:
+	if not save.dealers_held():
+		await _tell(texts.t(DEAL_TABLE) % texts.t("name_negociante"))
+		return
+	for line: String in texts.lines("deal_note"):
+		await _tell(line)
+	if str(save.flags.get(LillomonSave.DEAL_KIND, "")) != "":
+		var paid := save.settle_deal()
+		_keep()
+		await _tell(texts.t("deal_note_back") % paid if paid > 0 else texts.t("deal_note_nothing"))
+	await _tell(texts.t("deal_note_meco"))
+
+
+## Who of DEAL_REFUNDS still waits for their ticket's money or their apology, in a game with `flags`.
+static func refunds_left(flags: Dictionary) -> Array:
+	return DEAL_REFUNDS.keys().filter(func(id: String) -> bool: return not flags.get(REFUND + id, false))
+
+
+## A neighbour who bought a ticket, while the three are held: wants the money back, or an apology
+## in writing. True when they spoke of it.
+func _refund_word(who: Dictionary) -> bool:
+	var id: String = who.get("id", "")
+	if not save.dealers_held() or not DEAL_REFUNDS.has(id) or save.flags.get(REFUND + id, false):
+		return false
+	var speaker: String = who.get("name", id)
+	var face := _face(who)
+	var price: int = DEAL_REFUNDS[id]
+	if price == 0:
+		if not save.flags.get(APOLOGY_GIVEN, false):
+			save.flags[APOLOGY_ASKED] = true
+			_keep()
+			await _say(speaker, face, id + "_entrada")
+			return true
+	elif save.money < price:
+		await _say(speaker, face, id + "_entrada")
+		await _tell(texts.t("refund_short") % price)
+		return true
+	else:
+		world.locked = true
+		pad.release()
+		dialog.ask(texts.t("name_" + speaker), face, texts.lines(id + "_entrada") + [texts.t("refund_ask") % price], [texts.t("yes"), texts.t("not_now")], 1)
+		var picked: int = await dialog.answered
+		world.locked = false
+		if picked != 0:
+			return true
+		save.pay(price)
+	save.flags[REFUND + id] = true
+	_keep()
+	LillomonSound.play("heal")
+	await _say(speaker, face, id + "_devuelto")
+	await _tell(texts.t("refund_left") % refunds_left(save.flags).size() if not refunds_left(save.flags).is_empty() else texts.t("refund_done"))
+	return true
+
+
+## The guard lets the three go: they leave Meco, and the one who deals hands over the jar.
+func _free_dealers(guard: Dictionary) -> void:
+	await _say(guard.name, _face(guard), "guardia_suelta")
+	var dealer := LillomonMaps.npc(world.map, "negociante_meco")
+	await _say(dealer.name, _face(dealer), "retenido_libre")
+	var friend := _wild(DEAL_BRINGS, maxi(BROUGHT_LEVEL, save.best_level() - DEAL_BRINGS_UNDER))
+	var joined := save.keep(friend)
+	save.flags[LillomonSave.DEAL_FREED] = true
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("brought") % friend.name())
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
+	_people()
+	_show_goal()
+
+
+## The lemonade stall the deals end in: a glass a day, on the house, for whoever of the team is
+## worst off.
+func _stall(who: Dictionary) -> void:
+	var face := _face(who)
+	var worst: LillomonMonster = null
+	for m: LillomonMonster in save.party:
+		if (m.hp < m.max_hp() or m.aliento < m.max_aliento() or m.state != "") and (worst == null or float(m.hp) / m.max_hp() < float(worst.hp) / worst.max_hp()):
+			worst = m
+	if int(save.flags.get(STALL_DAY, -1)) >= _day():
+		await _say(who.id, face, "puesto_manana")
+		return
+	if worst == null:
+		await _say(who.id, face, "puesto_sanos")
+		return
+	worst.hp = worst.max_hp()
+	worst.aliento = worst.max_aliento()
+	worst.state = ""
+	worst.state_turns = 0
+	save.flags[STALL_DAY] = _day()
+	_keep()
+	await _say(who.id, face, "puesto")
+	LillomonSound.play("heal")
+	await _tell(texts.t("puesto_bebe") % worst.name())
 
 
 ## The zone of the Big Match that person `id` may play for, "" for none.
@@ -1898,6 +2105,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.captures += 1
 	if battle.refused:
 		save.feed(foes[0].species)
+	var cadged := save.take_coins(battle.coins, _day(), COINS_A_DAY) if result[0] else 0
 	if is_new:
 		save.give({LillomonItems.BOCATA: 1})
 	if wild:
@@ -1914,6 +2122,8 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		transition.fade = 1.0
 		LillomonSound.music(TUNES.get(world.map, "campo"))
 		transition.lighten()
+	if cadged > 0:
+		await _tell(texts.t("cadged") % cadged)
 	if battle.caught != null:
 		await _tell(texts.t("joined" if joined else "boxed") % battle.caught.name())
 		if is_new:

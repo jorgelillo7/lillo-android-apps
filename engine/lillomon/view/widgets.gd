@@ -459,7 +459,7 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 	for job in ["first", "recoil", "sip", "pounce", "pierce", "cleanse"]:
 		if family.has(job):
 			lines.append(texts.t("tech_" + job))
-	for job in ["breath", "drain"]:
+	for job in ["breath", "drain", "coins"]:
 		if family.has(job):
 			lines.append(texts.t("tech_" + job) % " / ".join(ranks.map(func(r: int) -> String:
 				return str(LillomonTechniques.by_rank(id, job, r)))))

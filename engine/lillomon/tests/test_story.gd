@@ -227,6 +227,136 @@ func _bag_row(item: String) -> Button:
 	return null
 
 
+func test_the_one_who_deals_takes_a_stake_a_day_and_tells_the_result_the_next() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = NINE.slice(0, 3)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	var stake: int = game.deal_stake(3)
+	game.save.money = stake + game.VET_FEE - 1
+	game.today = 100
+	game._enter_world()
+	_talk_to("parque", "negociante")
+	await _play(_free)
+	assert_eq([_asked, game.save.money], [0, stake + game.VET_FEE - 1], "he takes no stake that would leave nothing for the vet")
+	game.save.money = 500
+	_talk_to("parque", "negociante")
+	await _play(func() -> bool: return game.dialog.asking)
+	var answers: Array = game.dialog._answers.get_children().map(func(b: Button) -> String: return b.text)
+	assert_eq(answers, [game.texts.t("deal_sistema"), game.texts.t("deal_libros"), game.texts.t("deal_entradas"), game.texts.t("not_now")])
+	assert_string_contains(str(game.dialog._lines[-1]), str(stake), "the stake is told before paying")
+	game.dialog._answers.get_child(3).pressed.emit()
+	await _play(_free)
+	assert_eq(game.save.money, 500, "not now costs nothing")
+	_talk_to("parque", "negociante")
+	await _play(func() -> bool: return game.dialog.asking)
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	assert_eq(game.save.money, 500 - stake)
+	_talk_to("parque", "negociante")
+	await _play(_free)
+	assert_eq([_asked, game.save.money], [0, 500 - stake], "one deal a day, and its result waits for the next")
+	game.today = 101
+	_talk_to("parque", "negociante")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("deal_result_libros"), "the next day he tells how it went")
+	await _play(func() -> bool: return game.dialog.asking)
+	assert_eq(game.save.money, 500 - stake + LillomonSave.deal_returns("libros", stake), "and pays")
+	game.dialog._answers.get_child(3).pressed.emit()
+	await _play(_free)
+	assert_eq(LillomonSave.load_from().flags.get(LillomonSave.DEALS_MADE), 1)
+
+
+func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_three_neighbours() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.party[0].hp = 1
+	game.save.stamps = NINE.slice(0, 3)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game.save.money = 500
+	for day in 3:
+		game.save.deal("sistema", 30, 200 + day)
+		if day < 2:
+			game.save.settle_deal()
+	game.today = 202
+	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.save.map = "parque"
+	game._announce()
+	assert_true(game.world.people.has("negociante"), "the day of the last deal they are still at their table")
+	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.save.map = "meco"
+	game._announce()
+	assert_false(game.world.people.has("negociante_meco"), "and nobody is held at Meco")
+	assert_false(await game._refund_word(LillomonMaps.npc("meco", "vecina_meco")), "nor has a neighbour a ticket to speak of")
+	game.today = 203
+	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.save.map = "parque"
+	game._announce()
+	assert_true(game.save.dealers_held(), "a day later they have been taken")
+	for id: String in ["negociante", "socio_1", "socio_2"]:
+		assert_false(game.world.people.has(id), "%s is gone from the park" % id)
+	assert_string_contains(game.goal.text, game.texts.t("deal_goal"))
+	var before: int = game.save.money
+	game.world.interact()
+	await _play(_free)
+	assert_eq(str(game.save.flags[LillomonSave.DEAL_KIND]), "", "the note on the table settles the deal that waited")
+	assert_eq(game.save.money, before, "which gave nothing back")
+	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.save.map = "meco"
+	game._announce()
+	for id: String in ["negociante_meco", "socio_meco_1", "socio_meco_2", "guardia_cuartelillo"]:
+		assert_true(game.world.people.has(id), "%s is at the Cuartelillo" % id)
+	_talk_to("meco", "guardia_cuartelillo")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("guardia_retenidos"), "the guard says who wants what")
+	await _play(_free)
+	_talk_to("meco", "vecina_meco")
+	await _play(_free)
+	_talk_to("meco", "jugadora_padel")
+	await _play(_free)
+	assert_eq(game.save.money, before - game.DEAL_REFUNDS.vecina_meco - game.DEAL_REFUNDS.jugadora_padel, "two get their money back")
+	_talk_to("meco", "jubilado_meco")
+	await _play(_free)
+	assert_eq(game.refunds_left(game.save.flags), ["jubilado_meco"], "the third wants an apology in writing")
+	_talk_to("meco", "guardia_cuartelillo")
+	await _play(_free)
+	assert_true(game.save.dealers_held(), "and until he has it nobody goes")
+	_talk_to("meco", "negociante_meco")
+	await _play(_free)
+	assert_true(game.save.flags.get(game.APOLOGY_GIVEN, false), "the one who deals writes it")
+	_talk_to("meco", "jubilado_meco")
+	await _play(_free)
+	assert_true(game.refunds_left(game.save.flags).is_empty())
+	_talk_to("meco", "vecina_meco")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("vecina_meco"), "a neighbour settled with says her usual lines again")
+	await _play(_free)
+	var owned: int = game.save.party.size() + game.save.box.size()
+	_talk_to("meco", "guardia_cuartelillo")
+	await _play(_free)
+	assert_true(game.save.flags.get(LillomonSave.DEAL_FREED, false) and not game.save.dealers_held())
+	var all: Array = game.save.party + game.save.box
+	assert_eq(all.size(), owned + 1)
+	assert_true(all.any(func(m: LillomonMonster) -> bool: return m.species == "huchin"), "the jar is handed over")
+	assert_false(game.world.people.has("negociante_meco"), "and the three leave Meco")
+	assert_false(game.goal.text.contains(game.texts.t("deal_goal")))
+	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.save.map = "parque"
+	game._announce()
+	assert_true(game.world.people.has("negociante"), "back at the park")
+	game.today = 204
+	_talk_to("parque", "negociante")
+	await _play(_free)
+	assert_eq(_asked, 2, "nothing was asked at the stall: two refunds and no more")
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "a glass a day heals whoever is worst off")
+	assert_eq(game.save.flags.get(game.STALL_DAY), 204)
+	game.save.party[1].hp = 1
+	_talk_to("parque", "negociante")
+	await _play(_free)
+	assert_eq(game.save.party[1].hp, 1, "one a day")
+	assert_eq(game.save.money, before - 80, "and no more deals")
+
+
 ## True when the person `id` of `map`, spoken to about the Big Match, joined it.
 func _said_yes(map: String, id: String) -> bool:
 	var before: int = game.save.partners()

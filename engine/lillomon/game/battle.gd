@@ -59,6 +59,8 @@ const BEATEN_PULL := 1.4
 const CLEAN_WIN := 1.25
 ## What each treat a kind has eaten and left adds to the next offer to that kind.
 const FED_PULL := 0.15
+## The most coins the player's hits put aside in one fight.
+const COINS_A_FIGHT := 18
 ## The share of a win's experience that a capture gives.
 const CAUGHT_SHARE := 0.5
 ## The most levels a creature rises in one fight, whatever the foes were worth.
@@ -89,6 +91,8 @@ var clean := true
 var fed := 0
 ## True once the wild creature has eaten a treat and gone.
 var refused := false
+## Coins the player's hits have put aside: theirs if the fight is won.
+var coins := 0
 ## The party's creatures that have been out in this fight: they earn the whole reward.
 var fought: Array = []
 ## The fight's difficulty: one of DIFFICULTY's.
@@ -539,6 +543,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		event.effect = felt(actor, LillomonTechniques.element(technique), target)
 		event.left = target.hp
 		event.fainted = target.fainted()
+		if who == "mine" and family.has("coins"):
+			coins = mini(COINS_A_FIGHT, coins + LillomonTechniques.by_rank(technique, "coins", r))
 		var before := actor.hp
 		if family.has("recoil"):
 			var least := _least(actor, party, foes) if who == "mine" else _least(actor, foes, party)

@@ -49,7 +49,8 @@ const REST_BOOST := 1.5
 ##        and optional jobs: first (acts before speed is looked at), recoil (share of the damage the user
 ##        takes), sip (share of the damage the user heals), breath [per rank] (aliento back to the user),
 ##        drain [per rank] (aliento the target loses), pounce (times the damage on a target with a
-##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
+##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state),
+##        coins [per rank] (what a hit of the player's puts aside, paid if the fight is won)}
 const FAMILIES := {
 	"embestida": {"es": ["Trompazo", "Embestida", "Atropello"], "en": ["Shove", "Barge", "Trample"], "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
 	"picotazo": {"es": ["Picotada", "Pico certero", "Pico martillo"], "en": ["Beak Jab", "Beak Strike", "Hammer Beak"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
@@ -102,6 +103,7 @@ const FAMILIES := {
 	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [2, 2, 2], "state": "fichado", "chance": [100, 100, 100], "first": true},
 	"riada": {"es": "Crecida", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "empapado", "chance": [30, 40, 50]},
+	"sablazo": {"es": "Sablazo", "en": "Cadge", "of": "huchin", "element": "tierra", "power": [50, 75, 100], "cost": [6, 10, 16], "coins": [2, 4, 6]},
 	"derrumbe": {"es": "Derrumbe", "en": "Cave-in", "of": "murallon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],
 		"stat": "defence", "by": 1, "on": "self", "chance": [40, 50, 60]},
 	"tormenton": {"es": "Tormentón", "en": "Storm Front", "of": "relampardal", "element": "rayo", "power": [50, 75, 130], "cost": [6, 10, 16],

@@ -72,6 +72,8 @@ const INSIDE_WALLS := "NZ"
 ##        an npc with `stage` is one of the Last Stage, met in that order and fought as written:
 ##        losing to one clears the run; `heals` has the team healed once they are beaten; `final` ends the Way;
 ##        an npc with `court` is spoken to in a way of their own (see Game._javi);
+##        `deal` is somebody's part in the deals of the park (see Game._deal_word); `from` names a flag
+##        without which they are not there, `until` one with which they are gone, unless `back`'s is set too;
 ##        `with` may name a `flag` instead of a `stamp`; a map with `sky` "night" is
 ##        always lit and lived in as by night; a trainer with `boss` fights before a backdrop
 ##        obstacles (optional) [{id, at, kind, elements, rank, techniques (optional: only these open it)}]: something in the way that a learnt
@@ -1242,9 +1244,9 @@ const MAPS := {
 			"T.RRRRR...xxxxFxxxx...RRRRR..T",
 			"T.RRRRR...xxxxxxxxx...RRRRR..T",
 			"T.BWDWB...xxxxxxxxx...BWDWB..T",
-			"T.............aa........as...T",
-			"Tcccs...v.....aa....h...a....T",
-			"T.........UU..aa.............T",
+			"T.......RRRR..aa........as...T",
+			"Tcccs...RRRR..aa....h...a....T",
+			"T.......BWDBs.aa.............T",
 			"Taaaaaaaaaaaaaaaaaaaaaaaaaaa.T",
 			"T.RRRRRR...o..aa..RRRRRR.....T",
 			"T.RRRRRR......aa..RRRRRR.....T",
@@ -1266,11 +1268,15 @@ const MAPS := {
 			{"id": "repartidora", "at": [20, 14], "actor": "patinadora", "facing": "left", "team": [["garrapinon", 31], ["tortillin", 32]], "gives": "bocata"},
 			{"id": "guardia_villanueva", "at": [28, 5], "actor": "guardia", "facing": "left", "name": "guardia", "says": "guardia_villanueva"},
 			{"id": "jugador_padel", "at": [25, 19], "actor": "corredor", "facing": "left", "team": [["vencejet", 31], ["radiogrillo", 32]], "gives": "cantimplora"},
+			{"id": "guardia_cuartelillo", "at": [13, 16], "actor": "guardia", "facing": "down", "name": "guardia", "deal": "guard"},
+			{"id": "negociante_meco", "at": [7, 16], "actor": "diego", "facing": "down", "name": "negociante", "deal": "held", "from": "deal_held", "until": "deal_freed"},
+			{"id": "socio_meco_1", "at": [6, 16], "actor": "joven", "facing": "down", "name": "socio", "from": "deal_held", "until": "deal_freed"},
+			{"id": "socio_meco_2", "at": [5, 16], "actor": "chaval", "facing": "down", "name": "socio", "from": "deal_held", "until": "deal_freed"},
 			{"id": "jugadora_padel", "at": [25, 23], "actor": "corredora", "facing": "left", "name": "jugadora_padel", "says": "jugadora_padel"},
 		],
 		"finds": [{"id": "find_meco", "at": [6, 15], "item": "tortilla"}],
-		"signs": [{"at": [8, 4], "text": "sign_asuncion"}, {"at": [14, 4], "text": "sign_pan_era"}, {"at": [21, 9], "text": "sign_meco"}, {"at": [25, 14], "text": "sign_tahona"}, {"at": [4, 15], "text": "sign_mar"}, {"at": [9, 20], "text": "sign_chalet"}, {"at": [25, 24], "text": "sign_padel"}],
-		"pictures": {"2,1": "iglesia_cupula_7", "11,1": "pan_era_5", "18,1": "shop_4", "24,1": "vet_4", "22,11": "tahona_5", "2,11": "casa_5", "2,18": "casa_6", "18,18": "padel_6", "18,22": "padel_6"},
+		"signs": [{"at": [8, 4], "text": "sign_asuncion"}, {"at": [12, 16], "text": "sign_cuartelillo"}, {"at": [14, 4], "text": "sign_pan_era"}, {"at": [21, 9], "text": "sign_meco"}, {"at": [25, 14], "text": "sign_tahona"}, {"at": [4, 15], "text": "sign_mar"}, {"at": [9, 20], "text": "sign_chalet"}, {"at": [25, 24], "text": "sign_padel"}],
+		"pictures": {"8,14": "brick_4", "2,1": "iglesia_cupula_7", "11,1": "pan_era_5", "18,1": "shop_4", "24,1": "vet_4", "22,11": "tahona_5", "2,11": "casa_5", "2,18": "casa_6", "18,18": "padel_6", "18,22": "padel_6"},
 		"looks": {"S": "cartel_parlotin"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -2069,7 +2075,7 @@ const MAPS := {
 			"T.U...U.aa.......b......aa,,,,,T",
 			"T.U...a.aa...M.......S..aa,,,,.T",
 			"T.UUUUU....o........o......,,,.T",
-			"T.A......A.......A.......A.....T",
+			"T.A......A...9...A.......A.....T",
 			"T...o.........o.........o......T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
@@ -2080,6 +2086,9 @@ const MAPS := {
 			{"id": "guarda_parque", "at": [24, 9], "actor": "revisor", "facing": "right", "team": [["callejin", 16], ["latacol", 17], ["vencejin", 17]], "gives": "tortilla"},
 			{"id": "turista_parque", "at": [19, 13], "actor": "abuela", "facing": "up", "name": "abuela_tortilla", "says": "turista_parque"},
 			{"id": "nino_parque", "at": [27, 10], "actor": "nino", "facing": "right", "name": "nino", "says": "nino_parque"},
+			{"id": "negociante", "at": [12, 17], "actor": "diego", "facing": "down", "deal": "dealer", "until": "deal_held", "back": "deal_freed"},
+			{"id": "socio_1", "at": [11, 17], "actor": "joven", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_1"}},
+			{"id": "socio_2", "at": [14, 17], "actor": "chaval", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_2"}},
 		],
 		"finds": [{"id": "find_parque", "at": [26, 13], "item": "palomitas"},
 			{"id": "find_parque_parra", "at": [3, 14], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 2}, "text": "found_parque_parra"},
@@ -2088,8 +2097,8 @@ const MAPS := {
 			{"id": "palomas_parque", "at": [15, 4], "kind": "palomas", "elements": ["neutral"], "rank": 0},
 			{"id": "parra_parque", "at": [6, 15], "kind": "parra", "elements": ["agua"], "techniques": ["riada", "chapoteo"], "rank": 2},
 			{"id": "caseta_parque", "at": [26, 5], "kind": "caseta", "elements": ["rayo", "luz"], "techniques": ["verbenazo", "farolazo"], "rank": 2}],
-		"looks": {"M": "mini_torre", "S": "mini_arco", "P": "mini_molino"},
-		"signs": [{"at": [3, 8], "text": "sign_parque"}], "pictures": {},
+		"looks": {"M": "mini_torre", "S": "mini_arco", "P": "mini_molino", "9": "mesa"},
+		"signs": [{"at": [3, 8], "text": "sign_parque"}, {"at": [13, 17], "text": "sign_negocios"}], "pictures": {},
 		"wild": ["torrejin", "vencejin", "aceitun", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "castasca", "levels": [15, 17],
 	},
 	"casa": {
@@ -2309,6 +2318,13 @@ static func stage_fighters() -> Array:
 	var order := met.keys()
 	order.sort()
 	return order.map(func(step: int) -> String: return met[step])
+
+
+## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).
+static func present(who: Dictionary, flags: Dictionary) -> bool:
+	if who.has("from") and not flags.get(who.from, false):
+		return false
+	return not (who.has("until") and flags.get(who.until, false)) or bool(flags.get(who.get("back", ""), false))
 
 
 static func trainers() -> Dictionary:

@@ -56,6 +56,22 @@ const CHAMPION_BEATEN := "beat_luisin"
 ## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
+## The deals of the park: what each gives back of a stake, in hundredths; how many are made in all
+## and how many lost running end them; and the flags that keep the deal that waits, the counts,
+## and the three being held at Meco and got out.
+const DEALS := {"sistema": 0, "libros": 115, "entradas": 50}
+const DEALS_IN_ALL := 5
+const DEALS_LOST_RUNNING := 3
+const DEAL_KIND := "deal_kind"
+const DEAL_STAKE := "deal_stake"
+const DEAL_DAY := "deal_day"
+const DEALS_MADE := "deals_made"
+const DEALS_LOST := "deals_lost"
+const DEAL_HELD := "deal_held"
+const DEAL_FREED := "deal_freed"
+## The day coins put aside in fights were last paid, and how many that day.
+const COINS_DAY := "coins_day"
+const COINS_GOT := "coins_got"
 ## The Big Match: asked for, won, and before a zone, who of it plays.
 const BIG_MATCH := "partido"
 const BIG_MATCH_WON := "beat_partidazo"
@@ -193,6 +209,57 @@ func best_level() -> int:
 	for m in party:
 		best = maxi(best, m.level)
 	return best
+
+
+## Pays `coins` put aside in a fight won on `day`, up to `most` a day. Returns what was paid.
+func take_coins(coins: int, day: int, most: int) -> int:
+	if day > int(flags.get(COINS_DAY, -1)):
+		flags[COINS_DAY] = day
+		flags[COINS_GOT] = 0
+	var paid := clampi(coins, 0, most - int(flags.get(COINS_GOT, 0)))
+	if paid > 0:
+		flags[COINS_GOT] = int(flags.get(COINS_GOT, 0)) + paid
+		money += paid
+	return paid
+
+
+## What a deal of `kind` gives back of `stake` coins.
+static func deal_returns(kind: String, stake: int) -> int:
+	var back: int = stake * int(DEALS[kind]) / 100
+	return maxi(stake + 1, back) if int(DEALS[kind]) > 100 else back
+
+
+## Puts `stake` coins into the deal `kind` on `day`: its result is told from the next day on.
+func deal(kind: String, stake: int, day: int) -> void:
+	money -= stake
+	flags[DEAL_KIND] = kind
+	flags[DEAL_STAKE] = stake
+	flags[DEAL_DAY] = day
+	flags[DEALS_MADE] = int(flags.get(DEALS_MADE, 0)) + 1
+	flags[DEALS_LOST] = int(flags.get(DEALS_LOST, 0)) + 1 if deal_returns(kind, stake) < stake else 0
+
+
+## True when a deal's result waits to be told on `day`.
+func deal_due(day: int) -> bool:
+	return str(flags.get(DEAL_KIND, "")) != "" and day > int(flags.get(DEAL_DAY, -1))
+
+
+## Pays the result of the deal that waits. Returns what it paid.
+func settle_deal() -> int:
+	var paid := deal_returns(str(flags[DEAL_KIND]), int(flags.get(DEAL_STAKE, 0)))
+	flags[DEAL_KIND] = ""
+	money += paid
+	return paid
+
+
+## True when the deals are over: so many made, or so many lost running.
+func deals_over() -> bool:
+	return int(flags.get(DEALS_MADE, 0)) >= DEALS_IN_ALL or int(flags.get(DEALS_LOST, 0)) >= DEALS_LOST_RUNNING
+
+
+## True while the three of the deals wait at Meco to be got out.
+func dealers_held() -> bool:
+	return bool(flags.get(DEAL_HELD, false)) and not flags.get(DEAL_FREED, false)
 
 
 ## How many have said yes to the Big Match.

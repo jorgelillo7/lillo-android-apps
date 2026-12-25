@@ -949,6 +949,35 @@ plays a rematch a day at his court.
 - **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
 - *Verifies:* `test_every_special_fight_has_a_picture_of_its_place_behind_it`
 
+### Requirement: The deals of the park
+
+At a folding table in the park of Torrejón, one who deals and two partners SHALL offer, once a
+day, to put a stake in one of three deals. The stake is fixed by the stamps held and told before
+paying, and is refused when paying it would leave less than a vet's fee. Each deal's result is
+fixed and told the next day as a story: one gives nothing back, one gives the stake back with
+fifteen in a hundred, one gives back half. No deal is a game of chance in name, picture or rule.
+After three deals lost running, or the fifth deal whatever they gave, the three are gone the
+next day: a note on the table tells it, pays the deal that waited and says they are held at an
+invented guard post in Meco. There the guard names three neighbours to settle with: two take
+their ticket's money back and one wants an apology in writing, which the one who deals writes.
+With the three settled the guard lets them go, the one who deals hands over a creature met
+nowhere else, and from then on the table is a lemonade stall that heals, once a day and for
+nothing, whoever of the team is worst off. Nobody of the deals fights, and the deals are never
+needed for the road. The name of the one who deals is written in one text.
+
+#### Scenario: a deal
+- **WHEN** the stake would leave less than a vet's fee **THEN** it is not taken
+- **WHEN** a deal is chosen **THEN** the stake is paid, no other is offered that day, and the next day its result is told and paid before a new offer
+- *Verifies:* `test_the_one_who_deals_takes_a_stake_a_day_and_tells_the_result_the_next`, `test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_end_them`
+
+#### Scenario: held and got out
+- **WHEN** three deals have been lost running **THEN** the day after the last the three are gone from the park, the note settles what waited, the goal says where they are, and at Meco two neighbours are paid back, one is given the apology, the guard lets them go, the creature is handed over and the stall heals one of the team a day
+- *Verifies:* `test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_three_neighbours`
+
+#### Scenario: the name in one place
+- **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons
+- *Verifies:* `test_the_name_of_the_one_who_deals_is_written_in_one_place`
+
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is

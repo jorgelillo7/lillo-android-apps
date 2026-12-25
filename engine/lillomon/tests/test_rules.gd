@@ -1061,7 +1061,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 63)
+	assert_eq(LillomonBestiary.SPECIES.size(), 64)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1183,13 +1183,106 @@ func _last_forms() -> Array:
 		return LillomonBestiary.SPECIES[id].evolves == "" and not LillomonBestiary.SPECIES[id].has("branches"))
 
 
+func test_a_hit_that_puts_coins_aside_pays_them_only_for_a_fight_won_and_up_to_the_most_of_a_day() -> void:
+	var mine := LillomonMonster.new("huchin", 30)
+	assert_eq(mine.learnt()[-1], "sablazo", "the jar knows it, as a last form knows its own")
+	assert_false(LillomonTechniques.FAMILIES.sablazo.has("state"), "it only hits and puts aside")
+	var battle := LillomonBattle.new([mine], [LillomonMonster.new("murallon", 60)], false)
+	battle.rng.seed = 3
+	battle.turn("sablazo")
+	assert_true(LillomonTechniques.FAMILIES.sablazo.coins.has(battle.coins), "a hit of the player's puts its coins aside")
+	for i in 12:
+		mine.hp = mine.max_hp()
+		mine.aliento = mine.max_aliento()
+		battle.turn("sablazo")
+	assert_eq(battle.coins, LillomonBattle.COINS_A_FIGHT, "up to so many a fight")
+	var theirs := LillomonBattle.new([LillomonMonster.new("murallon", 60)], [LillomonMonster.new("huchin", 30)], false)
+	theirs.rng.seed = 3
+	for i in 4:
+		theirs.mine.hp = theirs.mine.max_hp()
+		theirs.turn("embestida")
+	assert_eq(theirs.coins, 0, "a foe's hit puts nothing aside")
+	var save := LillomonSave.new()
+	save.money = 0
+	assert_eq(save.take_coins(18, 5, 40), 18)
+	assert_eq(save.take_coins(18, 5, 40), 18)
+	assert_eq(save.take_coins(18, 5, 40), 4, "the day's most")
+	assert_eq(save.take_coins(18, 5, 40), 0)
+	assert_eq(save.take_coins(18, 4, 40), 0, "and a clock set back opens no new day")
+	assert_eq(save.take_coins(18, 6, 40), 18, "the next day does")
+	assert_eq(save.money, 58)
+	for map: String in LillomonMaps.MAPS:
+		for list: String in ["wild", "night", "rare"]:
+			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
+				assert_ne(str(entry[0]) if entry is Array else str(entry), "huchin", "it is not met in %s" % map)
+
+
+func test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_end_them() -> void:
+	assert_eq(LillomonSave.deal_returns("sistema", 50), 0, "the system loses it all")
+	assert_eq(LillomonSave.deal_returns("libros", 50), 57, "the books give it back with fifteen in a hundred")
+	assert_eq(LillomonSave.deal_returns("libros", 3), 4, "which is never less than a coin")
+	assert_eq(LillomonSave.deal_returns("entradas", 50), 25, "the tickets give back half")
+	var save := LillomonSave.new()
+	save.money = 500
+	save.deal("sistema", 50, 10)
+	assert_eq(save.money, 450)
+	assert_false(save.deal_due(10), "the result is told from the next day on")
+	assert_false(save.deal_due(9), "and a clock set back tells nothing")
+	assert_true(save.deal_due(11))
+	assert_eq(save.settle_deal(), 0)
+	assert_false(save.deal_due(12), "once")
+	save.deal("entradas", 50, 11)
+	assert_eq(save.settle_deal(), 25)
+	assert_false(save.deals_over(), "two lost running")
+	save.deal("libros", 50, 12)
+	assert_eq(save.settle_deal(), 57)
+	assert_eq(int(save.flags[LillomonSave.DEALS_LOST]), 0, "one that pays breaks the run")
+	save.deal("sistema", 50, 13)
+	assert_false(save.deals_over(), "four made, one lost")
+	save.deal("libros", 50, 14)
+	assert_true(save.deals_over(), "the fifth ends them whatever it gives")
+	var unlucky := LillomonSave.new()
+	unlucky.money = 500
+	for day in 3:
+		assert_false(unlucky.deals_over())
+		unlucky.deal(["sistema", "entradas", "sistema"][day], 30, day)
+	assert_true(unlucky.deals_over(), "three lost running end them too")
+	assert_false(unlucky.dealers_held(), "being held is something the game notices a day later")
+	const Game := preload("res://main.gd")
+	assert_eq(Game.deal_stake(0), 20)
+	assert_gt(Game.deal_stake(9), Game.deal_stake(3), "the stake grows with the stamps")
+	var most: int = LillomonSave.deal_returns("libros", Game.deal_stake(9)) - Game.deal_stake(9)
+	assert_lt(most * LillomonSave.DEALS_IN_ALL, 100, "all five on the books, at nine stamps, earn less than a hundred coins")
+	for id: String in Game.DEAL_REFUNDS:
+		assert_false(LillomonMaps.npc("meco", id).is_empty(), "%s lives in Meco" % id)
+	assert_true(LillomonMaps.present({"until": "a"}, {}) and not LillomonMaps.present({"until": "a"}, {"a": true}))
+	assert_true(LillomonMaps.present({"until": "a", "back": "b"}, {"a": true, "b": true}))
+	assert_true(LillomonMaps.present({"from": "a"}, {"a": true}) and not LillomonMaps.present({"from": "a"}, {}))
+
+
+func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		var name: String = texts.t("name_negociante")
+		for key: String in LillomonTexts.WORDS[language]:
+			if key != "name_negociante":
+				assert_false(str(LillomonTexts.WORDS[language][key]).contains(name), "%s does not spell the name out (%s)" % [key, language])
+		assert_string_contains(texts.t("sign_negocios") % name, name)
+		var said := ""
+		for key: String in LillomonTexts.WORDS[language]:
+			if key.begins_with("deal_") or key.begins_with("negociante") or key.begins_with("socio") or key.begins_with("puesto") or key.begins_with("retenido"):
+				said += " " + str(LillomonTexts.WORDS[language][key]).to_lower()
+		for word: String in ["casino", "apuesta", "apostar", " bet ", " bets", "betting", "odds", "cuota", "ruleta", "roulette", "naipe", "baraja", "poker", "póker", "lotería", "lottery", "cárcel", "prisión", "prison", "jail", "calabozo", "celda", "preso"]:
+			assert_false(said.contains(word), "no word of games of chance or of prisons: %s" % word)
+
+
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
 	assert_eq(finals.size(), 27)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
-		assert_eq(own != "", finals.has(id), id)
+		assert_eq(own != "", finals.has(id) or LillomonBestiary.SINGULAR.has(id), id)
 		for t: Array in LillomonBestiary.SPECIES[id].techniques:
 			assert_false(LillomonTechniques.is_signature(t[0]), "%s is not in %s's list: only its form gives it" % [t[0], id])
 		if own == "":
@@ -1202,7 +1295,7 @@ func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void
 		assert_eq(who.learnt()[-1], own, "%s knows it, last" % id)
 		assert_true(LillomonMonster.new(id, 1).learnt().has(own), "whatever its level")
 		var family: Dictionary = LillomonTechniques.FAMILIES[own]
-		assert_true(family.has("state") or family.has("stat") or ["first", "recoil", "sip", "breath", "drain", "pounce", "pierce"].any(func(job: String) -> bool: return family.has(job)), "%s does something of its own" % own)
+		assert_true(family.has("state") or family.has("stat") or ["first", "recoil", "sip", "breath", "drain", "pounce", "pierce", "coins"].any(func(job: String) -> bool: return family.has(job)), "%s does something of its own" % own)
 		for r in LillomonTechniques.RANK_LEVELS.size():
 			for other: String in LillomonTechniques.FAMILIES:
 				if not LillomonTechniques.is_signature(other):

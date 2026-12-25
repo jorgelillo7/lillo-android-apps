@@ -692,6 +692,8 @@ func goal_line(save: LillomonSave) -> String:
 		var where: String = LillomonMaps.trainers()[rematch]
 		var who := LillomonMaps.npc(where, rematch)
 		line += "\n▸ " + texts.t("goal_rematch") % [texts.t("name_" + who.get("name", rematch)), texts.t("map_" + where)]
+	if save.dealers_held():
+		line += "\n▸ " + texts.t("deal_goal")
 	var match := save.big_match()
 	if match >= LillomonSave.PARTNERS:
 		line += "\n▸ " + texts.t("partido_goal_ready")
