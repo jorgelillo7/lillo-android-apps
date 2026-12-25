@@ -494,7 +494,7 @@ func _art(who: String, species: String, folder: String) -> String:
 ## that pixel is sky.
 func _draw_stars(stars: Control) -> void:
 	var image := _backdrop.picture.get_image()
-	var where := LillomonBackdrop.placed(_backdrop.picture.get_size(), stars.size, _backdrop.feet, PIXEL)
+	var where := _backdrop.where(stars.size)
 	var grain := where.size.x / image.get_width()
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 7
@@ -686,6 +686,8 @@ func _colour_bar(bar: ProgressBar) -> void:
 func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
+	var foe: Control = _sides["foe"].sprite
+	_backdrop.far = foe.global_position.y - global_position.y + foe.size.y
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
 	if _stars != null:
 		_stars.queue_redraw()

@@ -137,6 +137,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			if save.stamps.is_empty():
 				save.stamps = ["pano"]
 			save.difficulty = LilloArgs.value("--difficulty", save.difficulty, args)
+			_hall = LilloArgs.value("--scene", _hall, args)
 			var team: Array = []
 			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
 				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
