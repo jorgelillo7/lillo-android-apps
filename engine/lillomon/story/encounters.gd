@@ -27,6 +27,8 @@ func _meet_mascot() -> void:
 func _pick_up(find: Dictionary) -> void:
 	save.flags[LillomonMaps.FOUND + find.id] = true
 	save.give(find.get("gives", {find.item: 1}))
+	if find.has("keeps"):
+		save.flags["has_" + str(find.keeps)] = true
 	world.remove_person(find.id)
 	_keep()
 	LillomonSound.play("heal")

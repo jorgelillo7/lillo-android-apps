@@ -25,7 +25,7 @@ var far := -1.0: set = _set_far
 const FLOORS := {
 	"bar": 0.82, "barrio": 0.66, "campo": 0.66, "carcavas": 0.66, "catedral": 0.72, "claustro": 0.77, "control": 0.71,
 	"estacion": 0.69, "etapa": 0.7, "feria": 0.7, "galeria": 0.72, "humedal": 0.67, "maqueta": 0.68, "mirador": 0.7,
-	"pista": 0.64, "plaza": 0.71, "reloj": 0.72, "salon": 0.73, "tahona": 0.71, "telar": 0.72, "vega": 0.79, "yeseria": 0.71,
+	"pista": 0.64, "plaza": 0.71, "reloj": 0.72, "salon": 0.73, "subterranea": 0.64, "tahona": 0.71, "telar": 0.72, "vega": 0.79, "yeseria": 0.71,
 }
 ## The floor line of a picture without one.
 const FLOOR := 0.7

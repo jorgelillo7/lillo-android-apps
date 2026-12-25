@@ -276,6 +276,7 @@ func _said(row: Control) -> String:
 func test_a_trial_won_gives_its_prize_once_and_changes_nothing_else() -> void:
 	game.save.party[0].hp = 5
 	game.save.party[0].xp = 11
+	game.save.flags["has_antifaz"] = true
 	game.save.store()
 	var before := _snapshot()
 	var seen := {"fights": 0, "picked": 0}
@@ -293,6 +294,7 @@ func test_a_trial_won_gives_its_prize_once_and_changes_nothing_else() -> void:
 		assert_eq(battle.party[0].hp, battle.party[0].max_hp(), "rested")
 		assert_true(battle.smart, "a leader's fight")
 		assert_eq(battle.foes.map(func(m: LillomonMonster) -> int: return m.level).max(), 49)
+		assert_false(battle.mask, "the den's mask stays out of a fight with a lent team")
 		var held := LillomonSave.load_from()
 		if seen.fights == 1:
 			assert_eq(held.money, 77, "a game closed here has no prize")
@@ -809,9 +811,10 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq(LillomonBestiary.each_once(order), order, "each species has one page")
 	assert_eq(order.slice(0, 9), ["cangrillo", "pinzarro", "acequion", "lagarroca", "lagarrisco", "murallon", "chispin", "chisparron", "relampardal"])
 	var numbers := LillomonScreens.page_numbers()
-	assert_eq([numbers["cubitin"], numbers["galletin"]], [110, 111], "the two of the bar close the ordinary ones")
-	assert_eq(order.slice(111, 117), LillomonBestiary.OLD_ONES)
-	assert_eq(order.slice(117), ["mayriton", "travesierpe", "cantanoche"])
+	assert_eq([numbers["mapillo"], numbers["mapachorro"]], [110, 111])
+	assert_eq([numbers["cubitin"], numbers["galletin"]], [112, 113], "the two of the bar close the ordinary ones")
+	assert_eq(order.slice(113, 119), LillomonBestiary.OLD_ONES)
+	assert_eq(order.slice(119), ["mayriton", "travesierpe", "cantanoche"])
 	var legends: Array = LillomonMaps.legends()
 	legends.sort()
 	var written: Array = LillomonBestiary.LEGEND_PAGES.duplicate()

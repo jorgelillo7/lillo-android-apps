@@ -1456,6 +1456,9 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	assert_lte(squeezed.end.y, 720.0)
 	var filled: Rect2 = game.place_seat(Vector2(960, 540), Rect2(96, 14, 768, 512), name)
 	assert_eq(filled.position.y, upright.position.y, "and a room that leaves no room anywhere has it at the top")
+	var over_the_pad: Rect2 = game.place_seat(Vector2(720, 1560), Rect2(-24, 0, 768, 1300), name, 1240.0)
+	assert_eq(over_the_pad.position.y, game.PLACE_TOP, "a room that ends among the controls keeps the name at the top")
+	assert_gt(game.place_seat(Vector2(720, 1560), Rect2(-24, 0, 768, 1100), name, 1240.0).position.y, game.PLACE_TOP, "and under the room while it ends above them")
 	var outdoors: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(), name)
 	assert_eq(outdoors.get_center().x, 780.0, "and so it stays over a map that is not a room")
 	game.save.party = _strong()
@@ -2046,6 +2049,7 @@ func test_the_question_waits_on_no_and_going_back_means_no() -> void:
 	var held := game.get_viewport().gui_get_focus_owner()
 	assert_eq(held, game.dialog._answers.get_child(1), "the focus waits on no")
 	var titles: int = game._starting
+	game.dialog._answers_for = 1.0
 	game._back("button")
 	assert_false(game.dialog.asking)
 	await _play(_free)
@@ -4057,4 +4061,119 @@ func test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side() -> vo
 		game.pad.safe.add_theme_constant_override(side, LilloSafeArea.MINIMUM)
 	game._place_team_button()
 	assert_eq([game.pad.pad_centre(), game.pad.action_centre(), game.team_button.offset_right, game.team_button.offset_bottom], plain, "with the cutout gone everything is back")
+
+
+func test_a_hurt_first_creature_is_told_where_to_heal_once_a_trainer_and_only_before_the_first_stamp() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	var first: LillomonMonster = game.save.party[0]
+	first.hp = first.max_hp() / 3
+	var hint: String = game.texts.t("hint_hurt") % first.name()
+	_talk_to("canada", "entrenador_1")
+	await _until_asked()
+	assert_true(game.dialog._lines.has(hint), "said before the question")
+	assert_eq(game.dialog._text.text, game.texts.t("ask_fight"), "and the question still comes last")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	_talk_to("canada", "entrenador_1")
+	await _until_asked()
+	assert_false(game.dialog._lines.has(hint), "once for each trainer")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	first.hp = first.max_hp()
+	_talk_to("canada", "entrenadora_2")
+	await _until_asked()
+	assert_false(game.dialog._lines.has(hint), "nothing to say to a healthy team")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	first.hp = 1
+	game.save.stamps = ["pano"]
+	_talk_to("canada", "entrenadora_2")
+	await _until_asked()
+	assert_false(game.dialog._lines.has(hint), "not after the first stamp")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	game.save.stamps = []
+	var second: LillomonMonster = game.save.party[1]
+	first.hp = 0
+	second.hp = second.max_hp()
+	assert_eq(game._hurt_hint("somebody"), "", "it speaks of the creature that will open the fight")
+	second.hp = 1
+	assert_eq(game._hurt_hint("somebody"), game.texts.t("hint_hurt") % second.name())
+	for language: String in ["es", "en"]:
+		assert_ne(LillomonTexts.for_language(language).t("hint_hurt"), "hint_hurt")
+
+
+func test_b_moves_a_read_text_on_and_refuses_only_a_question_on_screen() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	game.dialog.say("", "", ["uno", "dos"])
+	game.dialog._text.visible_ratio = 1.0
+	game._back("button")
+	assert_eq(game.dialog._text.text, "dos", "B reads on")
+	game.dialog._text.visible_ratio = 1.0
+	game._backed_at = 0
+	game._back("button")
+	assert_false(game.dialog.visible, "and closes the last line")
+	assert_true(game.in_world, "without leaving the map")
+	_talk_to("canada", "entrenador_1")
+	await get_tree().process_frame
+	assert_true(game.dialog.asking)
+	assert_false(game.dialog.at_question(), "the trainer is still talking")
+	game._backed_at = 0
+	game._back("button")
+	assert_true(game.dialog.asking, "B answers nothing before the question is shown")
+	await _until_asked()
+	game._backed_at = 0
+	game.dialog._answers_for = 0.0
+	game._back("button")
+	assert_true(game.dialog.asking, "nor the instant it appears, as a finger cannot either")
+	game._backed_at = 0
+	game.dialog._answers_for = 1.0
+	game._back("button")
+	assert_false(game.dialog.asking, "on the question, B is the no")
+	await _play(_free)
+	assert_false(game.battle_view.visible)
+
+
+func test_the_team_opens_from_the_map_by_keyboard() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	await get_tree().process_frame
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.pressed = true
+	game._input(key)
+	await wait_process_frames(2)
+	assert_true(game.screens.visible, "E opens the team")
+
+
+func test_the_mask_found_in_the_den_is_kept_for_good_and_shown_in_the_bag() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.stamps = ["pano"]
+	game._enter_world()
+	var find: Dictionary = LillomonMaps.finds("guarida")[0]
+	game.world.show_map("guarida", Vector2i(find.at[0], find.at[1] + 1), "up")
+	game.save.map = "guarida"
+	game.save.at = Vector2i(find.at[0], find.at[1] + 1)
+	game._people()
+	game.world.interact()
+	await get_tree().process_frame
+	assert_eq(game.dialog._text.text, game.texts.t("found_antifaz"))
+	await _play(_free)
+	assert_true(game.save.flags.get("has_antifaz", false))
+	assert_true(LillomonSave.load_from().flags.get("has_antifaz", false), "kept with the game")
+	assert_true(LillomonMaps.finds("guarida").size() == 1 and game.save.flags.get(LillomonMaps.FOUND + find.id, false))
+	game.screens.show_bag(game.save)
+	await get_tree().process_frame
+	var rows: Array = game.screens.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_true(rows.has(game.texts.t("item_antifaz")), "the bag shows it")
+	assert_true(rows.has(game.texts.t("kept")))
+	for language: String in ["es", "en"]:
+		for key: String in ["item_antifaz", "item_about_antifaz", "kept", "kept_note", "found_antifaz", "mask_took"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key, "%s in %s" % [key, language])
 

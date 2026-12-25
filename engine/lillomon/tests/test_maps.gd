@@ -90,7 +90,7 @@ func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
 			var at := Vector2i(find.at[0], find.at[1])
 			assert_false(ids.has(find.id), "%s is one thing" % find.id)
 			ids[find.id] = true
-			assert_true(LillomonItems.ORDER.has(find.item), "%s holds something the bag knows" % find.id)
+			assert_true(LillomonItems.ORDER.has(find.item) or LillomonScreens.KEPT.has(find.get("keeps", "")), "%s holds something the bag knows" % find.id)
 			assert_true(LillomonMaps.walkable(map, at), "%s lies on open ground" % find.id)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s is not under a tree's top" % find.id)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.RIGHT), "T", "%s is not under the lean of the trees to its right" % find.id)
@@ -1277,4 +1277,80 @@ func test_the_big_match_stands_four_levels_under_the_leader_of_the_moment() -> v
 		assert_eq(int(game.challenge_team(game.BIG_MATCH, "cangrillo", stamps, "easy").back()[1]), with_the_leader - 5, "and one less on easy, as a leader")
 		for member: Array in team:
 			assert_eq(LillomonBestiary.SPECIES[member[0]].evolves, "", "%s is fully grown all the same" % member[0])
+
+
+const UNDER := ["subterranea", "subterranea_fondo", "guarida"]
+
+
+func test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den() -> void:
+	var down: Dictionary = LillomonMaps.exit_at("realsitio", Vector2i(8, 13))
+	assert_eq(down.to, "subterranea")
+	assert_false(LillomonMaps.exit_open(down, []), "closed before the first stamp")
+	assert_true(LillomonMaps.exit_open(down, ["pano"]))
+	assert_eq(LillomonAtlas.way("realsitio", "guarida", ["pano"]), ["realsitio", "subterranea", "subterranea_fondo", "guarida"])
+	assert_true(LillomonMaps.pool("subterranea_fondo", 12).has("mapillo"), "the raccoon lives down there by day too")
+	var kept: Array = LillomonMaps.finds("guarida").filter(func(find: Dictionary) -> bool: return find.get("keeps", "") == "antifaz")
+	assert_eq(kept.size(), 1, "the den holds the mask")
+	for map: String in UNDER:
+		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % load("res://story/fights.gd").SCENES[map]), "%s has its backdrop" % map)
+		for letter: String in LillomonMaps.MAPS[map].looks:
+			assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS[map].looks[letter]), "%s draws %s" % [map, letter])
+
+
+## Whether `to` can be walked to from `from` in `map`, with its obstacles standing or `opened`.
+func _walks(map: String, from: Vector2i, to: Vector2i, opened: bool) -> bool:
+	var shut := {}
+	if not opened:
+		for o: Dictionary in LillomonMaps.obstacles(map):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	var seen := {from: true}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		if at == to:
+			return true
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := at + d
+			if not seen.has(next) and not shut.has(next) and LillomonMaps.walkable(map, next):
+				seen[next] = true
+				queue.append(next)
+	return false
+
+
+func test_the_den_is_reached_only_past_the_pallet_of_tiles() -> void:
+	var fondo: Dictionary = LillomonMaps.MAPS.subterranea_fondo
+	var entry := Vector2i(2, 2)
+	var den: Dictionary = fondo.exits.filter(func(e: Dictionary) -> bool: return e.to == "guarida")[0]
+	var stairs := Vector2i(den.at[0], den.at[1])
+	assert_false(_walks("subterranea_fondo", entry, stairs, false), "the pallet closes the only way")
+	assert_true(_walks("subterranea_fondo", entry, stairs, true))
+	var back: Dictionary = LillomonMaps.MAPS.guarida.exits[0]
+	assert_true(_walks("subterranea_fondo", Vector2i(back.land[0], back.land[1]), entry, true), "and the way back is open")
+	for exit: Dictionary in LillomonMaps.MAPS.subterranea.exits + fondo.exits + LillomonMaps.MAPS.guarida.exits:
+		assert_ne(LillomonMaps.tile(exit.to, Vector2i(exit.land[0], exit.land[1])), fondo.lair, "nobody arrives onto a floor where creatures jump out")
+	for npc: Dictionary in fondo.npcs:
+		assert_ne(LillomonMaps.tile("subterranea_fondo", Vector2i(npc.at[0], npc.at[1])), fondo.lair)
+
+
+func test_nobody_in_la_subterranea_says_what_it_was_meant_to_be() -> void:
+	var banned := ["metro", "línea", "linea", "estación", "estacion", "tren", "andén", "anden", "túnel", "tunel", "obra", "grieta", "humedad", "desaloj",
+		"subway", "line", "station", "train", "platform", "tunnel", "railway", "crack", "damp", "evict"]
+	var keys := ["subterranea_needs_stamp", "palet_face", "palet_hint", "palet_strength", "palet_opened", "item_antifaz", "item_about_antifaz", "page_mapillo", "page_mapachorro"]
+	for map: String in UNDER:
+		keys += ["map_" + map, "short_" + map]
+		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
+			keys.append(sign.text)
+		for find: Dictionary in LillomonMaps.finds(map):
+			keys.append(find.text)
+		for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+			var says: String = npc.get("says", npc.id)
+			for tail: String in ["", "_2", "_lost", "_after", "_after_2"]:
+				keys.append(says + tail)
+			keys.append("name_" + npc.id)
+		assert_eq(map.to_lower(), map)
+	for language: String in ["es", "en"]:
+		for key: String in keys:
+			var said := str(LillomonTexts.WORDS[language].get(key, "")).to_lower()
+			for word: String in banned:
+				assert_false(said.contains(word), "%s says “%s” in %s" % [key, word, language])
 

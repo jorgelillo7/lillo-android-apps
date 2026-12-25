@@ -151,6 +151,8 @@ const SPECIES := {
 	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"cubitin": {"name": "Cubitín", "element": "oscuridad", "don": "caracter", "second": "agua", "hp": 78, "attack": 94, "defence": 72, "speed": 92, "techniques": [["embestida", 1], ["susto", 1], ["amago", 4], ["chorro", 8], ["acecho", 14], ["rociada", 20], ["coco", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
 	"galletin": {"name": "Galletín", "element": "luz", "don": "siesta", "second": "tierra", "hp": 96, "attack": 76, "defence": 90, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["lodazo", 8], ["clarear", 14], ["polvareda", 20], ["contraluz", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"mapillo": {"name": "Mapillo", "element": "oscuridad", "don": "sacudida", "hp": 46, "attack": 50, "defence": 44, "speed": 56, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["lodazo", 9], ["coco", 13], ["acecho", 17], ["polvareda", 22], ["zancadilla", 27]], "catch": 0.3, "evolves": "mapachorro", "at": 24},
+	"mapachorro": {"name": "Mapachorro", "element": "oscuridad", "second": "tierra", "don": "sacudida", "hp": 84, "attack": 82, "defence": 74, "speed": 74, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["lodazo", 9], ["coco", 13], ["acecho", 17], ["polvareda", 22], ["zancadilla", 27]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 

@@ -100,7 +100,7 @@ const OBSTACLES := {
 		{"#": Color("2b2340"), "D": Color("1c1626"), "d": Color("2b2340"), "w": Color("f8f6ea")}],
 }
 ## kind of obstacle -> its picture in assets/objects, when it is not called as the kind is.
-const OBSTACLE_PICTURES := {"zarza": "bramble"}
+const OBSTACLE_PICTURES := {"zarza": "bramble", "palet": "cajas_baldosas"}
 ## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
 const FIND := [
 	"..........w.",

@@ -72,10 +72,10 @@ bocatas in the bag where it is open; fights won of 100 by the bot that thinks, 4
 | Casimiro | the first two | 100, 90, 2 | 100, 48, 8 |
 | Candela | 18 turns | 85, 10, 60 | 95, 38, 90 |
 | Reme | 30 turns | 100, 22, 75 | 75, 12, 55 |
-| Rubén and Fabio | the first two | 55, 80, 90 | 22, 18, 82 |
+| Rubén and Fabio | the first two | 100, 100, 22 | 65, 55, 15 |
 | The President | the first three | 88, 28, 98 | 22, 32, 50 |
 | Luisín | the first four | 90, 85, 78 | 78, 85, 80 |
-| The gang in a row | each their star, no rest | 65, 35, 88 | 75, 20, 88 |
+| The gang in a row | each their star, no rest | 95, 88, 98 | 92, 55, 98 |
 | The six Old Ones, beside them | | 100, 90, 80 | 72, 45, 38 |
 
 What the figures say. A shut bag costs this bot nothing against anybody, Luisín included: it is the
@@ -84,8 +84,13 @@ point of it. The turn limits were set from the turns the wins take (16 and 20 lo
 the slowest team; the median win is 11 to 26 turns). The foes of a trial grow with their level as a
 rematch's do, so first forms that stay small at 60 lose to them: that trial is for a team raised to it,
 five that have not grown at the leader's own level, and then the fight itself is easy. The row with
-three or two of each trainer was never won; with their star alone it is harder than
-the Old Ones for two of the three teams, with nothing learnt and nothing lost in it.
+three or two of each trainer was never won; with their star alone, four levels under the player's
+best, it is won about as often as the Old Ones on normal and more often on hard, with nothing learnt
+and nothing lost in it. The keepers' two since their team holds Cubitín and Galletín: the team led by
+Relampardal, which won it most, now loses it most.
+
+The den's mask on a visit to the six Old Ones (`visit 100 … mask`, a team of five at 60 led by
+Acequión): 97 visits won of 100 without it and 98 with it on normal, 85 and 94 on hard.
 
 ## Dropped
 

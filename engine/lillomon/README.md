@@ -1,7 +1,7 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: the whole Way of Stamps, with 120 creatures, all drawn: nine stamps, a fair at night and the Last
+Scope: the whole Way of Stamps, with 122 creatures, all drawn: nine stamps, a fair at night and the Last
 Stage at the invented Casa de los Sellos, where the story ends, and after it three legendaries to
 win over and the six Antiguos at Luisín's house, fought for a cup; the road east is designed in
 `docs/plans/lillomon-stamps-4-9.md` and not built. The road: choose a hero, pick one of three

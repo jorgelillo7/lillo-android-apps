@@ -1457,3 +1457,73 @@ Each is given once. Going back from the choice SHALL pick neither, and it is ask
   `test_whoever_won_their_trial_before_picking_gets_both_at_once`,
   `test_going_back_from_the_choice_of_the_two_picks_neither_and_it_is_asked_again`
 
+### Requirement: La Subterránea, under San Fernando
+
+An optional place SHALL open under San Fernando with that town's stamp: a hall, a far end and a den,
+reached by stairs beside the market that a game without the stamp is told about by a notice of its
+own. Wild creatures SHALL be met only on the untiled floor of the far end, and nobody arrives or
+stands on it. The den SHALL be reached only past a pallet of tiles that an earth, rock or metal
+technique shifts. Its texts in both languages, its names and its pictures SHALL be about the tiling
+and nothing else: none says what the place was meant to be.
+
+#### Scenario: the way in and down
+- **WHEN** a game holds San Fernando's stamp **THEN** the stairs lead to the hall, the hall to the far end and the far end to the den; without the stamp the stairs stay closed
+- **WHEN** the pallet stands **THEN** the den's stairs cannot be walked to; once it is shifted they can, and the way back is open
+- *Verifies:* `test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den`,
+  `test_the_den_is_reached_only_past_the_pallet_of_tiles`
+
+#### Scenario: what nobody says
+- **WHEN** the texts of its maps, people, signs, finds and creatures are read in both languages **THEN** none holds a word of the list its plan forbids
+- *Verifies:* `test_nobody_in_la_subterranea_says_what_it_was_meant_to_be`
+
+### Requirement: The mask kept from the den
+
+The den's find SHALL be a mask kept for good: one flag of the game, shown in the bag under what is
+carried and never used up. While it is kept, the first hit to land of the creature that opens each
+fight SHALL take a quarter of the foe's whole breath, never under four, once a fight, and the fight
+says so. A creature sent in later SHALL not carry it, and a fight with a lent team SHALL not have it.
+
+#### Scenario: found, kept and shown
+- **WHEN** the find in the den is picked up **THEN** the game keeps the mask, the find is gone for good, and the bag shows it with what it does
+- *Verifies:* `test_the_mask_found_in_the_den_is_kept_for_good_and_shown_in_the_bag`
+
+#### Scenario: what it does in a fight
+- **WHEN** the creature that opens the fight lands its first hit **THEN** the foe loses a quarter of its whole breath, at least four, once
+- **WHEN** another creature of the team hits, or the game has no mask **THEN** nothing is taken
+- **WHEN** a trial of the board is fought by a game that keeps the mask **THEN** the fight has none
+- *Verifies:* `test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_the_fight_and_no_other`,
+  `test_a_trial_won_gives_its_prize_once_and_changes_nothing_else`
+
+### Requirement: Where to heal, said before the first stamp
+
+Before the first stamp, a trainer's question SHALL carry one line in the game's voice saying where
+to heal when the creature that would open the fight is under half its health: once for each
+trainer, before the question itself, and never after the first stamp. The opening fight with the
+rival asks nothing, so it never carries it.
+
+#### Scenario: said once, to whoever needs it
+- **WHEN** a trainer asks for a fight and the first creature standing is under half its health **THEN** the line is said before the question, and not again by that trainer
+- **WHEN** the team is healthy, or a stamp is held **THEN** it is not said
+- *Verifies:* `test_a_hurt_first_creature_is_told_where_to_heal_once_a_trainer_and_only_before_the_first_stamp`
+
+### Requirement: Going back with a controller or a keyboard
+
+B or Escape over a text already read SHALL move it on, and close its last line, without leaving the
+map. Over a talk that ends in a question it SHALL answer nothing until the question is on screen and
+its answers have waited as long as a finger must; then it is the refusal. E or Tab SHALL open the
+team from the map, as Start, X and Y do. A place's name and the goal SHALL never be written among
+the pad and the buttons.
+
+#### Scenario: B reads on and refuses only a question shown
+- **WHEN** B is pressed over a read line **THEN** the next line shows, and the last one closes
+- **WHEN** B is pressed while a trainer is still talking, or the instant the question appears **THEN** nothing is answered; once the answers have waited, B is the no
+- *Verifies:* `test_b_moves_a_read_text_on_and_refuses_only_a_question_on_screen`
+
+#### Scenario: the team by keyboard
+- **WHEN** E is pressed on the map **THEN** the team opens
+- *Verifies:* `test_the_team_opens_from_the_map_by_keyboard`
+
+#### Scenario: names off the controls
+- **WHEN** a room ends among the controls **THEN** its name stays at the top; while it ends above them the name goes under the room
+- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+

@@ -1,10 +1,6 @@
-Beta 0.19.0
-- The whole story: from one stamp to nine, and an ending
-- New towns as far as Alcalá, Meco, Rivas and Vallecas
-- From 37 to 120 lillomon, some of them legends
-- The three starters, redrawn
-- A bike, a lantern, a fishing rod, a boat and a train
-- A crypt, dark galleries and a fair at night
-- Errands for neighbours, special trainers and trials after the ending
-- A minimap with your goal
-- Your game goes on where you left it
+Beta 0.20.0
+- La Subterránea: a new place under San Fernando, half tiled for years. It opens with the Cloth Stamp
+- Mapillo and Mapachorro, two new lillomon: 122 in all
+- The raccoons keep something in their den. It is worth the trip
+- Before the first stamp, the game says where to heal
+- With a controller: B reads texts on and the focus is clearer

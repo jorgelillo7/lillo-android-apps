@@ -1,10 +1,6 @@
-Beta 0.19.0
-- La historia entera: de uno a nueve sellos, y un final
-- Pueblos nuevos hasta Alcalá, Meco, Rivas y Vallecas
-- De 37 a 120 lillomon, alguno de leyenda
-- Los tres iniciales, redibujados
-- Bici, linterna, caña de pescar, barca y tren
-- Una cripta, galerías a oscuras y una feria de noche
-- Encargos de vecinos, entrenadores especiales y retos tras el final
-- Minimapa con tu objetivo
-- Tu partida sigue donde la dejaste
+Beta 0.20.0
+- La Subterránea: un sitio nuevo bajo San Fernando, a medio alicatar desde hace años. Se abre con el Sello del Paño
+- Mapillo y Mapachorro, dos lillomon nuevos: ya son 122
+- Los mapaches guardan algo en su guarida. Merece la pena llegar
+- Antes del primer sello, el juego avisa de dónde curar
+- Con mando: B pasa los textos y el foco se ve mejor

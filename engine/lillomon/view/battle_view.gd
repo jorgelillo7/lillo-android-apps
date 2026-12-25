@@ -1260,7 +1260,7 @@ func _on_drain(e: Dictionary) -> void:
 	_show_aliento()
 	LillomonSound.play("down")
 	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)
-	await _say(texts.t("drained") % _monster(e.who).name())
+	await _say(texts.t("mask_took" if e.get("mask", false) else "drained") % _monster(e.who).name())
 
 
 func _on_switch(e: Dictionary) -> void:

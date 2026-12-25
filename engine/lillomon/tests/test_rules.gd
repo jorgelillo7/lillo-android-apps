@@ -1089,7 +1089,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 120)
+	assert_eq(LillomonBestiary.SPECIES.size(), 122)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1350,7 +1350,7 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 45)
+	assert_eq(finals.size(), 46)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -2494,7 +2494,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 112)
+	assert_eq(ids.size(), 115)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2834,4 +2834,49 @@ func test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is() -
 	assert_eq(LillomonTips.next(battle, {}, told), "tip_hour", "the first fight in its hour says so")
 	battle.in_hour = "siestero"
 	assert_eq(LillomonTips.next(battle, {}, told), "", "and no other")
+
+
+func test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_the_fight_and_no_other() -> void:
+	var first := LillomonMonster.new("lagarroca", 30)
+	var second := LillomonMonster.new("ciguin", 30)
+	var foe := LillomonMonster.new("latacol", 28)
+	var battle := _fight([first, second], foe, false, 4)
+	battle.mask = true
+	var move: String = first.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t))[0]
+	var before := foe.aliento
+	var masked: Array = []
+	for i in 6:
+		before = foe.aliento
+		masked = battle.turn(move).filter(func(e: Dictionary) -> bool: return e.type == "drain" and e.get("mask", false))
+		if not masked.is_empty():
+			break
+	assert_eq(masked.size(), 1, "the first hit that lands takes breath")
+	assert_eq(masked[0].who, "foe")
+	assert_eq(masked[0].amount, mini(before, LillomonBattle.mask_takes(foe)))
+	assert_eq(LillomonBattle.mask_takes(foe), foe.max_aliento() / 4, "a quarter of the foe's whole breath")
+	assert_eq(LillomonBattle.mask_takes(LillomonMonster.new("latacol", 2)), LillomonBattle.MASK_DRAIN, "and never under four")
+	var again: Array = battle.turn(move).filter(func(e: Dictionary) -> bool: return e.type == "drain" and e.get("mask", false))
+	assert_true(again.is_empty(), "once a fight")
+	var plain := _fight(LillomonMonster.new("lagarroca", 30), LillomonMonster.new("latacol", 28), false, 4)
+	assert_true(plain.turn(move).filter(func(e: Dictionary) -> bool: return e.type == "drain").is_empty(), "nothing without the mask")
+	var late := _fight([LillomonMonster.new("lagarroca", 30), LillomonMonster.new("ciguin", 30)], LillomonMonster.new("latacol", 28), false, 4)
+	late.mask = true
+	late.turn(LillomonBattle.SWITCH + "1")
+	var bench: LillomonMonster = late.mine
+	var other: String = bench.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t))[0]
+	assert_true(late.turn(other).filter(func(e: Dictionary) -> bool: return e.get("mask", false)).is_empty(), "only the creature that opened the fight")
+
+
+func test_mangazo_takes_the_foe_s_breath_and_keeps_it() -> void:
+	var raccoon := LillomonMonster.new("mapachorro", 40)
+	assert_eq(LillomonTechniques.signature("mapachorro"), "mangazo")
+	raccoon.choose(["mangazo"])
+	var foe := LillomonMonster.new("acequion", 40)
+	var battle := _fight(raccoon, foe, false, 4)
+	raccoon.aliento = 20
+	var took: Array = battle.turn("mangazo").filter(func(e: Dictionary) -> bool: return e.type == "drain" and e.who == "foe")
+	assert_eq(took.size(), 1)
+	assert_eq(LillomonBestiary.SPECIES.mapillo.evolves, "mapachorro")
+	assert_eq(LillomonMaps.MAPS.realsitio.night, ["mapillo"])
+	assert_true(LillomonMaps.MAPS.canada.night.has("mapillo"))
 

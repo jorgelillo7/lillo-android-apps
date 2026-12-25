@@ -288,8 +288,8 @@ static func _controller_buttons() -> void:
 			InputMap.action_add_event(pair[0], press)
 
 
-## A controller's or a keyboard's buttons: they wake the focus, B or Escape goes back, and Start, X
-## or Y opens the team from the map. A touch puts the focus away.
+## A controller's or a keyboard's buttons: they wake the focus, B or Escape goes back (over a text
+## already read, on to the next), and Start, X, Y, E or Tab opens the team from the map. A touch puts the focus away.
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		keys.active = false
@@ -308,10 +308,14 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_back("button")
 		get_viewport().set_input_as_handled()
-	elif event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_X, JOY_BUTTON_Y] \
-			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
+	elif _is_team(event) and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
 		_open_team()
 		get_viewport().set_input_as_handled()
+
+
+static func _is_team(event: InputEvent) -> bool:
+	return (event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_X, JOY_BUTTON_Y]) \
+			or (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_TAB])
 
 
 static func _is_run(event: InputEvent) -> bool:
@@ -337,8 +341,11 @@ func _back(by := "system") -> void:
 		return
 	_backed_at = now
 	_backed_by = by
-	if dialog.asking:
-		dialog.refuse()
+	if dialog.at_question():
+		if by != "button" or dialog.answers_ready():
+			dialog.refuse()
+	elif dialog.visible and by == "button" and not darts.visible:
+		dialog.advance()
 	elif battle_view.visible:
 		battle_view.back()
 	elif in_world and not dialog.visible and not battle_view.visible and not screens.visible:

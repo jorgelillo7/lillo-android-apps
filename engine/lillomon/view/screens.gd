@@ -1161,7 +1161,11 @@ func show_demo_end(save: LillomonSave, version: String) -> void:
 	column.add_child(credits)
 
 
-## The bag: every item carried, with what it does. A tap on one that helps a creature asks
+## The things kept for good that the bag shows under what is carried.
+const KEPT := ["antifaz"]
+
+
+## The bag: every item carried, with what it does, then the things kept for good. A tap on one that helps a creature asks
 ## which. `note` is said under the title.
 func show_bag(save: LillomonSave, note := "") -> void:
 	_up = func() -> void: show_team(save)
@@ -1174,7 +1178,8 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(purse)
 	var carried: Array = LillomonItems.ORDER.filter(func(item: String) -> bool: return int(save.bag.get(item, 0)) > 0)
-	var said := LillomonWidgets.text(note if note != "" else (texts.t("empty_bag") if carried.is_empty() else ""), 22,
+	var keeps := KEPT.any(func(kept: String) -> bool: return save.flags.get("has_" + kept, false))
+	var said := LillomonWidgets.text(note if note != "" else (texts.t("empty_bag") if carried.is_empty() and not keeps else ""), 22,
 		LillomonPalette.ACCENT if note != "" else LillomonPalette.MUTED)
 	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1186,6 +1191,11 @@ func show_bag(save: LillomonSave, note := "") -> void:
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)
+	for kept: String in KEPT:
+		if save.flags.get("has_" + kept, false):
+			var row := LillomonWidgets.item_row(kept, 0, texts, texts.t("kept"))
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("kept_note")))
+			column.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 

@@ -18,6 +18,7 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo",
 	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio",
+	"subterranea": "barrio", "subterranea_fondo": "barrio", "guarida": "barrio",
 	"sol": "barrio", "sala_1": "barrio", "sala_2": "barrio", "sala_3": "barrio", "sala_4": "barrio", "despacho": "barrio", "reloj": "barrio"}
 
 ## The picture behind a leader's fight, whatever the map: her own hall.
@@ -295,12 +296,14 @@ func _seat_place() -> void:
 	if LillomonTiles.ground(world.map, -Vector2i.ONE) in LillomonTiles.WALLS:
 		room = Rect2(world.position, Vector2(LillomonMaps.size(world.map)) * LillomonWorld.TILE * world.zoom)
 	var view := get_viewport().get_visible_rect().size
-	var seat := place_seat(view, room, _written(place, -1.0))
+	# Nothing is written over the pad or the buttons: what lies under their top has no room.
+	var free := team_button.global_position.y - PLACE_GAP if team_button.visible else view.y
+	var seat := place_seat(view, room, _written(place, -1.0), free)
 	place.position = seat.position
 	place.size = Vector2(seat.size.x, 0)
 	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
 	# With no height left for all its lines under the name, the goal goes back to the top.
-	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > view.y:
+	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > free:
 		under = Rect2()
 	# Out of its container's hands while it is seated with the name.
 	goal.top_level = under.has_area()
@@ -337,15 +340,16 @@ func _written(label: Label, wide: float) -> Vector2:
 ## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
 ## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
 ## the name goes in the band beside the room, which is as wide as what comes back; under the room
-## when that band is too thin, and at the top, over it, when there is no height left under it either.
-static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
+## when that band is too thin, and at the top, over it, when there is no height left under it either
+## above `free`, where the controls start (the foot of the screen when not given).
+static func place_seat(view: Vector2, room: Rect2, name: Vector2, free := -1.0) -> Rect2:
 	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
 	if not room.has_area() or not room.intersects(top):
 		return top
 	var band := room.position.x - PLACE_MARGIN * 2.0
 	if band >= PLACE_BAND:
 		return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
-	if room.end.y + name.y <= view.y:
+	if room.end.y + name.y <= (free if free >= 0.0 else view.y):
 		return Rect2(top.position.x, room.end.y, name.x, name.y)
 	return top
 
