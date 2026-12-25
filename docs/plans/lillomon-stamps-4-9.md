@@ -7,20 +7,21 @@ of text in Spanish and English, creatures, tests). It follows `docs/plans/monste
 the formats of `engine/lillomon/game/` as they stood with stamp 2 built (`maps.gd` with `closed`,
 `crossed` and `scene`; 52 species in `bestiary.gd`).
 
-Status of this document, section by section:
+**What this document is now.** The design the game was built from, kept for its reasoning and for
+what is still unbuilt. Everything in sections 2 to 9 is in the game except the road east past Meco's
+guard and what follows the cup (section 9). Where this text and the game differ, the game and
+`openspec/specs/lillomon/` are right. The known differences:
 
-| # | Section | Status |
-|---|---|---|
-| 1 | Overview | done |
-| 2 | Stamp 4, Paracuellos de Jarama | done |
-| 3 | Stamp 5, Alcalá de Henares | done |
-| 4 | Stamp 6, Los Santos de la Humosa | done |
-| 5 | Stamp 7, Meco | done |
-| 6 | Stamp 8, Rivas-Vaciamadrid | done |
-| 7 | Stamp 9, Vallecas | done |
-| 8 | The fairground at night | done |
-| 9 | The Last Stage, the President and Luisín | done |
-| 10 | Open questions and what could not be verified | done |
+- **Names**: the journey is the Way of Stamps and its end the Last Stage at the invented Casa de los
+  Sellos; this text still says league, leader and president in places.
+- **Creatures**: all 118 are drawn and in `game/bestiary.gd`; the `PLANNED` table and the stand-ins
+  this text speaks of are gone. The three starter lines were drawn again.
+- **Levels and rules**: the cap is 60, a level's cost stops growing at 32, the end of the road stands
+  three levels over the figures here (the watchman at 43, the Last Stage from 43 to 47, Luisín at
+  50), the legendaries are met at 52 and the Old Ones rest the player after every three. Teams
+  changed after measuring; `game/maps.gd` has them.
+- **The Big Match, the deals of the park, the scout, the five ways of growing and the Wayfarers** were
+  designed after this document; their specs are in `openspec/specs/lillomon/story/spec.md`.
 
 <!-- S1 -->
 ## 1. Overview
