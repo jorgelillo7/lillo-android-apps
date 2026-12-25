@@ -9,7 +9,7 @@ extends SceneTree
 ## at the vet when anybody is down and trains three more wild fights each time it loses. Prints
 ## fights, coins and levels at each gate: the gap between the bots is what thinking is worth.
 ##
-##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
+##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
@@ -169,7 +169,9 @@ func _init() -> void:
 		quit()
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
-	var difficulties: Array = args.filter(func(a: String) -> bool: return not POLICIES.has(a))
+	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
+	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+	var games: int = int(counted[0]) if not counted.is_empty() else RUNS
 	for difficulty: String in (difficulties if not difficulties.is_empty() else ["easy", "normal", "hard"]):
 		for starter: String in LillomonBestiary.STARTERS:
 			for bot: String in (policies if not policies.is_empty() else POLICIES):
@@ -179,7 +181,7 @@ func _init() -> void:
 				var totals := {}
 				var lost_to := {}
 				var met := {}
-				for run in RUNS:
+				for run in games:
 					rng.seed = hash([difficulty, starter, run])
 					spent_vet = 0
 					spent_shop = 0
@@ -194,19 +196,19 @@ func _init() -> void:
 						for key: String in sum:
 							sum[key] += gates[gate][key]
 						totals[gate] = sum
-				print("== %s, %s, %s (mean of %d games, %.1f turns a fight)" % [starter, difficulty, bot, RUNS, float(turns) / maxi(1, fights)])
+				print("== %s, %s, %s (mean of %d games, %.1f turns a fight)" % [starter, difficulty, bot, games, float(turns) / maxi(1, fights)])
 				for gate: String in totals:
 					var sum: Dictionary = totals[gate]
 					print("   %-12s wild %5.1f  lost %4.1f  coins held %5.1f  earned %5.1f  vet %5.1f  shop %5.1f  team %.1f  lead lv %4.1f  others lv %4.1f" % [gate,
-						float(sum.wild) / RUNS, float(sum.lost) / RUNS, float(sum.money) / RUNS, float(sum.earned) / RUNS, float(sum.vet) / RUNS, float(sum.shop) / RUNS, float(sum.team) / RUNS,
-						float(sum.lead) / RUNS, sum.rest / RUNS])
+						float(sum.wild) / games, float(sum.lost) / games, float(sum.money) / games, float(sum.earned) / games, float(sum.vet) / games, float(sum.shop) / games, float(sum.team) / games,
+						float(sum.lead) / games, sum.rest / games])
 				var where := ""
 				for who: String in lost_to:
-					where += "  %s %.1f" % [who, float(lost_to[who]) / RUNS]
+					where += "  %s %.1f" % [who, float(lost_to[who]) / games]
 				print("   lost to:" + where)
 				var at := ""
 				for who: String in met:
-					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / RUNS, float(met[who][1]) / RUNS]
+					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / games, float(met[who][1]) / games]
 				print("   met with a lead at:" + at)
 	quit()
 
