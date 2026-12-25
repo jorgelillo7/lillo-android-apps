@@ -148,6 +148,10 @@ and the levels an easier difficulty takes off a leader do not take a form back.
 - **WHEN** a beaten trainer with a Raposín asks for a rematch high enough **THEN** it is a Raposal
 - *Verifies:* `test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game`
 
+#### Scenario: figures by place in the game
+- **WHEN** the figures are added up **THEN** the mascot's three last forms are worth the same, more than its middle form and less than any first creature's last form, and the three Wayfarers are worth the same, more than any creature met in the grass or in a team
+- *Verifies:* `test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_game_puts_them`
+
 #### Scenario: a gift is what its giver says
 - **WHEN** somebody hands a creature over **THEN** it is the species written for them, and no line of theirs, in either language, names another creature
 - **WHEN** the girl with the hose in Vallecas is beaten **THEN** she names Cubillo and a Cubillo joins

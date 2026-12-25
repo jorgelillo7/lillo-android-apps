@@ -2695,3 +2695,26 @@ func test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever() -> void:
 		assert_eq(dealt.mineeasy, dealt.minenormal, "the player's is not")
 	assert_gt(compared, 10)
 
+
+func test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_game_puts_them() -> void:
+	var sum := func(id: String) -> int:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		return d.hp + d.attack + d.defence + d.speed
+	var starters_least := 9999
+	for first: String in LillomonBestiary.STARTERS:
+		starters_least = mini(starters_least, sum.call(LillomonBestiary.grown(first, LillomonMonster.MAX_LEVEL)))
+	var ordinary_most := 0
+	for id: String in LillomonBestiary.SPECIES:
+		if not LillomonBestiary.towers(id):
+			ordinary_most = maxi(ordinary_most, sum.call(id))
+	for id: String in ["pregonal", "siestal", "verbenal"]:
+		assert_eq(sum.call(id), sum.call("pregonal"), "the mascot's three last forms are worth the same")
+		assert_lt(sum.call(id), starters_least, "%s stays under the first creatures' last forms" % id)
+		assert_gt(sum.call(id), sum.call("parlanchon"))
+	var legends := LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonBestiary.legendary(id))
+	assert_eq(legends.size(), 3)
+	for id: String in legends:
+		assert_eq(sum.call(id), sum.call(legends[0]), "the three Wayfarers are worth the same")
+		assert_gt(sum.call(id), ordinary_most, "and more than any creature met in the grass or in a team")
+	assert_gt(sum.call("barbazo"), sum.call("barbillo"))
+
