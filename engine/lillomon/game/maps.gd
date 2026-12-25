@@ -676,7 +676,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "paracuellos", "land": [17, 4]}],
 		"npcs": [
-			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "stamp": "cantil", "key": "bici", "scene": "barrio", "needs": ["becario", "senalera"]},
+			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "stamp": "cantil", "key": "bici", "scene": "etapa", "needs": ["becario", "senalera"]},
 			{"id": "becario", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["antenillo", 19], ["planeon", 20]]},
 			{"id": "senalera", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["chatarraca", 20], ["vencejin", 21]]},
 		],

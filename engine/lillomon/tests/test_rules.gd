@@ -851,6 +851,30 @@ func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_no
 		assert_true(Game.TUNES.has(map) and Game.SCENES.has(map), "%s has its tune and the picture behind its fights" % map)
 		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % Game.fight_scene(map, false)), map)
 	assert_eq(Game.fight_scene("realsitio", true), "telar", "the leader is fought in her hall")
+
+
+func test_every_special_fight_has_a_picture_of_its_place_behind_it() -> void:
+	const Game := preload("res://main.gd")
+	var roofed := func(map: String) -> bool:
+		return str(LillomonMaps.MAPS[map].rows[0]).replace("N", "").replace("Z", "") == ""
+	var seen := 0
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not who.has("team"):
+				continue
+			var special: bool = who.has("stamp") or who.get("grade", false) or who.get("boss", false) or who.has("stage")
+			var scene: String = Game.hall_of(who, map) if special else Game.fight_scene(map, false)
+			assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % scene), "%s fights before a picture that exists" % who.id)
+			if roofed.call(map) and not Game.COURTYARDS.has(map) and not Game.ROOMS_WITHOUT_A_PICTURE.has(map):
+				assert_false(Game.OPEN_AIR.has(scene), "%s fights under a roof, not before %s" % [who.id, scene])
+			elif special and not roofed.call(map) and not who.has("stamp"):
+				assert_true(Game.OPEN_AIR.has(scene), "%s fights in the open, not before %s" % [who.id, scene])
+			seen += 1
+	assert_gt(seen, 100)
+	assert_eq(Game.hall_of(Game.BIG_MATCH, Game.BIG_MATCH_COURT[0]), "pista", "the Big Match is played on a court")
+	assert_true(Game.OPEN_AIR.has("pista") and ResourceLoader.exists("res://assets/battle/pista.png"))
+	for map: String in Game.ROOMS_WITHOUT_A_PICTURE + Game.COURTYARDS:
+		assert_true(roofed.call(map), "%s is listed because it has a roof" % map)
 	assert_true(ResourceLoader.exists("res://assets/battle/telar.png"))
 
 

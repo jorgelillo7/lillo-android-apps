@@ -25,7 +25,7 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
+	"avalon": "campo", "paracuellos": "barrio", "control": "etapa", "cuesta": "campo", "berrocales": "humedal",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
 	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "pan_era": "barrio",
@@ -108,7 +108,7 @@ const BIG_MATCH_PRIZE := 1500
 ## A creature that winning the match brings, "" for none.
 const BIG_MATCH_BRINGS := ""
 ## Javi and his partner at the court: one team that takes turns, at a leader's grade.
-const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true,
+const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "scene": "pista",
 	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["relampardal", 42], ["campanaria", 44]],
 	"turns": ["javi", "pareja_javi", "javi", "pareja_javi", "javi", "pareja_javi"]}
 ## Before a trainer's id: fought once, won or lost. Before a person's: has said they will cheer.
@@ -1280,7 +1280,7 @@ func _challenge(who: Dictionary) -> void:
 		return
 	var leader: bool = who.has("stamp")
 	var staged: bool = leader or graded or who.get("boss", false) or staged_run
-	_hall = who.get("scene", SCENES.get(world.map, LEADER_SCENE) if graded else LEADER_SCENE)
+	_hall = hall_of(who, world.map)
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
 		foes.append(with_plan(_wild(member[0], member[1]), member[2]))
@@ -1460,7 +1460,8 @@ func _javi(who: Dictionary) -> void:
 				save.flags[JAVI_DAY] = day
 				save.money += REMATCH_PRIZE
 		_stays = true
-		var won: bool = await _fight(foes, false, texts.t("name_" + who.id) + ": %s", false, BIG_MATCH.figure, false, false, settle)
+		_hall = BIG_MATCH.scene
+		var won: bool = await _fight(foes, false, texts.t("name_" + who.id) + ": %s", true, BIG_MATCH.figure, false, false, settle)
 		_stays = false
 		await _say(who.id, face, "rematch_lost" if won else "partidazo_won")
 		return
@@ -2194,6 +2195,19 @@ func _input(event: InputEvent) -> void:
 ## The picture behind a fight on `map`.
 static func fight_scene(map: String, leader: bool, hall := LEADER_SCENE) -> String:
 	return hall if leader else SCENES.get(map, "campo")
+
+
+## The picture behind the fight with `who`, met on `map`, when it is staged as a leader's: their own
+## `scene`, the map's for one of a leader's grade, else the leaders' hall.
+static func hall_of(who: Dictionary, map: String) -> String:
+	return who.get("scene", SCENES.get(map, LEADER_SCENE) if who.get("grade", false) else LEADER_SCENE)
+
+
+## Pictures of fights under the sky, and the roofed maps that are open to it or have no picture of
+## their own room yet: a fight under a roof shows none of the first anywhere else.
+const OPEN_AIR := ["campo", "humedal", "vega", "barrio", "estacion", "maqueta", "pista"]
+const COURTYARDS := ["claustro"]
+const ROOMS_WITHOUT_A_PICTURE := ["chalet"]
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.

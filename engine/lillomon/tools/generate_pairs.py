@@ -1,6 +1,6 @@
 """Draws the picture of two who fight as one, side by side, from their own fight figures.
 
-Run from the repo root: .venv/bin/python engine/lillomon/tools/generate_pairs.py
+Run from the repo root: python3 engine/lillomon/tools/generate_pairs.py
 """
 from pathlib import Path
 
