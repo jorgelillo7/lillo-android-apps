@@ -1,0 +1,57 @@
+## The six special trainers as they come back once the Lillostela is won: teams of six, each star in
+## its last form with its own technique, and two plans for it, of which each fight brings one.
+class_name LillomonGang
+extends RefCounted
+
+## id -> the team as written, weakest first and the star last: [species, level, first plan, second plan].
+const BACK := {
+	"gabriel": [["anadon", 44], ["barbazo", 45], ["bidoncol", 45], ["libelulon", 46, ["descarga", "chorro", "amago"], ["buche", "calambre", "rociada"]],
+		["bocarriega", 47, ["buche", "chatarrazo", "rociada"], ["chorro", "limadura", "zancadilla"]],
+		["acequion", 48, ["riada", "rociada", "guardia"], ["riada", "chatarrazo", "brio"]]],
+	"bruno": [["somierana", 44], ["torreon", 45], ["barrizal", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
+		["rosayeso", 47, ["pedrada", "destello", "guardia"], ["parapeto", "contraluz", "brio"]],
+		["murallon", 48, ["derrumbe", "fichar", "guardia"], ["derrumbe", "polvareda", "brio"]]],
+	"emma": [["vencejet", 44], ["farolera", 45], ["urracero", 45], ["radiogrillo", 46, ["descarga", "zancadilla", "chatarrazo"], ["calambre", "limadura", "amago"]],
+		["bafleton", 47, ["descarga", "susto", "brio"], ["coco", "calambre", "amago"]],
+		["relampardal", 48, ["tormenton", "calambre", "fichar"], ["tormenton", "soplido", "brio"]]],
+	"amaya": [["tejagato", 44], ["vencejet", 45], ["incunablo", 45], ["mangaviento", 46, ["soplido", "pedrada", "fichar"], ["rafaga", "parapeto", "brio"]],
+		["navileon", 47, ["contraluz", "destello", "guardia"], ["clarear", "mordisco", "brio"]],
+		["campanaria", 48, ["campanada", "calambre", "zancadilla"], ["campanada", "destello", "brio"]]],
+	"ruben": [["tortillin", 44], ["castanazo", 45], ["farolera", 45], ["porrazo", 46, ["fogonazo", "zancadilla", "parapeto"], ["chamusquina", "pedrada", "brio"]],
+		["caniculon", 47, ["fogonazo", "amago", "soplido"], ["chamusquina", "rafaga", "brio"]],
+		["hornazo", 48, ["hornada", "amago", "parapeto"], ["hornada", "pedrada", "brio"]]],
+	"arturo": [["farolera", 44], ["torreon", 45], ["anadon", 45], ["alpargaton", 46, ["savia", "lodazo", "zancadilla"], ["enredo", "polvareda", "pincho"]],
+		["espadanon", 47, ["savia", "chorro", "guardia"], ["enredo", "buche", "brio"]],
+		["cardonal", 48, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]]],
+}
+## The flag a comeback won leaves, before the trainer's id: the polished pin.
+const WON := "back_"
+## How far under the player's best the star stands.
+const UNDER := 1
+
+
+## True when `id` comes back, for a player who has won the Lillostela.
+static func back(id: String, save: LillomonSave) -> bool:
+	return BACK.has(id) and save.won_league()
+
+
+static func won(save: LillomonSave, id: String) -> bool:
+	return bool(save.flags.get(WON + id, false))
+
+
+## The ids of those beaten since they came back, in the order of BACK.
+static func polished(save: LillomonSave) -> Array:
+	return BACK.keys().filter(func(id: String) -> bool: return won(save, id))
+
+
+## The team `id` brings back against a player whose best stands at `best`: [[species, level, plan]],
+## moved as a rematch moves a team and never under what is written, with the `second` plan or the
+## first. `only` keeps that many of its last, the star among them (0: all six).
+static func team(id: String, best: int, second := false, only := 0) -> Array:
+	var written: Array = BACK[id]
+	var moved: Array = LillomonMaps.rematch_team(written, best, UNDER)
+	var out: Array = []
+	for i in moved.size():
+		var plans: Array = written[i].slice(2)
+		out.append([moved[i][0], moved[i][1], [] if plans.is_empty() else plans[mini(int(second), plans.size() - 1)]])
+	return out.slice(-only) if only > 0 else out

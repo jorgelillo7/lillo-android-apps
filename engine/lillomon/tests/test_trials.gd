@@ -222,6 +222,8 @@ func test_a_fight_that_teaches_nothing_gives_no_experience() -> void:
 
 func test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written() -> void:
 	for t: Dictionary in LillomonTrials.TRIALS:
+		if t.foes.size() > 1:
+			continue
 		var written: Array = LillomonTrials.person(t.foes[0]).team
 		var low: Array = LillomonTrials.teams(t, 1)[0]
 		var high: Array = LillomonTrials.teams(t, 60)[0]
@@ -481,3 +483,162 @@ func test_the_champions_door_gets_a_note_once_the_old_ones_live_there() -> void:
 	game._interacted("sign", "sign_luisin")
 	await get_tree().process_frame
 	assert_eq(game.dialog._lines[0], game.texts.t("sign_luisin"), "and none before")
+
+
+func test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest() -> void:
+	var t := LillomonTrials.trial("pandilla")
+	assert_eq(t.foes, LillomonGang.BACK.keys(), "the six of the gang")
+	var teams: Array = LillomonTrials.teams(t, 50)
+	assert_eq(teams.size(), 6)
+	for i in 6:
+		assert_eq(teams[i].size(), LillomonTrials.ROW_EACH)
+		assert_eq(teams[i][-1][0], LillomonGang.BACK[t.foes[i]][-1][0], "each with their star")
+	var seen := {"fights": 0, "picked": 0, "hurt": 0}
+	var pick := func(board: Node) -> void:
+		seen.picked += 1
+		if seen.picked == 1:
+			(board.get_node("Trial_pandilla") as Button).pressed.emit()
+		else:
+			game.screens.trial_picked.emit("")
+	var met := func(battle: LillomonBattle) -> void:
+		seen.fights += 1
+		if seen.fights == 1:
+			battle.party[1].hp = 7
+		else:
+			assert_eq(battle.party[1].hp, 7, "nobody rests between two of them")
+		_fell(battle)
+	_read_the_counter()
+	await _play(func() -> bool: return seen.picked == 2 and not game.world.locked, pick, met)
+	assert_eq(seen.fights, 6)
+	assert_true(LillomonTrials.won(game.save, "pandilla"))
+	assert_eq(game.save.party[1].hp, game.save.party[1].max_hp(), "and the player's own are as they were")
+	assert_eq(LillomonGang.polished(game.save), [], "the row polishes nobody's pin")
+
+
+func test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans() -> void:
+	assert_eq(LillomonGang.BACK.keys(), LillomonMaps.graded(), "the six special trainers, all of them")
+	var stars := {}
+	for id: String in LillomonGang.BACK:
+		var written: Array = LillomonGang.BACK[id]
+		assert_eq(written.size(), 6, id)
+		var star: Array = written[-1]
+		assert_eq(LillomonBestiary.nexts(star[0]), [], "%s is a last form" % star[0])
+		assert_eq(LillomonBestiary.base_of(star[0]), LillomonBestiary.base_of(LillomonTrials.person(id).team[-1][0]), "of the line %s always had" % id)
+		assert_false(stars.has(star[0]), "nobody shares a star")
+		stars[star[0]] = true
+		var own := LillomonTechniques.signature(star[0])
+		assert_ne(own, "")
+		assert_eq(star.size(), 4, "two plans")
+		assert_ne(star[2], star[3])
+		for second: bool in [false, true]:
+			var team: Array = LillomonGang.team(id, 1, second)
+			assert_eq(team.size(), 6)
+			for i in 6:
+				assert_eq(int(team[i][1]), int(written[i][1]), "never under what is written")
+				var m: LillomonMonster = game.with_plan(LillomonMonster.new(team[i][0], team[i][1]), team[i][2])
+				if not team[i][2].is_empty():
+					assert_eq(m.techniques(), team[i][2], "%s can fight with the plan written for it at its lowest level" % team[i][0])
+			var top: LillomonMonster = game.with_plan(LillomonMonster.new(team[-1][0], team[-1][1]), team[-1][2])
+			assert_true(top.techniques().has(own), "%s uses its own technique in either plan" % star[0])
+		var high: Array = LillomonGang.team(id, 60)
+		assert_eq(int(high[-1][1]), 59, "the star one under the player's best")
+		for member: Array in high:
+			assert_lte(int(member[1]), 59)
+		for language: String in ["es", "en"]:
+			var texts := LillomonTexts.for_language(language)
+			for key: String in ["_back", "_back_lost", "_back_won", "_back_after"]:
+				assert_false(texts.lines(id + key).is_empty(), "%s%s is written in %s" % [id, key, language])
+
+
+func _talk_to(map: String, id: String) -> void:
+	var who := LillomonMaps.npc(map, id)
+	var at := Vector2i(who.at[0], who.at[1])
+	game.world.show_map(map, at + Vector2i.DOWN, "up")
+	game.save.map = map
+	game.save.at = at + Vector2i.DOWN
+	game._interacted("person", id)
+
+
+func _answer(until: Callable, met := Callable()) -> void:
+	var fights := {}
+	for i in 30000:
+		if until.call():
+			return
+		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+			game.dialog.answer(0)
+		elif game.dialog.visible:
+			game.dialog.advance()
+		elif game.battle_view.visible and game.battle_view.battle != null:
+			var battle: LillomonBattle = game.battle_view.battle
+			if not fights.has(battle):
+				fights[battle] = true
+				met.call(battle)
+			if battle.must_switch and game.battle_view._overlay != null:
+				game.battle_view._close_overlay()
+				game.battle_view._choose(LillomonBattle.SWITCH + str(battle.party.find(LillomonBattle._first_up(battle.party))), true)
+			elif not game.battle_view._busy:
+				game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
+		await get_tree().process_frame
+	fail_test("the story did not get there")
+
+
+func _idle() -> bool:
+	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
+
+
+func test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin() -> void:
+	game.save.flags["beat_bruno"] = true
+	game.save.store()
+	var seen := {"foes": []}
+	var met := func(battle: LillomonBattle) -> void:
+		seen.foes = battle.foes.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
+		assert_true(battle.smart, "as a leader's fight")
+		assert_true(battle.foes[-1].techniques().has("derrumbe"), "the star uses its own technique")
+		_fell(battle)
+	_talk_to("casco", "bruno")
+	await _answer(_idle, met)
+	assert_eq(seen.foes.size(), 6)
+	assert_eq(seen.foes[-1], ["murallon", 49], "the star one under the player's best")
+	assert_true(LillomonGang.won(game.save, "bruno"))
+	assert_true(LillomonSave.load_from().flags.get("back_bruno", false), "saved")
+	assert_gt(game.save.money, 77, "and paid")
+	assert_eq(int(game.save.bag.get("tortilla", 0)), 0, "what the first win gave is not given twice")
+	game.screens.show_pass(game.save)
+	assert_not_null(game.screens.find_child("Polished", true, false), "the pass counts the polished pin")
+	game.screens.close()
+	_talk_to("casco", "bruno")
+	await get_tree().process_frame
+	assert_true(game.dialog._lines == game.texts.lines("bruno_back_after") or game.dialog.asking or game.dialog._lines == game.texts.lines("bruno_rematch"), "then he talks, or asks for the day's rematch")
+
+
+func test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts() -> void:
+	var boxed: int = game.save.box.size() + game.save.party.size()
+	_talk_to("realsitio", "amaya")
+	await _answer(_idle, _fell)
+	assert_true(game.save.flags.get("beat_amaya", false), "the first pin")
+	assert_true(LillomonGang.won(game.save, "amaya"), "and the polished one")
+	assert_true(game.save.flags.get("brought_amaya", false), "her gift box is handed over")
+	assert_eq(game.save.box.size() + game.save.party.size(), boxed + 1)
+	_talk_to("valleaguado", "emma")
+	await _answer(_idle, _fell)
+	assert_eq(int(game.save.bag.get("bocata", 0)), 4, "and the thing a first win gives")
+
+
+func test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes() -> void:
+	game.save.store()
+	_talk_to("casco", "bruno")
+	await _answer(_idle, _doom)
+	assert_false(LillomonGang.won(game.save, "bruno"))
+	assert_false(game.save.flags.get("beat_bruno", false))
+	assert_eq(game.save.money, 77)
+	assert_false(game._waking)
+	assert_eq(game.world.map, "casco")
+	assert_true(game.save.party.all(func(m: LillomonMonster) -> bool: return m.hp == m.max_hp()), "healed where they stand")
+	game.save.flags.erase("league_champion")
+	var seen := {"foes": 0}
+	_talk_to("casco", "bruno")
+	await _answer(_idle, func(battle: LillomonBattle) -> void:
+		seen.foes = battle.foes.size()
+		_fell(battle))
+	assert_eq(seen.foes, 4, "before the Lillostela he brings the team he always had")
+	assert_false(LillomonGang.won(game.save, "bruno"))

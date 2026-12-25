@@ -658,6 +658,12 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		pins.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		LillomonWidgets.fit(pins, 540.0)
 		column.add_child(pins)
+	var polished: Array = LillomonGang.polished(save)
+	if not polished.is_empty():
+		var shine := LillomonWidgets.text(texts.t("pass_polished") % [polished.size(), gang.size()], 22, LillomonPalette.GOLD_INK, true)
+		shine.name = "Polished"
+		shine.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(shine)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

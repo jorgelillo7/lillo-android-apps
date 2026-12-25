@@ -167,6 +167,9 @@ func _challenge(who: Dictionary) -> void:
 	var id: String = who.id
 	var speaker: String = who.get("name", id)
 	var face := _face(who)
+	if LillomonGang.back(id, save) and not LillomonGang.won(save, id) and not (save.flags.get("beat_" + id, false) and _owes(who)):
+		await _comeback(who)
+		return
 	if save.flags.get("beat_" + id, false):
 		if _owes(who):
 			await _say(speaker, face, id + "_brings")
@@ -176,7 +179,7 @@ func _challenge(who: Dictionary) -> void:
 			await _daily_rematch(who)
 			return
 		var later: Dictionary = who.get("with", {})
-		await _say(speaker, face, later.says if later.has("flag") and save.flags.get(later.flag, false) else id + "_after")
+		await _say(speaker, face, id + "_back_after" if LillomonGang.won(save, id) else (later.says if later.has("flag") and save.flags.get(later.flag, false) else id + "_after"))
 		return
 	if not ready_for(who, save.flags):
 		await _say(speaker, face, id + "_wait")
@@ -354,7 +357,7 @@ func _daily_rematch(who: Dictionary) -> void:
 	if not await _ask_to_fight(speaker, face, who.id + "_rematch" if not texts.lines(who.id + "_rematch").is_empty() else "rematch_ask"):
 		await _say(speaker, face, "fight_no")
 		return
-	var foes: Array = LillomonMaps.rematch_team(team_of(who, _starter()), save.best_level()).map(func(member: Array) -> LillomonMonster:
+	var foes: Array = _back_team(who.id) if LillomonGang.back(who.id, save) else LillomonMaps.rematch_team(team_of(who, _starter()), save.best_level()).map(func(member: Array) -> LillomonMonster:
 		return _wild(member[0], member[1]))
 	var settle := func(beaten: bool) -> void:
 		if beaten:
@@ -373,6 +376,56 @@ func _daily_rematch(who: Dictionary) -> void:
 		return
 	await _tell(texts.t("won_money") % REMATCH_PRIZE)
 	_mark_fights()
+	_show_goal()
+
+
+## The six of `id` come back, against the player's best of now, with one of the star's two plans.
+func _back_team(id: String) -> Array:
+	return LillomonGang.team(id, save.best_level(), rng.randi() % 2 == 1).map(func(member: Array) -> LillomonMonster:
+		return with_plan(_wild(member[0], member[1]), member[2]))
+
+
+## One of the gang, once the Lillostela is won: the fight with their six, as a leader's. Losing leaves
+## the game where it stood, healed. Winning pays, polishes their pin and, for whoever had never beaten
+## them, gives what the first win gives.
+func _comeback(who: Dictionary) -> void:
+	var id: String = who.id
+	var speaker: String = who.get("name", id)
+	var face := _face(who)
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	if not await _ask_to_fight(speaker, face, id + "_back", [texts.t("back_warning")]):
+		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
+		return
+	_hall = hall_of(who, world.map)
+	var first: bool = not save.flags.get("beat_" + id, false)
+	var foes := _back_team(id)
+	var prize := prize_of(foes)
+	var settle := func(beaten: bool) -> void:
+		if not beaten:
+			return
+		save.flags[LillomonGang.WON + id] = true
+		save.flags["beat_" + id] = true
+		save.money += prize
+		if first and who.has("gives"):
+			save.give({who.gives: 1})
+	_stays = true
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", true, who.get("figure", who.actor), false, false, settle)
+	_stays = false
+	if not won:
+		await _say(speaker, face, id + "_back_won")
+		await _tell(texts.t("grade_lost"))
+		return
+	_mark_fights()
+	await _say(speaker, face, id + "_back_lost")
+	LillomonSound.play("levelup")
+	await _tell(texts.t("got_polished") % texts.t("name_" + speaker))
+	await _tell(texts.t("won_money") % prize)
+	if first and who.has("gives"):
+		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
+	if _owes(who):
+		await _bring(who)
 	_show_goal()
 
 
