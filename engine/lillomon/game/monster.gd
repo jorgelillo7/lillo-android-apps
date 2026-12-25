@@ -2,7 +2,7 @@
 class_name LillomonMonster
 extends RefCounted
 
-const MAX_LEVEL := 50
+const MAX_LEVEL := 60
 ## From this level on every level asks for the same number of fights, not for more each time.
 const XP_KNEE := 32
 ## What each stage adds to a stat, the first the most: a raise that is worth its turn, and repeats

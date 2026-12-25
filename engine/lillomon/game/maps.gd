@@ -26,7 +26,7 @@ const LEDGE := "e"
 ## The level of the champion's team at home: over the highest a player's creature reaches.
 const CHAMPION_LEVEL := 60
 ## How many of the six the champion keeps after the Last Stage are fought before he has the team healed.
-const OLD_ONES_REST := 2
+const OLD_ONES_REST := 3
 ## Where a new game begins, by the bed at home, with the player's mother next to it until there is a
 ## first lillomon; and where the player arrives at the farm from there, at Aunt Tere's feet.
 const OPENING_MAP := "casa"

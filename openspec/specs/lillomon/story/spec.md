@@ -159,7 +159,7 @@ The small house on the Casco's main street SHALL have a door into one room with 
 a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
-level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
+level 60, the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
 Beating him SHALL dress the hero on the map in a champion's scarf from then on. The first win
 SHALL be kept on record with the game, the team used and the time played by then, never written
@@ -1073,7 +1073,7 @@ its own, and is drawn larger than other creatures in a fight, as the legendaries
 
 Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
 shows once who lives with him now and fights with the six, at the champion's level, as often as
-asked: two at a time, in the difficulty of the game, with the team healed between, and all six
+asked: three at a time, in the difficulty of the game, with the team healed between, and all six
 again after a loss. Losing costs nothing: he heals the team where it stands. A team at the level
 a player reaches SHALL be able to win. The first win SHALL pay its
 prize once, keep the time played, give a cup that stands on the wall of the player's home from
@@ -1093,7 +1093,7 @@ their own shown once one of them has been met.
 - *Verifies:* `test_the_champion_keeps_his_own_six_at_home_until_the_last_stage_is_won`
 
 #### Scenario: the cup
-- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, two at a time with the team whole after each rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
+- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, three at a time with the team whole after the rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
 - *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
   `test_the_goal_follows_the_story`
 

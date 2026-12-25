@@ -307,7 +307,7 @@ func test_the_champion_s_team_is_at_level_60_in_final_forms_and_covers_itself() 
 		for element: String in m.elements():
 			elements[element] = true
 	assert_gte(elements.size(), 8, "a varied team")
-	assert_gt(LillomonMaps.CHAMPION_LEVEL, LillomonMonster.MAX_LEVEL, "over anything the player can raise")
+	assert_eq(LillomonMaps.CHAMPION_LEVEL, LillomonMonster.MAX_LEVEL, "the highest a player's creature reaches")
 	for attacker: String in LillomonElements.BEATS:
 		var answers := team.filter(func(m: LillomonMonster) -> bool:
 			return LillomonElements.against(attacker, m.elements()) < 1.0)
