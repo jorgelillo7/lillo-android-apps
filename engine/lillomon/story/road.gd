@@ -305,6 +305,9 @@ func _end_the_way() -> void:
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
 	_cover_world()
+	if save.called == "":
+		screens.show_names(save)
+		save.called = await screens.name_chosen
 	screens.show_lillostela(save)
 	await screens.lillostela_closed
 	screens.close()
@@ -415,9 +418,9 @@ func _champion(who: Dictionary) -> void:
 			return
 		if after:
 			save.flags[LillomonSave.OLD_ONES_BEATEN] = true
-			world.trophy = true
 			if first:
 				save.flags[LillomonSave.OLD_ONES_SECONDS] = int(save.played)
+				save.flags[LillomonSave.CUP_CARRIED] = true
 		else:
 			_note_champion_beaten(lineup)
 		if first:

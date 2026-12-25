@@ -360,3 +360,124 @@ func test_a_trial_with_a_turn_limit_ends_when_they_run_out() -> void:
 	await _play(func() -> bool: return seen.picked == 2 and not game.world.locked, pick, met)
 	assert_eq(seen.limit, int(LillomonTrials.trial("fulgencio").rule.turns))
 	assert_eq(LillomonTrials.diplomas(game.save), [], "out of turns is not a win")
+
+
+func test_the_names_for_the_lillostela_are_a_list_nobody_in_the_game_bears() -> void:
+	assert_between(LillomonSave.NAMES.size(), 12, 24)
+	for language: String in ["es", "en"]:
+		var all := ""
+		for key: String in LillomonTexts.WORDS[language]:
+			var said: Variant = LillomonTexts.WORDS[language][key]
+			all += " " + (" ".join(said) if said is Array else str(said))
+		for called: String in LillomonSave.NAMES:
+			assert_false(RegEx.create_from_string("(?<![\\p{L}])%s(?![\\p{L}])" % called).search(all) != null, "%s is nobody's name and no word of the game (%s)" % [called, language])
+	game.save.called = "Vera"
+	assert_eq(LillomonSave.from_dict(game.save.to_dict()).called, "Vera", "the name is kept")
+	var typed: Dictionary = game.save.to_dict()
+	typed["called"] = "Anything typed"
+	assert_eq(LillomonSave.from_dict(typed).called, "", "only a name of the list is taken")
+	var old: Dictionary = game.save.to_dict()
+	old.erase("called")
+	var loaded := LillomonSave.from_dict(old)
+	assert_eq(loaded.called, "", "a game saved before there were names opens with none")
+	assert_eq(loaded.party.size(), 4)
+	assert_eq(loaded.money, 77)
+
+
+func test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits() -> void:
+	game.screens.show_lillostela(game.save)
+	var plain := _said(game.screens.find_child("Lillostela", true, false))
+	assert_true(plain.contains(game.texts.t("lillostela_of_chica")), "with no name it says what it said")
+	var longest := ""
+	for called: String in LillomonSave.NAMES:
+		longest = called if called.length() > longest.length() else longest
+	for hero: String in ["chica", "chico"]:
+		game.save.hero = hero
+		game.save.called = longest
+		game.screens.close()
+		await get_tree().process_frame
+		game.screens.show_lillostela(game.save)
+		await get_tree().process_frame
+		var sheet: Control = game.screens.find_child("Lillostela", true, false)
+		var found := false
+		for label: Node in sheet.find_children("*", "Label", true, false):
+			var words := label as Label
+			if words.text.contains(longest):
+				found = true
+				assert_lte(LillomonWidgets.written(words).x, words.size.x + 1.0, "%s fits its band" % words.text)
+		assert_true(found, "the name is on the sheet")
+	game.screens.close()
+
+
+func test_a_name_is_picked_from_the_pass_and_never_typed() -> void:
+	game.screens.show_pass(game.save)
+	var pick: Button = game.screens.find_child("PickName", true, false)
+	assert_not_null(pick, "the holder of the Lillostela can name it")
+	pick.pressed.emit()
+	await get_tree().process_frame
+	var names: Node = game.screens.find_child("Names", true, false)
+	assert_eq(names.get_child_count(), LillomonSave.NAMES.size())
+	assert_eq(game.screens.find_children("*", "LineEdit", true, false).size() + game.screens.find_children("*", "TextEdit", true, false).size(), 0, "nothing to type in")
+	(names.get_node("Name_Olmo") as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_eq(game.save.called, "Olmo")
+	assert_true((game.screens.find_child("PickName", true, false) as Button).text.contains("Olmo"), "and the pass says so")
+	game.save.flags.erase("league_champion")
+	game.screens.close()
+	await get_tree().process_frame
+	game.screens.show_pass(game.save)
+	assert_null(game.screens.find_child("PickName", true, false), "nobody names a Lillostela they have not won")
+	game.screens.close()
+
+
+func test_the_pass_counts_the_diplomas() -> void:
+	game.screens.show_pass(game.save)
+	assert_null(game.screens.find_child("Diplomas", true, false), "none before the first")
+	LillomonTrials.pay(game.save, LillomonTrials.trial("sole"))
+	LillomonTrials.pay(game.save, LillomonTrials.trial("reme"))
+	game.screens.close()
+	await get_tree().process_frame
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	var row: Node = game.screens.find_child("Diplomas", true, false)
+	assert_not_null(row)
+	assert_true(_said(row).contains(game.texts.t("pass_diplomas") % [2, LillomonTrials.TRIALS.size()]))
+	assert_true(ResourceLoader.exists("res://assets/stamps/diploma.png"))
+	game.screens.close()
+
+
+func test_the_shelf_shows_what_has_been_won_and_set_on_it() -> void:
+	var s: LillomonSave = game.save
+	assert_eq(game.shelf_picture(s), "")
+	s.flags[LillomonSave.OLD_ONES_BEATEN] = true
+	assert_eq(game.shelf_picture(s), "copa_balda", "a cup won before it was carried is on the shelf already")
+	s.flags[LillomonSave.CUP_CARRIED] = true
+	assert_eq(game.shelf_picture(s), "", "a cup still carried is not")
+	s.flags["has_trofeo"] = true
+	assert_eq(game.shelf_picture(s), "partido_balda")
+	s.flags.erase(LillomonSave.CUP_CARRIED)
+	assert_eq(game.shelf_picture(s), "todo_balda")
+	for picture: String in ["copa_balda", "partido_balda", "todo_balda", "trofeo", "raqueta"]:
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % picture), picture)
+	game.world.show_map("casa", Vector2i(6, 2), "up")
+	game.save.map = "casa"
+	game.world.dress_shelf(game.shelf_picture(s))
+	var stood: Sprite2D = game.world.standing.find_child("Trophy", false, false)
+	assert_not_null(stood)
+	assert_eq(stood.texture.resource_path, "res://assets/objects/todo_balda.png")
+	game._interacted("sign", "sign_balda")
+	await get_tree().process_frame
+	assert_eq(game.dialog._lines[0], game.texts.t("sign_balda_todo"))
+
+
+func test_the_champions_door_gets_a_note_once_the_old_ones_live_there() -> void:
+	game.world.show_map("casco", Vector2i(10, 5), "up")
+	game.save.map = "casco"
+	game._interacted("sign", "sign_luisin")
+	await get_tree().process_frame
+	assert_string_contains(game.dialog._lines[0], game.texts.t("sign_luisin_note"))
+	await _play(func() -> bool: return not game.dialog.visible, Callable())
+	game.save.flags.erase("league_champion")
+	game._interacted("sign", "sign_luisin")
+	await get_tree().process_frame
+	assert_eq(game.dialog._lines[0], game.texts.t("sign_luisin"), "and none before")

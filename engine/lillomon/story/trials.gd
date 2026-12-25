@@ -57,3 +57,16 @@ func _trial(t: Dictionary) -> void:
 		await _tell(texts.t("trial_won") % screens.trial_prize(t))
 	else:
 		await _tell(texts.t("trial_again" if won else "trial_lost"))
+
+
+## The shelf at home: whoever carries the cup sets it there; then what stands on it is told.
+func _shelf() -> void:
+	if save.flags.get(LillomonSave.CUP_CARRIED, false):
+		save.flags.erase(LillomonSave.CUP_CARRIED)
+		world.dress_shelf(shelf_picture(save))
+		_keep()
+		LillomonSound.play("levelup")
+		await _tell(texts.t("sign_copa_set"))
+		return
+	var shown := shelf_picture(save)
+	await _tell(texts.t({"copa_balda": "sign_copa", "partido_balda": "sign_balda_partido", "todo_balda": "sign_balda_todo"}.get(shown, CUP_SHELF)))

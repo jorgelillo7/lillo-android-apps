@@ -103,7 +103,9 @@ func _interacted(kind: String, id: String) -> void:
 		elif id == WALL:
 			await _wall()
 		elif id == CUP_SHELF:
-			await _tell(texts.t("sign_copa" if save.beat_old_ones() else CUP_SHELF))
+			await _shelf()
+		elif id == CHAMPION_DOOR:
+			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
 			await _tell(texts.t(id))
 		return

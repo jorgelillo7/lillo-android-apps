@@ -1088,8 +1088,9 @@ shows once who lives with him now and fights with the six, at the champion's lev
 asked: three at a time, in the difficulty of the game, with the team healed between, and all six
 again after a loss. Losing costs nothing: he heals the team where it stands. A team at the level
 a player reaches SHALL be able to win. The first win SHALL pay its
-prize once, keep the time played, give a cup that stands on the wall of the player's home from
-then on (the shelf says so, and says it is empty before), show on the pass, and turn the goal
+prize once, keep the time played, give a cup that the player carries home and sets on the shelf
+there by reading it (a cup won before it was carried stands there already; the shelf says what is
+on it, and says it is empty before), show on the pass, and turn the goal
 line to the Way complete; a win at his home before the Last Stage does none of this and its
 record stays apart. A game saved before them loads with no cup.
 
@@ -1108,6 +1109,15 @@ their own shown once one of them has been met.
 - **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, three at a time with the team whole after the rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
 - *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
   `test_the_goal_follows_the_story`
+
+#### Scenario: what stands on the shelf
+- **WHEN** nothing is won **THEN** the shelf is empty; with the cup set there it shows the cup, with the Big Match's trophy and racket those, with both all three, and a cup still carried is not on it
+- **WHEN** the shelf with everything on it is read **THEN** it says so
+- *Verifies:* `test_the_shelf_shows_what_has_been_won_and_set_on_it`
+
+#### Scenario: the note on his door
+- **WHEN** the letterbox at his door is read with the Lillostela won **THEN** it carries a note not to ring, because they wake up; before, it does not
+- *Verifies:* `test_the_champions_door_gets_a_note_once_the_old_ones_live_there`
 
 #### Scenario: within reach
 - **WHEN** an ordinary team with the three legendaries, at the highest level a player's creature reaches, fights forty visits hitting its hardest and eating nothing **THEN** it wins some and loses some
@@ -1356,3 +1366,27 @@ with no way out there SHALL stop the player at the rim and say that it leaves th
 #### Scenario: a street that leaves the demo
 - **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
 - *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`
+
+### Requirement: A name on the Lillostela, picked and never typed
+
+The player SHALL be asked for a name once, at the end of the Way before the Lillostela is shown, and
+SHALL be able to change it from the pass once the Lillostela is won. The name is picked from a fixed
+list, or none; there is nowhere to type. No name of the list is borne by anybody in the game or is a
+word of it. The Lillostela SHALL be made out to the name picked, which fits its band, and to nobody in
+particular with none. The name is kept in the save; a save without one, or with a name that is not of
+the list, opens with none and loses nothing. The pass SHALL count the diplomas won on the board of trials.
+
+#### Scenario: the list and the save
+- **WHEN** the names are looked at **THEN** none is anybody's name or a word of the game in either language, a name picked is kept, a name not of the list is not taken, and a game saved before there were names opens whole with none
+- *Verifies:* `test_the_names_for_the_lillostela_are_a_list_nobody_in_the_game_bears`
+
+#### Scenario: on the sheet and from the pass
+- **WHEN** the Lillostela is shown with no name **THEN** it says what it always said; with the longest name, for either hero, the line fits its band
+- **WHEN** the holder of the Lillostela opens the pass **THEN** a button leads to the names, which are buttons with nothing to type in, the one picked is written in the save and on the pass; without the Lillostela there is no such button
+- **WHEN** the Last Stage is won **THEN** a name is picked before the Lillostela is shown
+- *Verifies:* `test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits`,
+  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_way_ends_under_the_clock_with_the_lillostela`
+
+#### Scenario: diplomas on the pass
+- **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all
+- *Verifies:* `test_the_pass_counts_the_diplomas`

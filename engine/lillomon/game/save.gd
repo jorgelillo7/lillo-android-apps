@@ -20,6 +20,8 @@ var slot := 0
 ## stands; empty when there is none.
 var held := {}
 var hero := "chica"
+## What the player is called on the Lillostela: one of NAMES, or "" for nobody in particular.
+var called := ""
 ## The creatures that travel with the player, PARTY_MAX at most; the rest wait in the box.
 var party: Array = []
 var box: Array = []
@@ -53,6 +55,11 @@ var rest_at := Vector2i.ZERO
 
 ## The flag of having beaten Luisín at his house.
 const CHAMPION_BEATEN := "beat_luisin"
+## The names the player can be called by on the Lillostela: picked, never typed.
+const NAMES := ["Abril", "Alba", "Elia", "Enzo", "Greta", "Iris", "Jana", "Joel", "Lara", "Leo", "Nico", "Nora",
+	"Olmo", "Pau", "Teo", "Tina", "Unai", "Vera", "Yago", "Zoe"]
+## Set from the cup being won until it is set on the shelf at home: the player carries it.
+const CUP_CARRIED := "copa_carried"
 ## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
@@ -502,7 +509,7 @@ func release() -> void:
 
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
-	return {"version": VERSION, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+	return {"version": VERSION, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "called": called, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
 		"map": map, "x": at.x, "y": at.y, "flags": flags, "played": int(played), "champion_record": champion_record}
 
@@ -510,6 +517,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> LillomonSave:
 	var s := LillomonSave.new()
 	s.hero = str(d.get("hero", "chica"))
+	s.called = str(d.get("called", "")) if NAMES.has(str(d.get("called", ""))) else ""
 	for list in ["party", "box"]:
 		for m in d.get(list, []):
 			if m is Dictionary and LillomonBestiary.SPECIES.has(str(m.get("species", ""))):

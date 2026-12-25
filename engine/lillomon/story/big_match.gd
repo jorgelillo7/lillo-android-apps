@@ -115,6 +115,7 @@ func _javi(who: Dictionary) -> void:
 	if not save.flags.get(LillomonSave.BIG_MATCH_WON, false):
 		return
 	LillomonSound.play("levelup")
+	world.dress_shelf(shelf_picture(save))
 	await _tell(texts.t("got_trofeo"))
 	await _tell(texts.t("got_raqueta"))
 	await _tell(texts.t("won_money") % BIG_MATCH_PRIZE)

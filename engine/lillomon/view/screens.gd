@@ -13,6 +13,8 @@ signal team_closed
 signal shop_closed
 signal demo_closed
 signal lillostela_closed
+## The name picked for the Lillostela; "" for none.
+signal name_chosen(called: String)
 ## A trial picked on the board; "" when the board is closed.
 signal trial_picked(id: String)
 signal speed_changed
@@ -624,6 +626,28 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		again.custom_minimum_size.x = 320.0
 		column.add_child(again)
+		var named := LillomonWidgets.button(texts.t("pass_name") % save.called if save.called != "" else texts.t("pass_no_name"), func() -> void: show_names(save, true), 24, 56)
+		named.name = "PickName"
+		named.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		named.custom_minimum_size.x = 320.0
+		column.add_child(named)
+	var diplomas: Array = LillomonTrials.diplomas(save)
+	if not diplomas.is_empty():
+		var row := HBoxContainer.new()
+		row.name = "Diplomas"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 10)
+		var seal := TextureRect.new()
+		seal.texture = load("res://assets/stamps/diploma.png")
+		seal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		seal.custom_minimum_size = Vector2(48, 48)
+		seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		row.add_child(seal)
+		var won := LillomonWidgets.text(texts.t("pass_diplomas") % [diplomas.size(), LillomonTrials.TRIALS.size()], 22, LillomonPalette.INK, true)
+		won.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(won)
+		column.add_child(row)
 	var gang: Array = LillomonMaps.graded()
 	var beaten: Array = gang.filter(func(id: String) -> bool: return save.flags.get("beat_" + id, false))
 	if not beaten.is_empty():
@@ -937,6 +961,54 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 
 
 ## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
+## Who the Lillostela is made out to: the name picked and what they are, or only what they are.
+func lillostela_line(save: LillomonSave) -> String:
+	var what := texts.t("lillostela_of_" + save.hero)
+	return what if save.called == "" else texts.t("lillostela_named") % [save.called, what]
+
+
+## The names to pick from for the Lillostela, and none. Says `name_chosen`; `from_pass` writes the
+## name in the save and goes back to the pass.
+func show_names(save: LillomonSave, from_pass := false) -> void:
+	var done := func(called: String) -> void:
+		if from_pass:
+			save.called = called
+			show_pass(save)
+		name_chosen.emit(called)
+	_up = (func() -> void: show_pass(save)) if from_pass else Callable()
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("name_title"), 36, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var asks := LillomonWidgets.text(texts.t("name_ask"), 22, LillomonPalette.INK)
+	asks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	asks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(asks, 540.0)
+	column.add_child(asks)
+	var grid := GridContainer.new()
+	grid.name = "Names"
+	grid.columns = 5 if _wide() else 4
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for called: String in LillomonSave.NAMES:
+		var pick := LillomonWidgets.button(called, func() -> void: done.call(called), 26, 60 if _wide() else 68)
+		pick.name = "Name_" + called
+		pick.custom_minimum_size.x = 128.0
+		if called == save.called:
+			pick.set_meta(&"picked", true)
+			for state in ["normal", "hover", "pressed"]:
+				pick.add_theme_stylebox_override(state, LillomonWidgets.paper(4))
+			for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+				pick.add_theme_color_override(state, LillomonPalette.INK)
+		grid.add_child(pick)
+	var none := LillomonWidgets.button(texts.t("name_none"), func() -> void: done.call(""), 26, 64)
+	none.name = "NoName"
+	column.add_child(none)
+
+
 ## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
 ## Way and for how long. It waits for the button, then says `lillostela_closed`.
 func show_lillostela(save: LillomonSave, from_pass := false) -> void:
@@ -961,12 +1033,16 @@ func show_lillostela(save: LillomonSave, from_pass := false) -> void:
 	sheet.size = LILLOSTELA * scale
 	sheet.position = Vector2((view.x - sheet.size.x) / 2.0, maxf(12.0, (view.y - 100.0 - sheet.size.y) / 2.0))
 	for band: Array in [[LILLOSTELA_TITLE, texts.t("stamp_" + LillomonSave.CHAMPION_STAMP), 26, LillomonPalette.GOLD_INK, true],
-			[LILLOSTELA_NAME, texts.t("lillostela_of_" + save.hero), 15, LillomonPalette.INK, true],
+			[LILLOSTELA_NAME, lillostela_line(save), 15, LillomonPalette.INK, true],
 			[LILLOSTELA_TIME, texts.played(int(save.flags.get("stage_seconds", save.played))), 15, LillomonPalette.GOLD_INK, true]]:
 		var words := LillomonWidgets.text(band[1], int(band[2] * scale), band[3], band[4])
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		words.clip_text = true
+		var size_now := int(band[2] * scale)
+		while size_now > int(10 * scale) and LillomonWidgets.written(words).x > band[0].size.x * scale:
+			size_now -= 1
+			words.add_theme_font_size_override("font_size", size_now)
 		sheet.add_child(words)
 		words.position = band[0].position * scale
 		words.size = band[0].size * scale

@@ -47,6 +47,8 @@ func _play(until: Callable, starter := "lagarroca", frames := 3000) -> void:
 			game.dialog.advance()
 		elif game.screens.visible and game.screens.get_child_count() > 0 and not game.save.started():
 			game.screens.starter_chosen.emit(starter)
+		elif game.screens.visible and game.screens.find_child("Names", true, false) != null and not game.screens.find_child("Names", true, false).is_queued_for_deletion():
+			game.screens.name_chosen.emit("Vera")
 		elif game.battle_view.visible and game.battle_view.battle.must_switch and game.battle_view._overlay != null:
 			var party: Array = game.battle_view.battle.party
 			game.battle_view._close_overlay()
@@ -3769,8 +3771,9 @@ func test_the_way_ends_under_the_clock_with_the_lillostela() -> void:
 	assert_eq(game.save.goal()[0], "goal_etapa")
 	game.save.played = 7260.0
 	_talk_to("reloj", "luisin_etapa")
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible and not game.battle_view.visible, "lagarroca", 20000)
+	await _play(func() -> bool: return game.screens.visible and game.screens.find_child("Lillostela", true, false) != null and not game.dialog.visible and not game.battle_view.visible, "lagarroca", 20000)
 	assert_true(game.save.won_league(), "the Lillostela is won")
+	assert_eq(game.save.called, "Vera", "a name is picked for it before it is shown")
 	assert_eq(game.world.map, game.STAGE_REST[0], "the end is told down in the square")
 	assert_true(game.world.people.has(game.ENDING_PERSON + "0"), "with the neighbours of the Way gathered there")
 	assert_false(game.goal.visible or game.minimap.visible or game.pad.visible or game.team_button.visible, "and nothing drawn over the scene")

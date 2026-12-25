@@ -147,6 +147,8 @@ var hero := "chica"
 ## True once the hero wears the champion's scarf.
 ## True once the cup is won: it stands where a map has a place for it.
 var trophy := false
+## The picture that stands there, in place of the map's own, when it is not "".
+var trophy_picture := ""
 ## How far over its tile the cup is drawn: on the wall behind it.
 const TROPHY_RAISED := -24.0
 var scarf := false
@@ -816,14 +818,26 @@ func _float() -> void:
 	_boat.position = player.position - Vector2(0, 1)
 
 
+## Shows on the shelf what `picture` shows ("" for nothing), now.
+func dress_shelf(picture: String) -> void:
+	trophy = picture != ""
+	trophy_picture = picture
+	if map != "" and standing != null:
+		_stand_trophy()
+
+
 ## Stands the map's `trophy` (an object picture and its tile) where the map has one and it is won.
 func _stand_trophy() -> void:
+	var old := standing.find_child("Trophy", false, false)
+	if old != null:
+		standing.remove_child(old)
+		old.queue_free()
 	var won: Dictionary = LillomonMaps.MAPS[map].get("trophy", {})
 	if not trophy or won.is_empty():
 		return
 	var cup := Sprite2D.new()
 	cup.name = "Trophy"
-	cup.texture = _picture("res://assets/objects/%s.png" % won.picture)
+	cup.texture = _picture("res://assets/objects/%s.png" % (trophy_picture if trophy_picture != "" else won.picture))
 	cup.centered = false
 	cup.position = _spot(Vector2i(won.at[0], won.at[1])) + Vector2((TILE - cup.texture.get_width()) / 2.0, TROPHY_RAISED)
 	cup.z_index = 1
