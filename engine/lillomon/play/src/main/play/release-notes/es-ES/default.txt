@@ -1,10 +1,9 @@
-Beta 0.18.0
-- El Camino entero: nueve sellos y la Última Etapa
-- Alcalá, Los Santos, Meco, Rivas y Vallecas: una cripta, galerías a oscuras y una feria de noche
-- Bici, linterna, caña y una barca por el Jarama
-- 81 lillomon nuevos: ya son 118, alguno de leyenda
-- Los tres primeros lillomon, redibujados
-- Combates reajustados y nivel máximo 60
-- Minimapa con tu objetivo y mapa del Corredor
-- Encargos de vecinos y seis entrenadores especiales
-- Tu partida guardada sigue donde la dejaste
+Beta 0.19.0
+- Tablón de Pruebas en la Ventanilla Única: doce combates con condición, un diploma cada uno
+- La pandilla vuelve tras la Lillostela con equipos de seis
+- Tren entre las paradas que ya has pisado
+- Elige tu nombre para la Lillostela
+- La copa de los Antiguos, en la balda de casa
+- Dos lillomon nuevos en el Bar de la Esquina: ya son 120
+- Fondos, criaturas y retratos redibujados
+- Pretorión, ajustado

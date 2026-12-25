@@ -18,6 +18,11 @@ extends SceneTree
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
 ##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
+##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
+##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
+##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
+##   … -- climb [visits] [at=level] species …   from the first five species, swaps one at a time for another of the list while the team wins more visits on hard, under the game's rules (one starter's line, one form of the mascot)
+##   … -- visit [visits] species …   that team at the highest level against the six Old Ones as the game rests it, on normal and on hard
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
@@ -117,6 +122,13 @@ var spent_vet := 0
 var spent_shop := 0
 ## What the turns of the fights played were made of: "who event" -> how many.
 var made_of := {}
+## What the next fights are fought under: the most turns (0: no limit) and whether they teach.
+var limit := 0
+var lessons := true
+## The turns of the last fight played.
+var last_turns := 0
+## The level the modes that compare grown creatures play at.
+var top_level := LillomonMonster.MAX_LEVEL
 
 
 func _init() -> void:
@@ -128,6 +140,37 @@ func _init() -> void:
 		return
 	if args.has("audit"):
 		_audit(args.filter(func(a: String) -> bool: return a != "audit"))
+		quit()
+		return
+	if args.has("visit"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		var team: Array = args.filter(func(a: String) -> bool: return LillomonBestiary.SPECIES.has(a))
+		for difficulty: String in ["normal", "hard"]:
+			var result := _visit("thinker", team.map(func(id: String) -> Array: return [id]), LillomonMonster.MAX_LEVEL, LillomonMaps.CHAMPION_LEVEL, difficulty, LillomonMaps.OLD_ONES_REST, int(asked[0]) if not asked.is_empty() else 150, "visit")
+			print("visit %s %s %.1f" % [difficulty, " ".join(team), result[0] * 100.0 / (int(asked[0]) if not asked.is_empty() else 150)])
+		quit()
+		return
+	for a: String in args:
+		if a.begins_with("at="):
+			top_level = clampi(int(a.get_slice("=", 1)), 1, LillomonMonster.MAX_LEVEL)
+	if args.has("rank"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_rank(int(asked[0]) if not asked.is_empty() else 4, args.filter(func(a: String) -> bool: return LillomonBestiary.SPECIES.has(a)))
+		quit()
+		return
+	if args.has("teams"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_teams(int(asked[0]) if not asked.is_empty() else 200, int(asked[1]) if asked.size() > 1 else 20)
+		quit()
+		return
+	if args.has("climb"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_climb(int(asked[0]) if not asked.is_empty() else 40, args.filter(func(a: String) -> bool: return LillomonBestiary.SPECIES.has(a)))
+		quit()
+		return
+	if args.has("trials"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_trials(int(asked[0]) if not asked.is_empty() else 100, args.filter(func(a: String) -> bool: return not a.is_valid_int() and a != "trials"))
 		quit()
 		return
 	if args.has("grade"):
@@ -416,6 +459,242 @@ func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: Stri
 				break
 		won += int(standing)
 	return [won, fallen]
+
+
+## The creatures of one form that somebody hands over.
+static func given() -> Array:
+	var out: Array = [Game.DEAL_BRINGS]
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			out.append_array(person.get("offers", []))
+	return out
+
+
+## The creatures a finished game can field: every last form that grew from another, the
+## legendaries that can be caught and those of one form that are handed over.
+static func fielded() -> Array:
+	var out: Array = []
+	for id: String in LillomonBestiary.SPECIES:
+		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or given().has(id)):
+			out.append(id)
+	return out
+
+
+## One against one at the highest level, the bot that thinks against the game's own foe on normal:
+## each pair `times` times each way. A line per creature, "duel <id> <fights won of 100> <fights>",
+## counting those it wins as the player's and as the foe; strongest first.
+func _rank(times: int, only: Array = []) -> void:
+	var all := fielded()
+	var won := {}
+	var fought := {}
+	policy = "thinker"
+	for mine: String in all:
+		for foe: String in all:
+			if mine == foe or not (only.is_empty() or only.has(mine) or only.has(foe)):
+				continue
+			for run in times:
+				rng.seed = hash(["rank", mine, foe, run])
+				var save := LillomonSave.new()
+				save.party = _challengers([[mine]], top_level)
+				var winner := mine if _fight(save, [_foe(foe, top_level)], false, false) else foe
+				won[winner] = int(won.get(winner, 0)) + 1
+				for id: String in [mine, foe]:
+					fought[id] = int(fought.get(id, 0)) + 1
+	var listed: Array = all.filter(func(id: String) -> bool: return only.is_empty() or only.has(id))
+	listed.sort_custom(func(a: String, b: String) -> bool: return int(won.get(a, 0)) * int(fought[b]) > int(won.get(b, 0)) * int(fought[a]))
+	for id: String in listed:
+		print("duel %s %.1f %d" % [id, int(won.get(id, 0)) * 100.0 / int(fought[id]), fought[id]])
+
+
+## Visits won of 100 by `team` (species) against the six Old Ones on hard, rested as the game rests.
+func _worth_of(team: Array, visits: int) -> float:
+	return _visit("thinker", team.map(func(id: String) -> Array: return [id]), top_level, LillomonMaps.CHAMPION_LEVEL, "hard", LillomonMaps.OLD_ONES_REST, visits, "worth")[0] * 100.0 / visits
+
+
+## Random teams of five of fielded() against the Old Ones, a line each.
+func _teams(how_many: int, visits: int) -> void:
+	var all := fielded()
+	var pick := RandomNumberGenerator.new()
+	pick.seed = hash(["teams", how_many])
+	for n in how_many:
+		var team: Array = []
+		while team.size() < 5:
+			var id: String = all[pick.randi() % all.size()]
+			if not team.has(id):
+				team.append(id)
+		print("team %.1f %s" % [_worth_of(team, visits), " ".join(team)])
+
+
+## True when a game can hold `team`: no creature twice, one of the starters' lines and one form of
+## the mascot at most.
+static func allowed_team(team: Array) -> bool:
+	var starters := 0
+	var mascots := 0
+	for i in team.size():
+		if team.find(team[i]) != i:
+			return false
+		starters += int(LillomonBestiary.STARTERS.has(LillomonBestiary.base_of(team[i])))
+		mascots += int(BORN.has(team[i]))
+	return starters <= 1 and mascots <= 1
+
+
+## Climbs from the first five of `pool` that make a team a game can hold: at each round the one swap
+## that wins most is kept, until none wins more. A line per step, and "best <won> <species …>".
+func _climb(visits: int, pool: Array) -> void:
+	var team: Array = []
+	for id: String in pool:
+		if team.size() < 5 and allowed_team(team + [id]):
+			team.append(id)
+	var won := _worth_of(team, visits)
+	print("step %.1f %s" % [won, " ".join(team)])
+	while true:
+		var better: Array = []
+		var most := won
+		for slot in team.size():
+			for id: String in pool:
+				var tried: Array = team.duplicate()
+				tried[slot] = id
+				if team.has(id) or not allowed_team(tried):
+					continue
+				var worth := _worth_of(tried, visits)
+				if worth > most:
+					most = worth
+					better = tried
+		if better.is_empty():
+			break
+		team = better
+		won = most
+		print("step %.1f %s" % [won, " ".join(team)])
+	print("best %.1f %s" % [won, " ".join(team)])
+
+
+## Five first forms a save can hold up to level 25, for a trial of first forms played at the level
+## its leader is written at: three that grow late and two that grow by a deed.
+const YOUNG := [["yesin"], ["cubillo"], ["ninfilla"], ["churrin"], ["garabato"]]
+## Five that grow by a deed and have not: what a player brings to a trial for first forms only.
+const FIRST_FORMS := [["raposin"], ["maletin"], ["cuartillo"], ["churrin"], ["garabato"]]
+
+
+## Each trial of the board played as the game plays it (rested copies, a bag of its own, the foes
+## one under the best that comes, a leader's fight), by ordinary teams as the story leaves them and
+## at the highest level: fights won of 100 and, where turns are counted, how many the wins took.
+## Then each of the gang come back with either plan, and the six Old Ones for the same teams.
+func _trials(runs: int, only: Array = []) -> void:
+	var levels: Array = [ENDS[0], LillomonMonster.MAX_LEVEL]
+	var tried: Array = []
+	for asked: String in only:
+		var t: Dictionary = LillomonTrials.trial(asked.get_slice("=", 0)).duplicate(true)
+		if asked.contains("="):
+			var change := asked.get_slice("=", 1)
+			var key := change.get_slice(":", 0)
+			var value: Variant = change.get_slice(":", 1)
+			value = int(value) if str(value).is_valid_int() else (value == "true" if ["true", "false"].has(value) else value)
+			if key == "each" or key == "under":
+				t[key] = value
+			else:
+				t.rule = {key: value}
+		tried.append(t)
+	for difficulty: String in ["normal", "hard"] if only.is_empty() else ["normal"]:
+		print("== trials, %s: fights won of 100 by the bot that thinks, %d fights each (a team as the story leaves it | at %d)" % [difficulty, runs, LillomonMonster.MAX_LEVEL])
+		for t: Dictionary in LillomonTrials.TRIALS if only.is_empty() else tried:
+			var line := "   %-13s %-22s" % [t.id, str(t.rule) + (" each %d" % t.each if t.has("each") else "")]
+			if t.rule.get("first", false):
+				var top := 1
+				for member: Array in LillomonTrials.person(t.foes[0]).team:
+					top = maxi(top, int(member[1]))
+				for at: int in [top, top + 2]:
+					var held: bool = YOUNG.all(func(member: Array) -> bool: return LillomonBestiary.way(member[0]) != "" or at < int(LillomonBestiary.SPECIES[member[0]].at))
+					line += "  young at %d %s" % [at, "%3.0f" % (_trial(t, YOUNG, at, difficulty, runs, "young", true)[0] * 100.0 / runs) if held else "(grown by then)"]
+				for level: int in levels:
+					line += "  deeds at %d %3.0f" % [level, _trial(t, FIRST_FORMS, level, difficulty, runs, "deeds")[0] * 100.0 / runs]
+				print(line)
+				continue
+			for team: String in ["water", "rock", "lightning"]:
+				for level: int in levels:
+					var result := _trial(t, CHALLENGERS[team], level, difficulty, runs, team)
+					line += "  %s%d %3.0f" % [team[0], level, result[0] * 100.0 / runs]
+					if t.rule.has("turns"):
+						line += " (%s)" % result[1]
+			print(line)
+		if not only.is_empty():
+			return
+		print("== the gang come back, %s: fights won of 100, first plan / second plan" % difficulty)
+		for id: String in LillomonGang.BACK:
+			var line := "   %-10s" % id
+			for team: String in ["water", "rock", "lightning"]:
+				for level: int in levels:
+					var both: Array = []
+					for second: bool in [false, true]:
+						policy = "thinker"
+						var won := 0
+						for run in runs:
+							rng.seed = hash([id, team, level, second, run])
+							var save := _arrived(CHALLENGERS[team], level, difficulty)
+							save.give(CHALLENGER_BAG)
+							var foes: Array = LillomonGang.team(id, save.best_level(), second).map(func(member: Array) -> LillomonMonster:
+								return Game.with_plan(_foe(member[0], member[1]), member[2]))
+							won += int(_fight(save, foes, false, true))
+						both.append("%3.0f" % (won * 100.0 / runs))
+					line += "  %s%d %s" % [team[0], level, "/".join(both)]
+			print(line)
+		var old := "   the Old Ones "
+		for team: String in ["water", "rock", "lightning"]:
+			for level: int in levels:
+				var visit := _visit("thinker", CHALLENGERS[team], level, LillomonMaps.CHAMPION_LEVEL, difficulty, LillomonMaps.OLD_ONES_REST, runs, team)
+				old += "  %s%d %3.0f" % [team[0], level, visit[0] * 100.0 / runs]
+		print(old)
+
+
+## A save with nine stamps and `team`: its first at `level` and the rest as the story leaves them,
+## or all of them at the highest level when that is `level`.
+func _arrived(team: Array, level: int, difficulty: String) -> LillomonSave:
+	var save := LillomonSave.new()
+	save.difficulty = difficulty
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	save.party = _challengers(team, level)
+	if level < LillomonMonster.MAX_LEVEL:
+		for i in range(1, save.party.size()):
+			var lower := LillomonMonster.new(save.party[i].species, ENDS[1])
+			lower.temperament = save.party[i].temperament
+			lower.train()
+			save.party[i] = lower
+	return save
+
+
+## How many of `runs` plays of trial `t` a team wins, and the turns its wins took (least-median-most).
+func _trial(t: Dictionary, team: Array, level: int, difficulty: String, runs: int, key: String, level_all := false) -> Array:
+	policy = "thinker"
+	var won := 0
+	var took: Array = []
+	for run in runs:
+		rng.seed = hash([t.id, key, level, run])
+		var owner := _arrived(team, LillomonMonster.MAX_LEVEL if level_all else level, difficulty)
+		if level_all:
+			owner.party = _challengers(team, level)
+		var save := LillomonSave.new()
+		save.difficulty = difficulty
+		save.stamps = owner.stamps
+		save.party = LillomonTrials.team(owner.party, t.rule)
+		save.bag = LillomonTrials.bag(CHALLENGER_BAG, t.rule)
+		var best := 1
+		for m: LillomonMonster in save.party:
+			best = maxi(best, m.level)
+		limit = int(t.rule.get("turns", 0))
+		lessons = false
+		var standing := true
+		for written: Array in LillomonTrials.teams(t, best):
+			var foes: Array = written.map(func(member: Array) -> LillomonMonster:
+				return Game.with_plan(_foe(member[0], member[1]), member[2]))
+			standing = _fight(save, foes, false, true)
+			if not standing:
+				break
+		limit = 0
+		lessons = true
+		won += int(standing)
+		if standing:
+			took.append(last_turns)
+	took.sort()
+	return [won, "-" if took.is_empty() else "%d-%d-%d" % [took[0], took[took.size() / 2], took[-1]]]
 
 
 ## The Big Match as the game sets it up with nine stamps, against ordinary teams of five at the
@@ -790,6 +1069,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
 	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
+	battle.turn_limit = limit
+	battle.teaches = lessons
 	if wild:
 		battle.fed = save.fed(foes[0].species)
 	if champion:
@@ -815,6 +1096,7 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 						share[0].gain(share[1])
 					battle.paid.append(e.fallen)
 	var won := battle.won()
+	last_turns = battle.turns
 	if won:
 		for share: Array in battle.rewards():
 			share[0].gain(share[1])

@@ -126,12 +126,12 @@ for it left as it was. A creature that grows into nothing and from nothing has n
 
 ### Requirement: A line that is given, not met
 
-The line of Regalín (Lazileo at 16, Navileón at 34) SHALL be met in no grass: its first form is
+The line of Regalín (Lazadín at 16, Navileón at 34) SHALL be met in no grass: its first form is
 handed over by a trainer. Its last form SHALL be no stronger than a first creature's last form and
 has its own technique, Espumillón, a hit of light that may dazzle.
 
 #### Scenario: the gift box
-- **WHEN** the line is grown **THEN** Regalín is Lazileo at 16 and Navileón at 34, each stronger than the one before and the last no stronger than any first creature's last form
+- **WHEN** the line is grown **THEN** Regalín is Lazadín at 16 and Navileón at 34, each stronger than the one before and the last no stronger than any first creature's last form
 - **WHEN** the maps' grass is listed **THEN** none of it holds the line
 - *Verifies:* `test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms`
 
@@ -178,6 +178,22 @@ fight says so in a line when it wakes.
 - **WHEN** a technique would lower the speed of a steadfast creature at 40 **THEN** its speed stays and the fight says it is steadfast
 - **WHEN** a hit that may slow lands on it, or a foe looks for a figure to lower **THEN** the fight says it is steadfast too, and the foe does not spend its turn on a trip that cannot slow it
 - *Verifies:* `test_a_don_wakes_at_level_40_and_does_more_from_then_on`
+
+### Requirement: The order of the bestiary
+
+The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
+with its line, then the other ordinary creatures line by line with the two given at the bar last, then
+the six Old Ones, then the three legendaries. Every form SHALL stand right after the line it grows
+from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
+keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
+
+#### Scenario: the sections and the lines
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 110 and 111 the two of the bar, 112 to 117 the Old Ones and 118 to 120 the legendaries, each species once
+- **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
+- **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
+- *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
+  `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
+  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`
 
 ### Requirement: Pages, bestiary and box
 

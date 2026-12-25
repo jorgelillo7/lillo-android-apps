@@ -6,8 +6,12 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
+## The legendaries in the order of their pages, the last of the bestiary.
+const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche"]
+## The ordinary ones whose pages close theirs.
+const LATE_PAGES := ["cubitin", "galletin"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -84,7 +88,7 @@ const SPECIES := {
 	"mayriton": {"name": "Mayritón", "element": "agua", "don": "caparazon", "second": "fuego", "hp": 94, "attack": 92, "defence": 102, "speed": 76, "techniques": [["mordisco", 1], ["chorro", 1], ["ascua", 1], ["buche", 1], ["guardia", 1], ["chamusquina", 1], ["rociada", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
 	"cantanoche": {"name": "Cantanoche", "element": "oscuridad", "don": "fuelle", "second": "luz", "hp": 92, "attack": 94, "defence": 88, "speed": 90, "techniques": [["embestida", 1], ["susto", 1], ["destello", 1], ["acecho", 1], ["clarear", 1], ["coco", 1], ["contraluz", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
 	"regalin": {"name": "Regalín", "element": "luz", "don": "caparazon", "hp": 46, "attack": 44, "defence": 50, "speed": 42, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "lazileo", "at": 16},
-	"lazileo": {"name": "Lazileo", "element": "luz", "don": "caparazon", "hp": 64, "attack": 64, "defence": 66, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "navileon", "at": 34},
+	"lazileo": {"name": "Lazadín", "element": "luz", "don": "caparazon", "hp": 64, "attack": 64, "defence": 66, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "navileon", "at": 34},
 	"navileon": {"name": "Navileón", "element": "luz", "don": "caparazon", "second": "planta", "hp": 88, "attack": 86, "defence": 84, "speed": 72, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "", "at": 0},
 	"cernillo": {"name": "Cernillo", "element": "viento", "don": "tenaz", "hp": 40, "attack": 52, "defence": 38, "speed": 58, "techniques": [["picotazo", 1], ["rafaga", 1], ["fichar", 5], ["pedrada", 11], ["soplido", 16], ["brio", 22], ["parapeto", 28]], "catch": 0.4, "evolves": "planeon", "at": 17},
 	"planeon": {"name": "Planeón", "element": "viento", "don": "tenaz", "hp": 56, "attack": 72, "defence": 52, "speed": 77, "techniques": [["picotazo", 1], ["rafaga", 1], ["fichar", 5], ["pedrada", 11], ["soplido", 16], ["brio", 22], ["parapeto", 28]], "catch": 0.4, "evolves": "mangaviento", "at": 33},
@@ -119,7 +123,7 @@ const SPECIES := {
 	"grafiton": {"name": "Grafitón", "element": "oscuridad", "don": "arranque", "second": "luz", "hp": 70, "attack": 88, "defence": 64, "speed": 72, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "", "at": 0},
 	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24},
 	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38},
-	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
+	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 84, "defence": 98, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
 	"yesin": {"name": "Yesín", "element": "roca", "don": "caparazon", "hp": 46, "attack": 44, "defence": 62, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "cristalejo", "at": 28},
 	"cristalejo": {"name": "Cristalejo", "element": "roca", "don": "caparazon", "second": "luz", "hp": 62, "attack": 62, "defence": 84, "speed": 49, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "rosayeso", "at": 42},
 	"rosayeso": {"name": "Rosayeso", "element": "roca", "don": "caparazon", "second": "luz", "hp": 84, "attack": 86, "defence": 110, "speed": 53, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["destello", 10], ["parapeto", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0},
@@ -145,6 +149,8 @@ const SPECIES := {
 	"alcionin": {"name": "Alcionín", "element": "agua", "don": "arranque", "second": "luz", "hp": 48, "attack": 58, "defence": 40, "speed": 64, "techniques": [["picotazo", 1], ["chorro", 1], ["destello", 1], ["amago", 6], ["buche", 14], ["contraluz", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"cubitin": {"name": "Cubitín", "element": "oscuridad", "don": "caracter", "second": "agua", "hp": 78, "attack": 94, "defence": 72, "speed": 92, "techniques": [["embestida", 1], ["susto", 1], ["amago", 4], ["chorro", 8], ["acecho", 14], ["rociada", 20], ["coco", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"galletin": {"name": "Galletín", "element": "luz", "don": "siesta", "second": "tierra", "hp": 96, "attack": 76, "defence": 90, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["lodazo", 8], ["clarear", 14], ["polvareda", 20], ["contraluz", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 
@@ -211,6 +217,25 @@ static func next_of(id: String, temperament: String) -> String:
 static func nexts(id: String) -> Array:
 	var d: Dictionary = SPECIES[id]
 	return d.branches.values() if d.has("branches") else ([d.evolves] if d.evolves != "" else [])
+
+
+## `id` and everything it grows into, each form before what comes of it.
+static func line_of(id: String) -> Array:
+	var out: Array = [id]
+	for grown: String in nexts(id):
+		out.append_array(line_of(grown))
+	return out
+
+
+## Every species in the order of its page: the starters' lines, the other ordinary ones line by
+## line, the Old Ones and the legendaries.
+static func pages() -> Array:
+	var apart: Array = OLD_ONES + LEGEND_PAGES
+	var out: Array = []
+	for first: String in STARTERS + SPECIES.keys().filter(func(id: String) -> bool: return not LATE_PAGES.has(id)) + LATE_PAGES:
+		if base_of(first) == first and not apart.has(first) and not out.has(first):
+			out.append_array(line_of(first))
+	return out + apart
 
 
 ## The first form of `id`'s line.

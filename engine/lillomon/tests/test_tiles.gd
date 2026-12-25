@@ -190,6 +190,36 @@ func test_every_backdrop_fills_an_upright_screen_with_no_blank_band_of_cloud() -
 		assert_lt(longest, 12, "%s has no band of plain white across the screen (%d rows)" % [file, longest])
 
 
+func test_every_backdrop_has_its_floor_line_and_the_floor_starts_behind_the_far_creature() -> void:
+	var pictures: Array = []
+	for file in DirAccess.get_files_at("res://assets/battle"):
+		if file.ends_with(".png") and file != "stand.png":
+			pictures.append(file.trim_suffix(".png"))
+	assert_gt(pictures.size(), 20)
+	for scene: String in pictures:
+		assert_true(LillomonBackdrop.FLOORS.has(scene), "%s has its floor line" % scene)
+	for scene: String in LillomonBackdrop.FLOORS:
+		assert_true(pictures.has(scene), "%s is a picture" % scene)
+		var floor_at := float(LillomonBackdrop.FLOORS[scene])
+		assert_between(floor_at, 0.55, 0.9, scene)
+		var from := Vector2(load("res://assets/battle/%s.png" % scene).get_size())
+		# Upright and sideways phones, tablets both ways and an unfolded foldable.
+		for screen: Vector2 in [Vector2(540, 1170), Vector2(1170, 540), Vector2(800, 1280), Vector2(1280, 800), Vector2(900, 1000), Vector2(540, 960)]:
+			for far_share: float in [0.22, 0.3, 0.4, 0.5]:
+				for apart: float in [40.0, 120.0, 220.0]:
+					var far := screen.y * far_share
+					var feet := far + apart
+					var base := minf(screen.y, feet + 60.0)
+					var placed := LillomonBackdrop.placed(from, screen, feet, 4.0, far, floor_at, base)
+					var told := "%s on %s, far feet at %d, near at %d" % [scene, screen, far, feet]
+					assert_almost_eq(placed.size.x / placed.size.y, from.x / from.y, 0.001, "not stretched: " + told)
+					assert_gte(placed.size.x / from.x, 4.0, "never smaller than its grain: " + told)
+					assert_lte(placed.position.y + placed.size.y * floor_at, far + 0.5, "the floor starts behind the far creature: " + told)
+					assert_lte(placed.position.y, 0.0, "no bare band above: " + told)
+					assert_gte(placed.end.y, base - 0.5, "none down to the base: " + told)
+					assert_true(placed.position.x <= 0.0 and placed.end.x >= screen.x, "none at the sides: " + told)
+
+
 func test_tall_grass_has_blades_that_rise_over_the_tile_behind_it() -> void:
 	var tips: Texture2D = load("res://assets/objects/tall_tips.png")
 	assert_eq(tips.get_width() % LillomonTiles.SIZE, 0, "whole tiles across, one for each look")

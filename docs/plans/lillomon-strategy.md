@@ -16,8 +16,76 @@ stamps 2 and 3. Rules that shipped are in `openspec/specs/lillomon/`.
 - Every name is checked against PokeAPI move names (es, es-419, en) and the
   Golden Sun wiki lists, and must be understood by any player.
 - Balance is measured with `tools/playthrough.gd` (`duel`, `audit`, `champion`,
-  `marks`), and the bots and foes must use a new piece, or it reads as balanced
+  `marks`, `rank`, `visit`, `trials`), and the bots and foes must use a new piece, or it reads as balanced
   only because nobody uses it.
+
+## How strong a grown creature is
+
+`tools/playthrough.gd -- rank [times]` plays every creature a finished game can field (the 45 last forms
+that grew from another and the three legendaries that can be caught) against every other, one against
+one at level 60 on normal, the bot that thinks against the game's own foe, each pair `times` times each
+way, and prints the fights each wins of 100. `-- visit [visits] <five species>` takes a team to the six
+Old Ones on normal and on hard. A creature far above the rest in both is too strong.
+
+With four fights each way the top reads: Mayritón 87, Hornazo 80, Pretorión 76, Rosayeso 76, Murallón 75,
+Bocarriega 75, Acequión 74, Travesierpe 72, Pregonal 68; the median is 49.
+
+Pretorión stood at 93, over the legendaries. What made it so, each taken away alone: its own technique
+Formación 93 to 75, and of that the defence it raised with every hit 93 to 83; its second element 93 to
+87; its attack at 80, or its defence at 92, 93 to 90; its gift (never stunned) 93 to 92. It now has
+attack 84 and defence 98 (from 92 and 104), and Formación no longer raises its defence: it goes through
+a foe's rest and raised defence instead, as Cardazo and Espejazo do. A creature that raises its defence
+each time it hits wins every long fight, and a chance of one in five still left it at 81. Three teams
+with it against the Old Ones went from 100, 100 and 77 visits won of 100 on normal to 97, 89 and 68, and
+on hard from 84, 88 and 93 to 96, 70 and 85. Only the President brings one on the road: the seeded route
+loses to him 0.0 to 1.3 times a game where it lost 0.2 to 2.2.
+
+## Cubitín and Galletín
+
+Two creatures of one form with the figures of a last form (`game/bestiary.gd`), given by the keepers of
+the ninth stamp and met nowhere else. Cubitín is oscuridad and agua, fast and fragile, with the don
+that doubles its temperament's edge; its own technique Chispa de Gas (agua) can dazzle. Galletín is luz
+and tierra, slow and sturdy, with the don that fills its bar at its first rest; its own technique
+Mojada Doble (tierra) gives back part of what it hits for. Neither pair of elements is held by any
+creature a game can own, and the keepers' team had three of rayo and none of the four.
+
+`-- rank 8 cubitin galletin`: Cubitín wins 56 duels of 100 and Galletín 62, between Relampardal and
+Navileón. In the keepers' team they stand ten levels under its strongest (33 against 43, in the place
+of Radiogrillo and Vencejet): at 40 and 43 the seeded route lost that fight 1.0 to 8.9 times a game
+where it lost 0.1 to 0.7. At 33 five of the six cells (three starters, two bots) lose it as often as
+before, 0.1 to 0.2 times a game; the bot that only hits hardest and begins with Cangrillo loses it
+1.5 times where it lost 0.7.
+
+## The board of trials, measured
+
+`tools/playthrough.gd -- trials [fights]`: each trial played as the game plays it by three ordinary
+teams of five (led by Acequión, by Murallón and by Relampardal) at level 60, five tortillas and five
+bocatas in the bag where it is open; fights won of 100 by the bot that thinks, 40 fights a cell.
+
+| Trial | Condition | Normal | Hard |
+|---|---|---|---|
+| Hilaria | the bag shut | 100, 100, 100 | 100, 100, 100 |
+| Sole | the first two | 45, 22, 100 | 80, 8, 22 |
+| Máximo | first forms only | 100 with five at his level; 0 with five that grow by a deed at 60 | the same |
+| Amparo | roca stays at home | 100, 70, 100 | 82, 25, 35 |
+| Fulgencio | 18 turns | 85, 95, 45 | 78, 100, 22 |
+| Casimiro | the first two | 100, 90, 2 | 100, 48, 8 |
+| Candela | 18 turns | 85, 10, 60 | 95, 38, 90 |
+| Reme | 30 turns | 100, 22, 75 | 75, 12, 55 |
+| Rubén and Fabio | the first two | 55, 80, 90 | 22, 18, 82 |
+| The President | the first three | 88, 28, 98 | 22, 32, 50 |
+| Luisín | the first four | 90, 85, 78 | 78, 85, 80 |
+| The gang in a row | each their star, no rest | 65, 35, 88 | 75, 20, 88 |
+| The six Old Ones, beside them | | 100, 90, 80 | 72, 45, 38 |
+
+What the figures say. A shut bag costs this bot nothing against anybody, Luisín included: it is the
+board's way in, not a test. Where only some of the team come, who stands first decides, which is the
+point of it. The turn limits were set from the turns the wins take (16 and 20 lost almost every fight to
+the slowest team; the median win is 11 to 26 turns). The foes of a trial grow with their level as a
+rematch's do, so first forms that stay small at 60 lose to them: that trial is for a team raised to it,
+five that have not grown at the leader's own level, and then the fight itself is easy. The row with
+three or two of each trainer was never won; with their star alone it is harder than
+the Old Ones for two of the three teams, with nothing learnt and nothing lost in it.
 
 ## Dropped
 

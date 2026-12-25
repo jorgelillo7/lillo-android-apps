@@ -535,7 +535,8 @@ Before the question each SHALL warn that the fight is a leader's and that losing
 Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
 no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing (Amaya a creature in its place), has
 other lines, asks for rematches as any trainer does with a line of their own, a lost one costing nothing either, and the pass counts
-the gang's pins by name.
+the gang's pins by name. All of this holds until the Lillostela is won; what they bring and give after it
+is in "The special trainers come back after the Lillostela".
 
 #### Scenario: who they are
 - **WHEN** the maps are looked at **THEN** the five stand in those towns and the sixth in the chalet, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
@@ -804,7 +805,8 @@ names them and their place under the road ahead, and they ask as every trainer d
 turns, never a leader, the rival or the champion: nobody asks two days running while another has been
 beaten, and whoever it is stays the whole day. They bring their own
 creatures, every one raised by the same levels so that the strongest stands one under the player's best, grown
-into what it would be by then, and never under their first levels. A win SHALL pay 20 coins whatever the
+into what it would be by then, and never under their first levels (a special trainer who has come back
+after the Lillostela brings the six of the comeback). A win SHALL pay 20 coins whatever the
 levels, no item, and spend the day, all in the save that closes the fight; a no or a loss spends nothing.
 
 A phone's clock put back SHALL give no other rematch that day (moving it back and forth again can, for its 20
@@ -1088,8 +1090,9 @@ shows once who lives with him now and fights with the six, at the champion's lev
 asked: three at a time, in the difficulty of the game, with the team healed between, and all six
 again after a loss. Losing costs nothing: he heals the team where it stands. A team at the level
 a player reaches SHALL be able to win. The first win SHALL pay its
-prize once, keep the time played, give a cup that stands on the wall of the player's home from
-then on (the shelf says so, and says it is empty before), show on the pass, and turn the goal
+prize once, keep the time played, give a cup that the player carries home and sets on the shelf
+there by reading it (a cup won before it was carried stands there already; the shelf says what is
+on it, and says it is empty before), show on the pass, and turn the goal
 line to the Way complete; a win at his home before the Last Stage does none of this and its
 record stays apart. A game saved before them loads with no cup.
 
@@ -1108,6 +1111,15 @@ their own shown once one of them has been met.
 - **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, three at a time with the team whole after the rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
 - *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
   `test_the_goal_follows_the_story`
+
+#### Scenario: what stands on the shelf
+- **WHEN** nothing is won **THEN** the shelf is empty; with the cup set there it shows the cup, with the Big Match's trophy and racket those, with both all three, and a cup still carried is not on it
+- **WHEN** the shelf with everything on it is read **THEN** it says so
+- *Verifies:* `test_the_shelf_shows_what_has_been_won_and_set_on_it`
+
+#### Scenario: the note on his door
+- **WHEN** the letterbox at his door is read with the Lillostela won **THEN** it carries a note not to ring, because they wake up; before, it does not
+- *Verifies:* `test_the_champions_door_gets_a_note_once_the_old_ones_live_there`
 
 #### Scenario: within reach
 - **WHEN** an ordinary team with the three legendaries, at the highest level a player's creature reaches, fights forty visits hitting its hardest and eating nothing **THEN** it wins some and loses some
@@ -1356,3 +1368,92 @@ with no way out there SHALL stop the player at the rim and say that it leaves th
 #### Scenario: a street that leaves the demo
 - **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
 - *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`
+
+### Requirement: A name on the Lillostela, picked and never typed
+
+The player SHALL be asked for a name once, at the end of the Way before the Lillostela is shown, and
+SHALL be able to change it from the pass once the Lillostela is won. The name is picked from a fixed
+list, or none; there is nowhere to type. No name of the list is borne by anybody in the game or is a
+word of it. The Lillostela SHALL be made out to the name picked, which fits its band, and to nobody in
+particular with none. The name is kept in the save; a save without one, or with a name that is not of
+the list, opens with none and loses nothing. The pass SHALL count the diplomas won on the board of trials.
+
+#### Scenario: the list and the save
+- **WHEN** the names are looked at **THEN** none is anybody's name or a word of the game in either language, a name picked is kept, a name not of the list is not taken, and a game saved before there were names opens whole with none
+- *Verifies:* `test_the_names_for_the_lillostela_are_a_list_nobody_in_the_game_bears`
+
+#### Scenario: on the sheet and from the pass
+- **WHEN** the Lillostela is shown with no name **THEN** it says what it always said; with the longest name, for either hero, the line fits its band
+- **WHEN** the holder of the Lillostela opens the pass **THEN** a button leads to the names, which are buttons with nothing to type in, the one picked is written in the save and on the pass; without the Lillostela there is no such button
+- **WHEN** the Last Stage is won **THEN** a name is picked before the Lillostela is shown
+- *Verifies:* `test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits`,
+  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_way_ends_under_the_clock_with_the_lillostela`
+
+#### Scenario: diplomas on the pass
+- **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all
+- *Verifies:* `test_the_pass_counts_the_diplomas`
+
+### Requirement: The special trainers come back after the Lillostela
+
+Once the Lillostela is won, each of the six special trainers SHALL fight again in their usual place, with
+a team of six in place of the four they had: their star in its last form, using its own technique in
+one of two written plans, of which each fight brings one. Their levels SHALL follow the rematch rule in
+place of the stamp rule: the star one level under the player's best creature, the rest keeping their
+distance to it, and nobody under the level written. The fight is a leader's. Losing SHALL cost nothing:
+the game stays where it stood, healed. Winning SHALL pay coins and polish that trainer's pin, which the
+pass counts; whoever had never beaten that trainer SHALL also get the first pin and what the first win
+gives. Before the Lillostela nothing of this shows: they bring the team they always had. The day's
+rematch with one of them SHALL bring the six once they have come back.
+
+#### Scenario: the teams that come back
+- **WHEN** the six teams are read **THEN** each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
+- *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`
+
+#### Scenario: the fight, its pin and what a first win gives
+- **WHEN** one of them already beaten is spoken to after the Lillostela **THEN** six come, as a leader's fight, and winning pays, sets the polished pin in the saved game and on the pass, and gives no second first-win present
+- **WHEN** one never beaten is beaten after the Lillostela **THEN** the first pin, the polished pin, the thing and the creature a first win gives are all given
+- **WHEN** the fight is lost **THEN** no pin is set, no coin is lost, and the team stands healed where it was; and without the Lillostela the team of four comes
+- *Verifies:* `test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin`,
+  `test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts`,
+  `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
+
+### Requirement: The train between halts already walked
+
+Five places are halts of the train: the station quarter, Alcalá, Meco's halt, Villa de Vallecas and the
+lake. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
+cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
+there. No part of the road SHALL need the train: every place is reached on foot as before.
+
+#### Scenario: the halts
+- **WHEN** the halts are read **THEN** each has its panel on its map, ground to stand on in front of it, and a name in both languages
+- *Verifies:* `test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it`
+
+#### Scenario: when a ticket is sold, and where it takes
+- **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
+- **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
+- *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
+  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`
+
+### Requirement: The two creatures of the Bar de la Esquina
+
+Cubitín and Galletín SHALL be creatures of one form, with the figures of a last form and a technique of
+their own each, met nowhere in the grass. The two keepers of the ninth stamp SHALL fight with them as
+the last two of their five, each sending his own. Once the stamp is held the keepers SHALL offer the
+two and the player picks one, which joins four levels under the player's best and never under the weakest of that team; a game that
+already holds the stamp is offered them at its next talk. The other SHALL come when the keepers' trial
+of the board has been won, at the next talk, and both at once for whoever had won it before picking.
+Each is given once. Going back from the choice SHALL pick neither, and it is asked again at the next talk.
+
+#### Scenario: who they are
+- **WHEN** the keepers' team is read **THEN** the two are its fourth and fifth, sent by the keeper each belongs to; each has one form, a technique of its own, a page in both languages, its four pictures, and lives on no map
+- *Verifies:* `test_the_keepers_of_the_bar_fight_with_their_two_and_neither_is_met_in_the_grass`
+
+#### Scenario: one picked, the other earned
+- **WHEN** a game with the ninth stamp talks to the keepers **THEN** it picks one, which joins and is saved as picked, and is not asked again
+- **WHEN** their trial of the board is won and they are spoken to **THEN** the other joins, once; whoever had won it before picking gets both in the same talk
+- **WHEN** the player goes back from the choice **THEN** nothing is picked or given, and the next talk asks again
+- *Verifies:* `test_a_game_with_the_ninth_stamp_picks_one_of_the_two_and_the_other_comes_with_their_trial`,
+  `test_whoever_won_their_trial_before_picking_gets_both_at_once`,
+  `test_going_back_from_the_choice_of_the_two_picks_neither_and_it_is_asked_again`
+

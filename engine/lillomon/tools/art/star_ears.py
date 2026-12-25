@@ -1,4 +1,4 @@
-"""Five-pointed golden stars over the ears of Lazileo and Navileón, on every picture of both.
+"""Five-pointed golden stars over the ears of Lazadín and Navileón, on every picture of both.
 
   .venv/bin/python engine/lillomon/tools/art/star_ears.py   (from the repo root)
 Run once after creatures.py, poses.py and backs.py have cut those two: it draws over the pictures

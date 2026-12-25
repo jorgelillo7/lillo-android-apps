@@ -110,7 +110,7 @@ func _counter(who: Dictionary) -> void:
 		return
 	var mine := _grows_by("lost")
 	if mine == null:
-		await _say(name, face, who.get("says", who.id))
+		await _say(name, face, says(who, save.stamps, save.flags))
 		await _say(name, face, "lost_hint")
 		return
 	if not save.party.any(func(m: LillomonMonster) -> bool: return m != mine and not m.fainted()):

@@ -148,6 +148,29 @@ func _play_at_fighting(who: Dictionary) -> void:
 	await _say(speaker, who.plays, who.id + ("_plays" if picked == 0 else "_no"))
 
 
+## After the panel of a halt has been read: with the trains running and another halt already walked,
+## the ticket there. It costs nothing and takes the player to that halt's panel.
+func _train(sign: String) -> void:
+	var here := LillomonMaps.halt_of(world.map, sign)
+	if here == "" or not LillomonMaps.trains_run(save.stamps):
+		return
+	var others: Array = LillomonMaps.halts(save.flags, here)
+	if others.is_empty():
+		return
+	_cover_world()
+	screens.show_halts(others)
+	var to: String = await screens.halt_picked
+	screens.close()
+	_uncover_world()
+	if to == "":
+		return
+	LillomonSound.play("blip")
+	await _say("megafonia", "lejanias", "train_goes")
+	var stop: Dictionary = LillomonMaps.STATIONS[to]
+	await _travel(to, Vector2i(stop.at[0], stop.at[1]), stop.look)
+	await _tell(texts.t("train_arrived") % texts.t("map_" + to))
+
+
 ## The station's board counts the days since its last incident; reading it brings one.
 func _incidents() -> void:
 	var day := _day()
@@ -167,7 +190,12 @@ func _challenge(who: Dictionary) -> void:
 	var id: String = who.id
 	var speaker: String = who.get("name", id)
 	var face := _face(who)
+	if LillomonGang.back(id, save) and not LillomonGang.won(save, id) and not (save.flags.get("beat_" + id, false) and _owes(who)):
+		await _comeback(who)
+		return
 	if save.flags.get("beat_" + id, false):
+		if who.has("offers") and await _offer(who):
+			return
 		if _owes(who):
 			await _say(speaker, face, id + "_brings")
 			await _bring(who)
@@ -176,7 +204,7 @@ func _challenge(who: Dictionary) -> void:
 			await _daily_rematch(who)
 			return
 		var later: Dictionary = who.get("with", {})
-		await _say(speaker, face, later.says if later.has("flag") and save.flags.get(later.flag, false) else id + "_after")
+		await _say(speaker, face, id + "_back_after" if LillomonGang.won(save, id) else (later.says if later.has("flag") and save.flags.get(later.flag, false) else id + "_after"))
 		return
 	if not ready_for(who, save.flags):
 		await _say(speaker, face, id + "_wait")
@@ -277,6 +305,8 @@ func _challenge(who: Dictionary) -> void:
 			await _tell(texts.t("got_" + str(who.key)))
 		if who.has("keepsake"):
 			await _tell(texts.t("got_" + str(who.keepsake)))
+		if who.has("offers"):
+			await _offer(who)
 	_show_goal()
 
 
@@ -305,6 +335,9 @@ func _end_the_way() -> void:
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
 	_cover_world()
+	if save.called == "":
+		screens.show_names(save)
+		save.called = await screens.name_chosen
 	screens.show_lillostela(save)
 	await screens.lillostela_closed
 	screens.close()
@@ -351,7 +384,7 @@ func _daily_rematch(who: Dictionary) -> void:
 	if not await _ask_to_fight(speaker, face, who.id + "_rematch" if not texts.lines(who.id + "_rematch").is_empty() else "rematch_ask"):
 		await _say(speaker, face, "fight_no")
 		return
-	var foes: Array = LillomonMaps.rematch_team(team_of(who, _starter()), save.best_level()).map(func(member: Array) -> LillomonMonster:
+	var foes: Array = _back_team(who.id) if LillomonGang.back(who.id, save) else LillomonMaps.rematch_team(team_of(who, _starter()), save.best_level()).map(func(member: Array) -> LillomonMonster:
 		return _wild(member[0], member[1]))
 	var settle := func(beaten: bool) -> void:
 		if beaten:
@@ -370,6 +403,56 @@ func _daily_rematch(who: Dictionary) -> void:
 		return
 	await _tell(texts.t("won_money") % REMATCH_PRIZE)
 	_mark_fights()
+	_show_goal()
+
+
+## The six of `id` come back, against the player's best of now, with one of the star's two plans.
+func _back_team(id: String) -> Array:
+	return LillomonGang.team(id, save.best_level(), rng.randi() % 2 == 1).map(func(member: Array) -> LillomonMonster:
+		return with_plan(_wild(member[0], member[1]), member[2]))
+
+
+## One of the gang, once the Lillostela is won: the fight with their six, as a leader's. Losing leaves
+## the game where it stood, healed. Winning pays, polishes their pin and, for whoever had never beaten
+## them, gives what the first win gives.
+func _comeback(who: Dictionary) -> void:
+	var id: String = who.id
+	var speaker: String = who.get("name", id)
+	var face := _face(who)
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	if not await _ask_to_fight(speaker, face, id + "_back", [texts.t("back_warning")]):
+		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
+		return
+	_hall = hall_of(who, world.map)
+	var first: bool = not save.flags.get("beat_" + id, false)
+	var foes := _back_team(id)
+	var prize := prize_of(foes)
+	var settle := func(beaten: bool) -> void:
+		if not beaten:
+			return
+		save.flags[LillomonGang.WON + id] = true
+		save.flags["beat_" + id] = true
+		save.money += prize
+		if first and who.has("gives"):
+			save.give({who.gives: 1})
+	_stays = true
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", true, who.get("figure", who.actor), false, false, settle)
+	_stays = false
+	if not won:
+		await _say(speaker, face, id + "_back_won")
+		await _tell(texts.t("grade_lost"))
+		return
+	_mark_fights()
+	await _say(speaker, face, id + "_back_lost")
+	LillomonSound.play("levelup")
+	await _tell(texts.t("got_polished") % texts.t("name_" + speaker))
+	await _tell(texts.t("won_money") % prize)
+	if first and who.has("gives"):
+		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
+	if _owes(who):
+		await _bring(who)
 	_show_goal()
 
 
@@ -415,9 +498,9 @@ func _champion(who: Dictionary) -> void:
 			return
 		if after:
 			save.flags[LillomonSave.OLD_ONES_BEATEN] = true
-			world.trophy = true
 			if first:
 				save.flags[LillomonSave.OLD_ONES_SECONDS] = int(save.played)
+				save.flags[LillomonSave.CUP_CARRIED] = true
 		else:
 			_note_champion_beaten(lineup)
 		if first:
@@ -467,6 +550,66 @@ static func team_of(who: Dictionary, starter: String) -> Array:
 ## True when beaten trainer `who` has a creature to hand over and has not yet.
 func _owes(who: Dictionary) -> bool:
 	return who.has("brings") and not save.flags.get("brought_" + str(who.id), false)
+
+
+## The flag that keeps which of a keeper's two creatures was picked, and the one set when the other
+## has come too, before the keeper's id.
+const OFFER_PICKED := "picked_"
+const OFFER_BOTH := "both_"
+
+
+## A keeper with two creatures to give offers them once the stamp is held: the player picks one, and
+## the other comes once that keeper's trial of the board is won. True when something was said.
+func _offer(who: Dictionary) -> bool:
+	var id: String = who.id
+	var speaker: String = who.get("name", id)
+	var face := _face(who)
+	var picked: String = str(save.flags.get(OFFER_PICKED + id, ""))
+	if picked == "":
+		world.locked = true
+		pad.release()
+		team_button.visible = false
+		dialog.ask(texts.t("name_" + speaker), face, texts.lines(id + "_offers"), who.offers.map(func(species: String) -> String: return str(LillomonBestiary.SPECIES[species].name)) + [texts.t("not_now")], who.offers.size(), true)
+		var choice: int = await dialog.answered
+		team_button.visible = save.started()
+		world.locked = false
+		if choice < 0 or choice >= who.offers.size():
+			await _say(speaker, face, id + "_later")
+			return true
+		picked = who.offers[choice]
+		save.flags[OFFER_PICKED + id] = picked
+		await _hand_over(picked, _offer_level(who))
+		await _say(speaker, face, id + "_offered")
+	elif not save.flags.get(OFFER_BOTH + id, false) and LillomonTrials.won(save, id):
+		await _say(speaker, face, id + "_other")
+	else:
+		return false
+	if not save.flags.get(OFFER_BOTH + id, false) and LillomonTrials.won(save, id):
+		save.flags[OFFER_BOTH + id] = true
+		for species: String in who.offers:
+			if species != picked:
+				await _hand_over(species, _offer_level(who))
+	return true
+
+
+## The level a keeper's gift comes at: a few under the player's best, and never under the weakest
+## of the team it was fought in.
+func _offer_level(who: Dictionary) -> int:
+	var low := LillomonMonster.MAX_LEVEL
+	for member: Array in who.team:
+		low = mini(low, int(member[1]))
+	return maxi(low, save.best_level() - DEAL_BRINGS_UNDER)
+
+
+## Creature `species` joins at `level`: the team, or the box when it is full.
+func _hand_over(species: String, level: int) -> void:
+	var friend := _wild(species, level)
+	var joined := save.keep(friend)
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("brought") % friend.name())
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
 
 
 ## Trainer `who` hands over their creature, once in a game: to the team, or to the box when it is full.

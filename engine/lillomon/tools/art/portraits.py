@@ -74,8 +74,10 @@ PEOPLE = {
   "diego": "A cheerful grown-up man who always has an idea: tall and slim, very short dark hair, a neat short goatee, the bright smile of somebody with an idea, a plain navy T-shirt with no print, cream shorts, white trainers with a small red detail and no logo, a light-blue sports watch, a blue folder with sheets of coloured bar charts sticking out under one arm. No lettering, no numbers.",
   "manu": "An easy-going grown-up man: chin-length brown hair with a fringe, a short brown beard, an easy smile, a short-sleeved open-collar shirt with a black and white speckled print, black shorts, pale trainers with no logo, a small black bag worn across the chest on a strap, a round brown mate gourd with a metal straw in one hand and a small closed notebook in the other. No lettering, no logo.",
 }
+## People drawn after their own fight figure, given as a second reference so that the two agree.
+AFTER_FIGURE = {"gabriel", "bruno", "emma", "amaya", "ruben", "arturo"}
 ## People drawn only as a fight figure: their portrait is cut from it (--from-figure), with no new image.
-FROM_FIGURE = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "paqui", "primo_ruben", "primo_fabio", "sereno",
+FROM_FIGURE = {"amparo", "fulgencio", "casimiro", "candela", "reme", "paqui", "primo_ruben", "primo_fabio", "sereno",
                "fermin", "marga", "elvira", "presidente", "javi", "diego", "manu"}
 ## How much of a figure's height its bust takes, where the half most figures need is wrong.
 BUST = {"gabriel": 0.56, "fulgencio": 0.6, "arturo": 0.5, "primo_ruben": 0.64, "fermin": 0.6, "presidente": 0.62}
@@ -134,6 +136,9 @@ def main(names):
         if name != "chica" and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[5] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."
+            if name in AFTER_FIGURE:
+                cmd += ["--ref", str(SOURCE.parent / "trainers" / f"{name}.png")]
+                cmd[5] += " The second reference image is this same character as a small pixel-art figure: keep its hair, clothes, colours and what it holds, drawn in the first reference's smooth style."
         source = SOURCE / f"{name}.png"
         if not (recut and source.exists()):
             subprocess.run(cmd, check=True)

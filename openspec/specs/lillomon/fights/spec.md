@@ -175,6 +175,19 @@ techniques SHALL stand side by side as they do sideways.
 - **WHEN** a wild fight with every strength to choose from is shown on 1:1, 10:9, 4:3 and 16:10 screens, both ways round, in either language **THEN** every button is whole on the screen and none lies on another
 - *Verifies:* `test_every_choice_of_a_fight_is_on_a_foldable_s_screens`
 
+### Requirement: The floor behind a fight starts behind the far creature
+
+Every picture behind a fight SHALL have a floor line, the share of its height from which there is only
+ground. On any screen the picture SHALL be placed with that line behind the far creature's feet, so that
+no creature stands on a wall or a piece of furniture: the picture moves up for it, and grows keeping its
+shape when moving would leave the screen bare. It SHALL never be stretched and never leave a bare band
+above the fight's base.
+
+#### Scenario: every picture on every shape of screen
+- **WHEN** the pictures of `assets/battle` are listed **THEN** each has its floor line and no line is of a picture that does not exist
+- **WHEN** any of them is placed on an upright or sideways phone, a tablet either way or an unfolded foldable, with the far creature's feet anywhere from a fifth to half way down **THEN** its floor starts at or above those feet, it keeps its shape and its grain, and it covers the screen from the top down to the base and from side to side
+- *Verifies:* `test_every_backdrop_has_its_floor_line_and_the_floor_starts_behind_the_far_creature`
+
 ### Requirement: Things explained when they first show
 
 A fight SHALL explain breath, resting, the arrow on a technique, the choice of strength and a creature
@@ -367,3 +380,56 @@ that has come in or, with no better answer, sends the one it had planned.
   `test_a_foe_and_the_player_may_change_creature_on_the_same_turn`,
   `test_random_fights_never_break_the_rules`,
   `test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen`
+
+### Requirement: Trials on the board of the Single Counter
+
+Once the Lillostela is won, the Single Counter in the square of the Casa de los Sellos SHALL open and its
+sign SHALL show a board of trials: fights already won, fought again under one condition for a fixed prize
+written on the board. The conditions are: the bag shut; only the first two, three or four of the team; only creatures
+that can grow and have never grown (which leaves out those of one form and the Wayfarers); the creatures
+of one element left at home; a number of turns, after which a fight still on is lost. The foes stand one
+level under the best creature that comes, never under their written levels, and play as leaders with their
+own plans.
+
+The last trial of the board is a row: the six special trainers as they come back after the Lillostela,
+each with their star alone, one after another with no rest between and under no other
+condition. It polishes nobody's pin.
+
+A trial SHALL be fought with rested copies of the creatures that come and with a bag of its own, and SHALL
+teach nothing: won or lost, the player's team, bag and coins are as they were, nobody is sent to wake, and
+there is no stake of any kind. The prize (coins, sometimes food, and a diploma) SHALL be given the first
+time a trial is won and never again; a trial can be fought as often as wished. The board SHALL say, for
+each trial, which of the player's creatures would come, and a trial nobody can come to cannot be picked,
+though the focus of a controller passes over its row.
+
+#### Scenario: what each condition lets in
+- **WHEN** only first forms come **THEN** a creature that can grow and has not comes at any level, and a grown one, one of a single form and a Wayfarer do not
+- **WHEN** an element stays at home **THEN** every creature with it, as first or second element, stays; with three coming, the first three of the team's order come
+- **WHEN** the team for a trial is made **THEN** it is rested copies, and what happens to a copy happens to no creature of the player's; a shut bag is empty, and an open one is a copy without treats or what is only for the road
+- *Verifies:* `test_first_forms_are_those_that_can_grow_and_have_not`,
+  `test_an_element_stays_at_home_three_come_in_the_teams_order_and_the_rest_come_whole`,
+  `test_a_trial_is_fought_with_rested_copies_and_a_bag_of_its_own`
+
+#### Scenario: turns that run out, and nothing learnt
+- **WHEN** a fight with a turn limit reaches it with a foe standing **THEN** it is over and lost; sending a creature in for a fallen one is not a turn, a fight won on its last turn is won, and a fight with no limit has none
+- **WHEN** a fight teaches nothing **THEN** it gives no experience, as each foe falls or at its end
+- *Verifies:* `test_a_fight_with_a_turn_limit_is_lost_when_the_turns_run_out`,
+  `test_a_fight_that_teaches_nothing_gives_no_experience`, `test_a_trial_with_a_turn_limit_ends_when_they_run_out`
+
+#### Scenario: the board
+- **WHEN** the trials are listed **THEN** there are ten to twelve, each against people who exist and have a team, under one condition, with a prize, named and worded in both languages, and no word of them is of a game of chance
+- **WHEN** the counter's sign is read without the Lillostela **THEN** it says it is closed and shows no board; with it, the board opens
+- **WHEN** the board is shown **THEN** each trial says which creatures would come and why the others stay, and one nobody can come to cannot be picked
+- **WHEN** teams are made for a small team and for one at the highest level **THEN** the foes are as written with their plans for the first, and one level under the best for the second
+- **WHEN** the row is fought **THEN** six fights follow, each trainer with their star, what a creature has lost in one it has lost in the next, and at the end the player's own are as they were
+- *Verifies:* `test_every_trial_is_a_fight_that_exists_under_one_condition_with_a_prize_and_its_words`,
+  `test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest`,
+  `test_the_counter_opens_with_the_lillostela_and_not_before`,
+  `test_the_board_says_who_would_come_and_a_trial_nobody_can_come_to_cannot_be_picked`,
+  `test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written`
+
+#### Scenario: a trial leaves only its prize
+- **WHEN** a trial is won **THEN** its prize is given and saved once, and the team (health, experience, levels), the bag and the place are as before; a game closed during the fight has no prize; winning it again gives nothing
+- **WHEN** a trial is lost **THEN** nothing is given or taken, nobody wakes anywhere else and the trial can be tried again
+- *Verifies:* `test_a_trial_won_gives_its_prize_once_and_changes_nothing_else`,
+  `test_a_trial_lost_leaves_the_game_as_it_was`, `test_a_prize_is_given_once`

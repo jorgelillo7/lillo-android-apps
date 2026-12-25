@@ -14,7 +14,7 @@ guard and what follows the cup (section 9). Where this text and the game differ,
 
 - **Names**: the journey is the Way of Stamps and its end the Last Stage at the invented Casa de los
   Sellos; this text still says league, leader and president in places.
-- **Creatures**: all 118 are drawn and in `game/bestiary.gd`; the `PLANNED` table and the stand-ins
+- **Creatures**: all 120 are drawn and in `game/bestiary.gd`; the `PLANNED` table and the stand-ins
   this text speaks of are gone. The three starter lines were drawn again.
 - **Levels and rules**: the cap is 60, a level's cost stops growing at 32, the end of the road stands
   three levels over the figures here (the watchman at 43, the Last Stage from 43 to 47, Luisín at
@@ -46,8 +46,8 @@ gives the wristband, which is not in the plan. The order above is the one that n
 on foot: Paracuellos is a detour north of Torrejón, Alcalá follows by bike, Los Santos is reached
 under the river and over Villalbilla's hills, Meco is across the river from Los Santos' hermitage,
 Rivas is a boat ride south of Mejorada (reached by Lejanías from Meco's far station), and Vallecas
-is the walk west from Rivas. The plan's wish that the Madrid stamps can be won in any order is not
-kept past stamp 3: each key item closes the next road (open question 1).
+is the walk west from Rivas. The stamps are won in one fixed order: each key item opens the next
+road (section 10.1, decided).
 
 ### 1.2 Map graph
 
@@ -262,6 +262,18 @@ Retries are budgeted at 40 %.
 | Fairground | 15 | 3 | — | 1 | 17: quiosco_4, tren_bruja_5, caseta_tiro_5, caseta_churros_5, caseta_tombola_5, tiovivo, suelo_feria, peluches, bruja_carton, caldero, telaranas, via_tren, via_madera, andamio, vagoneta, teleferico_5, noria | 15 | 51 | 2.04 |
 | Last Stage | — | 12 (President and three councillors) | — | 2 | 43: casa_reloj_9, ventanilla_5, pozo_obra, farola_sol, valla_obra, adoquin, tapiz, retrato_serio, paraguero, banco_espera, planta_oficina, numero_turno, plano_obra, casco_obra, maqueta_tunel, cono, pala, valla_mini, sello_goma, torre_papel, ventanilla_mini, bandeja_entrada, bandeja_salida, jardinera, cartel_parque, regadera, maceta, banco_parque, papelera, bandera_lisa, globo_terraqueo, perchero, sello_gigante, armario_formularios, mesa_presidente, esfera_reloj, engranaje, pesas, campana, maquinaria, bola_dorada, la_puntual, impreso_verde | 23 | 80 | 3.20 |
 | **Total** | 159 | 33 | 18 | 9 | 122 | 140 | 481 | **19.24** |
+
+As drawn: every backdrop of the table exists, and so do nine more that the fights of whole
+stretches share or that a leader's own room wanted: `control`, `claustro`, `carcavas`, `yeseria`,
+`tahona`, `mirador`, `bar`, `plaza` and `feria`. Each leader fights in front of their own room
+(Amparo `control`, Fulgencio `claustro`, Casimiro `yeseria`, Candela `tahona`, Reme `mirador`, the
+cousins `bar`). Each backdrop has a floor line (`LillomonBackdrop.FLOORS`): the picture is placed
+so that its floor starts behind the far creature's feet on any screen. Los Santos has its church
+(`iglesia_6`, whose door leads nowhere) and the path its hermitage (`ermita_5`); the roundabout's
+plane, the radar and the control room's runway window have the looks written here. Of the
+creatures, `garabato` is drawn as its row says (one thick line of spray paint that never closes
+into a ball) and `graveron`, shown as Pedregón, as a walking pond ringed with river cobbles and
+not as a stone giant.
 
 The same list with no retries is 341 images, 13.64 US$. The props column names every picture a
 map asks for in `pictures` or `looks` that the game does not have yet, counted where first
@@ -1102,7 +1114,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 	"garrapinon": {"name": "Garrapiñón", "element": "planta", "don": "caparazon", "second": "fuego", "hp": 74, "attack": 80, "defence": 92, "speed": 48, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "", "at": 0},
 	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24},
 	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38},
-	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
+	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 84, "defence": 98, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
 	"cuartillo": {"name": "Cuartillo", "element": "luz", "don": "sacudida", "hp": 40, "attack": 52, "defence": 38, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "incunablo", "at": 27},
 	"incunablo": {"name": "Incunablo", "element": "luz", "don": "sacudida", "second": "viento", "hp": 66, "attack": 84, "defence": 62, "speed": 82, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "", "at": 0},
 	"birretin": {"name": "Birretín", "element": "luz", "don": "caracter", "hp": 50, "attack": 52, "defence": 50, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["contraluz", 12], ["clarear", 18], ["amago", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0},
@@ -1112,8 +1124,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 ```gdscript
 	"caramelazo": {"es": "Caramelazo", "en": "Brittle Crunch", "of": "garrapinon", "element": "fuego", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "enredado", "chance": [50, 60, 70]},
-	"formacion": {"es": "Formación", "en": "Shield Wall", "of": "pretorion", "element": "tierra", "power": [55, 80, 130], "cost": [6, 10, 16],
-		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"formacion": {"es": "Formación", "en": "Shield Wall", "of": "pretorion", "element": "tierra", "power": [55, 80, 130], "cost": [6, 10, 16], "pierce": true},
 	"leccion": {"es": "Lección magistral", "en": "Master Class", "of": "incunablo", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [60, 70, 80]},
 	"mosaico": {"es": "Mosaico", "en": "Mosaic Burst", "of": "teselonte", "element": "luz", "power": [60, 90, 145], "cost": [6, 10, 16],
@@ -3593,7 +3604,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
   obstacle with `item` (E2 as a one-line rule): the shears the player holds open it, no creature
   does. The wall of crates is a technique-only obstacle like the others (Barrel Slam).
 - The Last Stage is named as the invented Casa de los Sellos wherever a line mentioned its building.
-- No fast travel: the station of the Villa has a clerk and Izan, who fights there, and no trains.
+- The station of the Villa has a clerk and Izan, who fights there; its panel is a halt of the train (`LillomonMaps.STATIONS`).
   The girl of Palomeras gives nothing; the girl with the hose hands over Cubillo once beaten
   (`brings`). The glimpse on the hill is a shape drawn by code (`lomas_niebla`).
 - The tall blocks (`bloque_5`) and the church with a tower (`iglesia_torre_7`) stand on as many
@@ -4067,7 +4078,7 @@ starts): he is the one trainer in the game who stands on the way.
 
 ### 8.8 Built, and how it differs from the above
 
-- The way in is the metro, not Lejanías (no fast travel is built): the stairs beside the metro
+- The way in is the metro (the train also stops at the lake for whoever has walked there): the stairs beside the metro
   entrance on the avenue of Vallecas are an exit that asks for the Neighbourhood Stamp, with which
   the wristband comes, and the same stairs at the lake lead back. The turnstile line is not said.
 - `"sky": "night"` is built (`LillomonMaps.night_at`); an exit's `"after"` is built; `steps_aside`
@@ -4653,10 +4664,10 @@ are in the text and in the fight.
 
 ### 10.1 Decisions the owner should make
 
-1. **The order of the stamps is fixed.** `monster-rpg.md` wants the Madrid stamps winnable in
-   any order. From stamp 4 on, each key item opens the next road (bike → lantern → rod → boat →
-   shears → wristband), so the order is the one written. Keeping both would need every leader's
-   road open from Torrejón and the key items given elsewhere.
+1. **Decided: the order of the stamps is fixed.** From stamp 4 on, each key item opens the next
+   road (bike → lantern → rod → boat → shears → wristband), so the order is the one written. It
+   stays so for simplicity, and so that every path a player can take is one that has been
+   played and measured.
 2. **111 creatures at the ending, not 150.** 59 new (53 and the 6 Antiguos), at eight a stamp.
    The other forty are left for Guadalajara. If 150 by the Last Stage matters more than the art
    budget, the cheapest additions are a third stage for the two-stage lines (12 creatures, 36

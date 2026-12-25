@@ -673,7 +673,7 @@ const MAPS := {
 	"control": {
 		"rows": [
 			"NNNNNNNNNNN",
-			"NY4Y5Y5Y4YN",
+			"NY4Y5Y7Y4YN",
 			"NnnnnnnnnnN",
 			"N6nnnnnnn6N",
 			"NnnnnnnnnnN",
@@ -684,11 +684,12 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "paracuellos", "land": [17, 4]}],
 		"npcs": [
-			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "stamp": "cantil", "key": "bici", "scene": "etapa", "needs": ["becario", "senalera"]},
+			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "stamp": "cantil", "key": "bici", "scene": "control", "needs": ["becario", "senalera"]},
 			{"id": "becario", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["antenillo", 19], ["planeon", 20]]},
 			{"id": "senalera", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["chatarraca", 20], ["antenillo", 21]]},
 		],
 		"signs": [{"at": [4, 1], "text": "sign_radar"}, {"at": [6, 1], "text": "sign_pista"}], "pictures": {},
+		"looks": {"5": "radar", "7": "ventana_pista", "4": "ventanal", "6": "archivador"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"cuesta": {
@@ -810,7 +811,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [28, 7], "to": "claustro", "land": [6, 9]}, {"at": [0, 8], "to": "garena", "land": [34, 5]}, {"at": [0, 9], "to": "garena", "land": [34, 6]}, {"at": [0, 10], "to": "garena", "land": [34, 7]}, {"at": [0, 11], "to": "garena", "land": [34, 8]}, {"at": [18, 23], "to": "complutum", "land": [14, 1]}, {"at": [19, 23], "to": "complutum", "land": [15, 1]}, {"at": [37, 21], "to": "isla", "land": [1, 8]}],
 		"npcs": [
-			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala", "grows": "lost"},
+			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala", "with": {"stamp": "yeso", "says": "taquillera_alcala_tren"}, "grows": "lost"},
 			{"id": "bibliotecaria", "at": [30, 8], "actor": "jubilada", "facing": "down", "says": "bound_hint", "grows": "bound"},
 			{"id": "tendero_alcala", "at": [6, 8], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_alcala", "at": [12, 8], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
@@ -843,7 +844,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 10], "to": "alcala", "land": [28, 8]}],
 		"npcs": [
-			{"id": "fulgencio", "at": [6, 2], "actor": "fulgencio", "facing": "down", "team": [["estelilla", 21], ["cuartillo", 23], ["birretin", 24], ["incunablo", 27]], "stamp": "claustro", "key": "linterna", "scene": "barrio", "needs": ["opositor", "doctoranda"]},
+			{"id": "fulgencio", "at": [6, 2], "actor": "fulgencio", "facing": "down", "team": [["estelilla", 21], ["cuartillo", 23], ["birretin", 24], ["incunablo", 27]], "stamp": "claustro", "key": "linterna", "scene": "claustro", "needs": ["opositor", "doctoranda"]},
 			{"id": "opositor", "at": [3, 5], "actor": "aprendiz", "facing": "right", "team": [["cuartillo", 23], ["farolera", 24]]},
 			{"id": "doctoranda", "at": [9, 6], "actor": "aprendiza", "facing": "left", "team": [["birretin", 24], ["cuartillo", 25]]},
 		],
@@ -1084,7 +1085,7 @@ const MAPS := {
 			{"id": "chaval_santos", "at": [20, 12], "actor": "corredor", "facing": "left", "team": [["espartin", 27], ["raposin", 28]], "gives": "palomitas"},
 		],
 		"finds": [{"id": "find_santos", "at": [24, 15], "item": "cantimplora"}],
-		"signs": [{"at": [6, 2], "text": "sign_visera"}, {"at": [15, 15], "text": "sign_santos"}, {"at": [19, 10], "text": "sign_yeseria"}, {"at": [23, 12], "text": "sign_antenas"}], "pictures": {"2,7": "ayuntamiento_6", "10,7": "shop_4", "16,7": "casa_5", "23,7": "vet_4"},
+		"signs": [{"at": [6, 2], "text": "sign_visera"}, {"at": [15, 15], "text": "sign_santos"}, {"at": [19, 10], "text": "sign_yeseria"}, {"at": [23, 12], "text": "sign_antenas"}], "pictures": {"2,7": "iglesia_6", "10,7": "shop_4", "16,7": "casa_5", "23,7": "vet_4"},
 		"looks": {"M": "antenas"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -1102,7 +1103,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "lossantos", "land": [18, 10]}],
 		"npcs": [
-			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 23], ["barrizal", 24], ["raposin", 25], ["espartin", 27], ["alpargaton", 31]], "stamp": "yeso", "key": "cana", "scene": "telar", "needs": ["peon", "enlucidora"]},
+			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 23], ["barrizal", 24], ["raposin", 25], ["espartin", 27], ["alpargaton", 31]], "stamp": "yeso", "key": "cana", "scene": "yeseria", "needs": ["peon", "enlucidora"]},
 			{"id": "peon", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["yesin", 27], ["barrizal", 28]]},
 			{"id": "enlucidora", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["raposin", 28], ["centuron", 29]]},
 		],
@@ -1141,7 +1142,7 @@ const MAPS := {
 			{"id": "pescador_humosa", "at": [14, 7], "actor": "pescador", "facing": "up", "team": [["barbazo", 27], ["gravilla", 28], ["barbazo", 28]], "gives": "cantimplora"},
 		],
 		"finds": [{"id": "find_ermita", "at": [21, 12], "item": "bocata"}],
-		"signs": [{"at": [13, 16], "text": "sign_ermita"}, {"at": [10, 7], "text": "sign_puente_humosa"}], "pictures": {"3,7": "farm_5"},
+		"signs": [{"at": [13, 16], "text": "sign_ermita"}, {"at": [10, 7], "text": "sign_puente_humosa"}], "pictures": {"3,7": "ermita_5"},
 		"fish": {"wild": ["barbazo", "anadon"], "rare": "", "levels": [23, 25]},
 		"wild": ["espartin", "anadon", "raposin", "sedalia"], "night": ["trasnochon"], "rare": "tortillin", "levels": [24, 27],
 	},
@@ -1303,7 +1304,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "meco", "land": [24, 14]}],
 		"npcs": [
-			{"id": "candela", "at": [5, 2], "actor": "candela", "facing": "down", "team": [["castanazo", 29], ["tortillin", 30], ["farolera", 31], ["achicharron", 35]], "stamp": "hogaza", "key": "barca", "scene": "telar", "needs": ["amasador", "hornera"]},
+			{"id": "candela", "at": [5, 2], "actor": "candela", "facing": "down", "team": [["castanazo", 29], ["tortillin", 30], ["farolera", 31], ["achicharron", 35]], "stamp": "hogaza", "key": "barca", "scene": "tahona", "needs": ["amasador", "hornera"]},
 			{"id": "amasador", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["garrapinon", 29], ["achicharron", 30]]},
 			{"id": "hornera", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["farolera", 30], ["cabrasa", 31]]},
 		],
@@ -1450,7 +1451,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "rivas", "land": [23, 13]}],
 		"npcs": [
-			{"id": "reme", "at": [5, 2], "actor": "reme", "facing": "down", "team": [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["graveron", 35], ["espadanon", 39]], "stamp": "carrizo", "key": "tijeras", "scene": "telar", "needs": ["anillador", "censista"]},
+			{"id": "reme", "at": [5, 2], "actor": "reme", "facing": "down", "team": [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["graveron", 35], ["espadanon", 39]], "stamp": "carrizo", "key": "tijeras", "scene": "mirador", "needs": ["anillador", "censista"]},
 			{"id": "anillador", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["libelin", 35], ["anadon", 36]]},
 			{"id": "censista", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["juncalin", 35], ["graveron", 37]]},
 		],
@@ -1611,7 +1612,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 8], "to": "albufera", "land": [11, 6]}],
 		"npcs": [
-			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["radiogrillo", 38], ["urracero", 39], ["vencejet", 40], ["bafleton", 43]], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "stamp": "barrio", "key": "pulsera", "scene": "telar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
+			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["urracero", 39], ["bafleton", 43], ["cubitin", 33], ["galletin", 33]], "offers": ["cubitin", "galletin"], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "stamp": "barrio", "key": "pulsera", "scene": "bar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
 			{"id": "primo_fabio", "at": [3, 2], "actor": "primo_fabio", "facing": "left", "sides_with": "primo_ruben"},
 			{"id": "tabernero", "at": [7, 2], "actor": "tabernero", "facing": "down", "says": "tabernero"},
 			{"id": "apuntadora", "at": [3, 5], "actor": "aprendiza", "facing": "up", "team": [["altavocin", 39], ["farolera", 40]]},
@@ -2252,6 +2253,35 @@ static func tile(map: String, at: Vector2i) -> String:
 	if at.x < 0 or at.y < 0 or at.x >= s.x or at.y >= s.y:
 		return "T"
 	return str(MAPS[map].rows[at.y])[at.x]
+
+
+## The halts the train joins: map -> the panel that sells the ticket there, the square the train
+## leaves the player on, and the way they look, at the panel.
+const STATIONS := {
+	"estacion": {"sign": "sign_estacion", "at": [15, 8], "look": "up"},
+	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
+	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
+	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
+	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
+}
+## The stamp after which the trains run.
+const TRAINS_FROM := "yeso"
+
+
+## True for whoever holds `stamps` when the trains run: the one place that opens them.
+static func trains_run(stamps: Array) -> bool:
+	return stamps.has(TRAINS_FROM)
+
+
+## The halt whose panel `sign` is on `map`, "" when it is not one.
+static func halt_of(map: String, sign: String) -> String:
+	return map if STATIONS.has(map) and STATIONS[map].sign == sign else ""
+
+
+## The halts a ticket is sold to from `here`: those already walked, as `flags` record them, in the
+## order of the line.
+static func halts(flags: Dictionary, here: String) -> Array:
+	return STATIONS.keys().filter(func(map: String) -> bool: return map != here and flags.get(LillomonAtlas.SEEN + map, false))
 
 
 ## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the

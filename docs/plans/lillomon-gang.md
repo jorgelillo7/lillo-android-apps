@@ -1,9 +1,8 @@
 # Lillomon: the gang (trainers of a leader's grade)
 
 Five special trainers stand in the first towns, and a sixth in Meco. Each fights as a stamp leader does and gives no
-stamp. They are invented characters with first names only. They come back, much stronger, in the
-after-game expansion (Guadalajara province): that return is not built, and is listed in
-`PENDING.md`.
+stamp. They are invented characters with first names only. They come back, much stronger, once the Lillostela is won
+("After the Lillostela", below).
 
 ## Who, where, and with what
 
@@ -57,7 +56,32 @@ Amaya and Rubén leave the first of their four at home while the player holds no
 which is what makes them hard and not hopeless that early. The bot that only hits hardest wins 2 to
 29 of 100 with one stamp.
 
-## The expansion (not built)
+## After the Lillostela
 
-They return in the after-game expansion with teams of six, their star in its last form with its
-own technique, and a second plan each. Nothing of it is in the game yet.
+Once the Lillostela is won they fight again in their usual places (`game/gang.gd`, `LillomonGang.BACK`;
+`_comeback` in `story/road.gd`): teams of six in place of the four, the star in its last form (Acequión,
+Murallón, Relampardal, Campanaria, Hornazo, Cardonal) with its own technique in either of two plans, of
+which a fight brings one. The levels follow the rematch rule in place of the stamp rule: the star one
+under the player's best (`LillomonGang.UNDER`), nobody under the level written (44 to 48). Losing costs
+nothing. Winning pays and polishes their pin (flag `back_<id>`, counted on the pass); whoever had never
+beaten them gets the first pin and its present too. Their daily rematch brings the six from then on.
+The six in a row, each with their star alone, are the last trial of the board (`game/trials.gd`).
+
+Measured with `tools/playthrough.gd -- trials`: fights won of 100 by the bot that thinks, 40 fights a
+cell, ordinary teams of five carrying five tortillas and five bocatas, first plan / second plan.
+
+| | Normal, as the story ends (50) | Normal, at 60 | Hard, as the story ends | Hard, at 60 |
+|---|---|---|---|---|
+| Gabriel | 60 to 100 | 72 to 100 | 22 to 100 | 32 to 100 |
+| Bruno | 85 to 100 | 92 to 100 | 35 to 82 | 42 to 100 |
+| Emma | 98 to 100 | 98 to 100 | 80 to 100 | 98 to 100 |
+| Amaya | 90 to 100 | 75 to 100 | 70 to 100 | 80 to 100 |
+| Rubén | 92 to 100 | 95 to 100 | 32 to 100 | 52 to 100 |
+| Arturo | 100 | 100 | 72 to 100 | 82 to 100 |
+| The six Old Ones, for the same teams | 0 | 80 to 100 | 0 | 38 to 72 |
+
+Each cell is the lowest and the highest of three teams and both plans. On normal they are a fight a
+finished team wins. For the team that is weak to a star the comeback is as hard as the Old Ones or
+harder: Gabriel's second plan against the team led by Murallón wins 72 of 100 at 60 on normal where the
+Old Ones give that team 90, and 32 on hard where they give it 45. As the story ends a team cannot beat
+the Old Ones (they stand at 60) and can beat every one of the six.

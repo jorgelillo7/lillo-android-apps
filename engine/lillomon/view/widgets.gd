@@ -420,6 +420,7 @@ static func item_row(item: String, count: int, texts: LillomonTexts, tail := "")
 	words.add_child(about)
 	if tail == "":
 		inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
 	else:
 		words.add_child(text(tail, 22, LillomonPalette.ACCENT, true))
 		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 84.0 + about.custom_minimum_size.y)

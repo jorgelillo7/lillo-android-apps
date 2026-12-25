@@ -12,11 +12,6 @@ INK = (43, 35, 64, 255)
 COLOURS = {"#": INK, "w": (236, 236, 228, 255), "W": (196, 200, 204, 255), "r": (206, 62, 52, 255), "R": (150, 40, 40, 255),
     "g": (150, 150, 158, 255), "G": (108, 108, 120, 255), "y": (240, 200, 80, 255), "b": (90, 150, 210, 255),
     "s": (168, 163, 155, 255), "S": (127, 122, 116, 255), "o": (120, 110, 100, 255)}
-PLANE = [
-    "................", "......#.........", ".....#y#........", "......#.........", "..####r####.....", ".#wwwwrwwww#....",
-    "#wbwwwrwwwww###.", "#wwwwwrwwwwwwWr#", ".#WWWWrWWWW###r#", "..####r####..#r#", "......#.......#.", "......#g#.......",
-    ".....#gGg#......", "....#sssss#.....", "...#sSsSsSs#....", "...#########....",
-]
 BARRIER = [
     "................", "................", "................", "................", ".##..........##.", "#gG#........#gG#",
     "#gG##########gG#", "#gGrrwwrrwwrr#G#", "#gGrwwrrwwrrw#G#", "#gG##########gG#", "#gG#........#gG#", "#gG#........#gG#",
@@ -91,8 +86,79 @@ def column():
     return stone
 
 
+def plane():
+    """The retired propeller plane of the roundabout on its post: a high wing, a red stripe and tail, 64 by 60."""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (64, 60), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    white, shade, red, dark, grey, glass, yellow = COLOURS["w"], COLOURS["W"], COLOURS["r"], COLOURS["R"], COLOURS["g"], COLOURS["b"], COLOURS["y"]
+    d.rectangle((29, 36, 35, 52), fill=COLOURS["G"], outline=INK); d.line((31, 37, 31, 51), fill=grey)   # the post
+    d.polygon([(16, 59), (20, 51), (44, 51), (48, 59)], fill=COLOURS["s"], outline=INK)                  # its base
+    d.line((21, 55, 43, 55), fill=COLOURS["S"]); d.line((22, 53, 42, 53), fill=(190, 186, 178, 255))
+    d.polygon([(45, 20), (57, 6), (62, 6), (61, 25), (49, 28)], fill=red, outline=INK)                   # the tail fin
+    d.line((56, 11, 59, 22), fill=dark); d.line((55, 12, 58, 22), fill=dark)
+    d.polygon([(50, 24), (62, 22), (63, 26), (51, 29)], fill=white, outline=INK)                         # the tailplane
+    d.polygon([(8, 21), (14, 17), (44, 17), (60, 24), (60, 28), (44, 36), (15, 38), (8, 33)], fill=white, outline=INK)  # the body
+    d.polygon([(10, 33), (15, 36), (44, 34), (56, 28), (44, 32), (15, 34)], fill=shade)
+    d.polygon([(9, 27), (58, 27), (55, 30), (9, 30)], fill=red); d.line((9, 30, 54, 30), fill=dark)     # the stripe
+    d.rectangle((15, 19, 23, 25), fill=glass, outline=INK); d.line((17, 21, 19, 21), fill=(200, 226, 248, 255))
+    for x in (27, 33, 39):
+        d.rectangle((x, 20, x + 3, 24), fill=glass, outline=INK)
+    d.polygon([(11, 8), (48, 8), (51, 15), (9, 15)], fill=white, outline=INK)                            # the wing, over the cabin
+    d.line((12, 13, 49, 13), fill=shade); d.rectangle((11, 10, 16, 11), fill=red); d.rectangle((44, 10, 49, 11), fill=red)
+    d.line((24, 15, 20, 19), fill=INK); d.line((36, 15, 40, 19), fill=INK)                               # the struts
+    d.polygon([(8, 21), (4, 23), (4, 31), (8, 33)], fill=grey, outline=INK)                              # the nose
+    d.rectangle((1, 9, 3, 45), fill=COLOURS["o"], outline=INK); d.rectangle((0, 25, 4, 29), fill=yellow, outline=INK)  # the propeller
+    d.line((20, 37, 18, 42), fill=INK); d.ellipse((14, 40, 22, 48), fill=COLOURS["G"], outline=INK); d.point((18, 44), fill=grey)  # a wheel
+    return im
+
+
+def radar():
+    """The old radar of the control room: a desk with a round green screen and its sweep, 52 by 56 as the set it replaces."""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (52, 56), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    steel, steel_dark, steel_light = (128, 140, 150, 255), (92, 102, 116, 255), (168, 178, 186, 255)
+    d.rectangle((2, 30, 49, 54), fill=steel, outline=INK); d.rectangle((3, 31, 48, 33), fill=steel_light)
+    d.rectangle((6, 38, 23, 51), fill=steel_dark, outline=INK); d.rectangle((28, 38, 45, 51), fill=steel_dark, outline=INK)
+    d.rectangle((12, 43, 17, 44), fill=steel_light); d.rectangle((34, 43, 39, 44), fill=steel_light)
+    d.polygon([(6, 30), (10, 4), (41, 4), (45, 30)], fill=steel, outline=INK)
+    d.line((11, 5, 40, 5), fill=steel_light)
+    d.ellipse((13, 6, 37, 30), fill=(20, 52, 40, 255), outline=INK)
+    d.ellipse((15, 8, 35, 28), fill=(28, 84, 58, 255)); d.ellipse((20, 13, 30, 23), outline=(50, 130, 84, 255))
+    d.line((25, 9, 25, 27), fill=(50, 130, 84, 255)); d.line((16, 18, 34, 18), fill=(50, 130, 84, 255))
+    d.polygon([(25, 18), (33, 11), (34, 14)], fill=(84, 190, 110, 255)); d.line((25, 18, 34, 11), fill=(170, 255, 170, 255))
+    d.rectangle((18, 20, 22, 23), fill=(120, 230, 130, 255)); d.point((30, 23), fill=(170, 255, 170, 255)); d.point((21, 13), fill=(170, 255, 170, 255))
+    for k, colour in enumerate(((206, 62, 52, 255), (240, 200, 80, 255), (84, 190, 110, 255))):
+        d.rectangle((40, 9 + k * 6, 42, 11 + k * 6), fill=colour, outline=INK)
+    d.rectangle((8, 9, 10, 11), fill=steel_dark, outline=INK); d.rectangle((8, 15, 10, 17), fill=steel_dark, outline=INK)
+    d.rectangle((4, 54, 8, 55), fill=INK); d.rectangle((43, 54, 47, 55), fill=INK)
+    return im
+
+
+def runway_window():
+    """The control room's window on the runway: sky, a strip with its marks and a windsock, 56 by 72 as the shelf it replaces."""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (56, 72), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    frame, frame_light = (92, 102, 116, 255), (168, 178, 186, 255)
+    d.rectangle((1, 8, 54, 56), fill=frame, outline=INK); d.line((2, 9, 53, 9), fill=frame_light)
+    d.rectangle((5, 12, 50, 52), fill=(132, 190, 236, 255), outline=INK)
+    d.rectangle((6, 13, 49, 22), fill=(104, 168, 226, 255))
+    for x, y, w in ((9, 17, 12), (30, 15, 14), (22, 24, 9)):
+        d.ellipse((x, y, x + w, y + 6), fill=(246, 248, 250, 255)); d.ellipse((x + 3, y - 3, x + w - 3, y + 3), fill=(246, 248, 250, 255))
+    d.rectangle((6, 36, 49, 51), fill=(124, 178, 96, 255)); d.line((6, 36, 49, 36), fill=(92, 150, 84, 255))
+    d.polygon([(22, 36), (33, 36), (44, 51), (11, 51)], fill=(120, 124, 134, 255))
+    for y in (38, 42, 47): d.line((27, y, 28, y + 2), fill=(244, 244, 236, 255))
+    d.line((40, 26, 40, 38), fill=INK); d.polygon([(41, 26), (47, 27), (47, 30), (41, 30)], fill=(232, 120, 52, 255), outline=INK); d.line((44, 27, 44, 29), fill=(244, 244, 236, 255))
+    d.line((27, 12, 27, 52), fill=INK)
+    d.rectangle((0, 56, 55, 60), fill=frame_light, outline=INK)
+    return im
+
+
 if __name__ == "__main__":
-    for name, rows in (("avion_glorieta", PLANE), ("barrera", BARRIER), ("baliza", BEACON), ("brasero", BRAZIER),
+    plane().save(OUT / "avion_glorieta.png")
+    radar().save(OUT / "radar.png")
+    runway_window().save(OUT / "ventana_pista.png")
+    print("made avion_glorieta, radar, ventana_pista")
+    for name, rows in (("barrera", BARRIER), ("baliza", BEACON), ("brasero", BRAZIER),
             ("candado", PADLOCK), ("nidos", NESTS)):
         picture(rows).save(OUT / f"{name}.png")
         print("made", name)

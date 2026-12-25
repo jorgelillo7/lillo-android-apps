@@ -243,7 +243,9 @@ func _tip_after(opening: String) -> void:
 	var fight := battle
 	await get_tree().create_timer(maxf(pause, 1.2) + 1.0).timeout
 	if battle == fight and not _busy and _message.text == opening and not battle.over():
-		var tip := _tip()
+		var tip := _breathless()
+		if tip == "":
+			tip = _tip()
 		if tip != "":
 			_message.text = tip
 
@@ -494,7 +496,7 @@ func _art(who: String, species: String, folder: String) -> String:
 ## that pixel is sky.
 func _draw_stars(stars: Control) -> void:
 	var image := _backdrop.picture.get_image()
-	var where := LillomonBackdrop.placed(_backdrop.picture.get_size(), stars.size, _backdrop.feet, PIXEL)
+	var where := _backdrop.where(stars.size)
 	var grain := where.size.x / image.get_width()
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 7
@@ -686,6 +688,8 @@ func _colour_bar(bar: ProgressBar) -> void:
 func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
+	var foe: Control = _sides["foe"].sprite
+	_backdrop.far = foe.global_position.y - global_position.y + foe.size.y
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
 	if _stars != null:
 		_stars.queue_redraw()
@@ -1156,8 +1160,19 @@ func _choose(choice: String, forced := false) -> void:
 	elif battle.must_switch:
 		_open_team(true)
 	else:
-		_message.text = _tip()
+		var tip := _breathless()
+		if tip == "":
+			tip = _tip()
+		_message.text = tip if tip != "" or battle.turn_limit == 0 else texts.t("trial_turn") % [battle.turns + 1, battle.turn_limit]
 		_set_enabled(true)
+
+
+## What to say when the creature out has no breath for any of its techniques, or "".
+func _breathless() -> String:
+	var mine := battle.mine
+	if mine.techniques().any(func(t: String) -> bool: return LillomonBattle.can_use(mine, t)):
+		return ""
+	return texts.t("out_of_breath") % mine.name()
 
 
 ## The line that explains what this turn shows for the first time, marked as given; "" when none.
@@ -1175,7 +1190,7 @@ func _finish() -> void:
 		_end(true, false)
 	else:
 		LillomonSound.play("defeat")
-		await _say(texts.t("lost") % battle.mine.name())
+		await _say(texts.t("trial_time") if battle.out_of_time() and not battle.mine.fainted() else texts.t("lost") % battle.mine.name())
 		_end(false, false)
 
 
@@ -1422,6 +1437,9 @@ func _fall(who: String) -> void:
 func _reward() -> void:
 	if battle.caught == null:
 		LillomonSound.play("victory")
+	if not battle.teaches:
+		await _say(texts.t("trial_beaten"))
+		return
 	await _pay(battle.rewards(), "caught_gains" if battle.caught != null else "won")
 
 

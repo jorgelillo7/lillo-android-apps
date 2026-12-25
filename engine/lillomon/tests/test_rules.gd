@@ -1089,7 +1089,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 118)
+	assert_eq(LillomonBestiary.SPECIES.size(), 120)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1242,7 +1242,8 @@ func test_a_hit_that_puts_coins_aside_pays_them_only_for_a_fight_won_and_up_to_t
 	for map: String in LillomonMaps.MAPS:
 		for list: String in ["wild", "night", "rare"]:
 			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
-				assert_ne(str(entry[0]) if entry is Array else str(entry), "huchin", "it is not met in %s" % map)
+				for given: String in ["huchin", "cubitin", "galletin"]:
+					assert_ne(str(entry[0]) if entry is Array else str(entry), given, "%s is not met in %s" % [given, map])
 
 
 func test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_end_them() -> void:

@@ -55,6 +55,16 @@ const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "h
 ## The creature the rival has caught by the second fight.
 const RIVAL_SECOND := "nocturcio"
 
+## What the shelf at home shows: the cup once it has been set there, the Big Match's trophy and
+## racket, both, or "" for an empty shelf.
+static func shelf_picture(of: LillomonSave) -> String:
+	var cup: bool = of.beat_old_ones() and not of.flags.get(LillomonSave.CUP_CARRIED, false)
+	var match_won: bool = of.flags.get("has_trofeo", false)
+	if cup and match_won:
+		return "todo_balda"
+	return "copa_balda" if cup else ("partido_balda" if match_won else "")
+
+
 ## The holder of the Lillostela, at home in the Casco: tips first, and a fight for whoever insists.
 const CHAMPION := "luisin"
 
@@ -114,6 +124,8 @@ const JAVI_DAY := "javi_day"
 
 ## The shelf of the player's home, where the cup stands once it is won.
 const CUP_SHELF := "sign_balda"
+## The letterbox at the champion's door, which gets a note once the Old Ones live there.
+const CHAMPION_DOOR := "sign_luisin"
 const ENDING_CROSSING := 9.0
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
@@ -213,7 +225,7 @@ func _enter_world() -> void:
 	team_button.visible = save.started()
 	world.hero = save.hero
 	world.scarf = save.beat_champion() or save.won_league()
-	world.trophy = save.beat_old_ones()
+	world.dress_shelf(shelf_picture(save))
 	world.riding = save.flags.get("has_bici", false)
 	world.afloat = save.flags.get("has_barca", false)
 	world.hour = clock.call()
@@ -366,6 +378,7 @@ func _mark_fights() -> void:
 	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
 		var lead: Dictionary = LillomonMaps.npc(world.map, n.sides_with) if n.has("sides_with") else n
 		var waits: bool = lead.has("team") and save.started() and not save.flags.get("beat_" + lead.id, false) and ready_for(lead, save.flags)
+		waits = waits or (LillomonGang.back(lead.id, save) and not LillomonGang.won(save, lead.id))
 		world.mark(n.id, waits or n.id == again, mark_of(lead))
 		if n.get("court", false):
 			var played: bool = save.flags.get(LillomonSave.BIG_MATCH_WON, false)

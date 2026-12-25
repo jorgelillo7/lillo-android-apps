@@ -1,4 +1,4 @@
-extends "res://story/ways.gd"
+extends "res://story/trials.gd"
 ## What a word with somebody and a step on the map lead to.
 
 ## The road the rival will not let the player take before their second fight.
@@ -92,6 +92,8 @@ func _interacted(kind: String, id: String) -> void:
 			return
 		if id == "sign_incidents":
 			await _incidents()
+		elif id == TRIAL_BOARD:
+			await _trial_board()
 		elif id == DOUGHNUTS:
 			await _doughnut()
 		elif id == DARTS:
@@ -101,9 +103,12 @@ func _interacted(kind: String, id: String) -> void:
 		elif id == WALL:
 			await _wall()
 		elif id == CUP_SHELF:
-			await _tell(texts.t("sign_copa" if save.beat_old_ones() else CUP_SHELF))
+			await _shelf()
+		elif id == CHAMPION_DOOR:
+			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
 			await _tell(texts.t(id))
+			await _train(id)
 		return
 	for find: Dictionary in LillomonMaps.finds(world.map):
 		if find.id == id:
