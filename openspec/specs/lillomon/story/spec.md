@@ -1017,9 +1017,12 @@ asks for what brings the creature: the snake comes where the map is lit as by ni
 halt after dark and at the lake's station at any hour; the newt comes at the third cast of the
 rod running, counted from when the map was entered; the toad comes by night, or by day when a
 creature of the team pays the breath of a technique of Darkness, which opens nothing for good.
-A team worn out or a bag with no treat stops there and says why. Then its scene is played and
-it is fought as a rare wild creature at a fixed level, under the night where the night brought
-it; the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
+A team worn out or a bag with no treat stops there and says why. Then its scene is played, with
+the goal, the minimap and the controls away, the map darkened and the creature shown far larger
+than any other, and it is fought as a rare wild creature at a fixed level, announced in words of
+its own and drawn larger than any other creature. Where the night brought it the place of the
+fight is shown by night, with stars for the toad, and the gallery stays the dark place it is;
+the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
 is beaten, and remembers a treat refused; until it joins, the meeting can be had again without
 limit. One that joins is noted, puts a way stamp on the pass and, with the three, a mention on
 the pass and on the Lillostela, which can be seen again from the pass. The album lists the three
@@ -1031,7 +1034,7 @@ apart and counts them apart, and after the ending the goal says how many are in 
 - *Verifies:* `test_before_the_ending_the_place_is_only_a_sign`, `test_a_bag_without_treats_or_a_team_worn_out_stops_the_rite`
 
 #### Scenario: what brings each one
-- **WHEN** the halt's notice is acted on by day **THEN** nothing stops; by night, or at the lake at noon, the snake does, at its level, rare, under the night and with no dart
+- **WHEN** the halt's notice is acted on by day **THEN** nothing stops; by night, or at the lake at noon, the snake does, at its level, rare, larger than the player's creature, its place shown by night, with no dart and with the goal and the pad away until the fight is over
 - **WHEN** the rod is cast into the well **THEN** the first two casts only say something and the third brings the newt; without a rod nothing is cast, and the count starts again on coming back
 - **WHEN** the pond is acted on by day **THEN** it sleeps unless a technique of Darkness is paid for, and by night it is there by itself
 - *Verifies:* `test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins`, `test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more`, `test_the_toad_comes_by_night_or_when_a_technique_brings_the_night`

@@ -1301,14 +1301,23 @@ func _legend_word(sign: String) -> bool:
 		return true
 	if not await _legend_comes(legend):
 		return true
+	_staged = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	_show_goal()
 	var shown := await _legend_scene(legend)
 	var fed := save.fed(species)
 	var foe := _wild(species, LillomonMaps.LEGEND_LEVEL)
 	_night_brought = legend.get("night", false)
-	var won: bool = await _fight(foe, true, texts.t("andariego_meets") % foe.name(), false, "", false, true)
+	battle_view.starry = legend.get("starry", false)
+	var won: bool = await _fight(foe, true, texts.t(rite + "_meets"), false, "", false, true)
 	_night_brought = false
+	battle_view.starry = false
 	for thing: Node in shown:
 		thing.queue_free()
+	_staged = false
+	_show_goal()
 	if not won:
 		await _wake()
 	elif save.caught.has(species):
@@ -1369,29 +1378,32 @@ func _legend_comes(legend: Dictionary) -> bool:
 	return true
 
 
-## The moment `legend` shows itself: the music stops and its lines are said one by one. Where
-## it has embers they come on one after another while the second line is read, and then it stands
-## on its tile; where it has none it stands there from the second line on, after the ground
-## shakes if it `shakes` it. Returns what the scene left on the map, for whoever asked to take away.
+## The moment `legend` shows itself: the music stops, the map darkens and its lines are said one
+## by one. Where it has embers they come on one after another while the second line is read, and
+## then it stands on its tile; where it has none it stands there from the second line on, after
+## the ground shakes if it `shakes` it, with its `body` laid along the ground. Returns what the
+## scene left on the map, for whoever asked to take away.
 func _legend_scene(legend: Dictionary) -> Array:
 	var lines: Array = texts.lines(str(legend.rite) + "_rite")
 	var at := Vector2i(legend.shown[0], legend.shown[1])
 	var left: Array = []
 	LillomonSound.hush()
 	await _tell(lines[0])
+	if not LillomonMaps.dark(world.map):
+		left.append(world.dim())
 	if legend.has("embers"):
 		_light_embers(legend.embers, left)
 		await _tell(lines[1])
-		left.append(world.show_creature(legend.species, at))
 	else:
 		if legend.get("shakes", false) and not battle_view._hurried():
 			LillomonSound.play("metal")
 			world.locked = true
 			await world.quake(1.5)
 			world.locked = false
-		left.append(world.show_creature(legend.species, at))
-		await _tell(lines[1])
-	for line: String in lines.slice(2):
+	if legend.has("body"):
+		left.append(world.lay(legend.body.picture, Vector2i(legend.body.at[0], legend.body.at[1]), int(legend.get("grown", 1))))
+	left.append(world.show_creature(legend.species, at, int(legend.get("grown", 1)), legend.get("turned", false)))
+	for line: String in lines.slice(1 if not legend.has("embers") else 2):
 		await _tell(line)
 	return left
 
@@ -1399,7 +1411,7 @@ func _legend_scene(legend: Dictionary) -> Array:
 ## Lights an ember on each tile of `tiles`, one after another, and notes them in `lit`.
 func _light_embers(tiles: Array, lit: Array) -> void:
 	for tile: Array in tiles:
-		lit.append(world.light_ember(Vector2i(tile[0], tile[1])))
+		lit.append(world.light_ember(Vector2(tile[0], tile[1])))
 		if not battle_view._hurried():
 			LillomonSound.play("blip", 0.7 + 0.08 * lit.size())
 			await get_tree().create_timer(EMBER_SECONDS).timeout

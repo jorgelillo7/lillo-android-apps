@@ -14,6 +14,7 @@ DEEP, DEEP_LIT = (18, 22, 44, 255), (40, 60, 98, 255)
 NIGHT, NIGHT_LIT, STAR = (28, 30, 72, 255), (58, 62, 120, 255), (250, 246, 214, 255)
 MUD, SAND, SAND_LIT, SAND_DARK = (120, 104, 84, 255), (214, 190, 140, 255), (236, 218, 172, 255), (170, 142, 100, 255)
 STAMP_INK = (52, 78, 138, 255)
+SNAKE, SNAKE_LIT, SNAKE_DARK, SNAKE_INK, RAIL = (234, 183, 92, 255), (249, 226, 166, 255), (199, 135, 68, 255), (0, 0, 66, 255), (38, 46, 70, 255)
 
 
 def well() -> Image.Image:
@@ -55,6 +56,31 @@ def pond() -> Image.Image:
     return im
 
 
+def body() -> Image.Image:
+    """The snake's body lying along a track, eight tiles long at twice its size: ochre, the two rails and their rungs on its
+    back, its left end the thicker one and its right end the tip of the tail."""
+    long, tall = 128, 16
+    im = Image.new("RGBA", (long, tall), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x in range(long):
+        half = 6 if x < 70 else max(1, round(6 * (long - 1 - x) / (long - 71)))
+        wave = round(1.2 * math.sin(x / 9.0))
+        top, low = 8 - half + wave, 8 + half - 1 + wave
+        d.line((x, top, x, low), fill=SNAKE)
+        d.point((x, top), fill=SNAKE_INK)
+        d.point((x, low), fill=SNAKE_INK)
+        if half > 2:
+            d.point((x, low - 1), fill=SNAKE_DARK)
+            d.point((x, top + 1), fill=SNAKE_LIT)
+        if half > 3:
+            d.point((x, top + 3), fill=RAIL)
+            d.point((x, low - 3), fill=RAIL)
+            if x % 5 == 0:
+                d.line((x, top + 3, x, low - 3), fill=RAIL)
+    d.point((long - 1, 8), fill=SNAKE_INK)
+    return im
+
+
 def stamp(mark) -> Image.Image:
     """A small round ink stamp with `mark` drawn in its middle, on a 24-pixel grid shown at twice the size."""
     im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
@@ -89,6 +115,7 @@ def star(d: ImageDraw.ImageDraw) -> None:
 if __name__ == "__main__":
     well().save(ASSETS / "objects" / "pozo_romano.png")
     pond().save(ASSETS / "objects" / "charca.png")
+    body().save(ASSETS / "objects" / "via_viva.png")
     for name, mark in (("travesierpe", rung), ("mayriton", drop), ("cantanoche", star)):
         stamp(mark).save(ASSETS / "stamps" / f"paso_{name}.png")
     print("drawn")

@@ -314,6 +314,8 @@ func _light() -> void:
 const LANTERN_REACH := 3.2
 ## The depth of what is seen over the dark round the lantern.
 const OVER_THE_DARK := 60
+## How dark `dim` leaves the map.
+const DIMMED := 0.62
 const SHADE_TILES := 40.0
 
 
@@ -840,24 +842,49 @@ func cross(picture: String, y: int, seconds: float) -> Sprite2D:
 	return shape
 
 
-## Stands the creature `species` on tile `at`, coming out of nothing, drawn over the dark of a map
-## without light. Returns it; whoever shows it takes it away.
-func show_creature(species: String, at: Vector2i) -> Sprite2D:
+## Stands the creature `species` with its feet at the bottom of tile `at`, `grown` times its
+## size, looking left or, `turned`, right, coming out of nothing, drawn over the dark of a map
+## without light and over `dim`. Returns it; whoever shows it takes it away.
+func show_creature(species: String, at: Vector2i, grown := 1, turned := false) -> Sprite2D:
 	var shape := Sprite2D.new()
+	shape.flip_h = turned
 	shape.texture = _picture("res://assets/creatures/%s.png" % species)
 	shape.centered = false
-	shape.offset = Vector2((TILE - shape.texture.get_width()) / 2.0, -shape.texture.get_height())
-	shape.position = _spot(at) + Vector2(0, TILE)
-	shape.modulate.a = 0.0
-	shape.z_index = OVER_THE_DARK
-	standing.add_child(shape)
-	create_tween().tween_property(shape, "modulate:a", 1.0, SHAPE_SECONDS)
-	return shape
+	shape.offset = Vector2(-shape.texture.get_width() / 2.0, -shape.texture.get_height())
+	shape.scale = Vector2.ONE * grown
+	shape.position = _spot(at) + Vector2(TILE / 2.0, TILE)
+	return _over_the_dark(shape, SHAPE_SECONDS)
 
 
-## Lights a small ember on tile `at`, seen even where a dark map is not lit. Returns it; whoever
-## lights it puts it out.
-func light_ember(at: Vector2i) -> Sprite2D:
+## Lays the object `picture`, `grown` times its size, with its left end at tile `at`, in the
+## middle of that row, as show_creature stands a creature: the long body of one that lies along
+## the ground.
+func lay(picture: String, at: Vector2i, grown := 1) -> Sprite2D:
+	var body := Sprite2D.new()
+	body.texture = _picture("res://assets/objects/%s.png" % picture)
+	body.centered = false
+	body.scale = Vector2.ONE * grown
+	body.position = _spot(at) + Vector2(0, (TILE - body.texture.get_height() * grown) / 2.0)
+	return _over_the_dark(body, SHAPE_SECONDS)
+
+
+## Darkens the whole map under what show_creature, lay and light_ember show. Returns the shade;
+## whoever asked takes it away.
+func dim() -> ColorRect:
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.03, 0.09, 0.0)
+	shade.position = Vector2(-4, -4) * TILE
+	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(8, 8)) * TILE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.z_index = OVER_THE_DARK - 1
+	standing.add_child(shade)
+	create_tween().tween_property(shade, "color:a", DIMMED, SHAPE_SECONDS)
+	return shade
+
+
+## Lights a small ember at `at`, in tiles and parts of a tile, seen even where a dark map is not
+## lit. Returns it; whoever lights it puts it out.
+func light_ember(at: Vector2) -> Sprite2D:
 	var glow := Gradient.new()
 	glow.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 	glow.colors = PackedColorArray([Color(1.0, 0.92, 0.5), Color(1.0, 0.5, 0.12, 0.9), Color(1.0, 0.4, 0.1, 0.0)])
@@ -870,12 +897,16 @@ func light_ember(at: Vector2i) -> Sprite2D:
 	round.fill_to = Vector2(1.0, 0.5)
 	var ember := Sprite2D.new()
 	ember.texture = round
-	ember.position = _spot(at) + Vector2(TILE, TILE) / 2.0
-	ember.z_index = OVER_THE_DARK
-	ember.modulate.a = 0.0
-	standing.add_child(ember)
-	create_tween().tween_property(ember, "modulate:a", 1.0, 0.2)
-	return ember
+	ember.position = at * TILE
+	return _over_the_dark(ember, 0.2)
+
+
+func _over_the_dark(thing: Sprite2D, seconds: float) -> Sprite2D:
+	thing.z_index = OVER_THE_DARK
+	thing.modulate.a = 0.0
+	standing.add_child(thing)
+	create_tween().tween_property(thing, "modulate:a", 1.0, seconds)
+	return thing
 
 
 ## Lets a shape shown by show_shape go back to nothing.

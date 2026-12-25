@@ -62,6 +62,12 @@ var scene := "campo"
 ## True for a fight under a night sky: the backdrop is dimmed to it.
 var night := false
 const NIGHT_TINT := Color(0.5, 0.56, 0.86)
+## True for a night with stars over the fight: they are drawn over the top of the backdrop.
+var starry := false
+const STARS := 46
+const STAR_SKY := 0.34
+## How much larger than any other a legendary is drawn: a whole number of the screen's measures a pixel.
+const LEGEND_SCALE := 1.5
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -162,6 +168,19 @@ func _build(words: String) -> void:
 	_backdrop = LillomonBackdrop.new(scene, PIXEL)
 	_backdrop.modulate = NIGHT_TINT if night else Color.WHITE
 	add_child(_backdrop)
+	if starry:
+		var stars := Control.new()
+		stars.name = "Stars"
+		stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stars.draw.connect(func() -> void:
+			var dice := RandomNumberGenerator.new()
+			dice.seed = 7
+			for i in STARS:
+				var at := Vector2(dice.randf() * stars.size.x, dice.randf() * stars.size.y * STAR_SKY).snappedf(PIXEL)
+				var side := PIXEL * (2.0 if i % 9 == 0 else 1.0)
+				stars.draw_rect(Rect2(at, Vector2(side, side)), Color(1.0, 0.97, 0.8, 0.55 + 0.45 * dice.randf())))
+		add_child(stars)
 	LillomonEffects.canvas(self, PIXEL)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -460,6 +479,11 @@ func _art(who: String, species: String, folder: String) -> String:
 	return "res://assets/creatures/%s%s.png" % [folder, species]
 
 
+## The size `who`'s creature is drawn at when it stands still: a legendary is larger than the rest.
+func _full(who: String) -> Vector2:
+	return Vector2.ONE * (LEGEND_SCALE if LillomonBestiary.SPECIES[_monster(who).species].get("legend", false) else 1.0)
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	_shown[who] = battle.mine if who == "mine" else battle.foe
@@ -471,7 +495,7 @@ func _refresh(who: String) -> void:
 	side.level.text = texts.t("level") % m.level
 	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
-	side.sprite.scale = Vector2.ONE
+	side.sprite.scale = _full(who)
 	pose(who, REST)
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
@@ -551,8 +575,8 @@ func _breathe(who: String) -> void:
 	var sprite: Control = side.sprite
 	var breath := sprite.create_tween().set_loops()
 	breath.tween_interval(0.0 if who == "mine" else 0.4)
-	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97), 0.9).set_trans(Tween.TRANS_SINE)
-	breath.tween_property(sprite, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97) * _full(who), 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", _full(who), 0.9).set_trans(Tween.TRANS_SINE)
 	side.breath = breath
 
 
@@ -1199,7 +1223,7 @@ func _on_capture(e: Dictionary) -> void:
 		await flight.finished
 		LillomonSound.play("wobble")
 		var sniff := create_tween()
-		sniff.tween_property(sprite, "scale", Vector2.ONE, 0.2)
+		sniff.tween_property(sprite, "scale", _full("foe"), 0.2)
 		sniff.tween_interval(0.5)
 		await sniff.finished
 	treat.queue_free()
@@ -1305,7 +1329,7 @@ func _fall(who: String) -> void:
 		pose(who, REST)
 		LillomonSound.play("faint")
 		sprite.pivot_offset = Vector2(sprite.size.x / 2.0, sprite.size.y)
-		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82), 0.25)
+		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82) * _full(who), 0.25)
 		await _say(texts.t("yielded") % _sides[who].name.text)
 		return
 	LillomonSound.play("faint")
