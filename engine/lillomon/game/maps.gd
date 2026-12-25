@@ -2361,6 +2361,20 @@ static func scout_request(day: int, stamps: int, around: Dictionary) -> Dictiona
 	return {"element": element, "level": mini(SCOUT_LEVEL[0] + SCOUT_LEVEL[1] * stamps, int(around[element]))}
 
 
+## True when the player of a game with `flags` can be standing on `at`: ground nobody holds in that
+## game, or the water of a map that is sailed once they have the boat.
+static func stands(map: String, at: Vector2i, flags: Dictionary) -> bool:
+	if not MAPS.has(map):
+		return false
+	if tile(map, at) == WATER and sailed(map) and flags.get("has_barca", false):
+		return true
+	var away: Array = []
+	for who: Dictionary in MAPS[map].get("npcs", []):
+		if not present(who, flags):
+			away.append(who.id)
+	return walkable(map, at, away)
+
+
 ## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).
 static func present(who: Dictionary, flags: Dictionary) -> bool:
 	if who.has("from") and not flags.get(who.from, false):

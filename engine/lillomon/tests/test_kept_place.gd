@@ -20,6 +20,62 @@ func after_each() -> void:
 	LilloSettings.redirect = ""
 
 
+func _water_tile(map: String) -> Vector2i:
+	var s := LillomonMaps.size(map)
+	for y in s.y:
+		for x in s.x:
+			var at := Vector2i(x, y)
+			if LillomonMaps.tile(map, at) == "w" and LillomonMaps.tile(map, at + Vector2i.DOWN) == "w" and x > 0 and y > 0 and x < s.x - 1 and y < s.y - 1:
+				return at
+	return Vector2i(-1, -1)
+
+
+func test_a_game_kept_in_the_boat_reloads_on_the_water() -> void:
+	for map: String in ["riosur", "lago"]:
+		var at := _water_tile(map)
+		assert_ne(at, Vector2i(-1, -1), "there is water in " + map)
+		game.save = LillomonSave.new()
+		game.save.party = [LillomonMonster.new("ciguin", 30)]
+		game.save.flags["rival"] = true
+		game.save.flags["has_barca"] = true
+		game.save.map = map
+		game.save.at = at
+		game._enter_world()
+		assert_true(game.world.afloat)
+		assert_eq(game.world.player_at, at, "the player is drawn on the water")
+		game._notification(NOTIFICATION_APPLICATION_PAUSED)
+		var again := LillomonSave.load_from()
+		assert_eq(again.map, map, "the game closed on the water of %s opens there" % map)
+		assert_eq(again.at, at)
+
+
+func test_a_fight_begun_from_the_boat_holds_the_place() -> void:
+	var at := _water_tile("riosur")
+	game.save.party = [LillomonMonster.new("ciguin", 30)]
+	game.save.flags["rival"] = true
+	game.save.flags["has_barca"] = true
+	game.save.map = "riosur"
+	game.save.at = at
+	game._enter_world()
+	game._hold()
+	assert_eq(str(game.save.held.get("map", "")), "riosur", "what is saved during the fight is the river, not the farm")
+	game.save.release()
+
+
+func test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 30)]
+	game.save.flags["rival"] = true
+	game.save.flags[LillomonSave.DEAL_HELD] = true
+	game.save.map = "parque"
+	game.save.at = Vector2i(12, 17)
+	game._enter_world()
+	assert_false(game.world.people.has("negociante"), "the dealer is gone from the park")
+	assert_true(LillomonMaps.walkable("parque", Vector2i(12, 17), game.world.away()), "and his tile can be walked")
+	game._keep()
+	var again := LillomonSave.load_from()
+	assert_eq(again.map, "parque", "the game opens in the park")
+
+
 func test_nobody_walks_under_the_title() -> void:
 	game.save.party = [LillomonMonster.new("ciguin", 30)]
 	game.save.flags["rival"] = true
@@ -112,3 +168,19 @@ func test_no_fight_begins_under_the_title() -> void:
 	Input.action_release(key)
 	assert_false(fought, "walking the title's keys never starts a fight")
 
+
+func test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested() -> void:
+	var kept := LillomonSave.new()
+	kept.party = [LillomonMonster.new("ciguin", 30)]
+	kept.flags["rival"] = true
+	var d := kept.to_dict()
+	d["map"] = "riosur"
+	var water := _water_tile("riosur")
+	d["x"] = water.x
+	d["y"] = water.y
+	var again := LillomonSave.from_dict(d)
+	assert_eq(again.map, LillomonMaps.HOME[0], "without the boat the water is no place: home, when nowhere was rested")
+	assert_eq(again.party.size(), 1, "and the team is all there")
+	d["rest"] = ["granja", LillomonMaps.START.x, LillomonMaps.START.y]
+	again = LillomonSave.from_dict(d)
+	assert_eq([again.map, again.at], ["granja", LillomonMaps.START], "or where the team last rested")

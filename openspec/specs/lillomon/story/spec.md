@@ -1167,6 +1167,22 @@ stick or a thumb that was on the pad walks the player, and no step or talk under
 - *Verifies:* `test_nobody_walks_under_the_title`, `test_keys_do_not_walk_under_the_title`,
   `test_no_fight_begins_under_the_title`
 
+### Requirement: A game reopens where it was left
+
+A game SHALL reopen where the player stood whenever the game itself let them stand there: on the water
+of a sailed map once they have the boat, and on ground that somebody who has left the map used to hold.
+The copy kept while a fight lasts holds the same place. A place that is no longer good SHALL wake the
+player where the team last rested, or at home, with the team and the coins as they were.
+
+#### Scenario: closed in the boat or where somebody stood
+- **WHEN** the game is closed on the water of the river or of the lake, in the boat **THEN** it opens there
+- **WHEN** a fight begins from the boat **THEN** what is kept during the fight is that place
+- **WHEN** the game is closed on the tile of somebody who has left the park **THEN** it opens in the park
+- **WHEN** a saved place is water and the game has no boat **THEN** it opens at home, or where the team last rested, with the team whole
+- *Verifies:* `test_a_game_kept_in_the_boat_reloads_on_the_water`, `test_a_fight_begun_from_the_boat_holds_the_place`,
+  `test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there`,
+  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`
+
 ### Requirement: A game closed half-way
 
 The phone may close the game at any moment, so what is saved SHALL always be a game that can go on.

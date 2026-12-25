@@ -443,6 +443,11 @@ func rest(map_id: String, spot: Vector2i) -> void:
 ## Everybody down: the team is healed and the player stands where it last rested, or at home.
 func wake() -> void:
 	heal()
+	wake_place()
+
+
+## Stands the player where the team last rested, or at home.
+func wake_place() -> void:
 	if rest_map == "" or rest_map == LillomonMaps.HOME[0]:
 		map = LillomonMaps.HOME[0]
 		at = LillomonMaps.HOME[1]
@@ -527,11 +532,6 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			var now: String = LillomonItems.FORMER.get(str(item), str(item))
 			if LillomonItems.ORDER.has(now) and int(carried[item]) > 0:
 				s.bag[now] = int(s.bag.get(now, 0)) + int(carried[item])
-	var where := str(d.get("map", LillomonMaps.START_MAP))
-	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
-	if LillomonMaps.MAPS.has(where) and LillomonMaps.walkable(where, spot):
-		s.map = where
-		s.at = spot
 	s.flags = old_flags if old_flags is Dictionary else {}
 	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
 	s.fast = bool(d.get("fast", false))
@@ -556,6 +556,13 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			and LillomonMaps.walkable(str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))):
 		s.rest_map = str(rest[0])
 		s.rest_at = Vector2i(int(rest[1]), int(rest[2]))
+	var where := str(d.get("map", LillomonMaps.START_MAP))
+	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	if LillomonMaps.stands(where, spot, s.flags):
+		s.map = where
+		s.at = spot
+	elif d.has("map") and s.started():
+		s.wake_place()
 	return s
 
 
