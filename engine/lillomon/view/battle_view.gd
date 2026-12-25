@@ -59,6 +59,9 @@ var _backdrop: LillomonBackdrop
 var _column: VBoxContainer
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
+## True for a fight under a night sky: the backdrop is dimmed to it.
+var night := false
+const NIGHT_TINT := Color(0.5, 0.56, 0.86)
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -154,6 +157,7 @@ func _build(words: String) -> void:
 		child.queue_free()
 	visible = true
 	_backdrop = LillomonBackdrop.new(scene, PIXEL)
+	_backdrop.modulate = NIGHT_TINT if night else Color.WHITE
 	add_child(_backdrop)
 	LillomonEffects.canvas(self, PIXEL)
 	var margin := MarginContainer.new()

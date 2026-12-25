@@ -4064,6 +4064,23 @@ starts): he is the one trainer in the game who stands on the way.
 - Reference team at 46 beats the Sereno on normal about two times in three with no healing
   between `lago` and him beyond the bag.
 
+### 8.8 Built, and how it differs from the above
+
+- The way in is the metro, not Lejanías (no fast travel is built): the stairs beside the metro
+  entrance on the avenue of Vallecas are an exit that asks for the Neighbourhood Stamp, with which
+  the wristband comes, and the same stairs at the lake lead back. The turnstile line is not said.
+- `"sky": "night"` is built (`LillomonMaps.night_at`); an exit's `"after"` is built; `steps_aside`
+  is not: the watchman stands beside the cable car's door, which is shut and has a sign until
+  the league exists, and his after-lines say the cable car is being greased.
+- The dark ride asks for the Cloister Stamp, as the galleries do, not for an item.
+- The carousel and the big wheel are buildings (`tiovivo_4`, `noria_5`); the coaster's track is
+  boards, its tiers are edged by trestles (`andamio`) and its parked cars are `vagoneta`.
+- The watchman's six: Trasnochón, Farolera (for Extravión, whose picture Grafitón borrows),
+  Tejagato, Grafitón, Porrazo and Tiovivón; he is a `boss`: a backdrop, no stamp, no rematch. He
+  carries a burning torch, as he was drawn.
+- The boatman stands on the jetty. People borrow sheets that have a fight figure.
+- The five creatures of 8.4 are in `PLANNED` with stand-ins; their two own techniques wait.
+
 <!-- S9 -->
 ## 9. The league at the Puerta del Sol, the President and Luisín
 

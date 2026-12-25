@@ -276,8 +276,8 @@ func set_hour(now: int) -> void:
 func _light() -> void:
 	_tint = CanvasModulate.new()
 	_lamps.clear()
-	var dark := LillomonMaps.is_night(hour)
-	var low := hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
+	var dark := LillomonMaps.night_at(map, hour)
+	var low := not dark and hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
 	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
 	add_child(_tint)
 	if LillomonMaps.dark(map):

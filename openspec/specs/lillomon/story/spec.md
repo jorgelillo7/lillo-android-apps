@@ -474,7 +474,7 @@ brings it. They fight only whoever has beaten the first of two helpers and eithe
 second, won a game at the bar's dartboard, or carried one of them the glass the barman hands
 over. They give the Neighbourhood Stamp, the ninth box of the pass and the last this version
 holds, a wristband and a keepsake that does nothing. The goal line SHALL send the holder of the
-eighth stamp to Vallecas, there to its stamp, and with it say that the road so far is done.
+eighth stamp to Vallecas, there to its stamp, and with it to the fair by the lake.
 
 The dartboard SHALL offer a game of three darts against either of the two, as often as wanted:
 a mark swings through the middle of the board along a line that turns, the action button or a
@@ -486,7 +486,7 @@ changes nothing.
 #### Scenario: past the brush
 - **WHEN** the map is looked at **THEN** the way from Rivas to the bar runs by the cliffs, the unbuilt quarter, the village and the avenue and exists only with the Reed Stamp, the brush is opened by the shears and by no element, the five places are on the sixth sheet of the map, the two of the bar share one stamp, one team and one picture and take turns, and the technician on the hill gives no stamp
 - **WHEN** the helpers are counted **THEN** the first is always fought and the second may be replaced by the darts or by the errand
-- **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it says the road is done
+- **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it to the fair
 - *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
 
 #### Scenario: the brush
@@ -846,6 +846,30 @@ less, and is where the player wakes after a lost fight.
   `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
   `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
   `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
+
+### Requirement: The fair by the lake, at night
+
+With the Neighbourhood Stamp, with which the wristband comes, the stairs of the metro on the
+avenue of Vallecas SHALL lead to a lake with a vet and a shop, and say why to anybody else; the
+same stairs lead back. West of the lake lies an invented fair shut for the night: its avenue, a
+witch train that is dark and walked round its walls, a roller coaster climbed on foot up three
+tiers, and the square of the big wheel. The lake, the avenue, the coaster and the wheel SHALL be
+lit and lived in as by night at any hour of the clock. On the wheel's square a night watchman,
+a boss who is no leader and gives no stamp, fights with six different creatures at written
+levels; he asks for no rematch. The staff gate between the avenue and the wheel SHALL stay shut
+both ways until he is beaten. A generator opened by lightning or fire shortens the witch train,
+opens a siding on the coaster and a yard of prizes on the avenue, where a shut booth opens only
+to one last form's own technique. The goal line SHALL send the holder of nine stamps to the fair
+and, past the watchman, say that the road so far is done.
+
+#### Scenario: the way through the rides
+- **WHEN** the map is looked at **THEN** the wheel is reached from the avenue of Vallecas by the lake, the fair, the witch train and the coaster and only with the ninth stamp, the four places under the sky are night at noon and on the seventh sheet of the map, the dark ride asks for the lantern, the watchman has six different creatures and no stamp and is not among the daily rematches, the staff gate opens only once he is beaten, and the yard, the booth and the siding lie behind their obstacles
+- *Verifies:* `test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates`
+
+#### Scenario: the watchman
+- **WHEN** the staff gate is stepped on before he is beaten **THEN** a notice is said and the player is sent back
+- **WHEN** he is beaten **THEN** no stamp is given, the goal says the road so far is done and the gate leads to the avenue
+- *Verifies:* `test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate`, `test_the_goal_follows_the_story`
 
 ### Requirement: Three games side by side
 

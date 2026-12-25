@@ -3244,6 +3244,32 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
+func test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("murallon", 70), LillomonMonster.new("acequion", 70)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_barca": true, "has_tijeras": true, "has_pulsera": true}
+	game._enter_world()
+	assert_eq(game.save.goal()[0], "goal_feria")
+	var gate := Vector2i(11, 17)
+	game.world.show_map("noria", gate + Vector2i.UP, "down")
+	game.save.map = "noria"
+	game._stepped(gate)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("road_needs_sereno")])
+	await _play(_free)
+	assert_eq([game.world.map, game.world.player_at], ["noria", gate + Vector2i.UP], "the staff gate sends the player back while he keeps the key")
+	_talk_to("noria", "sereno")
+	await _play(func() -> bool: return game.save.flags.get("beat_sereno", false) and not game.battle_view.visible and not game.dialog.visible and not game.world.locked, "lagarroca", 12000)
+	assert_eq(game.save.stamps.size(), 9, "he gives no stamp")
+	assert_false(game.screens.visible, "and the story does not close on him twice")
+	assert_eq(game.save.goal()[0], "goal_end")
+	game.world.show_map("noria", gate + Vector2i.UP, "down")
+	game._stepped(gate)
+	await _play(func() -> bool: return game.world.map == "feria")
+	assert_eq(game.world.map, "feria", "beaten, the gate is a short way back")
+
+
 func test_the_brush_is_cut_with_the_shears_and_by_no_creature() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("hornazo", 60)]

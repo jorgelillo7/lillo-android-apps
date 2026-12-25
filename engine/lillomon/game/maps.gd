@@ -67,6 +67,9 @@ const INSIDE_WALLS := "NZ"
 ##        (the picture of both), and gives with the stamp a `keepsake` that does nothing; `instead` {id of `needs`: [flags]} lets any of those flags stand for
 ##        beating that one,
 ##        an obstacle with `item` is opened by the key the player holds under that name, not by a creature,
+##        where `rides` is true a building stands on the ground beside it, not on grass;
+##        an exit with `after` opens once that trainer is beaten; a map with `sky` "night" is
+##        always lit and lived in as by night; a trainer with `boss` fights before a backdrop
 ##        obstacles (optional) [{id, at, kind, elements, rank, techniques (optional: only these open it)}]: something in the way that a learnt
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
@@ -1549,7 +1552,7 @@ const MAPS := {
 			"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
 			"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
 			"T.BWWWB..BWDWBaaBWWWB..BWWWB.T",
-			"T.sxMxxlxxxxxsaasxxxxlxxxxxxxT",
+			"T.sQMxxlxxxxxsaasxxxxlxxxxxxxT",
 			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			"TxxxxxxxbxxxxxxlxxxxxxxxxxxxxT",
@@ -1560,13 +1563,13 @@ const MAPS := {
 			"T..v.....aaaaa........U......T",
 			"TTTTTTTTTTTaaTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [14, 0], "to": "tiopio", "land": [14, 18]}, {"at": [15, 0], "to": "tiopio", "land": [15, 18]}, {"at": [11, 15], "to": "palomeras", "land": [12, 1]}, {"at": [12, 15], "to": "palomeras", "land": [13, 1]}, {"at": [11, 5], "to": "bar", "land": [6, 7]}],
+		"exits": [{"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [14, 0], "to": "tiopio", "land": [14, 18]}, {"at": [15, 0], "to": "tiopio", "land": [15, 18]}, {"at": [11, 15], "to": "palomeras", "land": [12, 1]}, {"at": [12, 15], "to": "palomeras", "land": [13, 1]}, {"at": [11, 5], "to": "bar", "land": [6, 7]}, {"at": [3, 6], "to": "lago", "land": [3, 8], "stamp": "barrio", "notice": "road_needs_metro"}],
 		"npcs": [
 			{"id": "patinadora_albufera", "at": [8, 8], "actor": "patinadora", "facing": "right", "team": [["altavocin", 37], ["tejagato", 38]], "gives": "palomitas"},
 			{"id": "senora_carro", "at": [21, 9], "actor": "hortelana", "facing": "up", "team": [["incunablo", 38], ["castanazo", 38], ["olivarro", 38]], "gives": "tortilla"},
 			{"id": "jubilado_albufera", "at": [9, 6], "actor": "jubilado", "facing": "down", "name": "jubilado", "says": "jubilado_albufera"},
 			{"id": "madre_albufera", "at": [22, 6], "actor": "madre", "facing": "down", "name": "madre", "says": "madre_albufera"},
-			{"id": "guardia_metro", "at": [5, 6], "actor": "guardia", "facing": "down", "name": "guardia", "says": "guardia_metro"},
+			{"id": "guardia_metro", "at": [5, 6], "actor": "guardia", "facing": "down", "name": "guardia", "says": "guardia_metro", "with": {"stamp": "barrio", "says": "guardia_metro_pulsera"}},
 		],
 		"signs": [{"at": [13, 6], "text": "sign_bar"}, {"at": [2, 6], "text": "sign_metro"}, {"at": [14, 13], "text": "sign_palomeras_abajo"}, {"at": [16, 6], "text": "sign_cerro_arriba"}], "pictures": {"2,1": "bloque_5", "9,2": "bar_5", "16,1": "bloque_5", "23,3": "mercado_5", "2,10": "casa_5", "16,10": "casa_5", "23,10": "casa_5"},
 		"looks": {"M": "boca_metro"},
@@ -1670,6 +1673,180 @@ const MAPS := {
 		"signs": [{"at": [16, 15], "text": "sign_tiopio"}, {"at": [12, 8], "text": "sign_escenario"}, {"at": [23, 12], "text": "sign_siete"}], "pictures": {},
 		"looks": {"H": "bafle"},
 		"wild": ["altavocin", "garabato", "vencejet", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [36, 39],
+	},
+	"lago": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"tttttttttttttttttttttttttt",
+			"tttttttttttttttttttttttttt",
+			"TppppppppppppppppppppppppT",
+			"T..RRRR.....s.......RRRR.T",
+			"To.RRRR.lwwwwwwwwwwlRRRR.T",
+			"T..BWDB..wwwwwwwwww.BWDB.T",
+			"T..Q....swwwwwwwwww.....oT",
+			"T.......kwwww..wwwwk.....T",
+			"T.,,,,,..wwww..wwww.,,,,.T",
+			"T.,,,,,..wwwwwwwwww.,,,,.T",
+			"T.,,,,,.bwwwwwwwwwwb,,,,.T",
+			"Tys.....................TT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"Ty.......................T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [3, 7], "to": "albufera", "land": [3, 7]}, {"at": [0, 13], "to": "feria", "land": [32, 10], "stamp": "barrio", "notice": "road_needs_pulsera"}, {"at": [0, 14], "to": "feria", "land": [32, 11], "stamp": "barrio", "notice": "road_needs_pulsera"}],
+		"npcs": [
+			{"id": "taquillero_lago", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago"},
+			{"id": "quiosquera", "at": [22, 7], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "socorrista", "at": [17, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "remero_lago", "at": [19, 8], "actor": "remero", "facing": "left", "team": [["anadon", 42], ["espadanon", 42], ["acequion", 43]], "gives": "cantimplora"},
+			{"id": "corredora_lago", "at": [4, 12], "actor": "corredor", "facing": "right", "name": "corredora", "says": "corredora_lago"},
+		],
+		"finds": [{"id": "find_islote", "at": [14, 8], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_islote"}],
+		"signs": [{"at": [8, 7], "text": "sign_lago"}, {"at": [2, 12], "text": "sign_feria_puerta"}, {"at": [12, 4], "text": "sign_casa_campo"}], "pictures": {"3,4": "apeadero_4", "20,4": "quiosco_4"},
+		"looks": {"y": "torno"},
+		"sky": "night",
+		"boat": true,
+		"fish": {"wild": ["barbazo", "acequion", "graveron"], "rare": "alcionin", "levels": [39, 41]},
+		"wild": ["anadon", "espadanon", "tejagato", "raposal"], "night": ["trasnochon"], "rare": "alcionin", "levels": [39, 41],
+	},
+	"feria": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTxxTTTTTTTTTTTTTTTT",
+			"T...............xx...............T",
+			"T...............xxs..............T",
+			"T..RRRRR..RRRRR.xx.RRRRR..RRRRR..T",
+			"T..RRRRR..RRRRR.xx.RRRRR..RRRRR..T",
+			"T..BWDWB..BWWWB.xx.BWWWB..BWWWB..T",
+			"T....x.s........xx...............T",
+			"T....x..........xx.......,,,,,,..T",
+			"T.o..x...b......xx....b..,,,,,,..T",
+			"T....x..........xx............s..T",
+			"Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"T.................s..............T",
+			"T.,,,,,,....lxxxxxxxxl..fffffffffT",
+			"T.,,,,,,.....xxRRRRxx...f...f....T",
+			"T.,,,,,,.....xxRRRRxx..sf.H.f.HH.T",
+			"T.,,,,,,.....xxRRRRxx.......f....T",
+			"T.,,,,,,.....xxBWWBxx...f.H.f....T",
+			"T...........lxxxxxxxxl..f........T",
+			"T........v.....o........f...f.H..T",
+			"TT......................f...f....T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [33, 10], "to": "lago", "land": [1, 13]}, {"at": [33, 11], "to": "lago", "land": [1, 14]}, {"at": [5, 5], "to": "bruja", "land": [3, 16], "stamp": "claustro", "notice": "road_needs_linterna"}, {"at": [16, 0], "to": "noria", "land": [11, 16], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [17, 0], "to": "noria", "land": [12, 16], "after": "sereno", "notice": "road_needs_sereno"}],
+		"npcs": [
+			{"id": "limpiadora", "at": [12, 9], "actor": "hortelana", "facing": "down", "team": [["bidoncol", 42], ["bocarriega", 42]], "gives": "cantimplora"},
+			{"id": "feriante", "at": [21, 6], "actor": "chatarrero", "facing": "down", "team": [["porrazo", 42], ["urracero", 43]], "gives": "bocata"},
+		],
+		"finds": [{"id": "find_feria_luces", "at": [26, 18], "item": "tortilla", "gives": {"tortilla": 3, "bocata": 2}, "text": "found_feria_luces"}, {"id": "find_caseta", "at": [30, 17], "item": "tortilla", "gives": {"tortilla": 5, "chupete": 3}, "text": "found_caseta"}, {"id": "find_feria", "at": [3, 19], "item": "palomitas"}],
+		"obstacles": [{"id": "generador_feria", "at": [24, 16], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}, {"id": "tombola_feria", "at": [28, 18], "kind": "tombola", "elements": ["oscuridad"], "rank": 2, "techniques": ["trasnochada"]}],
+		"signs": [{"at": [30, 9], "text": "sign_feria"}, {"at": [7, 6], "text": "sign_tren_bruja"}, {"at": [18, 12], "text": "sign_tiovivo"}, {"at": [18, 2], "text": "sign_puerta_personal"}, {"at": [23, 15], "text": "sign_generador"}], "pictures": {"3,3": "tren_bruja_5", "10,3": "caseta_tiro_5", "19,3": "caseta_churros_5", "26,3": "caseta_tombola_5", "15,14": "tiovivo_4"},
+		"looks": {"H": "peluches"},
+		"sky": "night",
+		"rides": true,
+		"wild": ["churrin", "caballitin", "altavocin", "tejagato"], "night": ["trasnochon"], "rare": "", "levels": [39, 41],
+	},
+	"bruja": {
+		"rows": [
+			"NNNNNNNNNNNNNNNNNNNNNNNNNN",
+			"N,,,,,nnnnnNNnnnnnnnnNNnnN",
+			"N,,,,,nnnnnNNnMnnnnnnNNnMN",
+			"N,,,,,NNnnnNNnnnnnnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnMnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnMnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnnnnnn",
+			"NnMnnnNNnnnnnnnnNNNNnnnnnn",
+			"NnnnnnNNnnnNNnnnNNNNnnnnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnSnNNnnnNNnnnNN,,N",
+			"NnnnnnNNnnnNNnnnNNnnnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnMnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnnnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnnnNNnnN",
+			"NNNnNNNNNNNNNNNNNNNNNNNNNN",
+		],
+		"exits": [{"at": [3, 17], "to": "feria", "land": [5, 6]}, {"at": [25, 8], "to": "rusa", "land": [1, 16]}, {"at": [25, 9], "to": "rusa", "land": [1, 17]}],
+		"npcs": [
+			{"id": "nino_escondido", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["escobruja", 42], ["trasnochon", 42]], "gives": "palomitas"},
+			{"id": "mecanico_guardia", "at": [14, 8], "actor": "revisor", "facing": "left", "team": [["radiogrillo", 43], ["somierana", 43], ["bidoncol", 43]], "gives": "bocata"},
+		],
+		"finds": [{"id": "find_bruja", "at": [24, 14], "item": "tortilla", "gives": {"tortilla": 2, "cantimplora": 2}, "text": "found_bruja"}, {"id": "find_caldero", "at": [2, 2], "item": "palomitas"}],
+		"obstacles": [{"id": "generador_bruja", "at": [11, 9], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}],
+		"signs": [{"at": [9, 12], "text": "sign_caldero"}, {"at": [19, 14], "text": "sign_bruja_muneca"}], "pictures": {},
+		"dark": true,
+		"looks": {"M": "bruja_carton", "S": "caldero"},
+		"wild": ["trasnochon", "extravion", "grafiton"], "night": ["trasnochon"], "rare": "escobruja", "levels": [40, 42],
+	},
+	"rusa": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TkkkkkkkkkkkkHkkkkkHkkkkkkkkkT",
+			"TkkkkkkkkkkkkHkkkkkHkkkkkkkkkk",
+			"TkkkkkkkkkkkkHHHkHHHkkkkkkkkkk",
+			"TkkkkkkkkkkkkkkkkkkkkkskkkkkkT",
+			"TyyyQyyyyyyyyyyyyyyyyyyyyyyyyT",
+			"TkkkkkkkkkkkHkkkkkkkHkkkkkkkkT",
+			"TkkkkkkkkkkkkkkkkkkkHkkkkkkkkT",
+			"TkkkkkkkkkkkHkkkkkkkkkkkskkkkT",
+			"TkkkkkkkkkkkHkkkkkkkHkkkkkkkkT",
+			"TyyyyyyyyyyyyyyyyyyyyyyyyQyyyT",
+			"TkkkkkkkkkHkkkkkkkkkkkkkkkkkkT",
+			"TkkkkkkkkkHkkkkkkkHkkkkkkkkkkT",
+			"TkkkkkkkkkkkkkkkkkHkkkkkkkkkkT",
+			"TkkkkkkkkkHkkkkkkkHkkkkkkkkkkT",
+			"TyyyQyyyyyyyyyyyyyyyyyyyyyyyyT",
+			".............................T",
+			"...s..b.............l........T",
+			"T.........................o..T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 16], "to": "bruja", "land": [24, 8], "stamp": "claustro", "notice": "road_needs_linterna"}, {"at": [0, 17], "to": "bruja", "land": [24, 9], "stamp": "claustro", "notice": "road_needs_linterna"}, {"at": [29, 2], "to": "noria", "land": [1, 9]}, {"at": [29, 3], "to": "noria", "land": [1, 10]}],
+		"npcs": [
+			{"id": "maquinista_rusa", "at": [14, 13], "actor": "soldadora", "facing": "left", "team": [["tiovivon", 44], ["relampardal", 44]], "gives": "bocata"},
+			{"id": "novios", "at": [9, 7], "actor": "viajero", "facing": "right", "team": [["mangaviento", 43], ["vencejet", 44]], "gives": "palomitas"},
+		],
+		"finds": [{"id": "find_rusa_cima", "at": [16, 1], "item": "tortilla", "gives": {"tortilla": 4, "bocata": 4}, "text": "found_rusa_cima"}, {"id": "find_rusa", "at": [27, 12], "item": "cantimplora"}],
+		"obstacles": [{"id": "generador_rusa", "at": [16, 3], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}],
+		"signs": [{"at": [3, 17], "text": "sign_rusa"}, {"at": [24, 8], "text": "sign_rusa_altura"}, {"at": [22, 4], "text": "sign_rusa_cima"}], "pictures": {},
+		"looks": {"H": "vagoneta", "y": "andamio"},
+		"sky": "night",
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"noria": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTT",
+			"T......................T",
+			"T.........RRRRR........T",
+			"T.........RRRRR........T",
+			"T.........BWDWB........T",
+			"TxxxxxxxxlxxxxxlxsxxxxxT",
+			"TxxRRRRRxxxxxxxxxxxxxxxT",
+			"TxxRRRRRxxxxxxxxxxxxxxxT",
+			"TxxRRRRRxxxxxxxxxxHHxxxT",
+			"xxxRRRRRxxxxxxxxxxHHxxxT",
+			"xxxRRRRRxxxxxxxxxxxxxxxT",
+			"TxxRRRRRxxxxxxxxxxxxxxxT",
+			"TxxBWWWBxxxxxxxxxxxxxxxT",
+			"TxsxxxxxxxxxxxxxxxxxxxxT",
+			"TxxxxxxxlxxxxxxlxxxxxxxT",
+			"TxbxxxxxxxxxxxxxxxxxxbxT",
+			"TxxxxxxxxxxxxxxxxxxxxxxT",
+			"TTTTTTTTTTTxxTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}],
+		"npcs": [
+			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "team": [["trasnochon", 43], ["farolera", 44], ["tejagato", 44], ["grafiton", 45], ["porrazo", 45], ["tiovivon", 46]], "scene": "barrio", "boss": true},
+			{"id": "feriante_tombola", "at": [17, 10], "actor": "pescador", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
+		],
+		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [2, 13], "text": "sign_noria"}, {"at": [12, 4], "text": "sign_teleferico_puerta"}], "pictures": {"10,2": "teleferico_5", "3,6": "noria_5"},
+		"looks": {"H": "peluches"},
+		"sky": "night",
+		"rides": true,
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"torrejon": {
 		"rows": [
@@ -1965,7 +2142,7 @@ static func trainers() -> Dictionary:
 	var where := {}
 	for map: String in MAPS:
 		for n: Dictionary in MAPS[map].npcs:
-			if n.has("team") and not n.has("stamp"):
+			if n.has("team") and not n.has("stamp") and not n.get("boss", false):
 				where[n.id] = map
 	var out := {}
 	var ids := where.keys()
@@ -1991,7 +2168,9 @@ static func sign_at(map: String, at: Vector2i) -> String:
 
 
 ## True when the way out `exit` is open to whoever holds `stamps`: some ask for one (its `stamp`).
-static func exit_open(exit: Dictionary, stamps: Array) -> bool:
+static func exit_open(exit: Dictionary, stamps: Array, flags: Dictionary = {}) -> bool:
+	if exit.has("after") and not flags.get("beat_" + str(exit.after), false):
+		return false
 	return not exit.has("stamp") or stamps.has(exit.stamp)
 
 
@@ -2062,10 +2241,16 @@ static func is_night(hour: int) -> bool:
 	return hour >= NIGHT[0] or hour < NIGHT[1]
 
 
+## True when `map` is lit and lived in as by night at `hour`: after dark, or always where its
+## `sky` says night.
+static func night_at(map: String, hour: int) -> bool:
+	return is_night(hour) or MAPS[map].get("sky", "") == "night"
+
+
 ## The species that come out of `map`'s tall grass at `hour`, the rare one aside.
 static func pool(map: String, hour: int) -> Array:
 	var m: Dictionary = MAPS[map]
-	return LillomonBestiary.all_drawn(m.wild + (m.night if is_night(hour) else []))
+	return LillomonBestiary.all_drawn(m.wild + (m.night if night_at(map, hour) else []))
 
 
 ## Every species that lives in the grass of `map`, by day, by night and the rare one, each once.

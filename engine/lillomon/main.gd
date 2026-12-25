@@ -17,7 +17,8 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo",
 	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "pan_era": "barrio",
 	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
-	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo"}
+	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo",
+	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
@@ -28,7 +29,8 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
 	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "pan_era": "barrio",
 	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo",
-	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo"}
+	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo",
+	"lago": "humedal", "feria": "barrio", "bruja": "galeria", "rusa": "barrio", "noria": "barrio"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -1209,6 +1211,7 @@ func _challenge(who: Dictionary) -> void:
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
+	var staged: bool = leader or graded or who.get("boss", false)
 	_hall = who.get("scene", SCENES.get(world.map, LEADER_SCENE) if graded else LEADER_SCENE)
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
@@ -1232,7 +1235,7 @@ func _challenge(who: Dictionary) -> void:
 	var turns: Array = who.get("turns", [])
 	for i in mini(turns.size(), foes.size()):
 		battle_view.callers[foes[i]] = turns[i]
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.get("figure", who.actor), false, false, settle)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", staged, who.get("figure", who.actor), false, false, settle)
 	battle_view.callers.clear()
 	_stays = false
 	if not won and graded:
@@ -1601,6 +1604,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		await transition.into_fight()
 	pad.visible = false
 	battle_view.scene = fight_scene(world.map, leader, _hall)
+	battle_view.night = LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night"
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags
@@ -1821,7 +1825,7 @@ func _stepped(at: Vector2i) -> void:
 			save.at = world.player_at
 			_people()
 			return
-		if not LillomonMaps.exit_open(exit, save.stamps):
+		if not LillomonMaps.exit_open(exit, save.stamps, save.flags):
 			world.locked = true
 			await _tell(texts.t(exit.get("notice", "road_needs_stamp")))
 			world.show_map(world.map, at - LillomonWorld.DIRECTIONS[world.facing], world.facing)

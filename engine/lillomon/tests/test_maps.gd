@@ -750,7 +750,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 9)
+	assert_eq(sides, 10)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -1088,6 +1088,48 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	var glimpse: Dictionary = LillomonMaps.MAPS.rivas.sightings[0]
 	assert_eq(LillomonMaps.tile("rivas", Vector2i(glimpse.at[0], glimpse.at[1])), "w", "what shows itself stands on the lagoon")
 	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % glimpse.picture))
+
+
+func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates() -> void:
+	var nine := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	assert_eq(LillomonAtlas.way("albufera", "noria", nine), ["albufera", "lago", "feria", "bruja", "rusa", "noria"], "the wheel is reached through the rides, on foot")
+	assert_true(LillomonAtlas.way("albufera", "lago", nine.slice(0, 8)).is_empty(), "the stairs of the metro ask for the stamp the wristband comes with")
+	var stairs := LillomonMaps.exit_at("albufera", Vector2i(3, 6))
+	assert_eq([stairs.to, stairs.stamp, stairs.notice], ["lago", "barrio", "road_needs_metro"])
+	assert_eq(LillomonMaps.exit_at("lago", Vector2i(3, 7)).to, "albufera", "and the same stairs lead back")
+	for map: String in ["lago", "feria", "rusa", "noria"]:
+		assert_true(LillomonMaps.night_at(map, 12), "%s is under a night sky at noon" % map)
+		assert_eq(LillomonAtlas.sheet_of(map), 6)
+	assert_false(LillomonMaps.night_at("albufera", 12))
+	assert_true(LillomonMaps.dark("bruja"), "the witch train is dark, and lit only round the player")
+	assert_true(LillomonMaps.pool("feria", 12).has(LillomonBestiary.drawn("trasnochon")), "the creatures of the night are out at any hour")
+	for exit: Dictionary in LillomonMaps.MAPS.feria.exits + LillomonMaps.MAPS.rusa.exits:
+		if exit.to == "bruja":
+			assert_eq(exit.stamp, "claustro", "nobody goes into the dark without the lantern")
+	var watchman := LillomonMaps.npc("noria", "sereno")
+	assert_true(watchman.boss and not watchman.has("stamp"), "the watchman is a boss, not a leader")
+	assert_eq(watchman.team.size(), 6)
+	var pictures := {}
+	for member: Array in watchman.team:
+		pictures[LillomonBestiary.drawn(member[0])] = true
+	assert_eq(pictures.size(), 6, "six different creatures stand before the player")
+	assert_false(LillomonMaps.trainers().has("sereno"), "and he asks for no daily rematch")
+	for from: String in ["feria", "noria"]:
+		var gates: Array = LillomonMaps.MAPS[from].exits.filter(func(e: Dictionary) -> bool: return e.has("after"))
+		assert_eq(gates.size(), 2)
+		for gate: Dictionary in gates:
+			assert_false(LillomonMaps.exit_open(gate, nine, {}), "the staff gate is shut")
+			assert_true(LillomonMaps.exit_open(gate, nine, {"beat_sereno": true}), "and open once he is beaten")
+	var yard := Vector2i(25, 18)
+	var booth := Vector2i(30, 18)
+	var door := Vector2i(32, 10)
+	assert_false(_got_to("feria", door, false).has(yard), "the yard of prizes lies behind the generator")
+	assert_true(_got_to("feria", door, false, ["generador_feria"]).has(yard))
+	assert_false(_got_to("feria", door, false, ["generador_feria"]).has(booth), "and the booth behind its shutter")
+	assert_true(_got_to("feria", door, false, ["generador_feria", "tombola_feria"]).has(booth))
+	assert_true(_got_to("bruja", Vector2i(3, 16), false).has(Vector2i(24, 8)), "the witch train is walked round its walls with no generator started")
+	assert_false(_got_to("rusa", Vector2i(1, 16), false).has(Vector2i(15, 1)), "the siding at the top waits for its generator")
+	assert_true(_got_to("rusa", Vector2i(1, 16), false).has(Vector2i(28, 2)), "the coaster is climbed on foot to its far end")
 
 
 func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void:

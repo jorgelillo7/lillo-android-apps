@@ -1,9 +1,10 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: this version closes at the ninth stamp, with 63 creatures; what comes after it (the fair,
-the league) is designed in `docs/plans/lillomon-stamps-4-9.md` and not built, and the fifth to the
-ninth are fought with stand-ins, since the forty-one creatures designed for them are not drawn
+Scope: this version closes at the ninth stamp, with 63 creatures, and goes on through a fair at
+night to its watchman; what comes after it (the league) is designed in
+`docs/plans/lillomon-stamps-4-9.md` and not built, and the fifth stamp onwards is fought with
+stand-ins, since the forty-six creatures designed for them are not drawn
 (`PLANNED` in `game/bestiary.gd`). The road: choose a hero, pick one of three
 lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
 the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the
