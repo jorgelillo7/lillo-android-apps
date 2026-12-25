@@ -388,6 +388,8 @@ BUILDINGS = {
     "ayuntamiento_6": {"floors": 3, "wall": "brick", "columns": 5, "window": (8, 8), "door": "glass", "door_wide": 14, "door_at": 56, "more": [flags]},
     "library_6": {"floors": 3, "roof": "zinc", "wall": "concrete", "ribbon": (232, 150, 70), "ground": "glass", "door": "glass", "door_wide": 14, "door_at": 40},
     "station_7": {"roof": "flat", "wall": "concrete", "ground": "glass", "door": "glass", "doors": 2, "band": (36, 150, 150), "deep": 14, "more": [clock]},
+    "iglesia_6": {"floors": 2, "roof": "tiles", "wall": "flint", "columns": 2, "window": (0, 0), "door": "arch", "door_wide": 16, "door_tall": 18, "door_at": 40, "top": 18, "least": 80, "more": [nest]},
+    "ermita_5": {"roof": "tiles", "wall": "plaster", "columns": 2, "door": "wood", "door_wide": 14, "door_at": 33, "top": 10},
     "catedral_7": {"floors": 3, "roof": "flat", "deep": 4, "wall": "scrap", "columns": 1, "window": (0, 0), "door": "steel", "door_wide": 16, "door_tall": 20, "top": 18, "least": 96, "more": [wheel]},
 }
 

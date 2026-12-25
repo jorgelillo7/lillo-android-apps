@@ -71,10 +71,12 @@ BUILDINGS = {
     "ayuntamiento_6": "a three-storey brick town hall, perfectly symmetrical, with rows of small square windows, a stone cornice and a clock without numbers. In the very middle of the ground floor, a grand entrance a third of the facade wide: two wide glass double doors side by side under one broad stone porch with a balcony over it and a plain single-colour flag at each end of the balcony. Ignore the position of the door in the block-in.",
     "library_6": "a modern three-storey public library in pale concrete with a zinc roof, warm orange window ribbons, a glass ground floor and a glass door.",
     "station_7": "a small low suburban railway station in pale concrete with a flat roof and deep eaves, a teal band, a glass front with two glass doors and a round clock without numbers.",
+    "iglesia_6": "the old parish church of a hill village of central Spain, in rough pale stone with brick corners: a plain tall front wall, a big round-arched wooden double door with iron studs under a stone arch in the middle, one small round window above it, a terracotta tiled roof, and rising from the top of the front wall a flat bell gable with two arched openings, a bronze bell in each, and a stork's nest of twigs on top; the bell gable stands above the roof, in the empty space the block-in leaves over it. No cross, no statue, no figure, no clock.",
+    "ermita_5": "a small country hermitage on a hilltop: one low whitewashed room with a terracotta tiled roof, a porch across the front held by two thick wooden posts with its own little tiled roof, a low wooden door, one tiny window with an iron grille, a stone bench by the door, and a small whitewashed bell gable with one bell on the roof ridge. No cross, no statue, no figure.",
     "catedral_7": "a towering hall built by hand out of scrap: walls of patched rusty sheet metal, teal and ochre panels, old doors and pipes, three storeys tall with a flat top crowned by a small tower, a huge old cart wheel as a rose window, and a tall steel double door.",
 }
 ## Buildings taller than the usual template: they get a square one.
-SQUARE = ("catedral_7",)
+SQUARE = ("catedral_7", "iglesia_6")
 
 
 def is_key(c):

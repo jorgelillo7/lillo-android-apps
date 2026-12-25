@@ -10,13 +10,13 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "barrio", "control": "etapa", "cuesta": "campo", "berrocales": "humedal",
-	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
-	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
-	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "salon", "pan_era": "barrio",
-	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo",
-	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo",
-	"lago": "humedal", "feria": "barrio", "bruja": "galeria", "rusa": "barrio", "noria": "barrio",
+	"avalon": "campo", "paracuellos": "plaza", "control": "control", "cuesta": "carcavas", "berrocales": "humedal",
+	"garena": "campo", "alcala": "plaza", "claustro": "claustro", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
+	"cerros": "carcavas", "villalbilla": "plaza", "carcavas": "carcavas", "lossantos": "plaza", "yeseria": "yeseria", "ermita": "humedal",
+	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "plaza", "tahona": "tahona", "chalet": "salon", "pan_era": "barrio",
+	"riosur": "humedal", "rivas": "humedal", "observatorio": "mirador", "cantiles": "carcavas",
+	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "bar", "palomeras": "barrio", "tiopio": "campo",
+	"lago": "humedal", "feria": "feria", "bruja": "galeria", "rusa": "feria", "noria": "feria",
 	"sol": "barrio", "sala_1": "etapa", "sala_2": "etapa", "sala_3": "etapa", "sala_4": "etapa", "despacho": "etapa", "reloj": "reloj"}
 
 ## The flag of a player whose mother has told them the way from home back to the farm.
