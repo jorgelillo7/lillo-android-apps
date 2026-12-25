@@ -181,6 +181,11 @@ func answer(index: int) -> void:
 	answered.emit(index)
 
 
+## True once the talk has reached its question: the lines before it are still only read.
+func at_question() -> bool:
+	return asking and _index == _lines.size() - 1
+
+
 ## Going back from a question is its refusal.
 func refuse() -> void:
 	answer(_refusal)

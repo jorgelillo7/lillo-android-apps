@@ -10,6 +10,8 @@ extends SceneTree
 ## fights, coins and levels at each gate: the gap between the bots is what thinking is worth.
 ##
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
+##   … -- opening [careless] …       the same route stopped at the first stamp; "careless" is a naive bot that never
+##                                   goes to the vet or the shop and uses a technique picked at random one turn in three
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
@@ -129,6 +131,10 @@ var lessons := true
 var last_turns := 0
 ## The level the modes that compare grown creatures play at.
 var top_level := LillomonMonster.MAX_LEVEL
+## A player who walks on without the vet or the shop and does not think about the technique.
+const CARELESS := "careless"
+var careless := false
+var opening := false
 
 
 func _init() -> void:
@@ -217,14 +223,16 @@ func _init() -> void:
 			_champion(int(count[0]) if not count.is_empty() else 1000)
 		quit()
 		return
-	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
+	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a) or a == CARELESS)
+	opening = args.has("opening")
 	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
 	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 	var games: int = int(counted[0]) if not counted.is_empty() else RUNS
 	for difficulty: String in (difficulties if not difficulties.is_empty() else ["easy", "normal", "hard"]):
 		for starter: String in LillomonBestiary.STARTERS:
 			for bot: String in (policies if not policies.is_empty() else POLICIES):
-				policy = bot
+				policy = "naive" if bot == CARELESS else bot
+				careless = bot == CARELESS
 				turns = 0
 				fights = 0
 				var totals := {}
@@ -920,6 +928,10 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["apprentices"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
+	if opening:
+		gates["leader"]["to"] = state.to
+		gates["leader"]["met"] = state.met
+		return gates
 	for stage: Dictionary in ROAD:
 		save.stamps.append("pano" if save.stamps.is_empty() else str(ROAD[save.stamps.size() - 1].stamp))
 		state["grass"] = stage.grass
@@ -1022,6 +1034,8 @@ func _wild(save: LillomonSave, state: Dictionary, catching: bool) -> void:
 
 
 func _rest(save: LillomonSave) -> void:
+	if careless:
+		return
 	if save.party.any(func(m: LillomonMonster) -> bool: return m.hp < m.max_hp() / 2):
 		spent_vet += save.pay(Game.VET_FEE)
 		save.heal()
@@ -1068,6 +1082,7 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		for m: LillomonMonster in save.party:
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
+	battle.mask = save.flags.get("has_antifaz", false)
 	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
 	battle.turn_limit = limit
 	battle.teaches = lessons
@@ -1142,6 +1157,10 @@ func _answer(battle: LillomonBattle, save: LillomonSave, but: LillomonMonster) -
 func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
+	if careless and rng.randi() % 3 == 0:
+		var usable: Array = mine.techniques().filter(func(t: String) -> bool: return LillomonBattle.can_use(mine, t))
+		if not usable.is_empty():
+			return usable[rng.randi() % usable.size()]
 	if policy == "naive":
 		return LillomonBattle.best_choice(mine, foe)
 	if policy == "cheese":

@@ -23,7 +23,7 @@ const PLACES := {
 	"rusa": {"at": [0, 0], "sheet": 6}, "noria": {"at": [1, 0], "sheet": 6}, "feria": {"at": [1, 1], "sheet": 6}, "lago": {"at": [2, 1], "sheet": 6}, "bruja": {"in": "feria"},
 	"sol": {"at": [0, 0], "sheet": 7}, "sala_1": {"in": "sol"}, "sala_2": {"in": "sol"}, "sala_3": {"in": "sol"}, "sala_4": {"in": "sol"}, "despacho": {"in": "sol"}, "reloj": {"in": "sol"},
 	"tahona": {"in": "meco"}, "chalet": {"in": "meco"}, "pan_era": {"in": "meco"},
-	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
+	"casa": {"in": "valleaguado"}, "subterranea": {"in": "realsitio"}, "subterranea_fondo": {"in": "subterranea"}, "guarida": {"in": "subterranea_fondo"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
 const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 3), Vector2i(3, 2), Vector2i(1, 1)]

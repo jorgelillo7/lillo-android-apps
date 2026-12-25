@@ -6,6 +6,10 @@ extends Control
 ## The mark of a button that takes the focus before the ones drawn ahead of it.
 const LEAD := "lead"
 
+## The ring: yellow between two lines of ink, which reads over the menus' green as over paper.
+const RING_OUT := 7.0
+const RING_WIDE := 8.0
+
 ## The screens that take the focus, the one on top first.
 var roots: Array = []
 ## A screen that, while it shows no button of its own, keeps the focus off the ones under it.
@@ -65,5 +69,5 @@ func _draw() -> void:
 	if held == null:
 		return
 	var box := get_global_transform().affine_inverse() * held.get_global_rect()
-	draw_rect(box.grow(5.0), LillomonPalette.INK, false, 9.0)
-	draw_rect(box.grow(5.0), Color.WHITE, false, 4.0)
+	draw_rect(box.grow(RING_OUT), LillomonPalette.INK, false, RING_WIDE + 6.0)
+	draw_rect(box.grow(RING_OUT), LillomonPalette.XP, false, RING_WIDE)

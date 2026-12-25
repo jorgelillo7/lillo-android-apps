@@ -188,7 +188,7 @@ from. The numbers SHALL be the same whether or not the Old Ones are shown, and a
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 110 and 111 the two of the bar, 112 to 117 the Old Ones and 118 to 120 the legendaries, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 112 and 113 the two of the bar, 114 to 119 the Old Ones and 120 to 122 the legendaries, each species once
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
 - *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,

@@ -17,6 +17,7 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"riosur": "humedal", "rivas": "humedal", "observatorio": "mirador", "cantiles": "carcavas",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "bar", "palomeras": "barrio", "tiopio": "campo",
 	"lago": "humedal", "feria": "feria", "bruja": "galeria", "rusa": "feria", "noria": "feria",
+	"subterranea": "subterranea", "subterranea_fondo": "subterranea", "guarida": "subterranea",
 	"sol": "barrio", "sala_1": "etapa", "sala_2": "etapa", "sala_3": "etapa", "sala_4": "etapa", "despacho": "etapa", "reloj": "reloj"}
 
 ## The flag of a player whose mother has told them the way from home back to the farm.
@@ -31,6 +32,25 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 
 
+## The flag of the mask found in the den, kept for good.
+const MASK := "has_antifaz"
+## The start of the flag that says a trainer's question has already carried the hint about healing.
+const HINTED := "hinted_"
+
+
+## The line that says where to heal, for a question asked with `key`: only before the first stamp,
+## once the team has grown past its first creature (so that there is somewhere to go), with the
+## first of the team under half its health, and once for each trainer. "" otherwise.
+func _hurt_hint(key: String) -> String:
+	if not save.stamps.is_empty() or save.party.size() < 2 or save.flags.get(HINTED + key, false):
+		return ""
+	var first: LillomonMonster = save.party[0]
+	if first.fainted() or first.hp * 2 >= first.max_hp():
+		return ""
+	save.flags[HINTED + key] = true
+	return texts.t("hint_hurt") % first.name()
+
+
 ## A person speaks `key`'s lines, then `more`, and ends by asking for a fight. Returns true for
 ## yes; going back is a no.
 func _ask_to_fight(who: String, portrait: String, key: String, more: Array = []) -> bool:
@@ -39,6 +59,9 @@ func _ask_to_fight(who: String, portrait: String, key: String, more: Array = [])
 	var lines: Array = texts.saying(key, _spoken.get(key, 0)).duplicate()
 	_spoken[key] = int(_spoken.get(key, 0)) + 1
 	lines.append_array(more)
+	var hint := _hurt_hint(key)
+	if hint != "":
+		lines.append(hint)
 	lines.append(texts.t("ask_fight"))
 	team_button.visible = false
 	dialog.ask(texts.t("name_" + who), portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
@@ -129,6 +152,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.meet(met.species)
 	var battle := LillomonBattle.new(_lent.get("party", save.party), foes, wild, 0, _lent.get("bag", save.bag))
 	battle.teaches = _lent.is_empty()
+	battle.mask = save.flags.get(MASK, false)
 	battle.turn_limit = int(_lent.get("turns", 0))
 	battle.in_hour = _hour_of_the_fight()
 	battle.rare = rare

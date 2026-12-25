@@ -18,6 +18,7 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo",
 	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio",
+	"subterranea": "barrio", "subterranea_fondo": "barrio", "guarida": "barrio",
 	"sol": "barrio", "sala_1": "barrio", "sala_2": "barrio", "sala_3": "barrio", "sala_4": "barrio", "despacho": "barrio", "reloj": "barrio"}
 
 ## The picture behind a leader's fight, whatever the map: her own hall.

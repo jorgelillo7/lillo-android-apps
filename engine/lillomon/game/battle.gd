@@ -138,6 +138,12 @@ var teaches := true
 ## which both sides act, so sending in a creature for one that fell is not one. A fight still on
 ## when they run out is lost.
 var turn_limit := 0
+## True while the player keeps the mask: the first hit of the creature that opens the fight takes
+## MASK_DRAIN of the foe's breath.
+var mask := false
+const MASK_DRAIN := 4
+var _opener: LillomonMonster
+var _mask_spent := false
 var turns := 0
 var _resting := {"mine": false, "foe": false}
 
@@ -147,6 +153,7 @@ func _init(player: Variant, enemy: Variant, is_wild := false, seed_value := 0, i
 	party = player if player is Array else [player]
 	foes = enemy if enemy is Array else [enemy]
 	mine = _first_up(party)
+	_opener = mine
 	for m: LillomonMonster in party:
 		_came_at[m] = m.level
 	fought = [mine]
@@ -429,7 +436,7 @@ func treats() -> Array:
 ## user_fainted when the user's own health moved}, "rest" {who},
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by (what it moved), limit (it can go no further now)}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
-## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount} (aliento lost), "capture"
+## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount, mask (true when the mask took it)} (aliento lost), "capture"
 ## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
 ## "left" {}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
@@ -629,6 +636,12 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			actor.aliento = mini(actor.max_aliento(), actor.aliento + back)
 		if target.fainted() or actor.fainted():
 			return
+	if who == "mine" and mask and not _mask_spent and actor == _opener and LillomonTechniques.hits(technique):
+		_mask_spent = true
+		var masked := mini(target.aliento, MASK_DRAIN)
+		if masked > 0:
+			target.aliento -= masked
+			events.append({"type": "drain", "who": other, "amount": masked, "mask": true})
 	var drained := mini(target.aliento, LillomonTechniques.by_rank(technique, "drain", r))
 	if drained > 0:
 		target.aliento -= drained
