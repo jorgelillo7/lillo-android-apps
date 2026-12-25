@@ -588,6 +588,16 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 			column.add_child(when)
 	if not save.champion_record.is_empty():
 		column.add_child(_champion_record(save.champion_record))
+	if save.beat_old_ones():
+		var cup := HBoxContainer.new()
+		cup.name = "OldOnesRecord"
+		cup.alignment = BoxContainer.ALIGNMENT_CENTER
+		cup.add_theme_constant_override("separation", 10)
+		cup.add_child(LillomonWidgets.object("copa", 40))
+		var beaten := LillomonWidgets.text(texts.t("antiguos_record") % texts.played(int(save.flags.get(LillomonSave.OLD_ONES_SECONDS, 0))), 22, LillomonPalette.GOLD_INK, true)
+		beaten.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cup.add_child(beaten)
+		column.add_child(cup)
 	var joined: Array = save.wayfarers()
 	if not joined.is_empty():
 		var way := HBoxContainer.new()
@@ -1276,7 +1286,8 @@ func show_bestiary(save: LillomonSave) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var legends: Array = LillomonMaps.legends()
-	var ordinary := func(id: String) -> bool: return not legends.has(id)
+	var old: Array = LillomonBestiary.OLD_ONES
+	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id)
 	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
@@ -1290,7 +1301,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	pages.add_theme_constant_override("separation", 10)
 	scroll.add_child(pages)
 	var grids: Array = []
-	for group in 2:
+	for group in 3:
 		var cards := GridContainer.new()
 		cards.columns = 6 if wide else 3
 		cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1303,9 +1314,16 @@ func show_bestiary(save: LillomonSave) -> void:
 	apart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pages.add_child(apart)
 	pages.add_child(grids[1])
+	var met: int = old.filter(func(id: String) -> bool: return save.seen.has(id)).size()
+	if met > 0:
+		var older := LillomonWidgets.text(texts.t("bestiary_antiguos") % met, 26, LillomonPalette.ACCENT, true)
+		older.name = "OldOnes"
+		older.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pages.add_child(older)
+		pages.add_child(grids[2])
 	var number := 0
-	for id: String in LillomonBestiary.SPECIES.keys().filter(ordinary) + legends:
-		var grid: GridContainer = grids[1 if legends.has(id) else 0]
+	for id: String in LillomonBestiary.SPECIES.keys().filter(ordinary) + legends + (old if met > 0 else []):
+		var grid: GridContainer = grids[2 if old.has(id) else 1 if legends.has(id) else 0]
 		number += 1
 		var known: bool = save.seen.has(id)
 		var card := Button.new()

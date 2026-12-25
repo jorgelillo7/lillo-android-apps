@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wi7rb5sy2eof"
-path="res://.godot/imported/antiguo_4.png-4a14d9d96f181d98f293723a888e4c8c.ctex"
+uid="uid://boluo0igidf1g"
+path="res://.godot/imported/copa_balda.png-ff2e82d7d2bea82c37c3dcff9d0b2ed8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ending/antiguo_4.png"
-dest_files=["res://.godot/imported/antiguo_4.png-4a14d9d96f181d98f293723a888e4c8c.ctex"]
+source_file="res://assets/objects/copa_balda.png"
+dest_files=["res://.godot/imported/copa_balda.png-ff2e82d7d2bea82c37c3dcff9d0b2ed8.ctex"]
 
 [params]
 

@@ -1006,7 +1006,9 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonSave.LEAGUE_WON] = true
 	assert_eq(save.goal()[0], "goal_casa_luisin", "with the Last Stage won, Luisín waits at home")
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
-	assert_eq(save.goal()[0], "goal_done", "and after him the Way is complete")
+	assert_eq(save.goal()[0], "goal_casa_luisin", "a win at his home before the Last Stage does not close it")
+	save.flags[LillomonSave.OLD_ONES_BEATEN] = true
+	assert_eq(save.goal()[0], "goal_done", "and after the six he keeps there the Way is complete")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -1061,7 +1063,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 67)
+	assert_eq(LillomonBestiary.SPECIES.size(), 73)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1676,7 +1678,7 @@ func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own()
 		twice += 1 if LillomonBestiary.elements(id).size() == 2 else 0
 		for element in LillomonBestiary.elements(id):
 			assert_true(LillomonElements.BEATS.has(element), id)
-	assert_between(twice, 6, LillomonBestiary.SPECIES.size() / 2)
+	assert_between(twice - LillomonBestiary.OLD_ONES.size(), 6, (LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size()) / 2)
 
 
 func test_each_don_bends_aliento_rest_states_or_temperament() -> void:

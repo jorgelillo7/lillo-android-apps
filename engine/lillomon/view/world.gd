@@ -29,7 +29,6 @@ const TILE_ON_SCREEN := 64.0
 const FEET_UP := 2
 const MARK_OVER_HEAD := 2
 ## How solid something huge going by is drawn.
-const CROSSING_SEEN := 0.9
 ## kind of trainer -> the picture of their fight mark; anybody else carries the plain one.
 const MARKS := {"grade": "fight_grade", "leader": "fight_leader", "crown": "fight_crown", "last": "fight_crown_big"}
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
@@ -146,6 +145,10 @@ var _bumped := Vector2i(-99, -99)
 var map := ""
 var hero := "chica"
 ## True once the hero wears the champion's scarf.
+## True once the cup is won: it stands where a map has a place for it.
+var trophy := false
+## How far over its tile the cup is drawn: on the wall behind it.
+const TROPHY_RAISED := -24.0
 var scarf := false
 var player: Sprite2D
 var player_at := Vector2i.ZERO
@@ -200,6 +203,7 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	standing.y_sort_enabled = true
 	add_child(standing)
 	_stand_things()
+	_stand_trophy()
 	_blades = Sprite2D.new()
 	_blades.texture = ground
 	_blades.centered = false
@@ -803,6 +807,20 @@ func _float() -> void:
 	_boat.position = player.position - Vector2(0, 1)
 
 
+## Stands the map's `trophy` (an object picture and its tile) where the map has one and it is won.
+func _stand_trophy() -> void:
+	var won: Dictionary = LillomonMaps.MAPS[map].get("trophy", {})
+	if not trophy or won.is_empty():
+		return
+	var cup := Sprite2D.new()
+	cup.name = "Trophy"
+	cup.texture = _picture("res://assets/objects/%s.png" % won.picture)
+	cup.centered = false
+	cup.position = _spot(Vector2i(won.at[0], won.at[1])) + Vector2((TILE - cup.texture.get_width()) / 2.0, TROPHY_RAISED)
+	cup.z_index = 1
+	standing.add_child(cup)
+
+
 ## Shows `picture` standing on `at`, coming out of nothing: something seen once and gone.
 func show_shape(picture: String, at: Vector2i) -> Sprite2D:
 	var shape := Sprite2D.new()
@@ -826,18 +844,20 @@ func quake(strength := 3.0) -> void:
 	await shaking.finished
 
 
-## Walks `picture` of res://assets/ending from the right edge of the map to the left one along
-## row `y`, in `seconds`, and takes it away: something huge going by. Returns it, gone or not.
-func cross(picture: String, y: int, seconds: float) -> Sprite2D:
+## Walks the creature `species`, `grown` times its size, from the right edge of the map to the
+## left one along row `y`, in `seconds` once `wait` have gone by, and takes it away: something
+## huge going by. Returns it, gone or not.
+func cross(species: String, y: int, seconds: float, grown: int, wait := 0.0) -> Sprite2D:
 	var shape := Sprite2D.new()
-	shape.texture = _picture("res://assets/ending/%s.png" % picture)
+	shape.texture = _picture("res://assets/creatures/%s.png" % species)
 	shape.centered = false
 	shape.offset = Vector2(0, -shape.texture.get_height())
+	shape.scale = Vector2.ONE * grown
 	shape.position = _spot(Vector2i(LillomonMaps.size(map).x, y))
-	shape.modulate.a = CROSSING_SEEN
 	standing.add_child(shape)
 	var going := shape.create_tween()
-	going.tween_property(shape, "position:x", -float(shape.texture.get_width()), seconds)
+	going.tween_interval(wait)
+	going.tween_property(shape, "position:x", -float(shape.texture.get_width() * grown), seconds)
 	going.tween_callback(shape.queue_free)
 	return shape
 

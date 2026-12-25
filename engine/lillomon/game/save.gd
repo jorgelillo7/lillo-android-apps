@@ -74,6 +74,9 @@ const COINS_DAY := "coins_day"
 const COINS_GOT := "coins_got"
 ## The flag of a legendary that has joined, before its species.
 const WAYFARER := "andariego_"
+const OLD_ONES_BEATEN := "beat_antiguos"
+## The time played when they were first beaten, in seconds.
+const OLD_ONES_SECONDS := "antiguos_seconds"
 ## The Big Match: asked for, won, and before a zone, who of it plays.
 const BIG_MATCH := "partido"
 const BIG_MATCH_WON := "beat_partidazo"
@@ -88,6 +91,11 @@ const CAPTURES_FOR_RIVAL := 3
 const DAILY := "daily_rematch"
 ## Aunt Tere's pocket money with the first bag.
 const POCKET_MONEY := 30
+
+
+## True once the six the champion keeps at home after the Last Stage are beaten.
+func beat_old_ones() -> bool:
+	return bool(flags.get(OLD_ONES_BEATEN, false))
 
 
 func beat_champion() -> bool:
@@ -297,7 +305,7 @@ func goal() -> Array:
 		return ["goal_tere", 0, 0]
 	if stamps.has("barrio"):
 		if won_league():
-			return ["goal_done" if beat_champion() else "goal_casa_luisin", 0, 0]
+			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
 		if flags.get("beat_sereno", false):
 			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
 		return ["goal_noria" if flags.get(LillomonAtlas.SEEN + "lago", false) else "goal_feria", 0, 0]

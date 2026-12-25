@@ -2122,7 +2122,8 @@ const MAPS := {
 		"exits": [{"at": [4, 7], "to": "valleaguado", "land": [4, 4]}],
 		"npcs": [],
 		"finds": [],
-		"signs": [{"at": [4, 1], "text": "sign_tele"}, {"at": [2, 1], "text": "sign_libros"}, {"at": [8, 3], "text": "sign_cama"}], "pictures": {},
+		"signs": [{"at": [4, 1], "text": "sign_tele"}, {"at": [2, 1], "text": "sign_libros"}, {"at": [8, 3], "text": "sign_cama"}, {"at": [6, 1], "text": "sign_balda"}], "pictures": {},
+		"trophy": {"picture": "copa_balda", "at": [6, 1]},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"luisin": {
@@ -2139,7 +2140,8 @@ const MAPS := {
 		"exits": [{"at": [5, 7], "to": "casco", "land": [11, 4]}],
 		"npcs": [
 			{"id": "luisin", "at": [6, 3], "actor": "luisin", "facing": "down",
-				"champion": ["campanaria", "acequion", "hornazo", "cardonal", "relampardal", "trasnochon"]},
+				"champion": ["campanaria", "acequion", "hornazo", "cardonal", "relampardal", "trasnochon"],
+				"champion_after": ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]},
 		],
 		"finds": [],
 		"signs": [{"at": [8, 1], "text": "sign_vitrina"}, {"at": [4, 1], "text": "sign_figuras"}, {"at": [6, 1], "text": "sign_consola"},
@@ -2178,10 +2180,11 @@ static func look(map: String, letter: String, usual: String) -> String:
 	return own if own != "" and ResourceLoader.exists("res://assets/objects/%s.png" % own) else usual
 
 
-## The champion's team: every creature at CHAMPION_LEVEL, with its strongest techniques picked.
-static func champion_team(npc: Dictionary) -> Array:
+## The champion's team, or the one he keeps at home `after` the Last Stage: every creature at
+## CHAMPION_LEVEL, with its strongest techniques picked.
+static func champion_team(npc: Dictionary, after := false) -> Array:
 	var team: Array = []
-	for species: String in npc.get("champion", []):
+	for species: String in npc.get("champion_after" if after else "champion", []):
 		var m := LillomonMonster.new(species, CHAMPION_LEVEL)
 		m.train()
 		team.append(m)

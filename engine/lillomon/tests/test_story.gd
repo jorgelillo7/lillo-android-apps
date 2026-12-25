@@ -2899,7 +2899,7 @@ func test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met() -> 
 	game.screens.show_bestiary(game.save)
 	var cards: Array = game.screens.get_child(game.screens.get_child_count() - 1).find_children("*", "Button", true, false).filter(
 		func(b: Button) -> bool: return b.disabled)
-	assert_eq(cards.size(), LillomonBestiary.SPECIES.size() - game.save.seen.size(), "a page never met does not open")
+	assert_eq(cards.size(), LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size() - game.save.seen.size(), "a page never met does not open")
 
 
 func test_the_chart_and_the_help_fit_every_screen_over_a_fight() -> void:

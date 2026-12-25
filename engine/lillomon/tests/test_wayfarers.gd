@@ -330,5 +330,5 @@ func test_those_that_joined_show_in_the_album_on_the_pass_and_in_the_goal() -> v
 	assert_eq(apart.text, game.texts.t("bestiary_andariegos") % 3)
 	var groups: Array = apart.get_parent().get_children().filter(func(c: Node) -> bool: return c is GridContainer)
 	assert_eq(groups[1].get_child_count(), 3, "the three have a group of their own")
-	assert_eq(groups[0].get_child_count(), LillomonBestiary.SPECIES.size() - 3)
+	assert_eq(groups[0].get_child_count(), LillomonBestiary.SPECIES.size() - 3 - LillomonBestiary.OLD_ONES.size())
 	assert_string_contains(game.texts.home_line("mayriton"), game.texts.t("lives_wayfarer"))

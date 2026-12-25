@@ -863,12 +863,13 @@ The strongest creature of each of the six SHALL stand above that of the one befo
 above everybody's on the road. The President and Luisín wear a crown over their fight mark.
 
 Beating Luisín there SHALL end the Way: the clock room shakes and the tune stops, the player is
-taken down to the square, where neighbours met along the Way stand gathered and six huge dark
-shapes cross, the rest is told there, the Lillostela is shown over the whole screen with the
+taken down to the square, where neighbours met along the Way stand gathered and the six Old
+Ones cross one after another, each in its own picture and far larger than anybody there, the
+rest is told there, the Lillostela is shown over the whole screen with the
 nine stamps on it and goes on the pass apart from the nine boxes with how long the game had been
 played, his scarf is worn by whoever had none, and the closing screen is shown, there and nowhere
 earlier. The goal line SHALL send the winner over the watchman to the square, then to the Casa,
-and say at the end that the Way is complete. Some people speak differently afterwards.
+and afterwards to Luisín's home (see "The Old Ones"). Some people speak differently afterwards.
 
 #### Scenario: the way up
 - **WHEN** the maps are looked at **THEN** the cable car waits for the watchman, the Casa for the ninth stamp, the six are met in order with each door waiting for its fighter, no team shows a picture twice, each one's strongest stands above the one before and Luisín's above the whole road, the last two wear a crown, the team is healed after each of the first five, and none of them is among the daily rematches
@@ -1020,8 +1021,8 @@ creature of the team pays the breath of a technique of Darkness, which opens not
 A team worn out or a bag with no treat stops there and says why. Then its scene is played, with
 the goal, the minimap and the controls away, the map darkened and the creature shown far larger
 than any other, and it is fought as a rare wild creature at a fixed level, announced in words of
-its own and drawn larger than any other creature. Where the night brought it the place of the
-fight is shown by night, with stars for the toad, and the gallery stays the dark place it is;
+its own and drawn larger than ordinary creatures. Where the night brought it the place of the
+fight is shown in the dead of night, with stars on its sky for the toad, and the gallery stays the dark place it is;
 the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
 is beaten, and remembers a treat refused; until it joins, the meeting can be had again without
 limit. One that joins is noted, puts a way stamp on the pass and, with the three, a mention on
@@ -1049,6 +1050,53 @@ apart and counts them apart, and after the ending the goal says how many are in 
 - **WHEN** the album is opened **THEN** the three are a group of their own, counted apart from the rest
 - **WHEN** the ending is behind and not all three are in **THEN** the goal says how many are
 - *Verifies:* `test_those_that_joined_show_in_the_album_on_the_pass_and_in_the_goal`, `test_every_legendary_has_a_place_its_words_and_its_pictures`
+
+### Requirement: The Old Ones
+
+Six creatures of the same strength, above any last form, SHALL belong to nobody but Luisín: none
+lives wild, none is in another trainer's team, and none can be caught, so a beaten one never
+waits for a treat. Each has its picture, its poses, a page in both languages and a technique of
+its own, and is drawn larger than other creatures in a fight, as the legendaries are.
+
+Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
+shows once who lives with him now and fights with the six, at the champion's level, as often as
+asked. Losing costs nothing: he heals the team where it stands. The first win SHALL pay its
+prize once, keep the time played, give a cup that stands on the wall of the player's home from
+then on (the shelf says so, and says it is empty before), show on the pass, and turn the goal
+line to the Way complete; a win at his home before the Last Stage does none of this and its
+record stays apart. A game saved before them loads with no cup.
+
+The album SHALL count the six apart from the rest and from the legendaries, under a heading of
+their own shown once one of them has been met.
+
+#### Scenario: nobody's but his
+- **WHEN** the creatures, maps and teams are looked at **THEN** the six are drawn, told and equally strong, each uses its own technique at his level, none lives wild or is another trainer's, and a beaten one does not wait for a treat
+- *Verifies:* `test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them`
+
+#### Scenario: before the Last Stage
+- **WHEN** he is fought at home with the Last Stage not won **THEN** he brings the team he always had and the six are not beaten
+- *Verifies:* `test_the_champion_keeps_his_own_six_at_home_until_the_last_stage_is_won`
+
+#### Scenario: the cup
+- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both fights are against the six at his level, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
+- *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
+  `test_the_goal_follows_the_story`
+
+#### Scenario: a loss
+- **WHEN** the six win **THEN** nothing is paid or lost, the team is healed in his room, the goal still sends there and the shelf at home is empty
+- *Verifies:* `test_losing_to_the_six_costs_nothing_and_the_shelf_stays_empty`
+
+#### Scenario: an older game
+- **WHEN** a game that won the Last Stage and beat him at home before is loaded **THEN** it has no cup, keeps its record of that win, and is sent to his home
+- *Verifies:* `test_a_save_from_before_them_loads_with_no_cup_and_no_record`
+
+#### Scenario: a page apart
+- **WHEN** the album is opened before and after two of them are met **THEN** their heading shows only afterwards with their count, and the count of the rest does not move
+- *Verifies:* `test_the_album_counts_them_apart_and_only_once_one_is_seen`
+
+#### Scenario: in the square
+- **WHEN** the ending gathers the square **THEN** the six cross it in their own pictures, in full colour, several times the size of a creature
+- *Verifies:* `test_in_the_ending_the_six_cross_the_square_in_their_own_pictures`
 
 ### Requirement: Three games side by side
 

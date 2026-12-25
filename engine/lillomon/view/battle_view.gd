@@ -69,10 +69,13 @@ const DEEP_NIGHT_TINT := Color(0.26, 0.3, 0.58)
 ## nowhere else.
 var starry := false
 var _stars: Control
+var _heights := {}
 const STARS := 90
 const STAR_SKY := 0.6
 ## How much larger than any other a legendary is drawn: a whole number of the screen's measures a pixel.
 const LEGEND_SCALE := 1.5
+const LEGEND_SCALE_TALL := 1.25
+const LEGEND_TALL := 54
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -495,9 +498,21 @@ func _draw_stars(stars: Control) -> void:
 			stars.draw_rect(Rect2(where.position + Vector2(on) * grain, Vector2(grain, grain)), Color(1.0, 0.97, 0.8, shine))
 
 
-## The size `who`'s creature is drawn at when it stands still: a legendary is larger than the rest.
+## The size `who`'s creature is drawn at when it stands still: one that towers is larger than the
+## rest, a little less so on a sideways screen when its picture is tall, to stay under its card.
 func _full(who: String) -> Vector2:
-	return Vector2.ONE * (LEGEND_SCALE if LillomonBestiary.SPECIES[_monster(who).species].get("legend", false) else 1.0)
+	var species: String = _monster(who).species
+	if not LillomonBestiary.towers(species):
+		return Vector2.ONE
+	var tall: bool = _wide() and _tall(species)
+	return Vector2.ONE * (LEGEND_SCALE_TALL if tall else LEGEND_SCALE)
+
+
+func _tall(species: String) -> bool:
+	if not _heights.has(species):
+		var picture: Texture2D = load("res://assets/creatures/%s.png" % species)
+		_heights[species] = picture.get_image().get_used_rect().size.y
+	return _heights[species] > LEGEND_TALL
 
 
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.

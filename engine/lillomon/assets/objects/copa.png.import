@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dji43m6wr4k7j"
-path="res://.godot/imported/antiguo_6.png-1999b3f55574b78d6e0357cfd19f0f0d.ctex"
+uid="uid://bniw3rsn6tsh7"
+path="res://.godot/imported/copa.png-ceb6297281f65865a6311b9b1c51bb07.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ending/antiguo_6.png"
-dest_files=["res://.godot/imported/antiguo_6.png-1999b3f55574b78d6e0357cfd19f0f0d.ctex"]
+source_file="res://assets/objects/copa.png"
+dest_files=["res://.godot/imported/copa.png-ceb6297281f65865a6311b9b1c51bb07.ctex"]
 
 [params]
 

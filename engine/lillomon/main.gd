@@ -162,6 +162,14 @@ const ENDING_ROW := Vector2i(5, 6)
 const ENDING_CROWD := [["granja", "tere"], ["realsitio", "hilaria"], ["taller", "sole"], ["parque", "maximo"], ["control", "amparo"], ["claustro", "fulgencio"], ["yeseria", "casimiro"], ["tahona", "candela"], ["observatorio", "reme"], ["bar", "tabernero"]]
 const ENDING_PERSON := "ending_"
 const ENDING_SHAPES := 6
+## How many times its picture each of the old ones is drawn at as it crosses the square.
+const ENDING_GROWN := 3
+## Seconds between one of them setting out across the square and the next.
+const ENDING_APART := 2.6
+## Set once the champion has shown the player who lives at his home now.
+const GUESTS_SHOWN := "saw_antiguos_home"
+## The shelf of the player's home, where the cup stands once it is won.
+const CUP_SHELF := "sign_balda"
 const ENDING_CROSSING := 9.0
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
@@ -707,6 +715,7 @@ func _enter_world() -> void:
 	team_button.visible = save.started()
 	world.hero = save.hero
 	world.scarf = save.beat_champion() or save.won_league()
+	world.trophy = save.beat_old_ones()
 	world.riding = save.flags.get("has_bici", false)
 	world.afloat = save.flags.get("has_barca", false)
 	world.hour = clock.call()
@@ -1049,6 +1058,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _play_darts()
 		elif id == DEAL_TABLE:
 			await _deal_table()
+		elif id == CUP_SHELF:
+			await _tell(texts.t("sign_copa" if save.beat_old_ones() else CUP_SHELF))
 		else:
 			await _tell(texts.t(id))
 		return
@@ -2038,7 +2049,7 @@ func _gather_in_the_square() -> void:
 		world.add_person(ENDING_PERSON + str(i), one.actor, ENDING_ROW + Vector2i(i * 2, i % 2), "down")
 	world.add_person(ENDING_PERSON + CHAMPION, LillomonMaps.npc("luisin", CHAMPION).actor, ENDING_AT + Vector2i(1, 0), "down")
 	for i in ENDING_SHAPES:
-		_crossing.append(world.cross("antiguo_%d" % (i + 1), ENDING_AT.y + 3 + i % 2, ENDING_CROSSING + 2.0 * i))
+		_crossing.append(world.cross(LillomonBestiary.OLD_ONES[i], ENDING_AT.y + 3 + i % 2, ENDING_CROSSING, ENDING_GROWN, ENDING_APART * i))
 
 
 ## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A
@@ -2081,6 +2092,12 @@ func _champion(who: Dictionary) -> void:
 	var face := _face(who)
 	var tips := texts.count(CHAMPION)
 	var heard := int(save.flags.get("champion_tips", 0))
+	var after := save.won_league()
+	if after and not save.flags.get(GUESTS_SHOWN, false):
+		save.flags[GUESTS_SHOWN] = true
+		_keep()
+		await _say(CHAMPION, face, "luisin_home_after")
+		_insisted = CHAMPION_INSISTS
 	_insisted += 1
 	if _insisted < CHAMPION_INSISTS - (1 if heard >= tips else 0):
 		_spoken[CHAMPION] = heard
@@ -2092,33 +2109,44 @@ func _champion(who: Dictionary) -> void:
 	if save.worn_out():
 		save.heal()
 	var offer := "luisin_again" if save.beat_champion() else "luisin_offer"
-	var quoted: Array = [] if save.champion_record.is_empty() or not save.beat_champion() \
+	if after:
+		offer = "luisin_antiguos_again" if save.beat_old_ones() else "luisin_antiguos_offer"
+	var quoted: Array = [] if after or save.champion_record.is_empty() or not save.beat_champion() \
 		else [texts.t("luisin_record") % texts.played(int(save.champion_record.seconds))]
 	var lineup := save.lineup()
 	if not await _ask_to_fight(CHAMPION, face, offer, quoted):
-		await _say(CHAMPION, face, "luisin_no")
+		await _say(CHAMPION, face, "luisin_antiguos_no" if after else "luisin_no")
 		return
-	var foes := LillomonMaps.champion_team(who)
+	var foes := LillomonMaps.champion_team(who, after)
 	var prize := prize_of(foes)
-	var first := not save.beat_champion()
+	var first := not (save.beat_old_ones() if after else save.beat_champion())
 	var settle := func(beaten: bool) -> void:
 		if not beaten:
 			save.heal()
 			return
-		_note_champion_beaten(lineup)
+		if after:
+			save.flags[LillomonSave.OLD_ONES_BEATEN] = true
+			world.trophy = true
+			if first:
+				save.flags[LillomonSave.OLD_ONES_SECONDS] = int(save.played)
+		else:
+			_note_champion_beaten(lineup)
 		if first:
 			save.money += prize
 	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true, false, settle)
 	if not won:
-		await _say(CHAMPION, face, "luisin_won")
+		await _say(CHAMPION, face, "luisin_antiguos_won" if after else "luisin_won")
 		LillomonSound.play("heal")
 		await _tell(texts.t("healed"))
 		return
-	await _say(CHAMPION, face, "luisin_lost")
+	await _say(CHAMPION, face, "luisin_antiguos_lost" if after else "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
-		world.wear_scarf()
-		await _tell(texts.t("got_scarf"))
+		if after:
+			await _tell(texts.t("got_copa"))
+		else:
+			world.wear_scarf()
+			await _tell(texts.t("got_scarf"))
 		await _tell(texts.t("won_money") % prize)
 
 

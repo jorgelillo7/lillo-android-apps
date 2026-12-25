@@ -6,7 +6,9 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "travesierpe", "mayriton", "cantanoche"]
+const SINGULAR := ["huchin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
+## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
+const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
 const DONS := {
@@ -92,7 +94,18 @@ const SPECIES := {
 	"antenillo": {"name": "Antenillo", "element": "rayo", "don": "fuelle", "hp": 38, "attack": 54, "defence": 36, "speed": 60, "techniques": [["mordisco", 1], ["calambre", 1], ["zancadilla", 5], ["chatarrazo", 11], ["descarga", 16], ["amago", 21], ["limadura", 28]], "catch": 0.45, "evolves": "radiogrillo", "at": 22},
 	"radiogrillo": {"name": "Radiogrillo", "element": "rayo", "don": "fuelle", "second": "metal", "hp": 62, "attack": 84, "defence": 64, "speed": 84, "techniques": [["mordisco", 1], ["calambre", 1], ["zancadilla", 5], ["chatarrazo", 11], ["descarga", 16], ["amago", 21], ["limadura", 28]], "catch": 0.45, "evolves": "", "at": 0},
 	"estelilla": {"name": "Estelilla", "element": "viento", "don": "fuelle", "second": "luz", "hp": 48, "attack": 56, "defence": 44, "speed": 64, "techniques": [["rafaga", 1], ["destello", 1], ["amago", 6], ["soplido", 12], ["clarear", 18], ["contraluz", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0},
+	"cortadon": {"name": "Cortadón", "element": "viento", "don": "tenaz", "second": "roca", "hp": 96, "attack": 98, "defence": 100, "speed": 78, "techniques": [["picotazo", 1], ["rafaga", 1], ["pedrada", 1], ["parapeto", 1], ["soplido", 1], ["brio", 1], ["fichar", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
+	"teselonte": {"name": "Teselonte", "element": "luz", "don": "caparazon", "second": "roca", "hp": 100, "attack": 92, "defence": 104, "speed": 76, "techniques": [["embestida", 1], ["destello", 1], ["pedrada", 1], ["parapeto", 1], ["contraluz", 1], ["clarear", 1], ["guardia", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
+	"alcarrion": {"name": "Alcarrión", "element": "tierra", "don": "arranque", "second": "luz", "hp": 104, "attack": 100, "defence": 96, "speed": 72, "techniques": [["embestida", 1], ["lodazo", 1], ["destello", 1], ["polvareda", 1], ["brio", 1], ["secarral", 1], ["contraluz", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
+	"avutarca": {"name": "Avutarca", "element": "fuego", "don": "caracter", "second": "tierra", "hp": 100, "attack": 104, "defence": 92, "speed": 76, "techniques": [["picotazo", 1], ["ascua", 1], ["lodazo", 1], ["brio", 1], ["fogonazo", 1], ["polvareda", 1], ["amago", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
+	"martinebla": {"name": "Martinebla", "element": "agua", "don": "arranque", "second": "oscuridad", "hp": 96, "attack": 98, "defence": 84, "speed": 94, "techniques": [["picotazo", 1], ["chorro", 1], ["susto", 1], ["rociada", 1], ["acecho", 1], ["coco", 1], ["brio", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
+	"sietelomas": {"name": "Sietelomas", "element": "rayo", "don": "siesta", "second": "oscuridad", "hp": 108, "attack": 96, "defence": 100, "speed": 68, "techniques": [["mordisco", 1], ["calambre", 1], ["susto", 1], ["descarga", 1], ["acecho", 1], ["coco", 1], ["brio", 1]], "catch": 0.0, "evolves": "", "at": 0, "old": true},
 }
+
+
+## True for a creature far larger than the rest: it is drawn so in a fight.
+static func towers(id: String) -> bool:
+	return SPECIES[id].get("legend", false) or SPECIES[id].get("old", false)
 
 
 ## Creatures designed and not drawn yet, as SPECIES holds them, each with `stand_in`: the drawn species
@@ -131,7 +144,6 @@ const PLANNED := {
 	"gravilla": {"name": "Gravilla", "element": "roca", "don": "tenaz", "hp": 48, "attack": 50, "defence": 58, "speed": 32, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "graveron", "at": 37, "stand_in": "torrejin"},
 	"graveron": {"name": "Graverón", "element": "roca", "don": "tenaz", "second": "agua", "hp": 84, "attack": 82, "defence": 92, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["chorro", 10], ["parapeto", 16], ["lodazo", 22], ["buche", 27], ["polvareda", 32]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "torreon"},
 	"alcionin": {"name": "Alcionín", "element": "agua", "don": "arranque", "second": "luz", "hp": 48, "attack": 58, "defence": 40, "speed": 64, "techniques": [["picotazo", 1], ["chorro", 1], ["destello", 1], ["amago", 6], ["buche", 14], ["contraluz", 20], ["rociada", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "estelilla"},
-	"martinebla": {"name": "Martinebla", "element": "agua", "don": "arranque", "second": "oscuridad", "hp": 96, "attack": 98, "defence": 84, "speed": 94, "techniques": [["picotazo", 1], ["chorro", 1], ["susto", 1], ["rociada", 1], ["acecho", 1], ["coco", 1], ["brio", 1]], "catch": 0.0, "evolves": "", "at": 0, "stand_in": "trasnochon"},
 	"cubillo": {"name": "Cubillo", "element": "agua", "don": "sacudida", "hp": 42, "attack": 50, "defence": 44, "speed": 52, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "barrenon", "at": 28, "stand_in": "cangrillo"},
 	"barrenon": {"name": "Barreñón", "element": "agua", "don": "sacudida", "second": "metal", "hp": 60, "attack": 68, "defence": 70, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "bocarriega", "at": 42, "stand_in": "barbazo"},
 	"bocarriega": {"name": "Bocarriega", "element": "agua", "don": "sacudida", "second": "metal", "hp": 84, "attack": 94, "defence": 96, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "acequion"},
@@ -140,7 +152,6 @@ const PLANNED := {
 	"garabato": {"name": "Garabato", "element": "oscuridad", "don": "arranque", "hp": 40, "attack": 54, "defence": 38, "speed": 56, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "grafiton", "at": 39, "stand_in": "nocturcio"},
 	"grafiton": {"name": "Grafitón", "element": "oscuridad", "don": "arranque", "second": "luz", "hp": 70, "attack": 88, "defence": 64, "speed": 72, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "extravion"},
 	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "farolera"},
-	"sietelomas": {"name": "Sietelomas", "element": "rayo", "don": "siesta", "second": "oscuridad", "hp": 108, "attack": 96, "defence": 100, "speed": 68, "techniques": [["mordisco", 1], ["calambre", 1], ["susto", 1], ["descarga", 1], ["acecho", 1], ["coco", 1], ["brio", 1]], "catch": 0.0, "evolves": "", "at": 0, "stand_in": "verbenal"},
 	"churrin": {"name": "Churrín", "element": "fuego", "don": "fuelle", "hp": 44, "attack": 52, "defence": 40, "speed": 52, "techniques": [["embestida", 1], ["ascua", 1], ["zancadilla", 5], ["pedrada", 11], ["chamusquina", 16], ["parapeto", 22], ["fogonazo", 28], ["brio", 33]], "catch": 0.4, "evolves": "porrazo", "at": 42, "stand_in": "castasca"},
 	"porrazo": {"name": "Porrazo", "element": "fuego", "don": "fuelle", "second": "roca", "hp": 80, "attack": 92, "defence": 78, "speed": 44, "techniques": [["embestida", 1], ["ascua", 1], ["zancadilla", 5], ["pedrada", 11], ["chamusquina", 16], ["parapeto", 22], ["fogonazo", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "hornazo"},
 	"caballitin": {"name": "Caballitín", "element": "metal", "don": "caracter", "hp": 44, "attack": 50, "defence": 48, "speed": 46, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "tiovivon", "at": 43, "stand_in": "latacol"},
