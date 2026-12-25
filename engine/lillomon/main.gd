@@ -1527,7 +1527,7 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
 		foes.append(with_plan(_wild(member[0], member[1]), member[2]))
-	var prize := prize_of(foes)
+	var prize := 0 if save.flags.get(STAGE_PAID + id, false) else prize_of(foes)
 	var stamped: bool = leader and not save.stamps.has(who.stamp)
 	var settle := func(beaten: bool) -> void:
 		if not beaten:
@@ -1538,8 +1538,7 @@ func _challenge(who: Dictionary) -> void:
 				save.rest_at = STAGE_REST[1]
 			return
 		save.flags["beat_" + id] = true
-		if not save.flags.get(STAGE_PAID + id, false):
-			save.money += prize
+		save.money += prize
 		if staged_run:
 			save.flags[STAGE_PAID + id] = true
 		if id == BIG_MATCH.id and not save.flags.get("has_trofeo", false):
@@ -1588,7 +1587,8 @@ func _challenge(who: Dictionary) -> void:
 		await _end_the_way()
 	if not partner.is_empty():
 		await _say(partner.id, _face(partner), partner.id + "_lost")
-	await _tell(texts.t("won_money") % prize)
+	if prize > 0:
+		await _tell(texts.t("won_money") % prize)
 	if who.has("gives"):
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
 	if _owes(who):
