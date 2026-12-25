@@ -186,6 +186,11 @@ func at_question() -> bool:
 	return asking and _index == _lines.size() - 1
 
 
+## True once the answers have been on screen long enough to be meant.
+func answers_ready() -> bool:
+	return _answers.visible and _answers_for >= ANSWER_AFTER
+
+
 ## Going back from a question is its refusal.
 func refuse() -> void:
 	answer(_refusal)

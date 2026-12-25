@@ -39,13 +39,16 @@ const HINTED := "hinted_"
 
 
 ## The line that says where to heal, for a question asked with `key`: only before the first stamp,
-## once the team has grown past its first creature (so that there is somewhere to go), with the
-## first of the team under half its health, and once for each trainer. "" otherwise.
+## with the creature that would open the fight under half its health, and once for each trainer.
+## "" otherwise. The opening fight with the rival asks nothing, so it never carries it.
 func _hurt_hint(key: String) -> String:
-	if not save.stamps.is_empty() or save.party.size() < 2 or save.flags.get(HINTED + key, false):
+	if not save.stamps.is_empty() or save.flags.get(HINTED + key, false):
 		return ""
-	var first: LillomonMonster = save.party[0]
-	if first.fainted() or first.hp * 2 >= first.max_hp():
+	var up: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
+	if up.is_empty():
+		return ""
+	var first: LillomonMonster = up[0]
+	if first.hp * 2 >= first.max_hp():
 		return ""
 	save.flags[HINTED + key] = true
 	return texts.t("hint_hurt") % first.name()
@@ -152,7 +155,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.meet(met.species)
 	var battle := LillomonBattle.new(_lent.get("party", save.party), foes, wild, 0, _lent.get("bag", save.bag))
 	battle.teaches = _lent.is_empty()
-	battle.mask = save.flags.get(MASK, false)
+	battle.mask = _lent.is_empty() and save.flags.get(MASK, false)
 	battle.turn_limit = int(_lent.get("turns", 0))
 	battle.in_hour = _hour_of_the_fight()
 	battle.rare = rare

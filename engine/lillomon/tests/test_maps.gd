@@ -1297,6 +1297,41 @@ func test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den() 
 			assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS[map].looks[letter]), "%s draws %s" % [map, letter])
 
 
+## Whether `to` can be walked to from `from` in `map`, with its obstacles standing or `opened`.
+func _walks(map: String, from: Vector2i, to: Vector2i, opened: bool) -> bool:
+	var shut := {}
+	if not opened:
+		for o: Dictionary in LillomonMaps.obstacles(map):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	var seen := {from: true}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		if at == to:
+			return true
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := at + d
+			if not seen.has(next) and not shut.has(next) and LillomonMaps.walkable(map, next):
+				seen[next] = true
+				queue.append(next)
+	return false
+
+
+func test_the_den_is_reached_only_past_the_pallet_of_tiles() -> void:
+	var fondo: Dictionary = LillomonMaps.MAPS.subterranea_fondo
+	var entry := Vector2i(2, 2)
+	var den: Dictionary = fondo.exits.filter(func(e: Dictionary) -> bool: return e.to == "guarida")[0]
+	var stairs := Vector2i(den.at[0], den.at[1])
+	assert_false(_walks("subterranea_fondo", entry, stairs, false), "the pallet closes the only way")
+	assert_true(_walks("subterranea_fondo", entry, stairs, true))
+	var back: Dictionary = LillomonMaps.MAPS.guarida.exits[0]
+	assert_true(_walks("subterranea_fondo", Vector2i(back.land[0], back.land[1]), entry, true), "and the way back is open")
+	for exit: Dictionary in LillomonMaps.MAPS.subterranea.exits + fondo.exits + LillomonMaps.MAPS.guarida.exits:
+		assert_ne(LillomonMaps.tile(exit.to, Vector2i(exit.land[0], exit.land[1])), fondo.lair, "nobody arrives onto a floor where creatures jump out")
+	for npc: Dictionary in fondo.npcs:
+		assert_ne(LillomonMaps.tile("subterranea_fondo", Vector2i(npc.at[0], npc.at[1])), fondo.lair)
+
+
 func test_nobody_in_la_subterranea_says_what_it_was_meant_to_be() -> void:
 	var banned := ["metro", "línea", "linea", "estación", "estacion", "tren", "andén", "anden", "túnel", "tunel", "obra", "grieta", "humedad", "desaloj",
 		"subway", "line", "station", "train", "platform", "tunnel", "railway", "crack", "damp", "evict"]

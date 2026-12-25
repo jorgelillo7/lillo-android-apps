@@ -2046,6 +2046,7 @@ func test_the_question_waits_on_no_and_going_back_means_no() -> void:
 	var held := game.get_viewport().gui_get_focus_owner()
 	assert_eq(held, game.dialog._answers.get_child(1), "the focus waits on no")
 	var titles: int = game._starting
+	game.dialog._answers_for = 1.0
 	game._back("button")
 	assert_false(game.dialog.asking)
 	await _play(_free)
@@ -4091,8 +4092,12 @@ func test_a_hurt_first_creature_is_told_where_to_heal_once_a_trainer_and_only_be
 	game.dialog._answers.get_child(1).pressed.emit()
 	await _play(_free)
 	game.save.stamps = []
-	game.save.party = [first]
-	assert_eq(game._hurt_hint("rival"), "", "never while there is only the first creature, as before the rival")
+	var second: LillomonMonster = game.save.party[1]
+	first.hp = 0
+	second.hp = second.max_hp()
+	assert_eq(game._hurt_hint("somebody"), "", "it speaks of the creature that will open the fight")
+	second.hp = 1
+	assert_eq(game._hurt_hint("somebody"), game.texts.t("hint_hurt") % second.name())
 	for language: String in ["es", "en"]:
 		assert_ne(LillomonTexts.for_language(language).t("hint_hurt"), "hint_hurt")
 
@@ -4119,6 +4124,11 @@ func test_b_moves_a_read_text_on_and_refuses_only_a_question_on_screen() -> void
 	assert_true(game.dialog.asking, "B answers nothing before the question is shown")
 	await _until_asked()
 	game._backed_at = 0
+	game.dialog._answers_for = 0.0
+	game._back("button")
+	assert_true(game.dialog.asking, "nor the instant it appears, as a finger cannot either")
+	game._backed_at = 0
+	game.dialog._answers_for = 1.0
 	game._back("button")
 	assert_false(game.dialog.asking, "on the question, B is the no")
 	await _play(_free)

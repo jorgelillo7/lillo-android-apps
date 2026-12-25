@@ -342,7 +342,8 @@ func _back(by := "system") -> void:
 	_backed_at = now
 	_backed_by = by
 	if dialog.at_question():
-		dialog.refuse()
+		if by != "button" or dialog.answers_ready():
+			dialog.refuse()
 	elif dialog.visible and by == "button" and not darts.visible:
 		dialog.advance()
 	elif battle_view.visible:
