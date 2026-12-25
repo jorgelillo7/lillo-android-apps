@@ -46,8 +46,8 @@ gives the wristband, which is not in the plan. The order above is the one that n
 on foot: Paracuellos is a detour north of Torrejón, Alcalá follows by bike, Los Santos is reached
 under the river and over Villalbilla's hills, Meco is across the river from Los Santos' hermitage,
 Rivas is a boat ride south of Mejorada (reached by Lejanías from Meco's far station), and Vallecas
-is the walk west from Rivas. The plan's wish that the Madrid stamps can be won in any order is not
-kept past stamp 3: each key item closes the next road (open question 1).
+is the walk west from Rivas. The stamps are won in one fixed order: each key item opens the next
+road (section 10.1, decided).
 
 ### 1.2 Map graph
 
@@ -4664,10 +4664,10 @@ are in the text and in the fight.
 
 ### 10.1 Decisions the owner should make
 
-1. **The order of the stamps is fixed.** `monster-rpg.md` wants the Madrid stamps winnable in
-   any order. From stamp 4 on, each key item opens the next road (bike → lantern → rod → boat →
-   shears → wristband), so the order is the one written. Keeping both would need every leader's
-   road open from Torrejón and the key items given elsewhere.
+1. **Decided: the order of the stamps is fixed.** From stamp 4 on, each key item opens the next
+   road (bike → lantern → rod → boat → shears → wristband), so the order is the one written. It
+   stays so for simplicity, and so that every path a player can take is one that has been
+   played and measured.
 2. **111 creatures at the ending, not 150.** 59 new (53 and the 6 Antiguos), at eight a stamp.
    The other forty are left for Guadalajara. If 150 by the Last Stage matters more than the art
    budget, the cheapest additions are a third stage for the two-stage lines (12 creatures, 36

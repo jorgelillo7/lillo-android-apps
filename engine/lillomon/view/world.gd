@@ -505,6 +505,10 @@ func remove_person(id: String) -> void:
 		beats.erase(id)
 
 
+## How solid a fight mark is drawn while the hero stands behind it.
+const MARK_OVER_HERO := 0.3
+
+
 ## Hangs over person `id` the mark of a fight on offer, or takes it away.
 func mark(id: String, on: bool, kind := "") -> void:
 	if not people.has(id) or (marked(id) == on and (not on or people[id].get("mark_kind", "") == kind)):
@@ -780,6 +784,10 @@ func _draw_flat(at: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	# A mark hangs over the tile north of its person: it thins out while the hero stands there.
+	for id: String in people:
+		if people[id].has("mark"):
+			people[id].mark.modulate.a = MARK_OVER_HERO if player_at == people[id].at + Vector2i.UP else 1.0
 	if map == "" or player == null:
 		return
 	if moving:

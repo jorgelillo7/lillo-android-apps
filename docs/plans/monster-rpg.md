@@ -108,8 +108,8 @@ Henares (the river, the Roman city under Alcalá), and the player finds out why.
 | after the ending | **Guadalajara province** | Over the regional border once the Liga is won, each town with a stamp of its own: **Villanueva de la Torre** (the first town across), **Alovera** ("Madrid's beach", an artificial lagoon with sand: the joke is that Madrid's beach is in Guadalajara; the real one is a project expected to open in summer 2028, so the game's has a name of its own and its state is checked when the town is built), **Azuqueca de Henares** (warehouses, glass and lagoons, the best fishing), **Guadalajara** (the palace town at the end of the line) and **Hita**, a walled hill village with cellars dug into the hill as caves, whose summer medieval fair is the last challenge: a **tournament in the lists**, fight after fight with no rest between, against knights and masked botargas |
 
 - **Nine badges, and the game says so**: people remark that everywhere else there are always
-  eight (no other game is named). After the first, the Madrid badges can be won in any order; the
-  order above is the one that never doubles back.
+  eight (no other game is named). The badges are won in one fixed order, the one above: each
+  leader's gift opens the road to the next, so every path a player can take has been played.
 - **The badges are stamps on a pass** (*credencial*), as on a pilgrim's way: fourteen in all with
   the five of Guadalajara. Lost pilgrims turn up along the route. The shell and the arrow are
   drawn by us; the official emblem of the real way is not used.

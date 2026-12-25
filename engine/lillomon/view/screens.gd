@@ -1262,7 +1262,9 @@ func show_trials(save: LillomonSave) -> void:
 		var done := LillomonTrials.won(save, t.id)
 		var row := Button.new()
 		row.name = "Trial_" + str(t.id)
-		row.disabled = coming.is_empty()
+		# A row nobody can go to stays a button, so that the focus of a controller passes over it.
+		if coming.is_empty():
+			row.set_meta(CLOSED, true)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
@@ -1300,7 +1302,9 @@ func show_trials(save: LillomonSave) -> void:
 				needed += tall
 			row.custom_minimum_size.y = ceilf(needed)
 		inside.resized.connect(settle)
-		row.pressed.connect(func() -> void: trial_picked.emit(str(t.id)))
+		row.pressed.connect(func() -> void:
+			if not row.has_meta(CLOSED):
+				trial_picked.emit(str(t.id)))
 		rows.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: trial_picked.emit(""), 28, 64))
 
@@ -1498,6 +1502,18 @@ func _move(save: LillomonSave, from: Array, to: Array) -> String:
 	return "" if save.take_out(boxed) else texts.t("box_full")
 
 
+## The mark of a row of the board that cannot be picked.
+const CLOSED := "closed"
+
+
+## The number of every species' page, from `LillomonBestiary.pages`.
+static func page_numbers() -> Dictionary:
+	var numbers := {}
+	for id: String in LillomonBestiary.pages():
+		numbers[id] = numbers.size() + 1
+	return numbers
+
+
 ## The bestiary: every species in order, a shape for those only met, a blank for the rest.
 func show_bestiary(save: LillomonSave) -> void:
 	_up = func() -> void: show_team(save)
@@ -1533,11 +1549,6 @@ func show_bestiary(save: LillomonSave) -> void:
 		cards.add_theme_constant_override("v_separation", 8)
 		grids.append(cards)
 	pages.add_child(grids[0])
-	var apart := LillomonWidgets.text(texts.t("bestiary_andariegos") % save.wayfarers().size(), 26, LillomonPalette.ACCENT, true)
-	apart.name = "Wayfarers"
-	apart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pages.add_child(apart)
-	pages.add_child(grids[1])
 	var met: int = old.filter(func(id: String) -> bool: return save.seen.has(id)).size()
 	if met > 0:
 		var older := LillomonWidgets.text(texts.t("bestiary_antiguos") % met, 26, LillomonPalette.ACCENT, true)
@@ -1545,10 +1556,15 @@ func show_bestiary(save: LillomonSave) -> void:
 		older.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		pages.add_child(older)
 		pages.add_child(grids[2])
-	var number := 0
-	for id: String in LillomonBestiary.SPECIES.keys().filter(ordinary) + legends + (old if met > 0 else []):
+	var apart := LillomonWidgets.text(texts.t("bestiary_andariegos") % save.wayfarers().size(), 26, LillomonPalette.ACCENT, true)
+	apart.name = "Wayfarers"
+	apart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pages.add_child(apart)
+	pages.add_child(grids[1])
+	var numbers := page_numbers()
+	for id: String in LillomonBestiary.pages().filter(func(id: String) -> bool: return met > 0 or not old.has(id)):
 		var grid: GridContainer = grids[2 if old.has(id) else 1 if legends.has(id) else 0]
-		number += 1
+		var number: int = numbers[id]
 		var known: bool = save.seen.has(id)
 		var card := Button.new()
 		card.custom_minimum_size = Vector2(0, 168)

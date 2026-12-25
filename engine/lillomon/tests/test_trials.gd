@@ -252,10 +252,11 @@ func test_the_board_says_who_would_come_and_a_trial_nobody_can_come_to_cannot_be
 	var board := _board()
 	assert_eq(board.get_child_count(), LillomonTrials.TRIALS.size())
 	var first: Button = board.get_node("Trial_maximo")
-	assert_true(first.disabled, "nobody of the team is a first form")
+	assert_true(first.has_meta(LillomonScreens.CLOSED), "nobody of the team is a first form")
+	assert_false(first.disabled, "and the focus of a controller still passes over it")
 	assert_true(_said(first).contains(game.texts.t("trial_none")))
 	var water: Button = board.get_node("Trial_amparo")
-	assert_false(water.disabled)
+	assert_false(water.has_meta(LillomonScreens.CLOSED))
 	assert_true(_said(water).contains("Acequión") and not _said(water).contains("Murallón"), "the rock one stays at home and the row says who comes")
 	assert_true(_said(water).contains(game.texts.t("element_roca")), "and why")
 	var three: Button = board.get_node("Trial_sole")
@@ -800,3 +801,72 @@ func test_whoever_won_their_trial_before_picking_gets_both_at_once() -> void:
 	await _settled()
 	assert_eq(_owned("cubitin").size(), 1)
 	assert_eq(_owned("galletin").size(), 1)
+
+
+func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries() -> void:
+	var order: Array = LillomonBestiary.pages()
+	assert_eq(order.size(), LillomonBestiary.SPECIES.size())
+	assert_eq(LillomonBestiary.each_once(order), order, "each species has one page")
+	assert_eq(order.slice(0, 9), ["cangrillo", "pinzarro", "acequion", "lagarroca", "lagarrisco", "murallon", "chispin", "chisparron", "relampardal"])
+	var numbers := LillomonScreens.page_numbers()
+	assert_eq([numbers["cubitin"], numbers["galletin"]], [110, 111], "the two of the bar close the ordinary ones")
+	assert_eq(order.slice(111, 117), LillomonBestiary.OLD_ONES)
+	assert_eq(order.slice(117), ["mayriton", "travesierpe", "cantanoche"])
+	var legends: Array = LillomonMaps.legends()
+	legends.sort()
+	var written: Array = LillomonBestiary.LEGEND_PAGES.duplicate()
+	written.sort()
+	assert_eq(written, legends, "every legendary of the maps has its page")
+
+
+func test_every_grown_form_stands_beside_its_line_in_the_bestiary() -> void:
+	var order: Array = LillomonBestiary.pages()
+	for id: String in order:
+		for grown: String in LillomonBestiary.nexts(id):
+			assert_gt(order.find(grown), order.find(id), "%s comes after %s" % [grown, id])
+			for other: String in order.slice(order.find(id) + 1, order.find(grown)):
+				assert_eq(LillomonBestiary.base_of(other), LillomonBestiary.base_of(id), "%s stands between %s and %s" % [other, id, grown])
+	assert_eq(order.find("urracero"), order.find("chatarraca") + 1)
+	assert_eq(order.find("somierana"), order.find("muellin") + 1)
+
+
+func test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught() -> void:
+	var save := LillomonSave.new()
+	save.seen = {"chatarraca": true, "urracero": true, "muellin": true, "castasca": true}
+	save.caught = {"urracero": true, "muellin": true}
+	var again := LillomonSave.from_dict(save.to_dict())
+	assert_eq(again.seen.keys(), ["chatarraca", "urracero", "muellin", "castasca"])
+	assert_eq(again.caught.keys(), ["urracero", "muellin"])
+
+
+func test_going_back_from_the_choice_of_the_two_picks_neither_and_it_is_asked_again() -> void:
+	game.save.flags["beat_primo_ruben"] = true
+	_talk_to("bar", "primo_ruben")
+	for i in 3000:
+		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+			break
+		if game.dialog.visible:
+			game.dialog.advance()
+		await get_tree().process_frame
+	assert_true(game.dialog.asking, "the question is on the screen")
+	game.dialog._answers_for = 99.0
+	game.dialog.refuse()
+	await _settled()
+	assert_false(game.save.flags.has("picked_primo_ruben"), "nothing was picked")
+	assert_eq(_owned("cubitin").size() + _owned("galletin").size(), 0)
+	_talk_to("bar", "primo_ruben")
+	await _answer(_idle)
+	assert_eq(_owned("cubitin").size(), 1, "asked again on the next visit")
+
+
+func test_a_fight_mark_thins_out_while_the_hero_stands_behind_it() -> void:
+	var bruno := LillomonMaps.npc("casco", "bruno")
+	var at := Vector2i(bruno.at[0], bruno.at[1])
+	game.world.show_map("casco", at + Vector2i.UP, "down")
+	game.world.mark("bruno", true)
+	game.world._process(0.0)
+	assert_almost_eq(game.world.people["bruno"].mark.modulate.a, LillomonWorld.MARK_OVER_HERO, 0.01, "the hero shows through it")
+	game.world.show_map("casco", at + Vector2i.DOWN, "up")
+	game.world.mark("bruno", true)
+	game.world._process(0.0)
+	assert_almost_eq(game.world.people["bruno"].mark.modulate.a, 1.0, 0.01)

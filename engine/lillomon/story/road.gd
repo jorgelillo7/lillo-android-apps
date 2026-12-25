@@ -569,11 +569,14 @@ func _offer(who: Dictionary) -> bool:
 		world.locked = true
 		pad.release()
 		team_button.visible = false
-		dialog.ask(texts.t("name_" + speaker), face, texts.lines(id + "_offers"), who.offers.map(func(species: String) -> String: return str(LillomonBestiary.SPECIES[species].name)), 0)
+		dialog.ask(texts.t("name_" + speaker), face, texts.lines(id + "_offers"), who.offers.map(func(species: String) -> String: return str(LillomonBestiary.SPECIES[species].name)) + [texts.t("not_now")], who.offers.size(), true)
 		var choice: int = await dialog.answered
 		team_button.visible = save.started()
 		world.locked = false
-		picked = who.offers[clampi(choice, 0, who.offers.size() - 1)]
+		if choice < 0 or choice >= who.offers.size():
+			await _say(speaker, face, id + "_later")
+			return true
+		picked = who.offers[choice]
 		save.flags[OFFER_PICKED + id] = picked
 		await _hand_over(picked, _offer_level(who))
 		await _say(speaker, face, id + "_offered")

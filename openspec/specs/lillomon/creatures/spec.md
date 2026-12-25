@@ -179,6 +179,22 @@ fight says so in a line when it wakes.
 - **WHEN** a hit that may slow lands on it, or a foe looks for a figure to lower **THEN** the fight says it is steadfast too, and the foe does not spend its turn on a trip that cannot slow it
 - *Verifies:* `test_a_don_wakes_at_level_40_and_does_more_from_then_on`
 
+### Requirement: The order of the bestiary
+
+The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
+with its line, then the other ordinary creatures line by line with the two given at the bar last, then
+the six Old Ones, then the three legendaries. Every form SHALL stand right after the line it grows
+from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
+keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
+
+#### Scenario: the sections and the lines
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 110 and 111 the two of the bar, 112 to 117 the Old Ones and 118 to 120 the legendaries, each species once
+- **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
+- **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
+- *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
+  `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
+  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`
+
 ### Requirement: Pages, bestiary and box
 
 Every species SHALL have a name, figures, a picture and a bestiary page in both languages. The

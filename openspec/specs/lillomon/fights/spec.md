@@ -399,7 +399,8 @@ A trial SHALL be fought with rested copies of the creatures that come and with a
 teach nothing: won or lost, the player's team, bag and coins are as they were, nobody is sent to wake, and
 there is no stake of any kind. The prize (coins, sometimes food, and a diploma) SHALL be given the first
 time a trial is won and never again; a trial can be fought as often as wished. The board SHALL say, for
-each trial, which of the player's creatures would come, and a trial nobody can come to cannot be picked.
+each trial, which of the player's creatures would come, and a trial nobody can come to cannot be picked,
+though the focus of a controller passes over its row.
 
 #### Scenario: what each condition lets in
 - **WHEN** only first forms come **THEN** a creature that can grow and has not comes at any level, and a grown one, one of a single form and a Wayfarer do not

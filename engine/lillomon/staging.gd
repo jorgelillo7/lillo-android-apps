@@ -238,7 +238,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 				save.meet(id)
 			_open_team()
 			if screen == "entry":
-				screens.show_entry(save, LilloArgs.value("--entry", "chivasco", args), 7)
+				screens.show_entry(save, LilloArgs.value("--entry", "chivasco", args), LillomonScreens.page_numbers()[LilloArgs.value("--entry", "chivasco", args)])
 			else:
 				screens.show_bestiary(save)
 		elif screen == "bag":

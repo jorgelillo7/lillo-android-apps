@@ -8,6 +8,10 @@ const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
 const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
+## The legendaries in the order of their pages, the last of the bestiary.
+const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche"]
+## The ordinary ones whose pages close theirs.
+const LATE_PAGES := ["cubitin", "galletin"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -213,6 +217,25 @@ static func next_of(id: String, temperament: String) -> String:
 static func nexts(id: String) -> Array:
 	var d: Dictionary = SPECIES[id]
 	return d.branches.values() if d.has("branches") else ([d.evolves] if d.evolves != "" else [])
+
+
+## `id` and everything it grows into, each form before what comes of it.
+static func line_of(id: String) -> Array:
+	var out: Array = [id]
+	for grown: String in nexts(id):
+		out.append_array(line_of(grown))
+	return out
+
+
+## Every species in the order of its page: the starters' lines, the other ordinary ones line by
+## line, the Old Ones and the legendaries.
+static func pages() -> Array:
+	var apart: Array = OLD_ONES + LEGEND_PAGES
+	var out: Array = []
+	for first: String in STARTERS + SPECIES.keys().filter(func(id: String) -> bool: return not LATE_PAGES.has(id)) + LATE_PAGES:
+		if base_of(first) == first and not apart.has(first) and not out.has(first):
+			out.append_array(line_of(first))
+	return out + apart
 
 
 ## The first form of `id`'s line.

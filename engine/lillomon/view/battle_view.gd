@@ -1159,6 +1159,9 @@ func _choose(choice: String, forced := false) -> void:
 		_open_team(true)
 	else:
 		var tip := _tip()
+		var mine := battle.mine
+		if tip == "" and not mine.techniques().any(func(t: String) -> bool: return LillomonBattle.can_use(mine, t)):
+			tip = texts.t("out_of_breath") % mine.name()
 		_message.text = tip if tip != "" or battle.turn_limit == 0 else texts.t("trial_turn") % [battle.turns + 1, battle.turn_limit]
 		_set_enabled(true)
 
