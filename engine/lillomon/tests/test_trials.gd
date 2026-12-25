@@ -276,6 +276,7 @@ func _said(row: Control) -> String:
 func test_a_trial_won_gives_its_prize_once_and_changes_nothing_else() -> void:
 	game.save.party[0].hp = 5
 	game.save.party[0].xp = 11
+	game.save.flags["has_antifaz"] = true
 	game.save.store()
 	var before := _snapshot()
 	var seen := {"fights": 0, "picked": 0}
@@ -293,6 +294,7 @@ func test_a_trial_won_gives_its_prize_once_and_changes_nothing_else() -> void:
 		assert_eq(battle.party[0].hp, battle.party[0].max_hp(), "rested")
 		assert_true(battle.smart, "a leader's fight")
 		assert_eq(battle.foes.map(func(m: LillomonMonster) -> int: return m.level).max(), 49)
+		assert_false(battle.mask, "the den's mask stays out of a fight with a lent team")
 		var held := LillomonSave.load_from()
 		if seen.fights == 1:
 			assert_eq(held.money, 77, "a game closed here has no prize")
