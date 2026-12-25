@@ -1839,7 +1839,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}],
 		"npcs": [
-			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "team": [["trasnochon", 43], ["farolera", 44], ["tejagato", 44], ["grafiton", 45], ["porrazo", 45], ["tiovivon", 46]], "scene": "barrio", "boss": true},
+			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "team": [["trasnochon", 35], ["farolera", 36], ["tejagato", 36], ["grafiton", 37], ["porrazo", 37], ["tiovivon", 40]], "scene": "barrio", "boss": true},
 			{"id": "feriante_tombola", "at": [17, 10], "actor": "pescador", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
 		],
 		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [2, 13], "text": "sign_noria"}, {"at": [12, 4], "text": "sign_teleferico_puerta"}], "pictures": {"10,2": "teleferico_5", "3,6": "noria_5"},

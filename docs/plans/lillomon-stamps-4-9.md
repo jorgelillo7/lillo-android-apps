@@ -4075,6 +4075,9 @@ starts): he is the one trainer in the game who stands on the way.
 - The dark ride asks for the Cloister Stamp, as the galleries do, not for an item.
 - The carousel and the big wheel are buildings (`tiovivo_4`, `noria_5`); the coaster's track is
   boards, its tiers are edged by trestles (`andamio`) and its parked cars are `vagoneta`.
+- Measured, the watchman at the designed 43 to 46 cost ten to thirty-three lost fights a win on
+  normal, and at 38 to 42 one to ten; he stands at 35 to 40 (none to three). Six creatures weigh
+  more than their levels say: the Last Stage's written levels need the same measuring.
 - The watchman's six: Trasnochón, Farolera (for Extravión, whose picture Grafitón borrows),
   Tejagato, Grafitón, Porrazo and Tiovivón; he is a `boss`: a backdrop, no stamp, no rematch. He
   carries a burning torch, as he was drawn.
