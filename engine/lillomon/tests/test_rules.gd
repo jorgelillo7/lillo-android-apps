@@ -1609,6 +1609,10 @@ func test_both_languages_have_the_same_texts() -> void:
 		assert_ne(en.t(key), key, "en: " + key)
 
 
+func test_the_playthrough_s_road_names_only_places_and_people_the_maps_hold() -> void:
+	assert_eq(load("res://tools/playthrough.gd").unknown_places(), [])
+
+
 func test_nothing_a_player_reads_speaks_of_a_league() -> void:
 	var word := RegEx.create_from_string("(?i)\\b(liga|ligas|league|leagues)\\b")
 	for language: String in LillomonTexts.WORDS:

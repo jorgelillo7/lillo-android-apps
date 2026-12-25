@@ -340,6 +340,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
 		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
+		if parts.size() != 3 or not LillomonMaps.MAPS.has(parts[0]):
+			push_error("--at needs <map>,<x>,<y> with a map that exists: %s" % ",".join(parts))
+			get_tree().quit(1)
+			return true
 		save.map = parts[0]
 		save.at = Vector2i(int(parts[1]), int(parts[2]))
 		save.flags["rival"] = true

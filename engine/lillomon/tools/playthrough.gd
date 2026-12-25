@@ -68,6 +68,26 @@ const ROAD := [
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
 ## chosen for it (none: its strongest, as LillomonMonster.train picks them), temperament (optional)].
 ## "cheese" is the best `search` has found for the cheese bot against his present team.
+## Grass and trainers the road names that no map holds: a road is not walked with one.
+static func unknown_places() -> Array:
+	var known := {}
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
+			known[who.id] = true
+	var missing: Array = []
+	for grass: String in GRASS:
+		if not LillomonMaps.MAPS.has(grass):
+			missing.append(grass)
+	for stage: Dictionary in ROAD:
+		for grass: String in stage.grass:
+			if not LillomonMaps.MAPS.has(grass):
+				missing.append(grass)
+		for who: String in stage.trainers + [stage.leader]:
+			if who != "" and not known.has(who):
+				missing.append(who)
+	return missing
+
+
 const CHALLENGERS := {
 	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["barrizal"]],
 	"rock": [["murallon"], ["cardonal"], ["campanaria"], ["siestal"], ["bidoncol"]],
@@ -97,6 +117,11 @@ var made_of := {}
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
+	var unknown := unknown_places()
+	if not unknown.is_empty():
+		push_error("playthrough: the road names what the maps do not hold: %s" % ", ".join(unknown))
+		quit(1)
+		return
 	if args.has("audit"):
 		_audit(args.filter(func(a: String) -> bool: return a != "audit"))
 		quit()
