@@ -3189,8 +3189,57 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	await _play(func() -> bool: return game.dialog.visible)
 	await _play(_free)
 	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "and another the day after")
+	game.save.party[0].hp = 3
+	game.today = 100
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(_free)
+	assert_eq(game.save.party[0].hp, 3, "a clock put back brings no doughnut")
 	assert_true(LillomonMaps.MAPS.panera.npcs.all(func(n: Dictionary) -> bool: return not n.has("shop") and not n.has("vet") and not n.has("team")), "nobody serves or fights in the café")
 	for language: String in ["es", "en"]:
 		for key: String in ["sign_rosquillas", "rosquilla_eaten", "rosquilla_gone", "sign_pizarra", "sign_panera_pan", "map_panera"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)
+
+
+func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("hornazo", 50)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
+	game._enter_world()
+	game._travel("riosur", Vector2i(11, 4), "down")
+	await _play(_free)
+	assert_false(game.world.afloat, "without the boat")
+	game.world._try_step(Vector2i.DOWN)
+	assert_false(game.world.moving, "the jetty ends at the water")
+	game.save.flags["has_barca"] = true
+	game._enter_world()
+	game._travel("riosur", Vector2i(11, 4), "down")
+	await _play(_free)
+	assert_true(game.world.afloat)
+	game.world._try_step(Vector2i.DOWN)
+	assert_true(game.world.moving, "with it, onto the river")
+	await _play(func() -> bool: return not game.world.moving)
+	assert_eq(game.world.player_at, Vector2i(11, 5))
+	assert_true(game.world.on_water() and game.world._boat.visible, "and the boat is under the player")
+	assert_false(game.battle_view.visible, "nothing comes out of open water")
+	game._travel("rivas", Vector2i(9, 6), "down")
+	await _play(_free)
+	assert_false(game.save.flags.get("saw_martinebla", false), "far from the jetty nothing shows")
+	game.world._try_step(Vector2i.DOWN)
+	await _play(func() -> bool: return not game.world.moving)
+	game.world._try_step(Vector2i.DOWN)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.lines("saw_martinebla")[0]], "near it, the mist has a leg and an eye")
+	assert_true(game.save.flags.get("saw_martinebla", false))
+	await _play(_free)
+	assert_eq(game.save.party.map(func(m: LillomonMonster) -> int: return m.hp), game.save.party.map(func(m: LillomonMonster) -> int: return m.max_hp()), "it is seen, and nothing else happens")
+	game._travel("rivas", Vector2i(9, 7), "down")
+	await _play(_free)
+	game.world._try_step(Vector2i.DOWN)
+	await _play(func() -> bool: return not game.world.moving)
+	assert_true(_free.call(), "and it is not seen twice")
+	for language: String in ["es", "en"]:
+		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "sign_valla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 

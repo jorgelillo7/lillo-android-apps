@@ -34,7 +34,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, childlike and "
   "age-appropriate. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme"}
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
@@ -64,6 +64,7 @@ TRAINERS = {
   "fulgencio": ("fulgencio", "Standing straight with his heels together, the brass lantern held low at his side in one hand, the other hand resting on the key ring at his belt; both hands below the waist, nothing raised.", "magenta"),
   "casimiro": ("casimiro", "Standing square and relaxed with his feet apart, the plastering trowel held low at his side in one hand, the other thumb hooked in a dungaree strap; both hands below the chest, nothing raised. No fishing rod, no bucket, no text, no logo, no badge.", "magenta"),
   "arturo": ("arturo", "A very small child, much shorter than everyone else, standing proudly with his feet apart and a big grin, holding the toy boat up in front of his chest with BOTH hands, one hand on each end of it. The boat has no sail and no mast: it is a chunky little hull built of plain red and white toy blocks stacked like bricks, red below and white on top. The red cape hangs behind his back down to his knees. On the chest of the navy sweatshirt, one big plain solid yellow five-point star, as wide as a hand, with nothing inside it and nothing round it. No letters, no logo, no shield, no emblem other than the star, no text.", "green"),
+  "reme": ("reme", "Standing upright and still with her feet together, the small field notebook held low at her side in one hand, the index finger of the other hand raised to her lips asking for silence; calm sharp eyes and a half smile. Clearly a grown woman with an adult's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "magenta"),
   "candela": ("candela", "Standing square and cheerful with her feet apart, the round golden loaf held low against her hip in one hand, the other fist resting on her hip; both hands below the chest, nothing raised. Clearly a grown woman with an adult's proportions, the head no bigger than the reference figures' heads. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
 }
 
@@ -83,7 +84,7 @@ def gold_rims(source):
 
 
 def plain_star(source):
-    """Draws the plain yellow five-point star on Arturo's sweatshirt, which the drawing half hid and blurred:
+    """Draws the plain yellow five-point star on Arturo's sweatshirt:
     the drawn yellow there goes navy and a clean star with a dark edge goes over it. The box is in the
     pixels of source/trainers/arturo.png; running it again draws the same star."""
     import math

@@ -18,8 +18,8 @@ after-game expansion (Guadalajara province): that return is not built, and is li
 
 Each star is one of the six first creatures the game has had (the three given today and the three
 of earlier versions); nobody shares one, so no town repeats a line. The sixth, Cardillo, is
-Arturo's: he was added with the seventh stamp, is reached with six stamps held, and so is first
-met with his strongest at 35. He returns in the expansion with the five.
+Arturo's: he is reached with six stamps held, and so is first met with his strongest at 35,
+with techniques of that level. He returns in the expansion with the five.
 
 The three of Coslada know each other (a stick, a console and a dance), and so do the two of San
 Fernando (Rubén means to beat Amaya; he has meant to since March).

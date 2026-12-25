@@ -669,6 +669,7 @@ CAST = {
     "fulgencio": {"build": "adult", "hair": WHITE_HAIR, "style": "bald", "top": (170, 80, 70), "outfit": "jacket", "legs": CHARCOAL, "shoes": (30, 30, 36), "extras": ["glasses", "moustache"]},
     "casimiro": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "short", "hat": ("cap", (110, 84, 62)), "top": (236, 226, 196), "outfit": "overalls", "legs": (80, 110, 170), "shoes": (176, 160, 116)},
     "arturo": {"build": "child", "hair": (122, 78, 52), "style": "short", "top": (40, 52, 100), "legs": (130, 130, 140), "shoes": (244, 244, 240)},
+    "reme": {"build": "adult", "skin": "tan", "hair": GREY, "style": "bob", "hat": ("bucket", (110, 130, 84)), "top": (176, 160, 116), "outfit": "vest", "detail": (236, 226, 196), "legs": (60, 100, 66), "shoes": (60, 120, 80), "extras": ["binoculars"]},
     "candela": {"build": "heavy", "hair": CHESTNUT, "style": "bun", "hat": ("kerchief", WHITE), "top": (176, 76, 66), "outfit": "apron", "detail": WHITE, "legs": (110, 84, 62), "shoes": (96, 68, 54)},
 }
 

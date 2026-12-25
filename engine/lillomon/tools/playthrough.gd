@@ -57,6 +57,8 @@ const ROAD := [
 		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
 		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "trashumante", "viajera_apeadero", "izan_apeadero", "corredor_llanos", "ornitologa", "acampado", "ciclista_llanos", "repartidora", "jugador_padel", "amasador", "hornera"]},
+	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
+		"trainers": ["piraguista_sur", "pescadora_sur", "remera", "fotografo", "geologa_cantiles", "pastor_cantiles", "escaladora", "anillador", "censista"]},
 ]
 
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
@@ -166,16 +168,19 @@ func _init() -> void:
 ## The share of fights each bot wins against each trainer with the same team at the same levels,
 ## whole and fed before each: what the choices in a fight are worth, apart from training.
 ## The first leader and each trainer of a leader's grade against the same teams: the one a game has
-## when it reaches the first leader (GRADE_AT[0]) and, with one stamp, the one it has on the Vega.
+## when it reaches the first leader (GRADE_AT[0]), with one stamp the one it has on the Vega, and
+## with six the one it brings to Meco.
 const GRADE_RUNS := 150
-const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1]]
+const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1], [34, WITH_THREE, 6]]
+## The leader each of those teams is on its way to, to compare with.
+const GRADE_LEADER := {0: "hilaria", 1: "sole", 6: "candela"}
 
 
 func _grades(only: Array = []) -> void:
 	for difficulty: String in ["normal", "hard"]:
 		for at: Array in GRADE_AT:
 			print("== grade, %s, lead at %d with %d stamp(s): fights won of 100, by bot" % [difficulty, at[0], at[2]])
-			for id: String in (["hilaria"] if at[2] == 0 else ["sole"]) + (only if not only.is_empty() else LillomonMaps.graded()):
+			for id: String in [GRADE_LEADER[at[2]]] + (only if not only.is_empty() else LillomonMaps.graded()):
 				var line := "   %-10s" % id
 				for bot: String in ["naive", "thinker", "builder"]:
 					policy = bot

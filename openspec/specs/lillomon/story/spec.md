@@ -296,10 +296,10 @@ keepers, leads a team with rock in half of it whose strongest stands eight level
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
 
-An obstacle MAY name the techniques that open it. Seven do, each off the way to any fight: a
+An obstacle MAY name the techniques that open it. Eight do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
 Paracuellos, the nests of the storks on the island of Alcalá, a washed-out path in the
-gullies, and a cold oven on the plain of Meco. Each SHALL open only for a technique
+gullies, a cold oven on the plain of Meco, and a gap in the cliff top west of Rivas. Each SHALL open only for a technique
 that is one last form's own, never for another of the same element, and has something behind it;
 its hint names the creatures that could.
 
@@ -312,7 +312,7 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the seven is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the eight is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
 
@@ -405,10 +405,9 @@ Hornazo, each with a find behind. The rival waits at the halt with four. Meco SH
 and a shop, a church, a café one goes into, La Panera, two padel courts with an ordinary
 trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
 leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
-twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass
-and the last this version holds, together with a folded boat that opens nothing yet. The goal
-line SHALL send the holder of the sixth stamp to Meco, there to its stamp, and with it say that
-the road so far is done.
+twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
+together with a folded boat. The goal line SHALL send the holder of the sixth stamp to Meco and
+there to its stamp.
 
 In the chalet a baby in a pram, with a Parlotín beside it, SHALL offer a fight that is none: said
 yes or no, a few lines go by with the Parlotín shown, no fight screen opens, and nothing of the
@@ -416,7 +415,7 @@ game changes: no creature hurt, no experience, no coin, no flag. It can be asked
 
 #### Scenario: the long walk to Meco
 - **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
-- **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco, there to the stamp, and with it says the road is done
+- **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
 - *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
 
 In the café nobody serves, sells or fights. The doughnuts on its counter SHALL heal the whole
@@ -430,6 +429,36 @@ same day they say so and heal nobody.
 #### Scenario: the baby's fight
 - **WHEN** the baby is asked three times, yes, no and yes **THEN** each time its Parlotín is shown, its lines go by, no fight screen opens, the player walks on and the game kept is the same to the letter
 - *Verifies:* `test_the_baby_s_fight_hurts_rewards_and_traps_nobody`
+
+### Requirement: The eighth stamp, in Rivas
+
+South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
+which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
+the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
+are never crossed, so the way from the north jetty to the south one is the water. Its three
+trainers stand on landings and are come to from the boat, a wall of reeds that opens to metal or
+plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
+game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
+fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
+helpers, leads five different creatures whose strongest stands twenty-eight levels over the first
+leader's, and gives the Reed Stamp, the eighth box of the pass and the last this version holds,
+together with a pair of shears. West of the town a road runs under cliffs whose top is climbed by
+stairs; a gap in the top is bridged only by the Silk Snare of a Sedalia, with a find behind; the
+road itself ends at a works fence and leads nowhere yet. The goal line SHALL send the holder of
+the seventh stamp to Rivas, there to its stamp, and with it say that the road so far is done.
+
+Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
+lines are said, it goes, and nothing else of the game changes; it is never seen again.
+
+#### Scenario: down the river
+- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
+- **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas, there to the stamp, and with it says the road is done
+- *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: the boat and the heron
+- **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out
+- **WHEN** the player comes within three tiles of the shape on the lagoon **THEN** its lines are said once, no creature is hurt, and coming near again shows nothing
+- *Verifies:* `test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once`
 
 ### Requirement: Trainers of a leader's grade
 

@@ -15,7 +15,8 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo",
-	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "panera": "barrio"}
+	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "panera": "barrio",
+	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
@@ -24,7 +25,8 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
-	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "panera": "barrio"}
+	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "panera": "barrio",
+	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -59,7 +61,7 @@ const REMATCH_PRIZE := 20
 ## The sign of the café's doughnuts, and the flag that keeps the day the last one was eaten.
 const DOUGHNUTS := "sign_rosquillas"
 const DOUGHNUT_DAY := "doughnut_day"
-const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "", ""]
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -573,6 +575,7 @@ func _enter_world() -> void:
 	world.hero = save.hero
 	world.scarf = save.beat_champion()
 	world.riding = save.flags.get("has_bici", false)
+	world.afloat = save.flags.get("has_barca", false)
 	world.hour = clock.call()
 	save.flags[LillomonAtlas.SEEN + save.map] = true
 	world.show_map(save.map, save.at)
@@ -945,7 +948,7 @@ func _doughnut() -> void:
 	await _tell(texts.t(DOUGHNUTS))
 	if not save.started():
 		return
-	if int(save.flags.get(DOUGHNUT_DAY, -1)) == _day():
+	if int(save.flags.get(DOUGHNUT_DAY, -1)) >= _day():
 		await _tell(texts.t("rosquilla_gone"))
 		return
 	save.heal()
@@ -969,6 +972,26 @@ func _play_at_fighting(who: Dictionary) -> void:
 	team_button.visible = save.started()
 	world.locked = false
 	await _say(speaker, who.plays, who.id + ("_plays" if picked == 0 else "_no"))
+
+
+## A creature that shows itself once: whoever comes near sees its shape, is told, and it is gone.
+func _glimpse(at: Vector2i) -> bool:
+	for sight: Dictionary in LillomonMaps.MAPS[world.map].get("sightings", []):
+		var there := Vector2i(sight.at[0], sight.at[1])
+		if save.flags.get("saw_" + str(sight.id), false) or maxi(absi(at.x - there.x), absi(at.y - there.y)) > LillomonMaps.SIGHT_NEAR:
+			continue
+		save.flags["saw_" + str(sight.id)] = true
+		_keep()
+		world.locked = true
+		pad.release()
+		var shape := world.show_shape(sight.picture, there)
+		for line: String in texts.lines(sight.text):
+			await _tell(line)
+		world.locked = true
+		await world.fade_shape(shape)
+		world.locked = false
+		return true
+	return false
 
 
 ## The player faces water: with the rod, a cast, which brings a fight where something bites.
@@ -1092,6 +1115,7 @@ func _challenge(who: Dictionary) -> void:
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
 		if who.has("key"):
 			world.riding = save.flags.get("has_bici", false)
+			world.afloat = save.flags.get("has_barca", false)
 			await _tell(texts.t("got_" + str(who.key)))
 		if who.stamp == last_stamp():
 			await _demo_end()
@@ -1664,6 +1688,8 @@ func _stepped(at: Vector2i) -> void:
 		await _travel(exit.to, Vector2i(exit.land[0], exit.land[1]), world.facing)
 		return
 	if not save.started():
+		return
+	if await _glimpse(at):
 		return
 	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
 		_calm -= 1

@@ -1,6 +1,9 @@
 extends GutTest
 ## The maps hold together.
 
+## What the eighth leader fields against whoever holds seven stamps.
+const REME := [["anadon", 33], ["aceitun", 33], ["barbazo", 34], ["torrejin", 35], ["siestal", 39]]
+
 
 func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 	for id in LillomonMaps.MAPS:
@@ -32,7 +35,7 @@ func test_everything_can_be_walked_to_from_the_start() -> void:
 		if not exit.is_empty():
 			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if LillomonMaps.walkable(here[0], here[1] + d):
+			if _stood_on(here[0], here[1] + d):
 				nexts.append([here[0], here[1] + d])
 		for n in nexts:
 			if not seen.has(n):
@@ -587,6 +590,12 @@ func test_the_atlas_shows_only_the_places_a_game_has_been_to() -> void:
 	assert_false(known.has("luisin"), "and not through a house off the way")
 
 
+## True for a tile a game can be on: ground to walk, or the water of a map that is only come to
+## with the boat.
+func _stood_on(map: String, at: Vector2i) -> bool:
+	return LillomonMaps.walkable(map, at) or (LillomonMaps.sailed(map) and LillomonMaps.tile(map, at) == "w" and LillomonMaps.npc_at(map, at).is_empty())
+
+
 ## Every place a game can stand on when the only obstacles that open are those `opens` says yes to.
 func _reached(opens: Callable) -> Dictionary:
 	var blocked := {}
@@ -604,7 +613,7 @@ func _reached(opens: Callable) -> Dictionary:
 		if not exit.is_empty():
 			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if LillomonMaps.walkable(here[0], here[1] + d):
+			if _stood_on(here[0], here[1] + d):
 				nexts.append([here[0], here[1] + d])
 		for n in nexts:
 			if not seen.has(n) and not blocked.has(n):
@@ -741,7 +750,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 7)
+	assert_eq(sides, 8)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -767,7 +776,7 @@ func test_six_trainers_fight_at_a_leader_s_grade() -> void:
 		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS).has(star), "%s's strongest is a first creature" % id)
 		assert_false(stars.has(star), "and nobody else's")
 		stars[star] = id
-		for stamps: int in [0, 1, 3]:
+		for stamps: int in ([6, 7] if id == "arturo" else [0, 1, 3]):
 			var team: Array = game.challenge_team(who, "cangrillo", stamps, "normal")
 			assert_eq(team.size(), 4 - (int(who.get("spares", 0)) if stamps == 0 else 0), "%s leaves one at home only while the player has no stamp" % id)
 			assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps + game.GRADE_OVER, "%s stands with the leader of the moment with %d stamps" % [id, stamps])
@@ -950,6 +959,16 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 	assert_eq(int(LillomonMaps.cast("ermita", 0.0, 0.5, 1.0, 10).level), 9, "never above the level under the player's strongest")
 
 
+func test_every_sign_can_be_faced_from_somewhere() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for sign: Dictionary in LillomonMaps.MAPS[map].get("signs", []):
+			var at := Vector2i(sign.at[0], sign.at[1])
+			var faced := false
+			for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				faced = faced or LillomonMaps.walkable(map, at + side)
+			assert_true(faced, "%s in %s has ground beside it to read it from" % [sign.text, map])
+
+
 func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 	var six := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
 	assert_eq(LillomonAtlas.way("ermita", "tahona", six), ["ermita", "galiana", "apeadero", "llanos", "meco", "tahona"])
@@ -970,7 +989,7 @@ func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 	var game: Script = load("res://main.gd")
 	var candela := LillomonMaps.npc("tahona", "candela")
 	assert_eq([candela.stamp, candela.key, candela.needs], ["hogaza", "barca", ["amasador", "hornera"]])
-	assert_eq(game.last_stamp(), "hogaza")
+	assert_true(game.STAMPS.has("hogaza"))
 	var team: Array = game.challenge_team(candela, "chispin", 6, "normal")
 	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), [["castanazo", 29], ["tortillin", 30], ["farolera", 31], ["cabrasa", 35]], "four different creatures, her last stood in for until it is drawn")
 	assert_eq(LillomonBestiary.grown("chicharrin", 35), "achicharron")
@@ -992,4 +1011,86 @@ func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 	assert_eq(game.mark_of(LillomonMaps.npc("meco", "jugador_padel")), "")
 	assert_eq(game.mark_of(LillomonMaps.npc("chalet", "arturo")), "grade")
 	assert_true(LillomonMaps.MAPS.meco.exits.any(func(e: Dictionary) -> bool: return e.to == "chalet"), "the chalet is a house one goes into")
+
+
+## Every tile reached from `from` on `map`, by boat when `afloat`, with the obstacles on `open` out of
+## the way and the others, and whatever lies on the ground, in it.
+func _got_to(map: String, from: Vector2i, afloat: bool, open: Array = []) -> Dictionary:
+	var shut := {}
+	for o: Dictionary in LillomonMaps.MAPS[map].get("obstacles", []):
+		if not open.has(o.id):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	for f: Dictionary in LillomonMaps.MAPS[map].get("finds", []):
+		shut[Vector2i(f.at[0], f.at[1])] = true
+	var seen := {from: true}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var there := here + side
+			if seen.has(there) or shut.has(there) or not LillomonMaps.can_step(map, here, there, afloat):
+				continue
+			seen[there] = true
+			queue.append(there)
+	return seen
+
+
+func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
+	var seven := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"]
+	assert_eq(LillomonAtlas.way("mejorada", "observatorio", seven), ["mejorada", "riosur", "rivas", "observatorio"])
+	assert_true(LillomonAtlas.way("mejorada", "riosur", seven.slice(0, 6)).is_empty(), "the jetty asks for the stamp the boat comes with")
+	for exit: Dictionary in LillomonMaps.MAPS.mejorada.exits:
+		if exit.to == "riosur":
+			assert_eq([exit.stamp, exit.notice], ["hogaza", "road_needs_barca"])
+	assert_true(LillomonMaps.npc("mejorada", "guardia_velilla").is_empty(), "nobody stands before the jetty any more")
+	assert_true(LillomonMaps.sailed("riosur"))
+	for map: String in ["rivas", "cantiles", "lagunas", "ermita"]:
+		assert_false(LillomonMaps.sailed(map), "%s is looked at and fished, not sailed" % map)
+	var north := Vector2i(11, 1)
+	var south := Vector2i(11, 22)
+	var backwater := Vector2i(17, 16)
+	assert_false(_got_to("riosur", north, false).has(south), "on foot the river is not crossed")
+	var by_boat := _got_to("riosur", north, true)
+	assert_true(by_boat.has(south), "by boat the south landing is reached with nothing opened")
+	for id: String in ["piraguista_sur", "remera", "pescadora_sur"]:
+		var who := LillomonMaps.npc("riosur", id)
+		assert_ne(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])), "w", "%s stands on a landing" % id)
+		var faced := false
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			faced = faced or by_boat.has(Vector2i(who.at[0], who.at[1]) + side)
+		assert_true(faced, "and is come to from the boat")
+	assert_false(by_boat.has(backwater), "the backwater lies behind the reeds")
+	assert_true(_got_to("riosur", north, true, ["carrizo_riosur"]).has(backwater))
+	var reeds: Dictionary = LillomonMaps.MAPS.riosur.obstacles[0]
+	assert_eq([reeds.kind, reeds.elements, reeds.rank], ["carrizo", ["metal", "planta"], 2])
+	assert_false(LillomonMaps.can_step("rivas", Vector2i(9, 9), Vector2i(9, 10), true), "the lagoon is not gone on, boat or no boat")
+	assert_eq(LillomonMaps.tile("rivas", Vector2i(9, 10)), "w", "and is fished from its jetty")
+	for map: String in ["riosur", "rivas", "cantiles"]:
+		assert_true(LillomonMaps.fished(map), "%s has something to fish" % map)
+		assert_eq(LillomonAtlas.sheet_of(map), 4)
+	assert_eq(LillomonAtlas.outdoors("observatorio"), "rivas")
+	var game: Script = load("res://main.gd")
+	var reme := LillomonMaps.npc("observatorio", "reme")
+	assert_eq([reme.stamp, reme.key, reme.needs], ["carrizo", "tijeras", ["anillador", "censista"]])
+	assert_eq(game.last_stamp(), "carrizo")
+	var team: Array = game.challenge_team(reme, "chispin", 7, "normal")
+	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), REME, "five different creatures, three of them stood in for until they are drawn")
+	var names := {}
+	for member: Array in team:
+		names[member[0]] = true
+	assert_eq(names.size(), 5)
+	assert_true(LillomonMaps.MAPS.cantiles.exits.all(func(e: Dictionary) -> bool: return e.to == "rivas"), "the road west is not built: the cliffs lead only back")
+	for y: int in [9, 10]:
+		assert_false(LillomonMaps.walkable("cantiles", Vector2i(2, y)), "a works fence stands across it")
+		assert_eq(LillomonMaps.sign_at("cantiles", Vector2i(2, y)), "sign_valla")
+	var road := Vector2i(26, 9)
+	var top := _got_to("cantiles", road, false)
+	assert_true(top.has(Vector2i(22, 2)), "the cliff top is climbed by its stairs")
+	assert_false(top.has(Vector2i(3, 3)), "its far end lies past a gap")
+	assert_true(_got_to("cantiles", road, false, ["cortado_cantiles"]).has(Vector2i(3, 3)))
+	var gap: Dictionary = LillomonMaps.MAPS.cantiles.obstacles[0]
+	assert_eq(gap.techniques, ["urdimbre"], "which only a silk line bridges")
+	var glimpse: Dictionary = LillomonMaps.MAPS.rivas.sightings[0]
+	assert_eq(LillomonMaps.tile("rivas", Vector2i(glimpse.at[0], glimpse.at[1])), "w", "what shows itself stands on the lagoon")
+	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % glimpse.picture))
 

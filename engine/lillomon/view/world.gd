@@ -126,6 +126,11 @@ const TIPS_ROOTED := 10
 ## Tiles of woods drawn round every map.
 const BORDER := 14
 
+## How far down the tile the boat sits under whoever is in it, in pixels.
+const BOAT_LOW := 6
+## How solid, and how long in coming and going, a shape seen once is.
+const SHAPE_SEEN := 0.85
+const SHAPE_SECONDS := 0.7
 var ground: Texture2D = preload("res://assets/tiles/ground.png")
 var pictures := {}
 ## Everything standing on the map, drawn from the back of the map to the front.
@@ -152,6 +157,9 @@ var moving := false
 var running := false
 ## True once the player has the bike: under the sky every step takes half the time.
 var riding := false
+## True once the player has the boat: the water of a map that is sailed is gone on.
+var afloat := false
+var _boat: Sprite2D
 ## id -> {sprite, at}: the map's people and any added by the story.
 var people := {}
 ## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
@@ -212,6 +220,12 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 		var far := Vector2i(n.walks[0], n.walks[1])
 		add_person(n.id, n.actor, far if stands == at else stands, n.facing)
 		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
+	_boat = Sprite2D.new()
+	_boat.texture = _picture("res://assets/objects/barca.png")
+	_boat.centered = false
+	_boat.offset = Vector2((TILE - _boat.texture.get_width()) / 2.0, 1 - _boat.texture.get_height() + BOAT_LOW)
+	_boat.visible = false
+	standing.add_child(_boat)
 	player = _sprite(hero_sheet(hero, scarf))
 	standing.add_child(player)
 	if LillomonMaps.dark(map):
@@ -739,6 +753,7 @@ func _process(delta: float) -> void:
 		_try_step(held)
 	if not locked and is_visible_in_tree():
 		_walk_beats(delta)
+	_float()
 	_follow()
 
 
@@ -752,9 +767,41 @@ func player_on_screen() -> Vector2:
 ## How long the player's next step takes: inside a building a walking one, whatever the run switch
 ## says, so a doorway in a small room is easy to hit.
 func step_seconds() -> float:
-	if LillomonMaps.indoors(map):
+	if LillomonMaps.indoors(map) or on_water():
 		return STEP_SECONDS
 	return STEP_SECONDS * (RUN_PACE if running else 1.0) * (BIKE_PACE if riding else 1.0)
+
+
+## True while the player is on water, or rowing onto it.
+func on_water() -> bool:
+	return LillomonMaps.tile(map, player_at) == LillomonMaps.WATER or (moving and LillomonMaps.tile(map, _stepping_to) == LillomonMaps.WATER)
+
+
+## Keeps the boat under the player while there is water under both.
+func _float() -> void:
+	_boat.visible = on_water()
+	_boat.position = player.position - Vector2(0, 1)
+
+
+## Shows `picture` standing on `at`, coming out of nothing: something seen once and gone.
+func show_shape(picture: String, at: Vector2i) -> Sprite2D:
+	var shape := Sprite2D.new()
+	shape.texture = _picture("res://assets/objects/%s.png" % picture)
+	shape.centered = false
+	shape.offset = Vector2((TILE - shape.texture.get_width()) / 2.0, -shape.texture.get_height())
+	shape.position = _spot(at)
+	shape.modulate.a = 0.0
+	standing.add_child(shape)
+	create_tween().tween_property(shape, "modulate:a", SHAPE_SEEN, SHAPE_SECONDS)
+	return shape
+
+
+## Lets a shape shown by show_shape go back to nothing.
+func fade_shape(shape: Sprite2D) -> void:
+	var fading := create_tween()
+	fading.tween_property(shape, "modulate:a", 0.0, SHAPE_SECONDS)
+	await fading.finished
+	shape.queue_free()
 
 
 ## `going`: the step follows one just finished with the direction still held, so the walk goes on
@@ -767,7 +814,7 @@ func _try_step(direction: Vector2i, going := false) -> void:
 	if not going:
 		_place(player, player_at, facing, 0)
 	var strides := 1.0
-	var blocked := not LillomonMaps.can_step(map, player_at, target) or person_at(target) != ""
+	var blocked := not LillomonMaps.can_step(map, player_at, target, afloat) or person_at(target) != ""
 	if not blocked and LillomonMaps.landing(map, target) != target:
 		# Down a ledge: one longer stride to the ground under it.
 		target = LillomonMaps.landing(map, target)

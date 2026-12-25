@@ -926,6 +926,10 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonAtlas.SEEN + "meco"] = true
 	assert_eq(save.goal()[0], "goal_hogaza")
 	save.stamps.append("hogaza")
+	assert_eq(save.goal()[0], "goal_rivas", "the seventh brings a boat, and the river goes down to Rivas")
+	save.flags[LillomonAtlas.SEEN + "rivas"] = true
+	assert_eq(save.goal()[0], "goal_carrizo")
+	save.stamps.append("carrizo")
 	assert_eq(save.goal()[0], "goal_end", "with every stamp of the version, the road so far is the player's")
 
 
@@ -2213,7 +2217,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 77)
+	assert_eq(ids.size(), 86)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):

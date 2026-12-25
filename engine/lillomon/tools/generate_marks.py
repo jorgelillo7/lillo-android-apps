@@ -105,6 +105,15 @@ def loaf(d, colour):
     d.line([(10, 23), (21, 23)], fill=colour)
 
 
+
+def reed(d, colour):
+    """Three reeds with their heads over a line of water, for the reed stamp."""
+    for x, top in ((11, 9), (16, 7), (21, 10)):
+        d.line([(x, top + 4), (x, 22)], fill=colour)
+        d.rectangle((x - 1, top, x + 1, top + 4), fill=colour)
+    d.line([(8, 23), (24, 23)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -152,6 +161,7 @@ def main():
     stamp((196, 150, 60, 255), arches).save(ROOT / "assets" / "stamps" / "claustro.png")
     stamp((150, 160, 176, 255), trowel).save(ROOT / "assets" / "stamps" / "yeso.png")
     stamp((186, 122, 58, 255), loaf).save(ROOT / "assets" / "stamps" / "hogaza.png")
+    stamp((92, 132, 84, 255), reed).save(ROOT / "assets" / "stamps" / "carrizo.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

@@ -2940,8 +2940,46 @@ box cannot strike through, the line reads "Fin de obra: 2011, 2015, 2019, en bre
 - Reference team at 39 with one Rayo and one Planta creature beats Reme on normal about three
   times in four.
 
+### 6.8 Built, and how it differs from the above
+
+- The four facts marked unverified were checked: the lagoon is a flooded gravel pit, is called El
+  Campillo, lies under river cliffs, and has a visitors' centre beside it. The centre in the game
+  carries no name.
+- The jetty at Mejorada asks for the Loaf Stamp, with which the boat always comes, and says the
+  boat's notice; no exit asks for an item (E2 is not built).
+- The boat (E6): `"boat": true` on `riosur`, `LillomonMaps.can_step(..., afloat)` and the world's
+  `afloat`. Trainers afloat (E19) are not built: the kayaker stands on the island and the rower on
+  the west meadow. The cool box of the backwater lies on an islet.
+- The glimpse (E9) is a map's `sightings` with a `picture`: a heron-shaped patch of mist drawn by
+  code stands on the lagoon while its two lines are said, once. Martinebla itself is not drawn.
+- `valdecarros` is not built: the west end of `cantiles` is a works fence with its notice, and the
+  shears cut nothing yet. `cortado_cantiles` is written like the other technique-only obstacles.
+- The nine creatures of 6.4 are in `PLANNED` with stand-ins of like figures (Ninfilla's line as
+  Chispín's, Juncalín as Aceitún and Espadañón as Siestal, which like it has no rock in it for Rayo to break on, Gravilla's as Torrejín's, Alcionín as Estelilla); their own
+  techniques and album pages wait for the drawings. Lines that named them are neutral.
+- Two people changed sheet for want of a fight figure: the climber is Sergio (`corredor`) and the
+  goatherd carries a rucksack (`viajero`).
+
 <!-- S7 -->
 ## 7. Stamp 9: Vallecas
+
+**Changed before it was built.** The stamp is given by two leaders at once, Rubén and Fabio,
+cousins who have played the same game of darts for years in a neighbourhood bar and cannot agree
+on the score; this Rubén is a grown man and nobody in the game links him to the boy of the same
+name in San Fernando. One fight against both: one team of six at the most in which their
+creatures take turns, each with his own line when his turn comes, one who hits hard (Rubén) and
+one patient and precise (Fabio); the type stays Rayo. The crown mark stands over the pair, and
+they hand the Neighbourhood Stamp and the wristband over together, arguing about who does it.
+Two helpers come before them; a short darts game by code (three throws, one button) is one of the
+two ways in, never compulsory, and a helper or the barman may instead ask the player to carry
+Fabio the right glass. The bar is invented and plain ("Bar de la Esquina"): zinc counter,
+tortilla and bravas, soft drinks, coffee and tapas only, no alcohol, no betting, no brand or
+club; a small 3D printer on the counter that is never finished, a row of printed figures and a
+printed scoreboard, since Rubén prints everything; Fabio drinks a cola that has to be the normal
+one. Paqui stays as the sound technician on the hill, an ordinary trainer on a recoloured sheet.
+Art: one fight picture of both and a walking sheet each (3 images) in place of Paqui's three.
+Everything below that names Paqui as the leader is read with this change.
+
 
 West of the cliffs the city begins before it has been built: streets, lamp posts and zebra
 crossings laid out for flats that never came, and undergrowth that took the plots instead. The
