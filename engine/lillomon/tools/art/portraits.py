@@ -43,7 +43,7 @@ PEOPLE = {
   "patinadora": "A lively 14-year-old skater girl, copper-red hair in a ponytail sticking out from under a sky-blue skate helmet, freckles, a bright yellow t-shirt, a sticking plaster on her cheek, fearless wide grin.",
   "viajero": "A tall commuter of thirty-five, dark brown skin, short black hair, a short trimmed beard, a brick-red jacket over a cream shirt, the strap of a dark green backpack on one shoulder, tired but friendly smile.",
   "ciclista": "A sporty 15-year-old boy cyclist, short brown hair under a red cycling helmet, a royal blue cycling jersey with one yellow band across the chest, flushed cheeks, competitive eager grin.",
-  "exploradora": "A curious 15-year-old girl explorer, tanned skin, long straight black hair under a sand-coloured bucket hat, a light green field waistcoat over a cream t-shirt, the strap of a leather backpack, bright inquisitive eyes and a small smile.",
+  "exploradora": "A curious girl explorer of slight build, tanned skin, long straight black hair under a sand-coloured bucket hat, a light green field waistcoat over a cream t-shirt, the strap of a leather backpack, bright inquisitive eyes and a small smile.",
   "corredor": "A tall lean runner of twenty-five, short blond hair under a red sweatband, a white running vest, flushed cheeks, breathing hard with an open friendly grin.",
   "revisor": "A railway ticket inspector of forty-five, short brown hair under a navy peaked cap with a small white badge, a navy uniform jacket with a red tie and a brass badge, a neat moustache, a stern look with a hint of a smile.",
   "aprendiz": "A 16-year-old apprentice boy of a cloth guild, short blond hair, a lilac shirt under a pale yellow weaver's apron, a golden scarf round his neck, earnest nervous smile.",
