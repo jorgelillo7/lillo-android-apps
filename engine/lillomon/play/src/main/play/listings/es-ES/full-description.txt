@@ -5,7 +5,7 @@ El Camino ya se puede andar entero: los nueve sellos, una feria de noche junto a
 
 🐣 LILLOMON DE AQUÍ
 • Tres para empezar: Cangrillo (agua), Lagarroca (roca) y Chispín (rayo).
-• 118 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos…
+• 120 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos…
 • Crecen y cambian de forma al subir de nivel.
 • Un bestiario que se va llenando con los que ves y los que atrapas.
 
@@ -15,7 +15,8 @@ El Camino ya se puede andar entero: los nueve sellos, una feria de noche junto a
 • Cada lillomon usa tres técnicas a la vez; eliges cuáles.
 • Madrugadores, siesteros y trasnochadores: el temperamento también cuenta, y cada uno puede con otro.
 • Entrenadores por el camino, un rival que vuelve y nueve guardasellos, cada uno con su sello.
-• Seis entrenadores especiales que pelean como guardasellos.
+• Seis entrenadores especiales que pelean como guardasellos, y vuelven más fuertes.
+• Tras la Lillostela: un Tablón de Pruebas con doce combates con condición.
 • Con tu primer sello, una revancha al día.
 • Tres dificultades, que se eligen al empezar.
 

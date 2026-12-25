@@ -1,10 +1,9 @@
-Beta 0.18.0
-- The whole Way: nine stamps and the Last Stage
-- Alcalá, Los Santos, Meco, Rivas and Vallecas: a crypt, galleries in the dark and a fair at night
-- A bike, a lantern, a fishing rod and a boat down the Jarama
-- 81 new lillomon: 118 in all, a few of them legends
-- The three first lillomon, redrawn
-- Fights rebalanced and a top level of 60
-- A minimap with your goal and a map of the Corredor
-- Neighbours with errands and six special trainers
-- Your saved game goes on where you left it
+Beta 0.19.0
+- A Board of Trials at the Single Counter: twelve fights under a condition, a diploma for each
+- The gang come back after the Lillostela with teams of six
+- A train between the halts you have walked
+- Pick your name for the Lillostela
+- The Old Ones' cup, on the shelf at home
+- Two new lillomon at the Bar de la Esquina: 120 in all
+- Backdrops, creatures and portraits redrawn
+- Pretorión, rebalanced

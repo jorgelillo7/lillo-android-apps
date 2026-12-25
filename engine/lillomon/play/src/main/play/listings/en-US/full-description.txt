@@ -5,7 +5,7 @@ The whole Way can be walked now: the nine stamps, a fair at night by the Lake an
 
 🐣 LOCAL LILLOMON
 • Three to start with: Cangrillo (water), Lagarroca (rock) and Chispín (lightning).
-• 118 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids…
+• 120 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids…
 • They grow and change form as they level up.
 • A bestiary that fills in with the ones you see and the ones you catch.
 
@@ -15,7 +15,8 @@ The whole Way can be walked now: the nine stamps, a fair at night by the Lake an
 • Each lillomon uses three techniques at a time; you choose which.
 • Early birds, nappers and night owls: temperament counts too, and each gets the better of another.
 • Trainers along the way, a rival who comes back and nine Stampkeepers, each with a stamp.
-• Six special trainers who fight like Stampkeepers.
+• Six special trainers who fight like Stampkeepers, and come back stronger.
+• After the Lillostela: a Board of Trials with twelve fights under a condition.
 • With your first stamp, a rematch a day.
 • Three difficulties, chosen when a game starts.
 
