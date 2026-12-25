@@ -21,7 +21,7 @@ TALL = 160
 COLOURS = 48
 ## sheet -> how tall a small person stands in a fight, as a share of an adult. The picture keeps
 ## TALL pixels, empty over the head, so the fight seats everybody's feet on one line.
-SHORT = {"gabriel": 0.78, "bruno": 0.78, "ruben": 0.82, "arturo": 0.68}
+SHORT = {"gabriel": 0.78, "bruno": 0.78, "ruben": 0.82, "arturo": 0.68, "presidente": 0.88}
 STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
   "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
   "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "
@@ -34,7 +34,8 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, plain "
   "and modest. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "primos", "sereno"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "primos", "sereno",
+               "fermin", "marga", "elvira", "presidente", "javi", "diego", "manu"}
 ## sheet -> two people drawn in one picture: the words for both, the two names left to right, and the canvas the
 ## picture is fitted into, feet on its bottom edge. Each half is kept as a source of its own for its portrait.
 PAIRS = {
@@ -83,6 +84,13 @@ TRAINERS = {
   "reme": ("reme", "Standing upright and still with her feet together, the small field notebook held low at her side in one hand, the index finger of the other hand raised to her lips asking for silence; calm sharp eyes and a half smile. Clearly a grown woman with an adult's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "magenta"),
   "candela": ("candela", "Standing square and cheerful with her feet apart, the round golden loaf held low against her hip in one hand, the other fist resting on her hip; both hands below the chest, nothing raised. Clearly a grown woman with an adult's proportions, the head no bigger than the reference figures' heads. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
   "sereno": ("sereno", "Standing tall and stiff with his feet together, the lit torch held up at chest height in one hand with its warm beam pointing forward, the other hand resting on the ring of keys at his belt; a stern tired look. Clearly a grown-up with a grown-up's proportions and a small head for the body, tall and thin. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "magenta"),
+  "fermin": ("fermin", "Standing square with his feet apart and his belly out, the rolled plan tucked under one arm, the other arm stretched out pointing ahead as if giving orders on a building site; a hearty bossy grin. Clearly a grown-up with a grown-up's proportions and a small head for the body, heavy and broad. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
+  "marga": ("marga", "Standing upright with her feet together, a rubber stamp raised a little in each hand at waist height as if about to stamp twice, a strict look over the top of her glasses. Clearly a grown-up woman with a grown-up's proportions and a small head for the body, thin. Drawn at the same fine pixel grain as the reference, small crisp pixels. The stamps are plain wooden stamps: no letters. No text, no logo, no badge.", "green"),
+  "elvira": ("elvira", "Striding briskly with one foot forward, the watering can held low in one hand tipped so a few drops fall, the clipboard held against her chest in the other; a no-nonsense look. Clearly a grown-up woman with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. The clipboard sheet is blank. No text, no logo, no badge.", "magenta"),
+  "presidente": ("presidente", "Standing very upright with his heels together and his chin raised, holding the huge plain wooden rubber stamp in both hands in front of his chest, its handle up, never above his head; a solemn proud look. Small, shorter than the other grown-ups, but clearly a grown-up with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no letters, no logo, no badge, no sash, no flag, no emblem.", "green"),
+  "javi": ("javi", "About to hit a padel ball: side-on with his weight on the back foot, the plain racket drawn back at shoulder height in one hand, the other hand pointing at a small yellow ball in the air in front of him at shoulder height, never above his head; a wide grin. Clearly a grown-up with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. A padel shirt, not a football kit. No text, no number, no logo, no crest, no badge.", "green"),
+  "diego": ("diego", "Standing relaxed with his feet a little apart, the folder of coloured bar charts held under one arm, the other hand held out open, palm up, inviting you in; a bright smile. Clearly a grown-up with a grown-up's proportions and a small head for the body, tall and slim. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no numbers, no logo, no badge.", "green"),
+  "manu": ("manu", "Standing easy with his weight on one leg, the mate gourd held at chest height in one hand, its metal straw upright, the small closed notebook held low at his side in the other hand; an easy smile. Clearly a grown-up with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
   "primos": ("primos", "Both stand relaxed with their feet on one line, the gap between them clear all the way down.", "green"),
 }
 

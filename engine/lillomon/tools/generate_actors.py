@@ -673,6 +673,13 @@ CAST = {
     "primo_ruben": {"build": "adult", "hair": BLACK, "style": "bun", "top": (236, 226, 196), "legs": JEANS, "shoes": (110, 84, 62), "extras": ["beard"]},
     "primo_fabio": {"build": "adult", "skin": "tan", "hair": BLACK, "style": "curly", "top": (30, 30, 36), "outfit": "hoodie", "legs": CHARCOAL, "shoes": WHITE},
     "sereno": {"build": "tall", "hair": GREY, "style": "short", "hat": ("cap", (40, 44, 60)), "top": (40, 52, 100), "outfit": "greatcoat", "legs": (40, 40, 54), "shoes": (30, 30, 36), "extras": ["moustache"]},
+    "fermin": {"build": "heavy", "hair": DARK, "style": "short", "hat": ("helmet", WHITE), "top": CHARCOAL, "outfit": "suit", "detail": (196, 60, 60), "legs": CHARCOAL, "shoes": (30, 30, 36)},
+    "marga": {"build": "adult", "skin": "pale", "hair": BROWN, "style": "bun", "top": (150, 60, 110), "outfit": "cardigan", "legs": (130, 130, 140), "shoes": (30, 30, 36), "extras": ["glasses"]},
+    "elvira": {"build": "adult", "skin": "tan", "hair": CHESTNUT, "style": "ponytail", "top": (60, 100, 66), "outfit": "vest", "detail": (236, 226, 196), "legs": (176, 160, 116), "shoes": (110, 84, 62)},
+    "presidente": {"build": "adult", "hair": WHITE_HAIR, "style": "short", "top": (40, 40, 54), "outfit": "suit", "detail": (150, 60, 110), "legs": (40, 40, 54), "shoes": (30, 30, 36), "extras": ["moustache"]},
+    "javi": {"build": "adult", "skin": "tan", "hair": BLACK, "style": "short", "top": (236, 110, 96), "outfit": "shorts", "legs": NAVY, "shoes": WHITE, "extras": ["moustache"]},
+    "diego": {"build": "tall", "hair": DARK, "style": "short", "top": NAVY, "outfit": "shorts", "legs": (236, 226, 196), "shoes": WHITE, "extras": ["beard"]},
+    "manu": {"build": "adult", "hair": BROWN, "style": "bob", "top": (200, 200, 208), "outfit": "shorts", "legs": (30, 30, 36), "shoes": (236, 226, 196), "extras": ["beard"]},
     "candela": {"build": "heavy", "hair": CHESTNUT, "style": "bun", "hat": ("kerchief", WHITE), "top": (176, 76, 66), "outfit": "apron", "detail": WHITE, "legs": (110, 84, 62), "shoes": (96, 68, 54)},
 }
 

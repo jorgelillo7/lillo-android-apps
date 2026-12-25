@@ -55,6 +55,9 @@ BUILDS = {
     "elder": (48, 18, 18, 18),
     "small": (38, 20, 19, 15),
     "grown-up": (52, 19, 18, 18),
+    "stout grown-up": (52, 19, 20, 24),
+    "tall grown-up": (56, 19, 18, 18),
+    "small grown-up": (46, 16, 16, 16),
 }
 PROPORTIONS = {
     "short": "short, about two heads tall: a big round head on a small body",
@@ -65,11 +68,15 @@ PROPORTIONS = {
     "elder": "an elderly person, shorter than the other adults, the back a little stooped and the head carried forward",
     "small": "very short, clearly shorter than the other short ones, a big round head on a short little body, as the mannequin shows",
     "grown-up": "a grown-up, about two and three quarter heads tall: clearly taller than the short ones, with a smaller head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "stout grown-up": "a stout grown-up, about two and three quarter heads tall, broad in the shoulders and the waist with a round belly, as broad as the mannequin. This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "tall grown-up": "a tall slim grown-up, about three heads tall: long legs, a small head for the body. This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "small grown-up": "a small grown-up, shorter than the other grown-ups but with a grown-up's proportions, standing very straight with the chin up: a small head, about a third of the height, as the mannequin shows. This is NOT one of the short ones and must not look like the hero",
 }
 ## The people whose build the game's story fixes, whatever the code drawing used.
 BUILD_OF = {"chica": "short", "chico": "short", "rival": "short", "gabriel": "small", "arturo": "small",
             "primo_ruben": "grown-up", "primo_fabio": "grown-up",
-            "sereno": "grown-up"}
+            "sereno": "grown-up", "fermin": "stout grown-up", "marga": "grown-up", "elvira": "grown-up",
+            "presidente": "small grown-up", "javi": "grown-up", "diego": "tall grown-up", "manu": "grown-up"}
 
 STYLE = (
     "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
@@ -151,7 +158,7 @@ WHO = {
     "chico": "the game's hero as a boy of about twelve, bright and eager",
     "rival": "the hero's rival, a cocky child of about twelve",
     "madre": "the hero's mother, warm, in her forties",
-    "luisin": "Luisín, the champion of the local league, a big broad-shouldered stocky man of about thirty, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a crisp white button-up shirt with an open collar, a small gold league pin on the chest and a thick knitted plain solid cobalt blue champion's scarf with no stripes and no pattern, a short gold fringe at the tip of each end wrapped round his neck like a collar, its two short ends hanging over the front of the shirt, clearly a scarf and not a tie",
+    "luisin": "Luisín, the local champion, a big broad-shouldered stocky man of about thirty, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a crisp white button-up shirt with an open collar, a small gold league pin on the chest and a thick knitted plain solid cobalt blue champion's scarf with no stripes and no pattern, a short gold fringe at the tip of each end wrapped round his neck like a collar, its two short ends hanging over the front of the shirt, clearly a scarf and not a tie",
     "tere": "Aunt Tere, a cheerful stout woman farmer in her sixties: clearly a woman, with a round rosy face, a grey braid over one shoulder, a full bust and wide hips, as broad as the mannequin",
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
@@ -180,6 +187,37 @@ WHO = {
     "primo_fabio": ("Fabio, his cousin, with an easy half smile: clearly a grown-up man, thick dark curly hair, clean-shaven, "
         "an open black hooded jacket with thin white piping down the front edges and along the sleeves over a plain black "
         "T-shirt with no print, dark trousers, white trainers, nothing in his hands"),
+    "fermin": ("the foreman of a town hall's works office, bossy and hearty: clearly a grown-up man, heavy and broad with a "
+        "round belly, a ruddy cheerful face, short dark hair under a plain white site helmet, a dark grey suit with the jacket "
+        "open over a white shirt and a red tie, black shoes, a big rolled-up pale blue paper plan tucked under his left arm in "
+        "all twelve frames, never put down; no badge, no lettering, no logo"),
+    "marga": ("a strict registry clerk of a town hall: clearly a grown-up woman, thin and upright, brown hair in a tight bun, "
+        "glasses with a thin gold chain hanging from them round her neck, a plum cardigan with black sleeve protectors over "
+        "the forearms, a grey skirt, dark shoes, a small wooden rubber stamp with a round knob held in each hand in all twelve "
+        "frames, never put down; the stamps are plain, no letters, no badge"),
+    "elvira": ("a brisk parks clerk of a town hall: clearly a grown-up woman, chestnut hair in a ponytail, a dark green "
+        "quilted waistcoat over a cream shirt, khaki trousers, brown boots, a small green metal watering can held low in her "
+        "right hand and a clipboard with a blank sheet in her left hand in all twelve frames, never put down; no badge, no "
+        "lettering"),
+    "presidente": ("the senior clerk of a town hall, very formal and proud: clearly a grown-up man, small but very upright, "
+        "neat white hair combed back and a thick white moustache, a dark charcoal three-piece suit with a waistcoat and a plum "
+        "tie, a fountain pen clipped in the breast pocket, black shoes, a huge wooden rubber stamp as big as his head held in "
+        "both hands in front of his chest in all twelve frames, never put down; no badge, no sash, no flag, no emblem, no "
+        "lettering"),
+    "javi": ("a cheerful sporty grown-up man: short black hair a little tousled, a thin moustache and a hint of stubble, a "
+        "wide friendly smile, sunglasses pushed up on his head, a plain coral padel shirt, a soft pinkish orange, with teal "
+        "sleeves and thin yellow piping, not a football kit: no crest, no number, no stripes, no print; navy shorts, white "
+        "trainers, a white wristband, a plain dark grey padel racket with no logo held low in his right hand, its head "
+        "hanging beside his knee; the racket is in his right hand in every one of the twelve frames, the walking ones "
+        "too, never put down and never hidden"),
+    "diego": ("a cheerful grown-up man who always has an idea: tall and slim, very short dark hair, a neat short goatee, a "
+        "bright smile, a plain navy T-shirt with no print, cream shorts, white trainers with a small red detail and no logo, "
+        "a light-blue sports watch, a blue folder with sheets of coloured bar charts sticking out held under his left arm in "
+        "all twelve frames, never put down; no lettering"),
+    "manu": ("an easy-going grown-up man: chin-length brown hair with a fringe, a short brown beard, an easy smile, a "
+        "short-sleeved open-collar shirt with a black and white speckled print, black shorts, pale trainers with no logo, a "
+        "small black bag worn across the chest on a strap, a round brown mate gourd with a metal straw held in his right hand "
+        "and a small closed notebook in his left hand in all twelve frames, never put down; no lettering, no logo"),
     "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
         "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
         "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "
@@ -372,6 +410,22 @@ def lighter_legs(sheet):
     return sheet
 
 
+def black_hair(sheet):
+    """The dark blue of the top two fifths of every frame turned black: hair and beard the palette cut made navy."""
+    px = sheet.load()
+    for x0, y0, x1, y1 in _cells(sheet):
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not solid:
+            continue
+        for y in range(solid[0], solid[0] + (solid[-1] - solid[0]) * 4 // 10):
+            for x in range(x0, x1):
+                c = px[x, y]
+                if c[3] == 255 and c[2] > c[0] + 8 and max(c[:3]) < 120:
+                    grey = (c[0] + c[1]) // 4 + 14
+                    px[x, y] = (grey + 6, grey + 2, grey, 255)
+    return sheet
+
+
 def torch_right_from_behind(sheet):
     """Frames seen from behind whose flame is left of the body mirrored, so the torch stays in the right hand."""
     wide, tall = sheet.width // 4, sheet.height // 4
@@ -385,8 +439,47 @@ def torch_right_from_behind(sheet):
     return sheet
 
 
+def held_from_stand(row, is_prop):
+    """A touch: every frame of `row` that drops what the person holds gets it back, with the hand round it, from the
+    standing frame: the box round the pixels `is_prop` finds in the standing frame, one pixel wider, pasted over it."""
+    def touch(sheet):
+        wide, tall = sheet.width // 4, sheet.height // 4
+        stand = sheet.crop((0, row * tall, wide, (row + 1) * tall))
+        def prop(frame):
+            px = frame.load()
+            return [(x, y) for y in range(tall) for x in range(wide) if px[x, y][3] == 255 and is_prop(px[x, y])]
+        held = prop(stand)
+        if not held:
+            return sheet
+        box = (max(min(x for x, _ in held) - 1, 0), max(min(y for _, y in held) - 1, 0),
+               min(max(x for x, _ in held) + 2, wide), min(max(y for _, y in held) + 2, tall))
+        piece = stand.crop(box)
+        for f in range(1, 4):
+            frame = sheet.crop((f * wide, row * tall, (f + 1) * wide, (row + 1) * tall))
+            if len(prop(frame)) < len(held) // 2:
+                sheet.paste(piece, (f * wide + box[0], row * tall + box[1]))
+        return sheet
+    return touch
+
+
+def laid_from_stand(row, frame, box):
+    """A touch: what the standing frame of `row` shows inside `box` (in frame pixels) laid over frame `frame` of the
+    row, only where the standing frame is drawn: a held thing that frame dropped, given back."""
+    def touch(sheet):
+        wide, tall = sheet.width // 4, sheet.height // 4
+        piece = sheet.crop((box[0], row * tall + box[1], box[2], row * tall + box[3]))
+        sheet.alpha_composite(piece, (frame * wide + box[0], row * tall + box[1]))
+        return sheet
+    return touch
+
+
+def pale_blue(c):
+    return c[2] > 150 and c[2] > c[0] + 30
+
+
 ## sheet -> what is drawn over it once cut, where the answer reads badly at the size of the map.
-TOUCH = {"amaya": long_skirt, "emma": lighter_legs, "sereno": torch_right_from_behind}
+TOUCH = {"diego": black_hair, "amaya": long_skirt, "emma": lighter_legs, "sereno": torch_right_from_behind, "fermin": held_from_stand(0, pale_blue),
+         "javi": laid_from_stand(0, 3, (0, 41, 7, 62))}
 
 
 def cut(name):
