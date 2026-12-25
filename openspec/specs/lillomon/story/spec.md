@@ -56,6 +56,16 @@ leader's, so training one creature far ahead does not raise him out of reach.
   `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`,
   `test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_first_leader`
 
+### Requirement: The grass is calm after a wild fight
+
+After a wild fight, won, lost or left, the next three steps in the grass SHALL meet nothing, so
+the player can walk out of it or on; then the grass is the grass again.
+
+#### Scenario: three calm steps
+- **WHEN** a wild fight has just ended and the player takes three steps in tall grass **THEN** nothing comes out at any of them, whatever the luck
+- **WHEN** they go on walking in it **THEN** a creature comes out again
+- *Verifies:* `test_the_grass_is_calm_for_a_few_steps_after_a_wild_fight`
+
 ### Requirement: Trainers ask first
 
 Somebody who waits for a fight SHALL ask for it and take no for an answer: after their own lines

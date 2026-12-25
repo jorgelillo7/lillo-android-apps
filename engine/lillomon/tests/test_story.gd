@@ -3989,3 +3989,45 @@ func test_a_fight_is_in_the_hour_of_the_clock_and_always_the_night_s_under_a_nig
 	assert_eq(game.battle_view.battle.in_hour, "trasnochador", "and the fight is told")
 	game.battle_view.visible = false
 
+
+func test_the_grass_is_calm_for_a_few_steps_after_a_wild_fight() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.flags = {"rival": true}
+	var map := "canada"
+	var grass := Vector2i(-1, -1)
+	for y in LillomonMaps.size(map).y:
+		for x in LillomonMaps.size(map).x:
+			if grass.x < 0 and LillomonMaps.lair(map).contains(LillomonMaps.tile(map, Vector2i(x, y))):
+				grass = Vector2i(x, y)
+	game.save.map = map
+	game._enter_world()
+	game.world.show_map(map, grass)
+	assert_gt(LillomonMaps.CALM_STEPS, 0)
+	for seed in range(1, 31):
+		game.rng.seed = seed
+		game._calm = 0
+		var wild := LillomonMonster.new("liebarro", 2)
+		wild.hp = 1
+		if seed == 1:
+			game._fight(wild, true, "")
+			await get_tree().process_frame
+			await _win_and_offer(false)
+			assert_eq(game._calm, LillomonMaps.CALM_STEPS, "a wild fight leaves the grass calm")
+		else:
+			game._calm = LillomonMaps.CALM_STEPS
+		game.save.heal()
+		for step in LillomonMaps.CALM_STEPS:
+			game._stepped(grass)
+			await get_tree().process_frame
+			assert_false(game.battle_view.visible or game.dialog.visible, "nothing comes out at calm step %d (seed %d)" % [step + 1, seed])
+		assert_eq(game._calm, 0, "and the calm is spent step by step")
+	var met := false
+	for i in 600:
+		game._stepped(grass)
+		await get_tree().process_frame
+		if game.battle_view.visible:
+			met = true
+			break
+	assert_true(met, "after it the grass is the grass again")
+	game.battle_view.visible = false

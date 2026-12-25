@@ -18,7 +18,7 @@ func before_each() -> void:
 	await get_tree().process_frame
 	game.screens.close()
 	game.save.party = []
-	for species: String in ["acequion", "murallon", "relampardal", "campanaria", "hornazo", "trasnochon"]:
+	for species: String in ["acequion", "murallon", "relampardal", "campanaria", "trasnochon"]:
 		game.save.party.append(LillomonMonster.new(species, 60))
 	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 	game.save.flags = {"rival": true, "league_champion": true, "has_cana": true, "has_tijeras": true}
@@ -240,7 +240,7 @@ func test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins() 
 	await _win(true)
 	assert_true(game.save.flags.get(LillomonSave.WAYFARER + "travesierpe", false), "it joins with a treat")
 	assert_true(game.save.caught.has("travesierpe"))
-	assert_eq(game.save.party.size(), 6)
+	assert_eq(game.save.party.size(), LillomonSave.PARTY_MAX)
 	assert_true(game.save.box.any(func(m: LillomonMonster) -> bool: return m.species == "travesierpe"), "with the team full it waits in the box")
 	assert_eq(game.save.wayfarers(), ["travesierpe"])
 	for map: String in ["lago", "apeadero"]:
