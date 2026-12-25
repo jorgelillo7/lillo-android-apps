@@ -1256,6 +1256,19 @@ entering a map and when the game comes back from the background.
 - **WHEN** the next step or the next map finds another hour **THEN** the light and the creatures are those of that hour
 - *Verifies:* `test_the_hour_is_read_while_the_game_is_played`
 
+### Requirement: A day is the phone's day
+
+Whatever is once a day (the doughnut, the stall, the deals, the scout, the rematches, the whistle, the
+dart, the coins put aside, a case left at a counter) SHALL turn at midnight by the phone's own date.
+A day stamped by a game that counted days by universal time is at most one away, and SHALL never keep
+anything shut past the day after tomorrow.
+
+#### Scenario: midnight and an older stamp
+- **WHEN** the day is asked **THEN** it is the day of the phone's date
+- **WHEN** a doughnut was stamped one day ahead of today **THEN** there is none today or tomorrow, and there is one the day after
+- **WHEN** it was stamped one day behind **THEN** there is one now
+- *Verifies:* `test_a_day_turns_at_the_phone_s_midnight_and_a_stamp_of_the_other_count_never_strands`
+
 ### Requirement: Somebody to fight on the way
 
 Every map between the first town and the first stamp SHALL have a trainer who asks for a fight

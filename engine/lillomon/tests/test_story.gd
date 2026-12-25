@@ -3931,3 +3931,40 @@ func test_three_darts_are_thrown_at_the_board_with_the_action_button() -> void:
 	for language: String in ["es", "en"]:
 		for key: String in ["darts_ask", "darts_help", "darts_prize", "got_cola", "got_pulsera", "got_figura", "goal_vallecas", "goal_barrio", "stamp_barrio", "item_pulsera", "map_bar", "road_needs_carrizo", "maleza_opened"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
+
+
+func test_a_day_turns_at_the_phone_s_midnight_and_a_stamp_of_the_other_count_never_strands() -> void:
+	game.today = -1
+	assert_eq(game._day(), LilloDaily.today(), "the day is the one of the phone's own date")
+	assert_lt(absi(LilloDaily.today() - int(Time.get_unix_time_from_system() / 86400.0)), 2, "which is never more than one away from the count by universal time that older games stamped")
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.party[0].hp = 1
+	game.save.flags = {"rival": true}
+	game.today = 500
+	# A stamp one day ahead of today, the furthest the other count can leave.
+	game.save.flags[game.DOUGHNUT_DAY] = 501
+	for day: int in [500, 501]:
+		game.today = day
+		game._doughnut()
+		await _through_talk()
+		assert_eq(game.save.party[0].hp, 1, "a doughnut stamped ahead is still eaten on day %d" % day)
+	game.today = 502
+	game._doughnut()
+	await _through_talk()
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "and the day after it is there again: nothing waits for ever")
+	game.save.party[0].hp = 1
+	game.save.flags[game.DOUGHNUT_DAY] = 501
+	game._doughnut()
+	await _through_talk()
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "a stamp one day behind opens at once, as any yesterday does")
+
+
+func _through_talk() -> void:
+	for i in 600:
+		await get_tree().process_frame
+		if game.dialog.visible:
+			game.dialog.advance()
+		elif i > 3:
+			return
+

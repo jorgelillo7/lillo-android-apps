@@ -1473,9 +1473,9 @@ func _fish() -> void:
 		await _wake()
 
 
-## Whole days since 1970.
+## The day by the phone's own date, so "tomorrow" begins at its midnight.
 func _day() -> int:
-	return today if today >= 0 else int(Time.get_unix_time_from_system() / 86400.0)
+	return today if today >= 0 else LilloDaily.today()
 
 
 ## The id of the beaten trainer who asks for another fight today, "" once it is won or with nobody to.
