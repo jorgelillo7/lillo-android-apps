@@ -149,8 +149,9 @@ var turns := 0
 var _resting := {"mine": false, "foe": false}
 
 
-## True when the foe's creature fights the whole fight on a rush: its speed and its attack start
-## raised by the stages of RUSH, and nothing in the fight takes the rush away. RUSH_AT_TOP is what
+## True while the foe's creature fights on a rush: its speed and its attack start raised by the
+## stages of RUSH and no turn wears them off. A technique that lowers them can: with neither left
+## raised the rush is over. On a rush it carries no food. RUSH_AT_TOP is what
 ## its attack is raised by once it hits at its highest strength.
 var rush := false
 const RUSH := {"attack": 1, "speed": 2}
@@ -165,6 +166,7 @@ static func rush_of(m: LillomonMonster) -> Dictionary:
 ## The foe's creature opens the fight on a rush.
 func start_rush() -> void:
 	rush = true
+	foe_bocatas = 0
 	var raised := rush_of(foe)
 	for stat: String in raised:
 		foe.stages[stat] = int(raised[stat])
@@ -763,6 +765,9 @@ func _end_of_turn(events: Array) -> void:
 		if m.state_turns <= 0 and not m.fainted():
 			events.append({"type": "recovered", "who": side[0], "state": m.state})
 			m.state = ""
+	if rush and not foe.fainted() and int(foe.stages.get("attack", 0)) <= 0 and int(foe.stages.get("speed", 0)) <= 0:
+		rush = false
+		events.append({"type": "rush_over", "who": "foe"})
 	turns += 1
 	if mine.fainted():
 		clean = false

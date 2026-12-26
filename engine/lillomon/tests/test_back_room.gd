@@ -65,7 +65,12 @@ func _through(answers: Array, groups: Array, how: String) -> void:
 			return
 		var board: Node = game.screens.find_child("BackRoom", true, false)
 		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
-			game.dialog.answer(answers.pop_front() if not answers.is_empty() else game.dialog._refusal)
+			if not game.dialog.answers_ready():
+				await get_tree().create_timer(0.05).timeout
+			elif answers.is_empty():
+				game.dialog.refuse()
+			else:
+				game.dialog.answer(answers.pop_front())
 		elif game.dialog.visible:
 			game.dialog.advance()
 		elif game.screens.visible and board != null and not board.is_queued_for_deletion():
@@ -82,6 +87,12 @@ func _through(answers: Array, groups: Array, how: String) -> void:
 	fail_test("the back room did not end")
 
 
+## What the back room can change of the game: who is owned, the flags and the coins.
+func _state() -> Array:
+	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
+	return [game.save.party.map(plain), game.save.box.map(plain), game.save.flags.duplicate(true), game.save.money]
+
+
 func _all() -> Array:
 	return game.save.party + game.save.box
 
@@ -92,8 +103,6 @@ func test_only_what_lives_wild_and_was_not_given_is_ever_put_up() -> void:
 		var never := LillomonBackRoom.never(species)
 		if LillomonBestiary.SINGULAR.has(species) or LillomonBestiary.OLD_ONES.has(species) or LillomonBestiary.legendary(species):
 			assert_true(never, "%s is one of a kind" % species)
-		if LillomonBestiary.STARTERS.has(LillomonBestiary.base_of(species)):
-			assert_true(never, "%s is of a starter's line" % species)
 		if not wild.has(species):
 			assert_true(never, "%s lives wild nowhere" % species)
 	for gift: String in ["parlotin", "huchin", "regalin", "cubillo", "cubitin", "galletin"]:
@@ -192,13 +201,13 @@ func test_the_last_fighter_a_gift_and_the_only_opener_stay_out() -> void:
 
 
 func test_saying_no_leaves_everything_and_the_offer_for_later() -> void:
-	var before: Dictionary = game.save.to_dict().duplicate(true)
+	var before := _state()
 	await _back_room([], [])
-	assert_eq(game.save.to_dict(), before, "the question waits on the no")
+	assert_eq(_state(), before, "the question waits on the no")
 	await _back_room([0], [])
-	assert_eq(game.save.to_dict(), before, "and walking away from the choice costs nothing")
+	assert_eq(_state(), before, "and walking away from the choice costs nothing")
 	await _back_room([0], [[game.save.party[0]]])
-	assert_eq(game.save.to_dict(), before, "nor does the no to what can be lost")
+	assert_eq(_state(), before, "nor does the no to what can be lost")
 
 
 func test_winning_brings_his_rare_one_and_costs_nothing() -> void:
@@ -221,9 +230,9 @@ func test_winning_brings_his_rare_one_and_costs_nothing() -> void:
 	assert_eq(game.save.money, 77)
 	assert_true(LillomonBackRoom.kept(game.save).is_empty())
 	assert_eq(int(game.save.flags.get(LillomonBackRoom.DAY, -1)), 100)
-	var before: Dictionary = game.save.to_dict().duplicate(true)
+	var before := _state()
 	await _back_room([0, 0], [[mine]], "win")
-	assert_eq(game.save.to_dict(), before, "once a day")
+	assert_eq(_state(), before, "once a day")
 	game.today = 101
 	await _back_room([0, 0], [[mine]], "win")
 	assert_eq(_all().size(), 6, "and again the day after")
@@ -246,9 +255,9 @@ func test_losing_leaves_it_whole_with_him_and_it_survives_the_file() -> void:
 	assert_eq(LillomonBackRoom.kept(read).map(func(m: LillomonMonster) -> Dictionary: return m.to_dict()), [written], "the file holds it")
 	assert_false(read.mend(), "and a game read back needs no mending")
 	assert_eq(LillomonSave.from_dict(read.to_dict()).to_dict(), read.to_dict())
-	var before: Dictionary = game.save.to_dict().duplicate(true)
+	var before := _state()
 	await _back_room([0], [[game.save.party[0]]], "lose")
-	assert_eq(game.save.to_dict(), before, "not twice in a day")
+	assert_eq(_state(), before, "not twice in a day")
 
 
 func test_while_he_keeps_some_the_only_fight_is_for_them_and_his_offer_stays() -> void:
@@ -315,7 +324,7 @@ func test_the_second_question_names_them_and_waits_on_the_no() -> void:
 			game.battle_view._choose(LillomonBattle.best_choice(game.battle_view.battle.mine, game.battle_view.battle.foe))
 		await get_tree().process_frame
 	assert_eq(asked.size(), 3)
-	assert_eq(asked[1][1], 0, "the choice waits on getting them back")
+	assert_eq(asked[1][1], -1, "going back from the choice takes neither answer")
 	assert_string_contains(asked[2][0], mine.name(), "the second question names what stays for good")
 	assert_eq(asked[2][1], 1, "and waits on the no")
 	game.dialog.answer(1)
@@ -324,7 +333,7 @@ func test_the_second_question_names_them_and_waits_on_the_no() -> void:
 	assert_eq(_all()[-1].to_dict(), mine.to_dict(), "a no goes back to the choice")
 
 
-func test_closed_half_way_the_game_is_as_before_the_fight() -> void:
+func test_closed_half_way_costs_the_day_s_try_and_nothing_else() -> void:
 	var mine: LillomonMonster = game.save.party[0]
 	game._keep()
 	var before: Dictionary = LillomonSave.load_from().to_dict()
@@ -343,7 +352,9 @@ func test_closed_half_way_the_game_is_as_before_the_fight() -> void:
 		await get_tree().process_frame
 	assert_true(game.battle_view.visible)
 	var read := LillomonSave.load_from()
-	assert_eq(read.to_dict(), before, "nothing is lost, nothing is kept and the day is not spent")
+	assert_eq(int(read.flags.get(LillomonBackRoom.DAY, -1)), 100, "the day's try is spent before the fight")
+	read.flags.erase(LillomonBackRoom.DAY)
+	assert_eq(read.to_dict(), before, "and nothing else: nothing is lost and nothing is kept")
 	assert_true(game.battle_view.battle.rush)
 	assert_eq(game.battle_view.battle.party.size(), 1, "one against one")
 	assert_true(game.battle_view.battle.bag.is_empty(), "with the bag shut")
@@ -399,7 +410,10 @@ func test_closed_at_the_choice_the_win_is_kept_and_asked_again() -> void:
 	LillomonBackRoom.put_up(game.save, [game.save.party[-1]], "caballitin")
 	game._keep()
 	await _back_room([], [])
-	assert_eq(_all()[-1].to_dict(), mine.to_dict(), "a win waiting is asked again on the same day, and its first answer gives them back")
+	assert_eq(int(game.save.flags.get(LillomonBackRoom.WON, 0)), LEVEL, "going back from the choice leaves the win waiting")
+	assert_eq(LillomonBackRoom.kept(game.save).size(), 1, "and gives up nothing")
+	await _back_room([0], [])
+	assert_eq(_all()[-1].to_dict(), mine.to_dict(), "asked again on the same day, the first answer gives them back")
 
 
 func test_three_common_ones_go_together_and_come_back_together() -> void:
@@ -490,16 +504,276 @@ func test_the_fight_to_have_them_back_takes_only_who_stands_inside_the_band_or_t
 		assert_eq(row.why, "" if by == 0 else (LillomonBackRoom.TOO_STRONG if by > 0 else LillomonBackRoom.TOO_WEAK), row.who.species)
 		open += int(row.why == "")
 	assert_gt(open, 0)
-	game.save.party = [LillomonMonster.new("mapillo", 2)]
-	game.save.box = [LillomonMonster.new("mapillo", 3)]
+	var outsiders: Array = []
+	for base: String in LillomonBackRoom.commonness():
+		for level: int in [8, 30, 55]:
+			var m := LillomonMonster.new(LillomonBestiary.grown(base, level), level)
+			if LillomonBackRoom.outside(m, LillomonBackRoom.his(game.save, level)) != 0:
+				outsiders.append(m)
+	assert_gt(outsiders.size(), 2, "some creatures stand outside the band")
+	game.save.party = outsiders.slice(0, 3)
+	game.save.box = []
+	var far: Array = game.save.party.map(func(m: LillomonMonster) -> int: return absi(LillomonBackRoom.outside(m, LillomonBackRoom.his(game.save, m.level))))
 	var lone := LillomonBackRoom.lend_rows(game.save)
-	if LillomonBackRoom.outside(lone[0].who, LillomonBackRoom.his(game.save, 2)) != 0 and LillomonBackRoom.outside(lone[1].who, LillomonBackRoom.his(game.save, 3)) != 0:
-		assert_eq(lone.filter(func(row: Dictionary) -> bool: return row.why == "").size(), 1, "with nobody inside it the nearest fights")
-	for kind: String in ["tiovivon"]:
-		for base: String in LillomonBackRoom.commonness():
-			game.save.party = [LillomonMonster.new(base, 30)]
+	var let_in: Array = lone.filter(func(row: Dictionary) -> bool: return row.why == "")
+	assert_eq(let_in.size(), 1, "with nobody inside it one fights")
+	assert_eq(far[game.save.party.find(let_in[0].who)], far.min(), "the nearest to the band")
+
+
+func test_a_full_box_does_not_hold_the_choice_up() -> void:
+	var bases: Array = LillomonBackRoom.commonness().keys()
+	game.save.box = []
+	for i in 300:
+		game.save.box.append(LillomonMonster.new(LillomonBestiary.grown(bases[i % bases.size()], 40), 40))
+	for map: String in LillomonMaps.MAPS:
+		for obstacle: Dictionary in LillomonMaps.obstacles(map):
+			game.save.flags.erase(LillomonMaps.OPENED + str(obstacle.id))
+	assert_gt(LillomonBackRoom.closed_ways(game.save).size(), 20)
+	LillomonBackRoom.rows(game.save)
+	var began := Time.get_ticks_msec()
+	var rows := LillomonBackRoom.rows(game.save)
+	assert_lt(Time.get_ticks_msec() - began, 250, "three hundred creatures and every way closed")
+	assert_eq(rows.size(), 304)
+
+
+func test_a_clock_moved_ahead_and_back_does_not_lock_the_back_room() -> void:
+	assert_true(LillomonBackRoom.played(100, 100))
+	assert_true(LillomonBackRoom.played(101, 100), "a day written one ahead still counts for today")
+	assert_false(LillomonBackRoom.played(130, 100), "one written far ahead closes nothing")
+	assert_false(LillomonBackRoom.played(99, 100))
+	var mine: LillomonMonster = game.save.party[0]
+	await _back_room([0, 0], [[mine]], "lose")
+	game.save.flags[LillomonBackRoom.DAY] = 400
+	await _back_room([0, 0], [[game.save.party[0]]], "win")
+	assert_eq(_all()[-1].to_dict(), mine.to_dict(), "what he keeps is in reach whatever day the save holds")
+
+
+func test_spoken_to_again_the_same_day_he_says_who_he_keeps() -> void:
+	var mine: LillomonMonster = game.save.party[0]
+	await _back_room([0, 0], [[mine]], "lose")
+	_done = false
+	var run := func() -> void:
+		await game._back_room(DEALER)
+		_done = true
+	run.call()
+	await get_tree().process_frame
+	assert_true(game.dialog.visible, "he always says something")
+	assert_false(game.dialog.asking)
+	assert_string_contains(game.dialog._lines[0], mine.name())
+	assert_string_contains(game.dialog._lines[0], "mañana")
+	await _through([], [], "win")
+	assert_eq(LillomonBackRoom.kept(game.save).size(), 1)
+
+
+func test_the_choice_after_winning_takes_no_press_meant_for_the_fight() -> void:
+	LillomonBackRoom.put_up(game.save, [game.save.party[0]], "caballitin", "siestero")
+	game.save.flags[LillomonBackRoom.WON] = LEVEL
+	_done = false
+	var run := func() -> void:
+		await game._back_room(DEALER)
+		_done = true
+	run.call()
+	for i in 400:
+		if game.dialog._answers.visible:
+			break
+		await get_tree().create_timer(0.02).timeout
+	assert_true(game.dialog._answers.visible)
+	game.dialog.answer(0)
+	game.dialog.answer(1)
+	assert_true(game.dialog.asking, "an answer pressed as the question appears is not taken")
+	game.dialog.refuse()
+	await _through([], [], "win")
+	assert_eq(int(game.save.flags.get(LillomonBackRoom.WON, 0)), LEVEL, "and Back leaves the choice for later")
+	assert_eq(LillomonBackRoom.kept(game.save).size(), 1)
+	assert_eq(_all().size(), 3)
+
+
+func test_closed_during_the_fight_to_have_them_back_costs_the_try_and_nothing_else() -> void:
+	var mine: LillomonMonster = game.save.party[0]
+	await _back_room([0, 0], [[mine]], "lose")
+	game.today = 101
+	var run := func() -> void:
+		await game._back_room(DEALER)
+	run.call()
+	for i in 3000:
+		if game.battle_view.visible and not game.battle_view._busy:
+			break
+		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+			if game.dialog.answers_ready():
+				game.dialog.answer(0)
+		elif game.dialog.visible:
+			game.dialog.advance()
+		elif game.screens.visible and game.screens.find_child("BackRoom", true, false) != null:
+			game.screens.back_room_picked.emit([game.save.party[0]])
+		await get_tree().process_frame
+	assert_true(game.battle_view.visible)
+	var read := LillomonSave.load_from()
+	assert_eq(int(read.flags.get(LillomonBackRoom.DAY, -1)), 101, "the try is spent")
+	assert_eq(LillomonBackRoom.kept(read).size(), 1, "he still keeps it")
+	assert_false(read.flags.has(LillomonBackRoom.WON))
+	assert_eq(read.party.size() + read.box.size(), 3)
+	game.battle_view.battle.mine.hp = 1
+	game.battle_view.battle.mine.aliento = 0
+	for i in 3000:
+		if not game.battle_view.visible and not game.dialog.visible and not game.world.locked:
+			break
+		if game.dialog.visible:
+			game.dialog.advance()
+		elif game.battle_view.visible and not game.battle_view._busy:
+			game.battle_view._choose(LillomonBattle.best_choice(game.battle_view.battle.mine, game.battle_view.battle.foe))
+		await get_tree().process_frame
+
+
+func test_lowering_what_the_rush_raised_ends_it_and_on_hard_he_carries_no_food() -> void:
+	var mine := LillomonMonster.new("mapachorro", 30)
+	var his := LillomonMonster.new("mapachorro", 30)
+	var battle := LillomonBattle.new([mine], [his], false, 7, {})
+	battle.set_up("hard", true)
+	assert_gt(battle.foe_bocatas, 0, "on hard a trainer carries food")
+	battle.start_rush()
+	assert_eq(battle.foe_bocatas, 0, "the lemonade is the only cheat")
+	his.stages["attack"] = 0
+	var events: Array = battle.turn(LillomonTechniques.REST)
+	assert_true(battle.rush, "with one of the two still raised the rush goes on")
+	assert_false(events.any(func(e: Dictionary) -> bool: return e.type == "rush_over"))
+	his.stages["speed"] = -1
+	events = battle.turn(LillomonTechniques.REST)
+	assert_false(battle.rush, "with neither raised it is over")
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "rush_over").size(), 1, "and it is said once")
+	assert_true(game.battle_view.has_method("_on_rush_over"))
+	for language: String in ["es", "en"]:
+		assert_true(LillomonTexts.WORDS[language].has("trastienda_sin_subidon"))
+
+
+func test_only_the_line_the_player_started_with_stays_out_of_the_starters() -> void:
+	var wild := LillomonBackRoom.met_wild()
+	var firsts: Array = LillomonBestiary.FORMER_STARTERS.filter(func(id: String) -> bool: return wild.has(id) and not LillomonBackRoom.never(id))
+	assert_gt(firsts.size(), 1, "some lines a player started with also live wild")
+	game.save.flags["starter"] = firsts[0]
+	game.save.party = [LillomonMonster.new(LillomonBestiary.grown(firsts[0], 40), 40), LillomonMonster.new(firsts[1], 40), _of(LillomonBackRoom.UNCOMMON, 0)]
+	var rows := LillomonBackRoom.rows(game.save)
+	assert_eq(rows[0].why, LillomonBackRoom.NOT_WILD, "the one the player started with, grown or not")
+	assert_ne(rows[1].why, LillomonBackRoom.NOT_WILD, "another caught in the grass can go")
+	game.save.flags.erase("starter")
+	rows = LillomonBackRoom.rows(game.save)
+	assert_eq([rows[0].why, rows[1].why], [LillomonBackRoom.NOT_WILD, LillomonBackRoom.NOT_WILD], "a game that does not say which it started with keeps them all")
+	for id: String in LillomonBestiary.STARTERS:
+		assert_true(LillomonBackRoom.never(id), "%s lives wild nowhere" % id)
+
+
+func test_a_third_common_one_that_would_leave_nobody_to_fight_is_not_taken() -> void:
+	var gift := LillomonMonster.new("huchin", LEVEL)
+	gift.hp = 0
+	game.save.party = [game.save.party[1], game.save.party[2], game.save.party[3], gift]
+	game.screens.show_back_room(game.save, false)
+	await get_tree().process_frame
+	var board: Node = game.screens.find_child("BackRoom", true, false)
+	var picked: Array = []
+	game.screens.back_room_picked.connect(func(group: Array) -> void: picked.append(group))
+	for n in 3:
+		(board.get_child(n) as Button).pressed.emit()
+	assert_true(picked.is_empty(), "the three together would leave nobody able to fight")
+	assert_eq((game.screens.find_child("Terms", true, false) as Label).text, game.texts.t(LillomonBackRoom.LAST_FIGHTER), "and the reason is said")
+	game.screens.close()
+
+
+func test_with_a_full_team_what_is_won_or_comes_back_goes_to_the_box() -> void:
+	game.save.party.append(LillomonMonster.new("huchin", LEVEL))
+	var mine: LillomonMonster = game.save.party[0]
+	await _back_room([0, 0], [[mine]], "win")
+	assert_eq([game.save.party.size(), game.save.box.size()], [5, 1], "his goes to the box")
+	game.today = 101
+	await _back_room([0, 0], [[mine]], "lose")
+	game.save.party.append(game.save.box.pop_back())
+	assert_eq(game.save.party.size(), 5)
+	game.today = 102
+	await _back_room([0, 0], [[game.save.party[0]]], "win")
+	assert_eq([game.save.party.size(), game.save.box.size()], [5, 1], "and so does the one that comes back")
+	assert_eq(game.save.box[0].to_dict(), mine.to_dict())
+
+
+func test_every_reason_is_drawn_inside_its_row_in_both_languages() -> void:
+	var gift := LillomonMonster.new("huchin", LEVEL)
+	for language: String in ["es", "en"]:
+		game.screens.texts = LillomonTexts.for_language(language)
+		for reason: String in [LillomonBackRoom.LAST_FIGHTER, LillomonBackRoom.OPENS_A_WAY, LillomonBackRoom.TOO_FEW, LillomonBackRoom.TOO_STRONG, LillomonBackRoom.TOO_WEAK]:
+			var lent := [LillomonBackRoom.TOO_STRONG, LillomonBackRoom.TOO_WEAK].has(reason)
+			var restore := ""
 			game.save.box = []
-			assert_eq(LillomonBackRoom.lend_rows(game.save)[0].why, "", "one alone can always fight for them (%s)" % base)
+			game.save.flags.erase(LillomonBackRoom.HIS)
+			if reason == LillomonBackRoom.LAST_FIGHTER:
+				game.save.party = [_of(LillomonBackRoom.RARE, 0)]
+			elif reason == LillomonBackRoom.TOO_FEW:
+				game.save.party = [_of(LillomonBackRoom.COMMON, 0), _of(LillomonBackRoom.RARE, 0)]
+			elif reason == LillomonBackRoom.OPENS_A_WAY:
+				var closed: Dictionary = {}
+				for map: String in LillomonMaps.MAPS:
+					for obstacle: Dictionary in LillomonMaps.obstacles(map):
+						if not obstacle.has("item") and closed.is_empty():
+							closed = obstacle
+				game.save.flags.erase(LillomonMaps.OPENED + str(closed.id))
+				var opener: LillomonMonster = null
+				for base: String in LillomonBackRoom.commonness():
+					var m := LillomonMonster.new(LillomonBestiary.grown(base, 50), 50)
+					if opener == null and not LillomonBackRoom.never(m.species) and not LillomonField.openers([m], closed).is_empty():
+						opener = m
+				game.save.party = [opener, gift]
+				restore = LillomonMaps.OPENED + str(closed.id)
+			else:
+				game.save.flags[LillomonBackRoom.HIS] = "tiovivon"
+				var weak := LillomonMonster.new("mapillo", 30)
+				var strong := LillomonMonster.new("mangaviento", 30)
+				for base: String in LillomonBackRoom.commonness():
+					var m := LillomonMonster.new(LillomonBestiary.grown(base, 30), 30)
+					var by := LillomonBackRoom.outside(m, LillomonBackRoom.his(game.save, 30))
+					if by < 0:
+						weak = m
+					elif by > 0:
+						strong = m
+				var inside := LillomonMonster.new("olivarro", 30)
+				for base: String in LillomonBackRoom.commonness():
+					var m := LillomonMonster.new(LillomonBestiary.grown(base, 30), 30)
+					if LillomonBackRoom.outside(m, LillomonBackRoom.his(game.save, 30)) == 0:
+						inside = m
+				game.save.party = [inside, weak, strong]
+			game.screens.show_back_room(game.save, lent)
+			var board: Control = game.screens.find_child("BackRoom", true, false)
+			var said := false
+			# As wide as the screen gives, then as narrow as a row is at any shape.
+			for narrowest: bool in [false, true]:
+				if narrowest:
+					board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				for i in 6:
+					await get_tree().process_frame
+				for row: Button in board.get_children():
+					if narrowest:
+						assert_almost_eq(row.size.x, 528.0, 1.0)
+					var inner := row.get_global_rect().grow(-6.0)
+					for line: Label in row.find_children("", "Label", true, false):
+						said = said or line.text == game.screens.texts.t(reason)
+						assert_true(inner.encloses(line.get_global_rect()), "%s: \"%s\" is inside its row (%s)" % [row.name, line.text, language])
+						assert_almost_eq(line.get_global_rect().size.y, line.get_line_count() * line.get_line_height() + 4.0, 12.0, "\"%s\" has the height of its lines (%s)" % [line.text, language])
+			assert_true(said, "%s is drawn (%s)" % [reason, language])
+			if restore != "":
+				game.save.flags[restore] = true
+			game.screens.close()
+			await get_tree().process_frame
+		for map: String in LillomonMaps.MAPS:
+			for obstacle: Dictionary in LillomonMaps.obstacles(map):
+				game.save.flags[LillomonMaps.OPENED + str(obstacle.id)] = true
+	game.screens.texts = game.texts
+
+
+func test_the_words_fit_anybody_and_say_what_they_mean() -> void:
+	var es: Dictionary = LillomonTexts.WORDS["es"]
+	for key: String in es:
+		if key.begins_with("trastienda"):
+			assert_false(str(es[key]).contains("Tranquilo"), "%s speaks to a hero and to a heroine alike" % key)
+			assert_false(str(es[key]).contains("Pasa"), "%s does not say going in with a word for declining" % key)
+	assert_string_contains(str(es["trastienda"]), "¿Entras?")
+	assert_string_contains(str(LillomonTexts.WORDS["en"]["trastienda_elige"]), "yours stays")
+	assert_string_contains(str(LillomonTexts.WORDS["en"]["trastienda_elige_varios"]), "yours stay ")
+	assert_false(str(es["trastienda_pone_poco"]).contains("raros"), "what is not of the rare ones is not called so")
 
 
 func test_one_kept_is_spoken_of_as_one_and_three_as_three() -> void:

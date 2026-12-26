@@ -1231,6 +1231,11 @@ func _on_state(e: Dictionary) -> void:
 	await _say(texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)])
 
 
+func _on_rush_over(e: Dictionary) -> void:
+	_show_chips(e.who)
+	await _say(texts.t("trastienda_sin_subidon"))
+
+
 func _on_recovered(e: Dictionary) -> void:
 	_show_chips(e.who)
 	await _say(texts.t("recovered") % [_monster(e.who).name(), texts.t("state_" + e.state)])

@@ -54,7 +54,7 @@ static func given() -> Dictionary:
 
 
 ## True when `species` is never put up by anybody: one of a kind, a legendary, an Old One, a
-## starter, a gift, or one that lives wild nowhere.
+## gift, or one that lives wild nowhere. The line the player started with is told by the save.
 static func never(species: String) -> bool:
 	if not _never.has(species):
 		_never[species] = _is_never(species)
@@ -63,25 +63,55 @@ static func never(species: String) -> bool:
 
 static func _is_never(species: String) -> bool:
 	return LillomonBestiary.SINGULAR.has(species) or LillomonBestiary.OLD_ONES.has(species) or LillomonBestiary.legendary(species) \
-		or LillomonBestiary.STARTERS.has(LillomonBestiary.base_of(species)) or given().has(species) or not met_wild().has(species)
+		or given().has(species) or not met_wild().has(species)
 
 
-## Why the creatures of `group`, of `save`'s team or box, cannot all go at once: it would leave
-## nobody of the team able to fight, or nobody able to open an obstacle still closed in a place the
-## player has reached. "" when they can.
-static func group_blocked(save: LillomonSave, group: Array) -> String:
-	if not save.party.any(func(m: LillomonMonster) -> bool: return not m.fainted() and not group.has(m)):
-		return LAST_FIGHTER
+## The obstacles still closed in the places `save` has reached, each with who of its team and box
+## can open it: [[obstacle, able]]. Worked out once for all of them.
+static func closed_ways(save: LillomonSave) -> Array:
 	var all: Array = save.party + save.box
+	# Creatures of one species and level know the same, so each such kind is asked once.
+	var kinds := {}
+	var out: Array = []
 	for map: String in LillomonAtlas.known(save):
 		for obstacle: Dictionary in LillomonMaps.obstacles(map):
 			if obstacle.has("item") or save.flags.get(LillomonMaps.OPENED + str(obstacle.id), false):
 				continue
-			var able: Array = all.filter(func(m: LillomonMonster) -> bool:
-				return m.rank() >= int(obstacle.get("rank", 0)) and m.learnt().any(func(t: String) -> bool: return LillomonField.fits(obstacle, t)))
-			if not able.is_empty() and able.all(func(m: LillomonMonster) -> bool: return group.has(m)):
-				return OPENS_A_WAY
+			if kinds.is_empty():
+				for m: LillomonMonster in all:
+					var kind := [m.species, m.level]
+					if not kinds.has(kind):
+						kinds[kind] = {"rank": m.rank(), "knows": m.learnt(), "who": []}
+					kinds[kind].who.append(m)
+			var needed := int(obstacle.get("rank", 0))
+			var able: Array = []
+			for kind: Array in kinds:
+				if int(kinds[kind].rank) >= needed and kinds[kind].knows.any(func(t: String) -> bool: return LillomonField.fits(obstacle, t)):
+					able.append_array(kinds[kind].who)
+			out.append([obstacle, able])
+	return out
+
+
+## Why the creatures of `group`, of `save`'s team or box, cannot all go at once: it would leave
+## nobody of the team able to fight, or nobody able to open an obstacle still closed in a place the
+## player has reached. "" when they can. `ways` is `closed_ways(save)` when it is already known.
+static func group_blocked(save: LillomonSave, group: Array, ways: Variant = null) -> String:
+	if not save.party.any(func(m: LillomonMonster) -> bool: return not m.fainted() and not group.has(m)):
+		return LAST_FIGHTER
+	for way: Array in (ways if ways != null else closed_ways(save)):
+		var able: Array = way[1]
+		if not able.is_empty() and able.size() <= group.size() and able.all(func(m: LillomonMonster) -> bool: return group.has(m)):
+			return OPENS_A_WAY
 	return ""
+
+
+## True for a creature of the line `save`'s player started with. A game that does not say which
+## it was keeps every line a player could once start with.
+static func started_with(save: LillomonSave, species: String) -> bool:
+	var first := str(save.flags.get("starter", ""))
+	if LillomonBestiary.SPECIES.has(first):
+		return LillomonBestiary.base_of(first) == LillomonBestiary.base_of(species)
+	return LillomonBestiary.FORMER_STARTERS.has(LillomonBestiary.base_of(species))
 
 
 ## Every creature of the team, then of the box, with how many of its kind go together and why it
@@ -90,9 +120,25 @@ static func group_blocked(save: LillomonSave, group: Array) -> String:
 static func rows(save: LillomonSave) -> Array:
 	var out: Array = []
 	var common := 0
+	var standing_up: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
+	var only := {}
+	for way: Array in closed_ways(save):
+		if way[1].size() == 1:
+			only[way[1][0]] = true
+	var species := {}
 	for m: LillomonMonster in save.party + save.box:
-		var why := NOT_WILD if never(m.species) else group_blocked(save, [m])
-		var row := {"who": m, "together": 1 if never(m.species) else together(m), "why": why}
+		if not species.has(m.species):
+			var kept_out := never(m.species) or started_with(save, m.species)
+			species[m.species] = [kept_out, 1 if kept_out else together(m)]
+		var out_for_good: bool = species[m.species][0]
+		var why := ""
+		if out_for_good:
+			why = NOT_WILD
+		elif standing_up.is_empty() or (standing_up.size() == 1 and standing_up[0] == m):
+			why = LAST_FIGHTER
+		elif only.has(m):
+			why = OPENS_A_WAY
+		var row := {"who": m, "together": species[m.species][1], "why": why}
 		if why == "" and int(row.together) > 1:
 			common += 1
 		out.append(row)
@@ -100,6 +146,12 @@ static func rows(save: LillomonSave) -> Array:
 		if row.why == "" and int(row.together) > 1 and int(row.together) > common:
 			row.why = TOO_FEW
 	return out
+
+
+## True when the back room, last played on `day`, is closed on `today`: the same day, or the day
+## before one written by a clock that ran ahead. A day further ahead than that closes nothing.
+static func played(day: int, today: int) -> bool:
+	return day == today or day == today + 1
 
 
 ## The creatures the dealer keeps of `save`'s.

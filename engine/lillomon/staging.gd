@@ -233,10 +233,12 @@ func _debug_start(args: PackedStringArray) -> bool:
 			var rare := LillomonBackRoom.fighter("caballitin", save.party[0]).species
 			var common: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not LillomonBackRoom.never(m.species))
 			var group: Array = common.slice(-3) if LilloArgs.has("--three", args) else common.slice(-1)
-			if ["back", "return", "settle"].has(step):
+			if ["back", "return", "settle", "tomorrow"].has(step):
 				LillomonBackRoom.put_up(save, group, rare, "siestero")
 				if step == "settle":
 					save.flags[LillomonBackRoom.WON] = save.party[0].level
+				elif step == "tomorrow":
+					save.flags[LillomonBackRoom.DAY] = _day()
 			if LilloArgs.has("--asked", args):
 				_until_asked()
 			if step == "choice":
@@ -245,7 +247,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			elif step == "return":
 				_cover_world()
 				screens.show_back_room(save, true)
-			elif step == "offer" or step == "back":
+			elif ["offer", "back", "tomorrow"].has(step):
 				_back_room(dealer)
 			elif step == "sure":
 				_back_room_sure(dealer, group, LillomonBackRoom.fighter("caballitin", group[0], _day()))
