@@ -984,8 +984,8 @@ invented guard post in Meco. There the guard names three neighbours to settle wi
 their ticket's money back and one wants an apology in writing, which the one who deals writes.
 With the three settled the guard lets them go, a deal still waiting is paid then, the one who deals hands over a creature met
 nowhere else, and from then on the table is a lemonade stall that heals, once a day and for
-nothing, whoever of the team is worst off. Nobody of the deals fights, and the deals are never
-needed for the road. The name of the one who deals is written in one text.
+nothing, whoever of the team is worst off. Nobody of the deals fights until the stall's back
+room, and the deals are never needed for the road. The name of the one who deals is written in one text.
 
 #### Scenario: a deal
 - **WHEN** the stake would leave less than a vet's fee **THEN** it is not taken
@@ -999,6 +999,61 @@ needed for the road. The name of the one who deals is written in one text.
 #### Scenario: a deal nobody read the note of
 - **WHEN** the three are let go while a deal still waits **THEN** it is paid there and nothing is left waiting
 - *Verifies:* `test_a_deal_still_waiting_is_paid_when_the_three_are_let_go`
+
+### Requirement: The back room of the stall
+Once a day, after the glass, the one who deals SHALL offer the back room: a fight of one
+against one in which the player puts up creatures and he puts up a rare one. The offer, and
+every question that can cost a creature, waits on the no.
+
+What can be put up SHALL be only a species that lives wild (the grass of a place by day and by
+night, its rare one, what a rod brings up) or a form grown from one, and never one of a kind, a
+legendary, an Old One, a starter's line or one given by somebody. How common a line is comes
+from how often it appears in those lists: the third that appears least is rare, the third that
+appears most is common. A rare or uncommon creature goes alone; a common one goes with two more
+common ones, and the player marks which of the three fights. A group that would leave the team
+with nobody able to fight, or nobody able to open an obstacle still closed, cannot go. What
+cannot go is shown dimmed under its reason.
+
+What he puts up SHALL be a rare line of a place the player has reached, settled by the day and
+the creature that fights before anything is played, never of the forbidden ones, in a form that
+is not strong against the player's by element and at its level; and a pairing he would win
+however it is played is not offered. It is shown, with the names of what can be lost, before the
+last question.
+
+The fight SHALL be fought as a trial is: a rested copy of the player's creature, alone, the bag
+shut, no experience and no coins, with the game held so that closing it half-way leaves it as
+before the fight and the day unspent. His creature fights on a sugar rush that raises its attack
+and speed for the whole fight, said in words when the fight opens and marked on its box.
+
+Won, his creature joins a few levels under the player's best. Lost, he keeps everything that was
+put up, whole, in the save, and from then on the back room offers only the fight for them, in
+which any creature of the player's fights and none is put up, against the same rare one until
+the matter is closed. That fight lost changes nothing. That fight won, the player chooses:
+everything he keeps comes back, which is where the choice waits, or his rare one joins and what
+he keeps is his for good, which is asked a second time naming them. A game closed at the choice
+keeps the win and asks again when he is next spoken to, whatever the day.
+
+No word of games of chance, of what is put up as money, or of anything but lemonade and sugar
+is used in its texts.
+
+#### Scenario: who can be put up and what he puts up
+- **WHEN** the choice is shown **THEN** a gift, one of a kind, the last able fighter and the only opener of a closed way are dimmed under their reason, a common one asks for three and the rest go alone
+- **WHEN** he puts one up **THEN** it is a rare line of a place reached, the same for the same day and creature, at the player's level and not strong against it by element
+- *Verifies:* `test_only_what_lives_wild_and_was_not_given_is_ever_put_up`, `test_what_the_dealer_puts_up_is_rare_of_the_places_reached_and_never_forbidden`, `test_what_he_puts_up_is_settled_by_the_day_and_never_beats_the_player_s_by_element`, `test_a_common_one_goes_in_threes_and_the_rest_alone`, `test_the_last_fighter_a_gift_and_the_only_opener_stay_out`, `test_the_board_marks_three_common_ones_and_picks_a_lone_one_at_a_touch`, `test_every_row_of_the_choice_holds_its_lines_in_both_languages_and_dims_what_cannot_go`
+
+#### Scenario: the fight and what it leaves
+- **WHEN** the player says no at any question or walks away from the choice **THEN** nothing changes and the offer is still there
+- **WHEN** the fight is won **THEN** his rare one joins, the creature that fought is as it was, and the back room is closed until the next day
+- **WHEN** the fight is lost **THEN** what was put up is his, whole in the save and in the file, and the back room is closed until the next day
+- **WHEN** the game is closed during the fight **THEN** the file is as before it
+- *Verifies:* `test_saying_no_leaves_everything_and_the_offer_for_later`, `test_winning_brings_his_rare_one_and_costs_nothing`, `test_losing_leaves_it_whole_with_him_and_it_survives_the_file`, `test_closed_half_way_the_game_is_as_before_the_fight`, `test_a_rush_raises_attack_and_speed_for_the_whole_fight`, `test_three_common_ones_go_together_and_come_back_together`
+
+#### Scenario: winning them back
+- **WHEN** he keeps creatures **THEN** the only fight is for them, nothing is put up, and losing it leaves them and his offer as they were
+- **WHEN** it is won **THEN** the first answer brings all of them back, and taking his rare one is asked twice and leaves them with him for good
+- **WHEN** the game is closed at the choice **THEN** the win is in the file and the choice is asked again
+- **WHEN** a save holds a kept creature that cannot be read, or none **THEN** it loads, and what can be read is given back
+- *Verifies:* `test_while_he_keeps_some_the_only_fight_is_for_them_and_his_offer_stays`, `test_taking_his_closes_the_deal_after_asking_twice`, `test_the_second_question_names_them_and_waits_on_the_no`, `test_closed_at_the_choice_the_win_is_kept_and_asked_again`, `test_a_game_from_before_the_back_room_and_a_broken_one_are_safe`, `test_the_stall_s_sign_and_the_back_room_speak_both_languages_without_a_forbidden_word`
 
 #### Scenario: the name in one place
 - **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons

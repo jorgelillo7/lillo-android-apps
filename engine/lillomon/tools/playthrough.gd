@@ -300,7 +300,7 @@ func _back_room(runs: int, teams: int) -> void:
 	var stock := LillomonBackRoom.stock(LillomonMaps.MAPS.keys())
 	var mine_from: Array = LillomonBackRoom.commonness().keys().filter(func(id: String) -> bool: return not LillomonBackRoom.never(id))
 	mine_from.sort()
-	print("== the back room, rush %s, standing %d to %d: fights won of 100, %d teams of five, %d fights each; %d rare lines of %d" % [LillomonBattle.RUSH, LillomonBackRoom.HARDEST, LillomonBackRoom.EASIEST, teams, runs, stock.size(), mine_from.size()])
+	print("== the back room, rush %s and attack %d at the top, standing %d to %d: fights won of 100, %d teams of five, %d fights each; %d rare lines of %d" % [LillomonBattle.RUSH, LillomonBattle.RUSH_AT_TOP, LillomonBackRoom.HARDEST, LillomonBackRoom.EASIEST, teams, runs, stock.size(), mine_from.size()])
 	for level: int in BACK_ROOM_LEVELS:
 		for difficulty: String in ["easy", "normal", "hard"]:
 			var sums := {"naive": [0, 0], "careful": [0, 0], "better": [0, 0]}
@@ -352,8 +352,8 @@ func _back_room(runs: int, teams: int) -> void:
 						sums.better[0] += here
 						sums.better[1] += runs
 					if here * 100.0 / runs < worst[0]:
-						worst = [here * 100.0 / runs, "%s %s v %s" % [bot, species, his_form]]
-			print("   lv %d %-6s  naive %3.0f  careful %3.0f  with the better element %3.0f (%d fights)  nothing for %d of 100  worst %s %.0f" % [level, difficulty,
+						worst = [here * 100.0 / runs, "%s %s v %s" % ["first" if bot == "naive" else bot, species, his_form]]
+			print("   lv %d %-6s  first %3.0f  careful %3.0f  with the better element %3.0f (%d fights)  nothing for %d of 100  worst %s %.0f" % [level, difficulty,
 				sums.naive[0] * 100.0 / maxi(1, sums.naive[1]), sums.careful[0] * 100.0 / maxi(1, sums.careful[1]), sums.better[0] * 100.0 / maxi(1, sums.better[1]), sums.better[1], none * 100 / maxi(1, asked), worst[1], worst[0]])
 	rushed = false
 

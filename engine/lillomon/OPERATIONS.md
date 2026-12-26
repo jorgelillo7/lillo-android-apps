@@ -84,6 +84,7 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | App access | All functionality is available without special access |
 | Ads | No |
 | Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol, tobacco or gambling; no purchases; users can't interact, chat or exchange content in the game; no location shared. Expected: PEGI 3 or 7 / ESRB Everyone |
+| Content rating, before the back room ships | The stall's back room (`game/back_room.gd`) has the player put up creatures on the result of a fight: the IARC questionnaire must be answered again before a version with it is uploaded, and the answer above on gambling reviewed |
 | Target audience | 13+ (13–15, 16–17, 18+), as the other games: under-13s bring in the Families policy |
 | Data safety | **No data collected, no data shared.** No internet permission and no other permission. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
 | Advertising ID | No |

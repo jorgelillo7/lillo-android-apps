@@ -60,13 +60,13 @@ static func never(species: String) -> bool:
 
 
 ## Why the creatures of `group`, of `save`'s team or box, cannot all go at once: it would leave
-## nobody of the team able to fight, or nobody able to open an obstacle that is still closed. ""
-## when they can.
+## nobody of the team able to fight, or nobody able to open an obstacle still closed in a place the
+## player has reached. "" when they can.
 static func group_blocked(save: LillomonSave, group: Array) -> String:
 	if not save.party.any(func(m: LillomonMonster) -> bool: return not m.fainted() and not group.has(m)):
 		return LAST_FIGHTER
 	var all: Array = save.party + save.box
-	for map: String in LillomonMaps.MAPS:
+	for map: String in LillomonAtlas.known(save):
 		for obstacle: Dictionary in LillomonMaps.obstacles(map):
 			if obstacle.has("item") or save.flags.get(LillomonMaps.OPENED + str(obstacle.id), false):
 				continue
@@ -265,18 +265,21 @@ static func standing(mine: LillomonMonster, his: LillomonMonster) -> int:
 
 ## The first form of what the dealer puts up on `day` against `mine`, out of `stock`: not of its
 ## line, in the form he brings not strong against it by its elements, and a fight that stands
-## between HARDEST and EASIEST for `mine`; of those, one of the CLOSEST that stand worst for it.
+## between HARDEST and EASIEST for `mine`, LONGER lower at the highest strength; of those, one of the CLOSEST that stand worst for it.
 ## "" with nothing to put up against it. It is settled by the day and the creature, before
 ## anything is played.
 const CLOSEST := 3
 const HARDEST := -1
 const EASIEST := 1
+## Fights between creatures at their highest strength take more hits, and the band moves by this.
+const LONGER := 1
 static func rival(stock_now: Array, mine: LillomonMonster, day: int) -> String:
 	var stands := {}
 	for base: String in stock_now:
 		if base != LillomonBestiary.base_of(mine.species) and danger(LillomonBestiary.elements(form(base, mine.species)), mine.species) <= 0:
 			var at := standing(mine, fighter(base, mine))
-			if at >= HARDEST and at <= EASIEST:
+			var longer := LONGER if mine.rank() >= 2 else 0
+			if at >= HARDEST - longer and at <= EASIEST - longer:
 				stands[base] = at
 	if stands.is_empty():
 		return ""

@@ -134,7 +134,7 @@ func test_what_he_puts_up_is_settled_by_the_day_and_never_beats_the_player_s_by_
 				assert_eq(comes.level, mine.level, "at the level of the player's")
 				assert_ne(LillomonBestiary.base_of(comes.species), base)
 				assert_lte(LillomonBackRoom.danger(comes.elements(), mine.species), 0, "%s does not beat %s by element" % [comes.species, mine.species])
-				assert_gte(LillomonBackRoom.standing(mine, comes), LillomonBackRoom.HARDEST, "%s v %s can be won" % [mine.species, comes.species])
+				assert_gte(LillomonBackRoom.standing(mine, comes), LillomonBackRoom.HARDEST - LillomonBackRoom.LONGER, "%s v %s is not lost before it starts" % [mine.species, comes.species])
 	assert_gt(found, 100)
 
 
