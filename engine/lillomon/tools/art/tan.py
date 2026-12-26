@@ -1,8 +1,7 @@
 """Gives a person's pictures a warm brown skin, keeping the shading: only skin tones change.
 
   .venv/bin/python engine/lillomon/tools/art/tan.py     (from the repo root)
-A picture already brown is left as it is. The pair pictures are made again afterwards with
-tools/generate_pairs.py.
+A picture already brown is left as it is.
 """
 import colorsys
 from pathlib import Path
