@@ -351,9 +351,10 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_true(game.world.people.has("negociante"), "back at the park")
 	assert_eq(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "res://assets/objects/%s.png" % game.DEAL_STALL, "at a table that is now a lemonade stall")
 	game.today = 204
+	game.save.flags[LillomonBackRoom.DAY] = 204
 	_talk_to("parque", "negociante")
 	await _play(_free)
-	assert_eq(_asked, 2, "nothing was asked at the stall: two refunds and no more")
+	assert_eq(_asked, 2, "with the back room played for the day nothing is asked at the stall: two refunds and no more")
 	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "a glass a day heals whoever is worst off")
 	assert_eq(game.save.flags.get(game.STALL_DAY), 204)
 	game.save.party[1].hp = 1

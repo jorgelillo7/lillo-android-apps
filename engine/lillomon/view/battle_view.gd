@@ -576,6 +576,8 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	if who == "foe" and battle.rush:
+		chips.add_child(LillomonWidgets.chip(texts.t("trastienda_subidon"), LillomonPalette.GOLD))
 	_place_chips(who)
 	var stages: HFlowContainer = _sides[who].stages
 	for child in stages.get_children():
@@ -1227,6 +1229,11 @@ func _on_state(e: Dictionary) -> void:
 	LillomonSound.play("down")
 	_show_chips(e.who)
 	await _say(texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+
+
+func _on_rush_over(e: Dictionary) -> void:
+	_show_chips(e.who)
+	await _say(texts.t("trastienda_sin_subidon"))
 
 
 func _on_recovered(e: Dictionary) -> void:

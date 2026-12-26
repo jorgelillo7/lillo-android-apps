@@ -191,7 +191,7 @@ func _deal(who: Dictionary) -> void:
 ## which tells it, pays the deal that was waiting and says where they are.
 func _deal_table() -> void:
 	if not save.dealers_held():
-		await _tell(texts.t("sign_limonada" if save.flags.get(LillomonSave.DEAL_FREED, false) else DEAL_TABLE) % texts.t("name_negociante"))
+		await _tell(texts.t("sign_limonada") if save.flags.get(LillomonSave.DEAL_FREED, false) else texts.t(DEAL_TABLE) % texts.t("name_negociante"))
 		return
 	for line: String in texts.lines("deal_note"):
 		await _tell(line)
@@ -263,9 +263,186 @@ func _free_dealers(guard: Dictionary) -> void:
 	_show_goal()
 
 
-## The lemonade stall the deals end in: a glass a day, on the house, for whoever of the team is
-## worst off.
+## The lemonade stall the deals end in: a glass a day, and after it the back room.
 func _stall(who: Dictionary) -> void:
+	await _glass(who)
+	await _back_room(who)
+
+
+## Once a day and in a low voice, the back room: a fight of one against one for a creature. With
+## creatures of the player's kept there, it is the fight to have them back; and a fight for them
+## already won waits for its choice whatever the day.
+func _back_room(who: Dictionary) -> void:
+	if int(save.flags.get(LillomonBackRoom.WON, 0)) > 0:
+		await _back_room_choice(who)
+		return
+	var last := int(save.flags.get(LillomonBackRoom.DAY, -1))
+	var kept := LillomonBackRoom.kept(save)
+	if kept.is_empty():
+		if not LillomonBackRoom.played(last, _day()) and await _dealer_asks(who, texts.lines("trastienda"), "trastienda_pasar"):
+			await _back_room_deal(who)
+		return
+	if last == _day():
+		await _dealer_says(who, [texts.t(_one_or_more("trastienda_manana", kept)) % _names(kept)])
+		return
+	var lines: Array = texts.lines(_one_or_more("trastienda_retiene", kept)).duplicate()
+	lines[0] = str(lines[0]) % _names(kept)
+	lines[-1] = str(lines[-1]) % LillomonBackRoom.his(save, 1).name()
+	if await _dealer_asks(who, lines, _one_or_more("trastienda_jugar", kept)):
+		await _back_room_return(who)
+
+
+## `key` as it is said of the creatures of `group`: its own text for one, the one ending in
+## "_varios" for more.
+static func _one_or_more(key: String, group: Array) -> String:
+	return key if group.size() == 1 else key + "_varios"
+
+
+## The dealer says `lines` and asks; true for the answer `yes`. Saying no is where the choice waits.
+func _dealer_asks(who: Dictionary, lines: Array, yes: String, no := "not_now") -> bool:
+	world.locked = true
+	pad.release()
+	team_button.visible = false
+	dialog.ask(texts.t("name_" + who.id), _face(who), lines, [texts.t(yes), texts.t(no)], 1, true)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	return picked == 0
+
+
+func _names(group: Array) -> String:
+	return ", ".join(group.map(func(m: LillomonMonster) -> String: return texts.t("trastienda_uno") % [m.name(), m.level]))
+
+
+## The player chooses what to put up, sees what the dealer puts up against it, and is asked once
+## more before the fight. Won, his joins as it fought; lost, he keeps what was put up.
+func _back_room_deal(who: Dictionary) -> void:
+	while true:
+		var group: Array = await _back_room_pick(false)
+		if group.is_empty():
+			return
+		var mine: LillomonMonster = group[0]
+		var base := LillomonBackRoom.rival(LillomonBackRoom.stock(LillomonAtlas.known(save).keys()), mine, _day())
+		if base == "":
+			await _dealer_says(who, [texts.t("trastienda_nada") % mine.name()])
+			continue
+		var his := LillomonBackRoom.fighter(base, mine, _day())
+		if not await _back_room_sure(who, group, his):
+			continue
+		var prize := LillomonMonster.from_dict(his.to_dict())
+		var joined := [false]
+		var settle := func(beaten: bool) -> void:
+			if beaten:
+				joined[0] = save.keep(prize)
+				save.note_owned()
+			else:
+				LillomonBackRoom.put_up(save, group, his.species, his.temperament)
+		if await _back_room_fight(who, mine, his, settle):
+			await _dealer_says(who, texts.lines("trastienda_gana"))
+			LillomonSound.play("levelup")
+			await _tell(texts.t("joined" if joined[0] else "boxed") % prize.name())
+		else:
+			await _dealer_says(who, texts.lines(_one_or_more("trastienda_pierde", group)))
+			await _tell(texts.t(_one_or_more("trastienda_se_queda", group)) % _names(group))
+		return
+
+
+## The choice of who goes to the back room: `lent` for the fight to have the kept ones back, in
+## which nothing is put up. [] when the player walks away; the first is the one that fights.
+func _back_room_pick(lent: bool) -> Array:
+	_cover_world()
+	screens.show_back_room(save, lent)
+	var group: Array = await screens.back_room_picked
+	screens.close()
+	_uncover_world()
+	return group
+
+
+## What the dealer puts up is shown as it fights and would join, and the question that names what
+## can be lost is asked.
+func _back_room_sure(who: Dictionary, group: Array, his: LillomonMonster) -> bool:
+	var lines: Array = texts.lines("trastienda_pone" if LillomonBackRoom.rarity(his.species) == LillomonBackRoom.RARE else "trastienda_pone_poco").duplicate()
+	lines[0] = str(lines[0]) % [his.name(), his.level]
+	lines.append(texts.t(_one_or_more("trastienda_seguro", group)) % [group[0].name(), _names(group)])
+	return await _dealer_asks(who, lines, "trastienda_seguro_si", "trastienda_no")
+
+
+func _dealer_says(who: Dictionary, lines: Array) -> void:
+	world.locked = true
+	pad.release()
+	dialog.say(texts.t("name_" + who.id), _face(who), lines)
+	await dialog.done
+	world.locked = false
+
+
+## A rested copy of `mine` fights alone, with the bag shut, against `his` on a rush. The day's try
+## is spent before the fight, so a game closed during it has lost the try and nothing else.
+## `settle` is told how it went before the game is written.
+func _back_room_fight(who: Dictionary, mine: LillomonMonster, his: LillomonMonster, settle: Callable) -> bool:
+	save.flags[LillomonBackRoom.DAY] = _day()
+	_keep()
+	var copy := LillomonMonster.from_dict(mine.to_dict())
+	copy.restore()
+	_lent = {"party": [copy], "bag": {}, "turns": 0, "rush": true}
+	var won: bool = await _fight([his], false, texts.t("trastienda_abre"), false, who.get("figure", who.actor), false, false, settle)
+	_lent = {}
+	return won
+
+
+## The fight to have the kept ones back: any creature of the player's fights and none is put up,
+## against his at its level. Lost, nothing changes; won, the choice follows.
+func _back_room_return(who: Dictionary) -> void:
+	var group: Array = await _back_room_pick(true)
+	if group.is_empty():
+		return
+	var level: int = group[0].level
+	var settle := func(beaten: bool) -> void:
+		if beaten:
+			save.flags[LillomonBackRoom.WON] = level
+	if await _back_room_fight(who, group[0], LillomonBackRoom.his(save, level), settle):
+		await _back_room_choice(who)
+	else:
+		await _dealer_says(who, texts.lines(_one_or_more("trastienda_sigue", LillomonBackRoom.kept(save))))
+
+
+## After beating him for them: everything he keeps comes back, or his rare one joins as it fought
+## and what he keeps is his for good, which is asked twice. Going back from the choice leaves it
+## for the next time he is spoken to, and neither answer is taken before it has been on screen.
+func _back_room_choice(who: Dictionary) -> void:
+	var kept := LillomonBackRoom.kept(save)
+	var prize := LillomonBackRoom.his(save, int(save.flags.get(LillomonBackRoom.WON, 1)))
+	while true:
+		world.locked = true
+		pad.release()
+		team_button.visible = false
+		dialog.ask(texts.t("name_" + who.id), _face(who), [texts.t(_one_or_more("trastienda_elige", kept)) % [_names(kept), prize.name(), prize.level]],
+			[texts.t(_one_or_more("trastienda_mios", kept)), texts.t("trastienda_suyo") % prize.name()], -1, true)
+		var picked: int = await dialog.answered
+		team_button.visible = save.started()
+		world.locked = false
+		if picked < 0:
+			await _dealer_says(who, [texts.t("trastienda_luego")])
+			return
+		if picked == 0:
+			LillomonBackRoom.give_back(save)
+			save.note_owned()
+			_keep()
+			LillomonSound.play("heal")
+			await _tell(texts.t(_one_or_more("trastienda_vuelven", kept)) % _names(kept))
+			return
+		if await _dealer_asks(who, [texts.t(_one_or_more("trastienda_seguro_suyo", kept)) % [prize.name(), _names(kept)]], "trastienda_suyo_si", "trastienda_no"):
+			LillomonBackRoom.close(save)
+			var joined := save.keep(prize)
+			save.note_owned()
+			_keep()
+			await _dealer_says(who, texts.lines(_one_or_more("trastienda_cierra", kept)))
+			LillomonSound.play("levelup")
+			await _tell(texts.t("joined" if joined else "boxed") % prize.name())
+			return
+
+
+## A glass a day, on the house, for whoever of the team is worst off.
+func _glass(who: Dictionary) -> void:
 	var face := _face(who)
 	var worst: LillomonMonster = null
 	for m: LillomonMonster in save.party:

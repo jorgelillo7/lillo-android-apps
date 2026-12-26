@@ -149,6 +149,29 @@ var turns := 0
 var _resting := {"mine": false, "foe": false}
 
 
+## True while the foe's creature fights on a rush: its speed and its attack start raised by the
+## stages of RUSH and no turn wears them off. A technique that lowers them can: with neither left
+## raised the rush is over. On a rush it carries no food. RUSH_AT_TOP is what
+## its attack is raised by once it hits at its highest strength.
+var rush := false
+const RUSH := {"attack": 1, "speed": 2}
+const RUSH_AT_TOP := 2
+
+
+## stat -> the stages a rush raises it by in `m`.
+static func rush_of(m: LillomonMonster) -> Dictionary:
+	return {"attack": RUSH_AT_TOP if m.rank() >= 2 else int(RUSH.attack), "speed": int(RUSH.speed)}
+
+
+## The foe's creature opens the fight on a rush.
+func start_rush() -> void:
+	rush = true
+	foe_bocatas = 0
+	var raised := rush_of(foe)
+	for stat: String in raised:
+		foe.stages[stat] = int(raised[stat])
+
+
 ## The breath the mask takes from `target` when it still has it.
 static func mask_takes(target: LillomonMonster) -> int:
 	return maxi(MASK_DRAIN, int(target.max_aliento() * MASK_SHARE))
@@ -742,6 +765,9 @@ func _end_of_turn(events: Array) -> void:
 		if m.state_turns <= 0 and not m.fainted():
 			events.append({"type": "recovered", "who": side[0], "state": m.state})
 			m.state = ""
+	if rush and not foe.fainted() and int(foe.stages.get("attack", 0)) <= 0 and int(foe.stages.get("speed", 0)) <= 0:
+		rush = false
+		events.append({"type": "rush_over", "who": "foe"})
 	turns += 1
 	if mine.fainted():
 		clean = false

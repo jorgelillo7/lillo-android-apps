@@ -227,6 +227,38 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)
+		elif screen == "trastienda":
+			var dealer := {"id": "negociante", "actor": "diego"}
+			var step := LilloArgs.value("--step", "choice", args)
+			var rare := LillomonBackRoom.fighter("caballitin", save.party[0]).species
+			var common: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not LillomonBackRoom.never(m.species))
+			var group: Array = common.slice(-3) if LilloArgs.has("--three", args) else common.slice(-1)
+			if ["back", "return", "settle", "tomorrow"].has(step):
+				LillomonBackRoom.put_up(save, group, rare, "siestero")
+				if step == "settle":
+					save.flags[LillomonBackRoom.WON] = save.party[0].level
+				elif step == "tomorrow":
+					save.flags[LillomonBackRoom.DAY] = _day()
+			if LilloArgs.has("--asked", args):
+				_until_asked()
+			if step == "choice":
+				_cover_world()
+				screens.show_back_room(save, false)
+			elif step == "return":
+				_cover_world()
+				screens.show_back_room(save, true)
+			elif ["offer", "back", "tomorrow"].has(step):
+				_back_room(dealer)
+			elif step == "sure":
+				_back_room_sure(dealer, group, LillomonBackRoom.fighter("caballitin", group[0], _day()))
+			elif step == "fight":
+				_back_room_fight(dealer, save.party[0], LillomonBackRoom.fighter("caballitin", save.party[0], _day()), func(_beaten: bool) -> void: pass)
+			elif step == "won":
+				_dealer_says(dealer, texts.lines("trastienda_gana"))
+			elif step == "lost":
+				_dealer_says(dealer, texts.lines(_one_or_more("trastienda_pierde", group)))
+			elif step == "settle":
+				_back_room_choice(dealer)
 		elif screen == "trials":
 			_cover_world()
 			screens.show_trials(save)
@@ -312,3 +344,11 @@ func _debug_open(list: String) -> void:
 		battle_view._open_team(true)
 	else:
 		battle_view._open_team(false)
+
+
+## Reads on, for a picture, until the question on screen shows its answers.
+func _until_asked() -> void:
+	for i in 40:
+		await get_tree().create_timer(0.25).timeout
+		if dialog.visible and not dialog.answers_ready():
+			dialog.advance()
