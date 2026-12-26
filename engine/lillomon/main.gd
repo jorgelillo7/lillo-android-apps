@@ -14,6 +14,9 @@ const PLAYED_FRAME_MOST := 1.0
 const OPEN_AIR := ["campo", "humedal", "vega", "barrio", "estacion", "maqueta", "pista"]
 const COURTYARDS := ["claustro"]
 
+## Closes the game; a test puts its own in its place.
+var leave := func() -> void: get_tree().quit()
+
 
 func _ready() -> void:
 	if LilloCapture.rehost(self):
@@ -332,9 +335,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_action()
 
 
-## One step back: from a list over a fight to the fight, from a screen to the one before it, from the
-## map (saving) to the title, from the title out of the game. A phone may send its own request after
-## a controller's button `by` which this one came: the two count as one.
+## One step back: from a list over a fight to the fight, from a screen to the one before it. The map
+## asks before the title and the title before closing, and back is the no to both: pressed on and on
+## it leaves nothing. A phone may send its own request after a controller's button `by` which this
+## one came: the two count as one.
 func _back(by := "system") -> void:
 	var now := Time.get_ticks_msec()
 	if by != _backed_by and now - _backed_at < 250:
@@ -352,13 +356,17 @@ func _back(by := "system") -> void:
 		# A fade or somebody walking in: the story would go on over the title.
 		if world.locked:
 			return
+		if not await _asks("", "", [texts.t("leave_map" if save.started() else "leave_map_new")]):
+			return
 		if save.started():
 			_keep()
 		_show_title()
 	elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
 		screens.back()
 	elif not in_world and at_title:
-		get_tree().quit()
+		dialog.ask("", "", [texts.t("leave_game")], [texts.t("yes"), texts.t("not_now")], 1)
+		if await dialog.answered == 0:
+			leave.call()
 	elif not in_world:
 		_show_title()
 

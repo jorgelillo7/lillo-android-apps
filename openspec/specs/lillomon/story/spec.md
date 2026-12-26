@@ -1233,8 +1233,9 @@ place, the time played and the difficulty. A game is erased from its own row, af
 
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
 earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
-the team, from the team to the world, from the world (saving) or a half-chosen new game to the
-title, and only from the title out of the game. In a fight it, and a controller's B, close the list
+the team, from the team to the world, from a half-chosen new game or the list of games to the title.
+From the world to the title (saving) and from the title out of the game it SHALL ask first, and back
+over that question is the no, so that pressing it on and on leaves neither. One press closes one thing. In a fight it, and a controller's B, close the list
 open over it, never the one that asks who goes in next; with none open they do nothing. While the screen fades or somebody walks in, it waits. A tune loops at its end.
 
 #### Scenario: keeping a game
@@ -1242,6 +1243,8 @@ open over it, never the one that asks who goes in next; with none open they do n
 - **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** back or Escape is pressed on the map, once or forty times **THEN** a question comes and goes and the player is still on the map; a yes keeps the game and shows the title
+- **WHEN** it is pressed at the title, once or forty times **THEN** the game stays open; a yes to the question closes it
 - **WHEN** back or B is pressed with the team, the bag or the help open over a fight **THEN** the list closes and the turn is still to be chosen; the change after a fall stays
 - **WHEN** back is pressed while the screen fades into another place or scene **THEN** the game stays in the world and the scene goes on
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
@@ -1251,6 +1254,9 @@ open over it, never the one that asks who goes in next; with none open they do n
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
   `test_back_waits_for_a_fade_to_end`,
+  `test_leaving_the_map_is_asked_and_no_number_of_presses_gets_past_the_question`,
+  `test_leaving_the_game_is_asked_at_the_title_and_never_reached_by_pressing_on`,
+  `test_back_from_the_games_kept_is_the_title_and_the_next_press_only_asks`, `test_each_press_of_escape_closes_one_screen`,
   `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
@@ -1403,12 +1409,15 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** the screen is touched **THEN** the focus goes away
 - **WHEN** A is pressed on any controller **THEN** it talks, moves a line on or presses the button in focus, and B leaves an open screen
 - **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
+- **WHEN** B is pressed on the map **THEN** the press is taken there: nothing under the map hears it, and let go under a talk that began meanwhile it does not stay held
 - **WHEN** a game is opened for the first time **THEN** the run switch is on
 - **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
 - **WHEN** the player is inside a building with the run switch on **THEN** they walk, and run again outside
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
   `test_a_controller_s_a_talks_and_presses_and_its_b_goes_back`,
   `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`,
+  `test_b_on_the_map_is_taken_to_run_and_reaches_nothing_else`,
+  `test_b_over_a_talk_a_question_or_a_screen_goes_back_and_does_not_run`,
   `test_inside_a_building_the_player_walks_even_with_the_run_switch_on`
 
 ### Requirement: The whole screen steers
@@ -1457,7 +1466,8 @@ with no way out there SHALL stop the player at the rim and say that it leaves th
 
 The player SHALL be asked for a name once, at the end of the Way before the Lillostela is shown, and
 SHALL be able to change it from the pass once the Lillostela is won. The name is picked from a fixed
-list, or none; there is nowhere to type. No name of the list is borne by anybody in the game or is a
+list, or none; there is nowhere to type. A button in reach of a finger and of a controller, and back,
+SHALL close the list with the name as it was. No name of the list is borne by anybody in the game or is a
 word of it. The Lillostela SHALL be made out to the name picked, which fits its band, and to nobody in
 particular with none. The name is kept in the save; a save without one, or with a name that is not of
 the list, opens with none and loses nothing. The pass SHALL count the diplomas won on the board of trials.
@@ -1470,8 +1480,10 @@ the list, opens with none and loses nothing. The pass SHALL count the diplomas w
 - **WHEN** the Lillostela is shown with no name **THEN** it says what it always said; with the longest name, for either hero, the line fits its band
 - **WHEN** the holder of the Lillostela opens the pass **THEN** a button leads to the names, which are buttons with nothing to type in, the one picked is written in the save and on the pass; without the Lillostela there is no such button
 - **WHEN** the Last Stage is won **THEN** a name is picked before the Lillostela is shown
+- **WHEN** the list is closed by its button or by back **THEN** the name stays as it was, and at the end of the Way the Lillostela is made out to nobody in particular
 - *Verifies:* `test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits`,
-  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_way_ends_under_the_clock_with_the_lillostela`
+  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_list_of_names_has_a_button_that_closes_it`,
+  `test_the_names_asked_at_the_end_of_the_way_may_be_closed_by_button_or_by_back`, `test_the_way_ends_under_the_clock_with_the_lillostela`
 
 #### Scenario: diplomas on the pass
 - **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all

@@ -1024,15 +1024,16 @@ func lillostela_line(save: LillomonSave) -> String:
 	return what if save.called == "" else texts.t("lillostela_named") % [save.called, what]
 
 
-## The names to pick from for the Lillostela, and none. Says `name_chosen`; `from_pass` writes the
-## name in the save and goes back to the pass.
+## The names to pick from for the Lillostela, none, and a way out that leaves the name as it was.
+## Says `name_chosen`; `from_pass` writes the name in the save and goes back to the pass.
 func show_names(save: LillomonSave, from_pass := false) -> void:
 	var done := func(called: String) -> void:
 		if from_pass:
 			save.called = called
 			show_pass(save)
 		name_chosen.emit(called)
-	_up = (func() -> void: show_pass(save)) if from_pass else Callable()
+	var shut := func() -> void: done.call(save.called)
+	_up = shut
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("name_title"), 36, LillomonPalette.ACCENT, true)
@@ -1063,7 +1064,14 @@ func show_names(save: LillomonSave, from_pass := false) -> void:
 		grid.add_child(pick)
 	var none := LillomonWidgets.button(texts.t("name_none"), func() -> void: done.call(""), 26, 64)
 	none.name = "NoName"
-	column.add_child(none)
+	var close := LillomonWidgets.button(texts.t("name_close"), shut, 26, 64)
+	close.name = "CloseNames"
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 8)
+	for way: Button in [none, close]:
+		way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		foot.add_child(way)
+	column.add_child(foot)
 
 
 ## The halts a ticket is sold to, as buttons, and one to stay.

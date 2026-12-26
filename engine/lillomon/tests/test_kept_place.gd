@@ -76,6 +76,12 @@ func test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there() -> voi
 	assert_eq(again.map, "parque", "the game opens in the park")
 
 
+## Back from the map, and a yes to leaving it.
+func _leave() -> void:
+	game._back()
+	game.dialog.answer(0)
+
+
 func test_nobody_walks_under_the_title() -> void:
 	game.save.party = [LillomonMonster.new("ciguin", 30)]
 	game.save.flags["rival"] = true
@@ -94,7 +100,7 @@ func test_nobody_walks_under_the_title() -> void:
 	game.pad._finger = 0
 	game.pad._point(way)
 	var from: Vector2i = game.world.player_at
-	game._back()
+	_leave()
 	assert_true(game.at_title, "back from the map shows the title")
 	assert_false(game.pad.visible)
 	# The thumb lifts: the pad is hidden and does not hear it.
@@ -121,7 +127,7 @@ func test_keys_do_not_walk_under_the_title() -> void:
 	game._open_slot(0)
 	await get_tree().process_frame
 	assert_false(game.screens.visible, "the game goes on, on the map")
-	game._back()
+	_leave()
 	assert_true(game.at_title, "back from the map shows the title")
 	assert_false(game.in_world)
 	var from: Vector2i = game.world.player_at
@@ -151,7 +157,7 @@ func test_no_fight_begins_under_the_title() -> void:
 	game._keep()
 	game._open_slot(0)
 	await get_tree().process_frame
-	game._back()
+	_leave()
 	assert_true(game.at_title and not game.in_world, "the title is up")
 	var key := "ui_right"
 	Input.action_press(key)
