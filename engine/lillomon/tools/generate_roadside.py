@@ -4,10 +4,13 @@ padlocked grille and the storks' nests.
 
   .venv/bin/python engine/lillomon/tools/generate_roadside.py   (from the repo root)
 """
+import sys
 from pathlib import Path
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "objects"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import OBJECTS  # noqa: E402
+
 INK = (43, 35, 64, 255)
 COLOURS = {"#": INK, "w": (236, 236, 228, 255), "W": (196, 200, 204, 255), "r": (206, 62, 52, 255), "R": (150, 40, 40, 255),
     "g": (150, 150, 158, 255), "G": (108, 108, 120, 255), "y": (240, 200, 80, 255), "b": (90, 150, 210, 255),
@@ -80,7 +83,7 @@ def bandstand():
 def column():
     """A column of golden stone, from the scrap cathedral's pillar with its colours taken to stone."""
     from PIL import ImageOps
-    pillar = Image.open(OUT / "pillar.png").convert("RGBA")
+    pillar = Image.open(OBJECTS / "pillar.png").convert("RGBA")
     stone = ImageOps.colorize(ImageOps.grayscale(pillar.convert("RGB")), black=(52, 42, 46), white=(246, 228, 180), mid=(196, 164, 110)).convert("RGBA")
     stone.putalpha(pillar.getchannel("A"))
     return stone
@@ -154,14 +157,14 @@ def runway_window():
 
 
 if __name__ == "__main__":
-    plane().save(OUT / "avion_glorieta.png")
-    radar().save(OUT / "radar.png")
-    runway_window().save(OUT / "ventana_pista.png")
+    plane().save(OBJECTS / "avion_glorieta.png")
+    radar().save(OBJECTS / "radar.png")
+    runway_window().save(OBJECTS / "ventana_pista.png")
     print("made avion_glorieta, radar, ventana_pista")
     for name, rows in (("barrera", BARRIER), ("baliza", BEACON), ("brasero", BRAZIER),
             ("candado", PADLOCK), ("nidos", NESTS)):
-        picture(rows).save(OUT / f"{name}.png")
+        picture(rows).save(OBJECTS / f"{name}.png")
         print("made", name)
-    bandstand().save(OUT / "quiosco.png")
-    column().save(OUT / "columna.png")
+    bandstand().save(OBJECTS / "quiosco.png")
+    column().save(OBJECTS / "columna.png")
     print("made quiosco, columna")

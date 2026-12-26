@@ -4,7 +4,7 @@ works fence.
 
   .venv/bin/python engine/lillomon/tools/generate_rivas.py [name ...]   (no names: all; from anywhere)
 
-Drawn with the helpers of generate_meco.py at the world's grain: three tones a material lit from the top
+Drawn with the helpers of kit.py at the world's grain: three tones a material lit from the top
 left and an outline round each silhouette. Nothing is read from outside the repo, and the noise is
 seeded, so a run makes the same files.
 """
@@ -16,8 +16,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_meco import (ASSETS, CLEAR, INK, WOOD_INK, B, D, L, IRON, LEAF, PALE_WOOD, RED, SKY, SOIL, STONE,  # noqa: E402
-                           STRAW, WOOD, YELLOW, ball, block, grounded, outlined, rgba, sheet, speckle)
+from kit import (ASSETS, B, BAYER, CLEAR, D, INK, IRON, L, LEAF, PALE_WOOD, RED, SKY, STONE, STRAW, WOOD,  # noqa: E402
+                 WOOD_INK, YELLOW, grounded, outlined, rgba, sheet, speckle)
 
 TUBE = ((250, 130, 90), (226, 82, 52), (164, 50, 40))
 REED = ((176, 196, 110), (126, 152, 76), (82, 104, 58))
@@ -345,7 +345,6 @@ def notebook_lectern():
 # ---------------------------------------------------------------- the mist and the works
 
 
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 def heron_in_mist():

@@ -7,13 +7,14 @@ pattern, boxes of tiles, the pallet that shuts the way to the den, the heap in i
 Each picture is drawn on the 16-pixel unit and grown twice, as the world's own things are.
 """
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "objects"
-INK = (44, 40, 62, 255)
-CLEAR = (0, 0, 0, 0)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import CLEAR, INK, OBJECTS, grown  # noqa: E402
+
 PLASTER = [(168, 160, 156, 255), (150, 142, 140, 255), (186, 178, 172, 255)]
 GROUT = (206, 200, 190, 255)
 PATTERNS = {
@@ -22,10 +23,6 @@ PATTERNS = {
     "azul": [(244, 244, 240, 255), (86, 138, 200, 255)],
 }
 CARD = [(196, 150, 100, 255), (168, 122, 82, 255), (222, 184, 132, 255)]
-
-
-def grown(im: Image.Image) -> Image.Image:
-    return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
 
 
 def tile_colour(name: str, column: int, row: int) -> tuple:
@@ -70,7 +67,6 @@ def boxes() -> Image.Image:
     draw.point([(6, 2), (8, 2), (7, 3), (9, 3), (6, 4), (8, 4)], fill=PATTERNS["damero"][0])
     draw.rectangle((10, 14, 13, 17), fill=PATTERNS["rayas"][0], outline=INK)
     return grown(im)
-
 
 WOOD = [(214, 158, 88, 255), (170, 112, 58, 255), (238, 194, 126, 255)]
 STRAP = (232, 72, 58, 255)
@@ -133,11 +129,11 @@ def mask() -> Image.Image:
 
 def main() -> None:
     for seed, name in enumerate(PATTERNS):
-        panel(name, seed + 1).save(OUT / f"alicatado_{name}.png")
-    boxes().save(OUT / "cajas_baldosas.png")
-    pallet().save(OUT / "palet.png")
-    heap().save(OUT / "monton_guarida.png")
-    mask().save(OUT / "antifaz.png")
+        panel(name, seed + 1).save(OBJECTS / f"alicatado_{name}.png")
+    boxes().save(OBJECTS / "cajas_baldosas.png")
+    pallet().save(OBJECTS / "palet.png")
+    heap().save(OBJECTS / "monton_guarida.png")
+    mask().save(OBJECTS / "antifaz.png")
 
 
 if __name__ == "__main__":

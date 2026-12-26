@@ -12,11 +12,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import CLEAR, INK  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets" / "buildings"
 S = 16
-CLEAR = (0, 0, 0, 0)
-INK = (44, 40, 62, 255)
 
 
 def tone(colour, by):
@@ -404,7 +404,7 @@ def main(args):
             sheet.alpha_composite(im, (x, sheet.height - 4 - im.height))
             x += im.width + 8
         sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).convert("RGB").save(args[args.index("--sheet") + 1])
-    print(OUT, len(made))
+    print(BUILDINGS, len(made))
 
 
 if __name__ == "__main__":

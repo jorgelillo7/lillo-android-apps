@@ -3,7 +3,7 @@ train, booths, cable-car hut, kiosk, carousel and big wheel, and what stands abo
 
   .venv/bin/python engine/lillomon/tools/generate_feria.py [name ...]   (no names: all; from anywhere)
 
-Drawn with the helpers of generate_meco.py at the world's grain: three tones a material lit from the top
+Drawn with the helpers of kit.py at the world's grain: three tones a material lit from the top
 left and an outline round each silhouette. The colours are the day's: the game lays the night's blue over
 them, so only a few bulbs are drawn lit and the rest are grey glass. The fair is invented and nothing on it
 carries a word. Nothing is read from outside the repo, and the noise is seeded, so a run makes the same files.
@@ -13,28 +13,22 @@ import random
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_meco import (ASSETS, CLEAR, INK, IRON, PALE_WOOD, RED, WOOD, WOOD_INK, YELLOW, B, D, L,  # noqa: E402
-                           awning, ball, block, grounded, outlined, rgba, sheet)
+from kit import (ASSETS, B, BRASS, CHARCOAL, CLEAR, D, GALVANISED, INK, IRON, L, PALE_WOOD, PURPLE, RED,  # noqa: E402
+                 TEAL, WARM_GLASS, WARM_GLASS_LIGHT, WOOD, WOOD_INK, YELLOW, awning, ball, block, grounded,
+                 outlined, rgba, sheet)
 
-PURPLE = ((168, 112, 204), (128, 78, 168), (88, 52, 124))
 NIGHT_BOARD = ((96, 88, 150), (70, 62, 120), (50, 44, 92))
-CHARCOAL = ((100, 96, 112), (74, 70, 86), (54, 52, 64))
 CREAM = ((252, 244, 222), (234, 220, 188), (196, 178, 146))
-GALVANISED = ((222, 226, 230), (178, 186, 194), (128, 136, 150))
 STEEL = ((236, 238, 244), (190, 196, 210), (130, 138, 158))
-BRASS = ((252, 224, 130), (224, 178, 72), (160, 118, 48))
-TEAL = ((110, 206, 196), (60, 160, 156), (36, 112, 116))
 PINK = ((250, 160, 190), (226, 110, 150), (170, 70, 110))
 KIOSK_GREEN = ((120, 190, 120), (70, 146, 92), (44, 100, 70))
 CABIN_RED = ((240, 120, 96), (210, 80, 64), (150, 52, 50))
 DOUGH_GOLD = ((250, 210, 120), (226, 160, 70), (170, 104, 44))
 SUGAR = (255, 252, 240, 255)
 TUNNEL = (26, 22, 38, 255)
-WARM_GLASS = (255, 226, 150, 255)
-WARM_GLASS_LIGHT = (255, 244, 200, 255)
 GLASS = (104, 140, 170, 255)
 GLASS_LIGHT = (160, 196, 220, 255)
 GLOW = (255, 210, 120)
@@ -860,7 +854,6 @@ def turnstile():
     d.rectangle((2, 32, 16, 34), fill=B(IRON))
     art = outlined(art)
     return grounded(art, (1, 32, 30, 35))
-
 
 PICTURES = {
     "buildings/tren_bruja_5.png": ghost_train,

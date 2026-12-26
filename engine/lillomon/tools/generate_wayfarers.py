@@ -3,12 +3,14 @@
 Run from the repo root: python3 engine/lillomon/tools/generate_wayfarers.py
 """
 import math
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
-INK = (44, 40, 62, 255)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import ASSETS, INK  # noqa: E402
+
 STONE, STONE_LIT, STONE_DARK = (168, 160, 148, 255), (206, 200, 186, 255), (118, 110, 104, 255)
 DEEP, DEEP_LIT = (18, 22, 44, 255), (40, 60, 98, 255)
 NIGHT, NIGHT_LIT, STAR = (28, 30, 72, 255), (58, 62, 120, 255), (250, 246, 214, 255)
