@@ -629,6 +629,19 @@ func test_every_species_has_a_bestiary_page_in_both_languages() -> void:
 			assert_ne(texts.t("page_" + id), "page_" + id, "%s in %s" % [id, language])
 
 
+func test_healing_the_team_heals_the_box_too() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("ciguin", 5)]
+	save.box = [LillomonMonster.new("liebarro", 3)]
+	for m: LillomonMonster in save.party + save.box:
+		m.hp = 0
+		m.aliento = 0
+	save.rest("casco", Vector2i(1, 1))
+	for m: LillomonMonster in save.party + save.box:
+		assert_eq(m.hp, m.max_hp(), m.species)
+		assert_eq(m.aliento, m.max_aliento(), m.species)
+
+
 func test_the_box_swaps_with_the_team_and_keeps_a_fighter_in_it() -> void:
 	var save := LillomonSave.new()
 	save.party = [LillomonMonster.new("ciguin", 5)]

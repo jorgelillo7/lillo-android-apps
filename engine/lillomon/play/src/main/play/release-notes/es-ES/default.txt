@@ -1,6 +1,6 @@
-Beta 0.20.0
-- La Subterránea: un sitio nuevo bajo San Fernando, a medio alicatar desde hace años. Se abre con el Sello del Paño
-- Mapillo y Mapachorro, dos lillomon nuevos: ya son 122
-- Los mapaches guardan algo en su guarida. Merece la pena llegar
-- Antes del primer sello, el juego avisa de dónde curar
-- Con mando: B pasa los textos y el foco se ve mejor
+Beta 0.20.1
+Lo que habéis pedido:
+- Cambia el orden de tu equipo desde la pantalla de Equipo: toca uno, toca otro y se cambian el sitio
+- Cuando curas al equipo, también se curan los de la caja
+- Las pipas vienen por bolsas, y ahora lo dice
+- En pantallas casi cuadradas, los botones para ofrecer comida se leen bien

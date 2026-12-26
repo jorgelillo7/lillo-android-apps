@@ -496,14 +496,18 @@ static func technique_card(id: String, who: LillomonMonster, texts: LillomonText
 
 
 ## A creature of the party as a row to tap: picture, name, level, element and health. `first`
-## marks the one that is out or leads.
-static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> Button:
+## marks the one that is out or leads, `picked` the one the player is holding.
+static func member(m: LillomonMonster, texts: LillomonTexts, first: bool, picked := false) -> Button:
 	var row := Button.new()
 	row.custom_minimum_size = Vector2(0, 92)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var style := paper(8)
 		if first:
 			style.border_color = LillomonPalette.ACCENT
+		if picked:
+			style.border_color = LillomonPalette.ACCENT
+			style.bg_color = LillomonPalette.XP
+			style.set_border_width_all(6)
 		row.add_theme_stylebox_override(state, style)
 	var inside := HBoxContainer.new()
 	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
