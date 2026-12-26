@@ -575,7 +575,7 @@ func test_javi_gets_up_a_big_match_with_one_partner_from_each_zone() -> void:
 	assert_false(game.battle_view.visible)
 
 
-func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
+func test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once() -> void:
 	game.screens.close()
 	game.save.party = ["murallon", "acequion", "hornazo", "cardonal", "relampardal", "trasnochon"].map(func(id: String) -> LillomonMonster: return LillomonMonster.new(id, 60))
 	game.save.stamps = NINE.duplicate()
