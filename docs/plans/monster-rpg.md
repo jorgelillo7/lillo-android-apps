@@ -1,9 +1,8 @@
 # Monster-taming RPG ("Lillomon", working title): study and proposal
 
-Status: **in open testing on Google Play** (`engine/lillomon`): Coslada and San Fernando up to the
-first stamp, 37 creatures. The first full release is three stamps and 50 to 60 creatures, finished
-well; the rest of this plan comes after it. What the game does today is in
-`openspec/specs/lillomon/`. The owner's brief: a creature-collecting RPG for Android in the
+Status: **in open testing on Google Play** (`engine/lillomon`): the whole road, nine stamps, the Last
+Stage and its ending, with 122 creatures. This is the study the game started from; what it does today
+is in `openspec/specs/lillomon/`. The owner's brief: a creature-collecting RPG for Android in the
 classic handheld mould (about 150 creatures, nine badges, run, bike, fish, cross water), modernised,
 with a top-down 2D look like an RPG Maker game, set in the Corredor del Henares, mixing ideas from
 the monster-taming genre, from partner-monster games with branching evolutions, and from the old
