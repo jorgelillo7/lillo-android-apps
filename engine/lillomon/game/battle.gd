@@ -149,6 +149,27 @@ var turns := 0
 var _resting := {"mine": false, "foe": false}
 
 
+## True when the foe's creature fights the whole fight on a rush: its speed and its attack start
+## raised by the stages of RUSH, and nothing in the fight takes the rush away. RUSH_AT_TOP is what
+## its attack is raised by once it hits at its highest strength.
+var rush := false
+const RUSH := {"attack": 1, "speed": 2}
+const RUSH_AT_TOP := 2
+
+
+## stat -> the stages a rush raises it by in `m`.
+static func rush_of(m: LillomonMonster) -> Dictionary:
+	return {"attack": RUSH_AT_TOP if m.rank() >= 2 else int(RUSH.attack), "speed": int(RUSH.speed)}
+
+
+## The foe's creature opens the fight on a rush.
+func start_rush() -> void:
+	rush = true
+	var raised := rush_of(foe)
+	for stat: String in raised:
+		foe.stages[stat] = int(raised[stat])
+
+
 ## The breath the mask takes from `target` when it still has it.
 static func mask_takes(target: LillomonMonster) -> int:
 	return maxi(MASK_DRAIN, int(target.max_aliento() * MASK_SHARE))

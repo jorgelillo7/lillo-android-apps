@@ -477,7 +477,7 @@ func first_gift() -> void:
 ## lillomon chosen and no first gift, a leader beaten and no stamp, a team with nobody standing.
 ## Returns false, and changes nothing, for any other game.
 func mend() -> bool:
-	var mended := false
+	var mended := LillomonBackRoom.mend(self)
 	if started() and not flags.get("rival", false):
 		first_gift()
 		mended = true

@@ -1355,9 +1355,9 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 		assert_string_contains(texts.t("sign_negocios") % name, name)
 		var said := ""
 		for key: String in LillomonTexts.WORDS[language]:
-			if key.begins_with("deal_") or key.begins_with("negociante") or key.begins_with("socio") or key.begins_with("puesto") or key.begins_with("retenido"):
+			if key.begins_with("deal_") or key.begins_with("negociante") or key.begins_with("socio") or key.begins_with("puesto") or key.begins_with("retenido") or key.begins_with("trastienda") or key == "sign_limonada":
 				said += " " + str(LillomonTexts.WORDS[language][key]).to_lower()
-		for word: String in ["casino", "apuesta", "apostar", " bet ", " bets", "betting", "odds", "cuota", "ruleta", "roulette", "naipe", "baraja", "poker", "póker", "lotería", "lottery", "cárcel", "prisión", "prison", "jail", "calabozo", "celda", "preso"]:
+		for word: String in ["casino", "apuesta", "apostar", " bet ", " bets", "betting", "wager", "gambl", "stake", "jugarse", "te juegas", "odds", "cuota", "ruleta", "roulette", "naipe", "baraja", "poker", "póker", "lotería", "lottery", "cárcel", "prisión", "prison", "jail", "calabozo", "celda", "preso"]:
 			assert_false(said.contains(word), "no word of games of chance or of prisons: %s" % word)
 
 

@@ -576,6 +576,8 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	if who == "foe" and battle.rush:
+		chips.add_child(LillomonWidgets.chip(texts.t("trastienda_subidon"), LillomonPalette.GOLD))
 	_place_chips(who)
 	var stages: HFlowContainer = _sides[who].stages
 	for child in stages.get_children():

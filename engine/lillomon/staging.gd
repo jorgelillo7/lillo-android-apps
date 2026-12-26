@@ -227,6 +227,32 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)
+		elif screen == "trastienda":
+			var dealer := {"id": "negociante", "actor": "diego"}
+			var step := LilloArgs.value("--step", "choice", args)
+			save.flags[LillomonSave.DEAL_FREED] = true
+			var rare := "caballitin"
+			var common: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not LillomonBackRoom.never(m.species))
+			if ["back", "return", "settle"].has(step):
+				LillomonBackRoom.put_up(save, [common[-1]] if not common.is_empty() else [], rare)
+			if step == "choice":
+				_cover_world()
+				screens.show_back_room(save, false)
+			elif step == "return":
+				_cover_world()
+				screens.show_back_room(save, true)
+			elif step == "offer" or step == "back":
+				_back_room(dealer)
+			elif step == "sure":
+				_back_room_sure(dealer, [common[-1]], LillomonBackRoom.prize(rare, LillomonBackRoom.prize_level(save.best_level())))
+			elif step == "fight":
+				_back_room_fight(dealer, save.party[0], rare, func(_beaten: bool) -> void: pass)
+			elif step == "won":
+				_dealer_says(dealer, texts.lines("trastienda_gana"))
+			elif step == "lost":
+				_dealer_says(dealer, texts.lines("trastienda_pierde"))
+			elif step == "settle":
+				_back_room_choice(dealer)
 		elif screen == "trials":
 			_cover_world()
 			screens.show_trials(save)

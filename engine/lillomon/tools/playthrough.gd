@@ -14,6 +14,7 @@ extends SceneTree
 ##                                   goes to the vet or the shop and uses a technique picked at random one turn in three
 ##   … -- under …                    the same route, then La Subterránea straight after the first stamp: its wild creatures and its three trainers
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
+##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
@@ -143,6 +144,9 @@ const UNDER_MAP := "subterranea_fondo"
 const UNDER_TRAINERS := ["heredero", "peon_subterranea_1", "peon_subterranea_2"]
 ## Wild fights before each of its trainers.
 const UNDER_WALK := 2
+## The back room: true when the foe fights on a rush.
+var rushed := false
+const BACK_ROOM_LEVELS := [12, 25, 40]
 ## "mask": every fight of the player's is fought with the den's mask.
 var masked := false
 
@@ -170,6 +174,11 @@ func _init() -> void:
 	for a: String in args:
 		if a.begins_with("at="):
 			top_level = clampi(int(a.get_slice("=", 1)), 1, LillomonMonster.MAX_LEVEL)
+	if args.has("backroom"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_back_room(int(asked[0]) if not asked.is_empty() else 8, int(asked[1]) if asked.size() > 1 else 24)
+		quit()
+		return
 	if args.has("rank"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_rank(int(asked[0]) if not asked.is_empty() else 4, args.filter(func(a: String) -> bool: return LillomonBestiary.SPECIES.has(a)))
@@ -280,6 +289,73 @@ func _init() -> void:
 					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / games, float(met[who][1]) / games]
 				print("   met with a lead at:" + at)
 	quit()
+
+
+## The back room: teams of five ordinary creatures at each level, against what the dealer puts up
+## for the one chosen, a rested creature with the bag shut. Fights won of 100 by the bot that puts
+## up the first it can and only hits, by the careful one (it looks at what he puts up against each
+## of its five and takes the fight that stands best) and by the careful one when its creature has
+## the better element; how many creatures of 100 he has nothing for; and the worst fight taken.
+func _back_room(runs: int, teams: int) -> void:
+	var stock := LillomonBackRoom.stock(LillomonMaps.MAPS.keys())
+	var mine_from: Array = LillomonBackRoom.commonness().keys().filter(func(id: String) -> bool: return not LillomonBackRoom.never(id))
+	mine_from.sort()
+	print("== the back room, rush %s, standing %d to %d: fights won of 100, %d teams of five, %d fights each; %d rare lines of %d" % [LillomonBattle.RUSH, LillomonBackRoom.HARDEST, LillomonBackRoom.EASIEST, teams, runs, stock.size(), mine_from.size()])
+	for level: int in BACK_ROOM_LEVELS:
+		for difficulty: String in ["easy", "normal", "hard"]:
+			var sums := {"naive": [0, 0], "careful": [0, 0], "better": [0, 0]}
+			var worst := [101.0, ""]
+			var none := 0
+			var asked := 0
+			for team_n in teams:
+				rng.seed = hash([level, team_n])
+				var team: Array = []
+				var picks: Array = []
+				while team.size() < 5:
+					var m := LillomonMonster.new(LillomonBestiary.grown(mine_from[rng.randi() % mine_from.size()], level), level)
+					var his := LillomonBackRoom.rival(stock, m, team_n)
+					asked += 1
+					if his == "":
+						none += 1
+					team.append(m)
+					picks.append(his)
+				var first := -1
+				var best := -1
+				for n in team.size():
+					if picks[n] == "":
+						continue
+					if first < 0:
+						first = n
+					if best < 0 or LillomonBackRoom.standing(team[n], LillomonBackRoom.fighter(picks[n], team[n])) > LillomonBackRoom.standing(team[best], LillomonBackRoom.fighter(picks[best], team[best])):
+						best = n
+				if first < 0:
+					continue
+				for bot: String in ["naive", "careful"]:
+					var n := first if bot == "naive" else best
+					var species: String = team[n].species
+					var his_form := LillomonBackRoom.form(picks[n], species)
+					policy = "naive" if bot == "naive" else "thinker"
+					rushed = true
+					var here := 0
+					for run in runs:
+						rng.seed = hash([level, difficulty, species, his_form, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						save.stamps = ["pano"]
+						var mine := LillomonMonster.new(species, level)
+						save.party = [mine]
+						if _fight(save, [LillomonBackRoom.fighter(picks[n], mine)], false, false):
+							here += 1
+					sums[bot][0] += here
+					sums[bot][1] += runs
+					if bot == "careful" and LillomonBackRoom.danger(LillomonBestiary.elements(species), his_form) > 0:
+						sums.better[0] += here
+						sums.better[1] += runs
+					if here * 100.0 / runs < worst[0]:
+						worst = [here * 100.0 / runs, "%s %s v %s" % [bot, species, his_form]]
+			print("   lv %d %-6s  naive %3.0f  careful %3.0f  with the better element %3.0f (%d fights)  nothing for %d of 100  worst %s %.0f" % [level, difficulty,
+				sums.naive[0] * 100.0 / maxi(1, sums.naive[1]), sums.careful[0] * 100.0 / maxi(1, sums.careful[1]), sums.better[0] * 100.0 / maxi(1, sums.better[1]), sums.better[1], none * 100 / maxi(1, asked), worst[1], worst[0]])
+	rushed = false
 
 
 ## The share of fights each bot wins against each trainer with the same team at the same levels,
@@ -1104,6 +1180,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
 	battle.mask = masked or save.flags.get("has_antifaz", false)
+	if rushed:
+		battle.start_rush()
 	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
 	battle.turn_limit = limit
 	battle.teaches = lessons

@@ -6,6 +6,7 @@ signal play_pressed
 signal slot_chosen(slot: int)
 signal slot_erased(slot: int)
 signal slots_closed
+signal back_room_picked(group: Array)
 signal hero_chosen(hero: String)
 signal difficulty_chosen(difficulty: String)
 signal starter_chosen(species: String)
@@ -1356,6 +1357,120 @@ func show_trials(save: LillomonSave) -> void:
 				trial_picked.emit(str(t.id)))
 		rows.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: trial_picked.emit(""), 28, 64))
+
+
+## The back room's choice. With nothing `lent`, every creature of the team and the box with what it
+## counts for, those that cannot go dimmed under their reason: one that goes alone is picked at a
+## touch, and a common one is marked until three are, the first marked being the one that fights.
+## `lent`, any creature is picked to fight and none is put up. Emits back_room_picked with the
+## group, [] when the player walks away.
+func show_back_room(save: LillomonSave, lent: bool) -> void:
+	_up = func() -> void: back_room_picked.emit([])
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var wide := _wide()
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("trastienda_titulo"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var terms := LillomonWidgets.text(texts.t("trastienda_normas_vuelta" if lent else "trastienda_normas"), 22, LillomonPalette.INK)
+	terms.name = "Terms"
+	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(terms, 1080.0 if wide else 540.0)
+	terms.custom_minimum_size.y = 64.0
+	column.add_child(terms)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, get_viewport().get_visible_rect().size.y - (330.0 if wide else 430.0))
+	column.add_child(scroll)
+	var rows := GridContainer.new()
+	rows.name = "BackRoom"
+	rows.columns = 2 if wide else 1
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(rows)
+	var listed: Array = LillomonBackRoom.rows(save)
+	var marked: Array = []
+	var notes := {}
+	var show_marks := func() -> void:
+		for m: LillomonMonster in notes:
+			var at := marked.find(m)
+			notes[m].text = texts.t("trastienda_comun") if at < 0 else texts.t("trastienda_pelea" if at == 0 else "trastienda_va")
+			notes[m].add_theme_color_override("font_color", LillomonPalette.MUTED if at < 0 else LillomonPalette.GOLD_INK)
+		if not marked.is_empty():
+			terms.text = texts.t("trastienda_faltan") % (LillomonBackRoom.TOGETHER[LillomonBackRoom.COMMON] - marked.size())
+	for entry: Dictionary in listed:
+		var m: LillomonMonster = entry.who
+		var why: String = "" if lent else str(entry.why)
+		var row := Button.new()
+		row.name = "Row_%d" % rows.get_child_count()
+		# A row that cannot go stays a button, so that the focus of a controller passes over it.
+		if why != "":
+			row.set_meta(CLOSED, true)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size = Vector2(528.0, 96.0)
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
+		var inside := HBoxContainer.new()
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 12)
+		inside.modulate.a = 0.55 if why != "" else 1.0
+		var picture := LillomonWidgets.creature(m.species, 72)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(picture)
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.add_theme_constant_override("separation", 0)
+		var who := LillomonWidgets.text(texts.t("trastienda_uno") % [m.name(), m.level], 26, LillomonPalette.INK, true)
+		var said := texts.t("trastienda_presta") if lent else (texts.t(why) if why != "" else texts.t("trastienda_" + LillomonBackRoom.rarity(m.species)))
+		var note := LillomonWidgets.text(said, 20, LillomonPalette.MUTED)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		for line: Label in [who, note]:
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			words.add_child(line)
+		inside.add_child(words)
+		if not lent and why == "" and int(entry.together) > 1:
+			notes[m] = note
+		var holder := MarginContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for edge: String in ["left", "right"]:
+			holder.add_theme_constant_override("margin_" + edge, 14)
+		for edge: String in ["top", "bottom"]:
+			holder.add_theme_constant_override("margin_" + edge, 8)
+		holder.add_child(inside)
+		row.add_child(holder)
+		row.pressed.connect(func() -> void:
+			if row.has_meta(CLOSED):
+				return
+			if lent or (int(entry.together) == 1 and marked.is_empty()):
+				back_room_picked.emit([m])
+				return
+			if int(entry.together) == 1:
+				return
+			if marked.has(m):
+				marked.erase(m)
+			else:
+				marked.append(m)
+			if marked.size() >= int(entry.together):
+				var stops := LillomonBackRoom.group_blocked(save, marked)
+				if stops == "":
+					back_room_picked.emit(marked.duplicate())
+					return
+				marked.erase(m)
+				show_marks.call()
+				terms.text = texts.t(stops)
+				return
+			show_marks.call()
+			if marked.is_empty():
+				terms.text = texts.t("trastienda_normas"))
+		rows.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: back_room_picked.emit([]), 28, 64))
 
 
 ## Who trial `t` is fought against, as the board names it.
