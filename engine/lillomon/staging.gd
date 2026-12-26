@@ -231,10 +231,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			var dealer := {"id": "negociante", "actor": "diego"}
 			var step := LilloArgs.value("--step", "choice", args)
 			save.flags[LillomonSave.DEAL_FREED] = true
-			var rare := "caballitin"
+			var rare := LillomonBackRoom.fighter("caballitin", save.party[0]).species
 			var common: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not LillomonBackRoom.never(m.species))
+			var group: Array = common.slice(-3) if LilloArgs.has("--three", args) else common.slice(-1)
 			if ["back", "return", "settle"].has(step):
-				LillomonBackRoom.put_up(save, [common[-1]] if not common.is_empty() else [], rare)
+				LillomonBackRoom.put_up(save, group, rare)
+			if LilloArgs.has("--asked", args):
+				_until_asked()
 			if step == "choice":
 				_cover_world()
 				screens.show_back_room(save, false)
@@ -244,7 +247,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			elif step == "offer" or step == "back":
 				_back_room(dealer)
 			elif step == "sure":
-				_back_room_sure(dealer, [common[-1]], LillomonBackRoom.prize(rare, LillomonBackRoom.prize_level(save.best_level())))
+				_back_room_sure(dealer, group, LillomonMonster.new(rare, group[0].level), LillomonBackRoom.prize(rare, LillomonBackRoom.prize_level(save.best_level())))
 			elif step == "fight":
 				_back_room_fight(dealer, save.party[0], rare, func(_beaten: bool) -> void: pass)
 			elif step == "won":
@@ -338,3 +341,11 @@ func _debug_open(list: String) -> void:
 		battle_view._open_team(true)
 	else:
 		battle_view._open_team(false)
+
+
+## Reads on, for a picture, until the question on screen shows its answers.
+func _until_asked() -> void:
+	for i in 40:
+		await get_tree().create_timer(0.25).timeout
+		if dialog.visible and not dialog.answers_ready():
+			dialog.advance()

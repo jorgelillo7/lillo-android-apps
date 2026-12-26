@@ -1016,16 +1016,17 @@ cannot go is shown dimmed under its reason.
 
 What he puts up SHALL be a rare line of a place the player has reached, settled by the day and
 the creature that fights before anything is played, never of the forbidden ones, in a form that
-is not strong against the player's by element and at its level; and a pairing he would win
-however it is played is not offered. It is shown, with the names of what can be lost, before the
-last question.
+is not strong against the player's by element and at its level. Only a pairing in which the
+hits each side needs stand within a fixed band is offered; for a creature with none, he says he
+has nothing and another is chosen. The creature that fights is shown, with the level it fights
+at, the level it would join at and the names of what can be lost, before the last question.
 
 The fight SHALL be fought as a trial is: a rested copy of the player's creature, alone, the bag
 shut, no experience and no coins, with the game held so that closing it half-way leaves it as
 before the fight and the day unspent. His creature fights on a sugar rush that raises its attack
 and speed for the whole fight, said in words when the fight opens and marked on its box.
 
-Won, his creature joins a few levels under the player's best. Lost, he keeps everything that was
+Won, the creature that fought joins a few levels under the player's best and is noted as owned. Lost, he keeps everything that was
 put up, whole, in the save, and from then on the back room offers only the fight for them, in
 which any creature of the player's fights and none is put up, against the same rare one until
 the matter is closed. That fight lost changes nothing. That fight won, the player chooses:

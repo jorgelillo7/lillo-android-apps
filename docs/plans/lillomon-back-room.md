@@ -43,8 +43,23 @@ Before a version with it is uploaded the content-rating questionnaire has to be 
   player (`HARDEST`, `EASIEST`; one hit lower between creatures at their highest strength, whose
   fights are longer, `LONGER`), and of those the ones that stand worst. With nothing in that
   band he says he has nothing for that creature and the player chooses another.
+- **What he shows is what fights**: the question names his creature in the form and at the level
+  it fights, and the level it would join at. Of a rare line he brings the form nearest in build
+  to the player's creature, whatever level it grows at; it joins in that form.
+- **There is no tie**: `LillomonBattle._least` keeps whoever decides a fight on its feet, so two
+  creatures never fall in the same turn, and the fight has no turn limit.
 - **Closing the game during the fight** leaves it as before, the day unspent, as every fight
   does. The same pairing can then be tried again that day.
+
+## Left as it is, and worth knowing
+
+- The fight to have them back is not measured: any creature of the player's may fight it, the
+  strongest and the best matched included, so it is easier than the first one.
+- Level does not count in what is put up: a low uncommon one can be put up for a rare one a few
+  levels under the player's best.
+- His creature's temperament is drawn when the fight starts.
+- A single pairing can still be one a bot never wins in eight fights; the band keeps him at most
+  one hit ahead (two at the highest strength), not every pairing winnable.
 
 ## Where thinking pays
 

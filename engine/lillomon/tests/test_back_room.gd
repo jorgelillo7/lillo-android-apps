@@ -209,6 +209,9 @@ func test_winning_brings_his_rare_one_and_costs_nothing() -> void:
 	assert_eq(_all().size(), 5, "his joins")
 	var his: LillomonMonster = _all()[-1]
 	assert_eq(LillomonBackRoom.rarity(his.species), LillomonBackRoom.RARE)
+	assert_true(game.save.caught.has(his.species), "and it is noted as owned")
+	assert_true(LillomonSave.load_from().caught.has(his.species), "in the file too")
+	assert_true(game.save.seen.has(his.species))
 	assert_eq(his.level, LillomonBackRoom.prize_level(LEVEL), "a few levels under the player's best")
 	assert_eq([mine.hp, mine.xp, mine.level], [3, xp, LEVEL], "the one that fought is as it was: a rested copy went in")
 	assert_eq(game.save.money, 77)
@@ -268,7 +271,8 @@ func test_taking_his_closes_the_deal_after_asking_twice() -> void:
 	game.today = 101
 	await _back_room([0, 1, 1, 1, 0], [[game.save.party[0]]], "win")
 	assert_eq(_all().size(), 4)
-	assert_eq(LillomonBestiary.base_of(_all()[-1].species), offered, "his rare one joins")
+	assert_eq(LillomonBestiary.base_of(_all()[-1].species), LillomonBestiary.base_of(offered), "his rare one joins")
+	assert_true(game.save.caught.has(_all()[-1].species))
 	assert_false(_all().any(func(m: LillomonMonster) -> bool: return m.to_dict() == mine.to_dict()), "and the one he kept is his for good")
 	assert_true(LillomonBackRoom.kept(game.save).is_empty())
 	assert_false(game.save.flags.has(LillomonBackRoom.HIS))
@@ -385,6 +389,7 @@ func test_closed_at_the_choice_the_win_is_kept_and_asked_again() -> void:
 	assert_eq(_all()[-1].to_dict(), mine.to_dict())
 	game.save.flags[LillomonBackRoom.WON] = true
 	LillomonBackRoom.put_up(game.save, [game.save.party[-1]], "caballitin")
+	game._keep()
 	await _back_room([], [])
 	assert_eq(_all()[-1].to_dict(), mine.to_dict(), "a win waiting is asked again on the same day, and its first answer gives them back")
 

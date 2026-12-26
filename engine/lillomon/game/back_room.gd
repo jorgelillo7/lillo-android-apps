@@ -4,8 +4,8 @@ class_name LillomonBackRoom
 extends RefCounted
 
 ## The flags of a save: the last day the back room was played; the creatures the dealer keeps, each
-## whole as LillomonMonster.to_dict gives it; the first form of the rare one he has on the table
-## while he keeps them; and whether the player has beaten him for them and still has to choose.
+## whole as LillomonMonster.to_dict gives it; the species of the rare one he has on the table
+## while he keeps them, as it fought; and whether the player has beaten him for them and still has to choose.
 const DAY := "back_room_day"
 const KEPT := "back_room_kept"
 const HIS := "back_room_his"
@@ -55,6 +55,12 @@ static func given() -> Dictionary:
 ## True when `species` is never put up by anybody: one of a kind, a legendary, an Old One, a
 ## starter, a gift, or one that lives wild nowhere.
 static func never(species: String) -> bool:
+	if not _never.has(species):
+		_never[species] = _is_never(species)
+	return _never[species]
+
+
+static func _is_never(species: String) -> bool:
 	return LillomonBestiary.SINGULAR.has(species) or LillomonBestiary.OLD_ONES.has(species) or LillomonBestiary.legendary(species) \
 		or LillomonBestiary.STARTERS.has(LillomonBestiary.base_of(species)) or given().has(species) or not met_wild().has(species)
 
@@ -106,13 +112,13 @@ static func kept(save: LillomonSave) -> Array:
 	return out
 
 
-## The dealer takes `group` out of `save`'s team and box and keeps it, with `base` on the table.
-static func put_up(save: LillomonSave, group: Array, base: String) -> void:
+## The dealer takes `group` out of `save`'s team and box and keeps it, with his `species` on the table.
+static func put_up(save: LillomonSave, group: Array, species: String) -> void:
 	for m: LillomonMonster in group:
 		save.party.erase(m)
 		save.box.erase(m)
 	save.flags[KEPT] = group.map(func(m: LillomonMonster) -> Dictionary: return m.to_dict())
-	save.flags[HIS] = base
+	save.flags[HIS] = species
 
 
 ## Everything he keeps goes back to `save`'s team, or its box, and the matter is closed.
@@ -153,9 +159,10 @@ static func prize_level(best: int) -> int:
 	return maxi(PRIZE_LEAST, best - PRIZE_UNDER)
 
 
-## The creature that joins when the dealer loses `base`: grown as its level asks.
-static func prize(base: String, level: int) -> LillomonMonster:
-	return LillomonMonster.new(LillomonBestiary.grown(base, level), level)
+## The creature that joins when the dealer loses the one of `species` that fought: that one, grown
+## on if `level` asks for it.
+static func prize(species: String, level: int) -> LillomonMonster:
+	return LillomonMonster.new(LillomonBestiary.grown(species, level), level)
 
 
 ## What an appearance in each list of a place counts for: its grass at any hour, its grass at
@@ -167,6 +174,8 @@ const COMMON := "common"
 ## How many creatures are put up together, by how common they are.
 const TOGETHER := {RARE: 1, UNCOMMON: 1, COMMON: 3}
 static var _commonness := {}
+static var _never := {}
+static var _ranked: Array = []
 
 
 ## first form -> how often its line comes up wild over all the maps: each appearance in a list of
@@ -189,9 +198,11 @@ static func commonness() -> Dictionary:
 ## third that comes up least is RARE and the third that comes up most is COMMON.
 static func rarity(species: String) -> String:
 	var base := LillomonBestiary.base_of(species)
-	var often := commonness()
-	var lines: Array = often.keys().filter(func(id: String) -> bool: return not never(id))
-	lines.sort_custom(func(a: String, b: String) -> bool: return often[a] < often[b] or (often[a] == often[b] and a < b))
+	if _ranked.is_empty():
+		var often := commonness()
+		_ranked = often.keys().filter(func(id: String) -> bool: return not never(id))
+		_ranked.sort_custom(func(a: String, b: String) -> bool: return often[a] < often[b] or (often[a] == often[b] and a < b))
+	var lines := _ranked
 	var place := lines.find(base)
 	if place < 0:
 		return COMMON
