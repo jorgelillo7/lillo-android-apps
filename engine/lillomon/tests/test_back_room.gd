@@ -440,6 +440,7 @@ func test_the_board_marks_three_common_ones_and_picks_a_lone_one_at_a_touch() ->
 func test_every_row_of_the_choice_holds_its_lines_in_both_languages_and_dims_what_cannot_go() -> void:
 	game.save.party.append(LillomonMonster.new("huchin", LEVEL))
 	game.save.box = [LillomonMonster.new("mangaviento", 50), LillomonMonster.new("cantanoche", 40)]
+	game.save.flags[LillomonBackRoom.HIS] = "tiovivon"
 	for language: String in ["es", "en"]:
 		for lent: bool in [false, true]:
 			game.screens.texts = LillomonTexts.for_language(language)
@@ -453,7 +454,8 @@ func test_every_row_of_the_choice_holds_its_lines_in_both_languages_and_dims_wha
 				for line: Label in row.find_children("", "Label", true, false):
 					assert_true(inner.encloses(line.get_global_rect()), "%s: \"%s\" is inside its row (%s)" % [row.name, line.text, language])
 					assert_lte(line.get_minimum_size().x, line.get_global_rect().size.x + 0.5, "no word is cut")
-			assert_eq((board.get_child(4) as Button).has_meta(LillomonScreens.CLOSED), not lent, "a gift cannot be put up, and can fight for the others")
+			if not lent:
+				assert_true((board.get_child(4) as Button).has_meta(LillomonScreens.CLOSED), "a gift cannot be put up")
 			game.screens.close()
 			await get_tree().process_frame
 	game.screens.texts = game.texts
@@ -475,6 +477,29 @@ func test_a_game_from_before_the_back_room_and_a_broken_one_are_safe() -> void:
 	broken.flags[LillomonBackRoom.WON] = true
 	assert_true(broken.mend())
 	assert_false(broken.flags.has(LillomonBackRoom.WON))
+
+
+func test_the_fight_to_have_them_back_takes_only_who_stands_inside_the_band_or_the_nearest() -> void:
+	game.save.box = [LillomonMonster.new("mangaviento", 60), LillomonMonster.new("mapillo", 2)]
+	LillomonBackRoom.put_up(game.save, [game.save.party.pop_back()], "tiovivon", "siestero")
+	var rows := LillomonBackRoom.lend_rows(game.save)
+	assert_eq(rows.size(), 5)
+	var open := 0
+	for row: Dictionary in rows:
+		var by := LillomonBackRoom.outside(row.who, LillomonBackRoom.his(game.save, row.who.level))
+		assert_eq(row.why, "" if by == 0 else (LillomonBackRoom.TOO_STRONG if by > 0 else LillomonBackRoom.TOO_WEAK), row.who.species)
+		open += int(row.why == "")
+	assert_gt(open, 0)
+	game.save.party = [LillomonMonster.new("mapillo", 2)]
+	game.save.box = [LillomonMonster.new("mapillo", 3)]
+	var lone := LillomonBackRoom.lend_rows(game.save)
+	if LillomonBackRoom.outside(lone[0].who, LillomonBackRoom.his(game.save, 2)) != 0 and LillomonBackRoom.outside(lone[1].who, LillomonBackRoom.his(game.save, 3)) != 0:
+		assert_eq(lone.filter(func(row: Dictionary) -> bool: return row.why == "").size(), 1, "with nobody inside it the nearest fights")
+	for kind: String in ["tiovivon"]:
+		for base: String in LillomonBackRoom.commonness():
+			game.save.party = [LillomonMonster.new(base, 30)]
+			game.save.box = []
+			assert_eq(LillomonBackRoom.lend_rows(game.save)[0].why, "", "one alone can always fight for them (%s)" % base)
 
 
 func test_one_kept_is_spoken_of_as_one_and_three_as_three() -> void:

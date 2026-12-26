@@ -353,13 +353,19 @@ func _back_room(runs: int, teams: int) -> void:
 						sums.better[1] += runs
 					if here * 100.0 / runs < worst[0]:
 						worst = [here * 100.0 / runs, "%s %s v %s" % ["first" if bot == "naive" else bot, species, his_form]]
-				# The fight to have them back: he keeps the first one's stake, and any of the five fights.
+				# The fight to have them back, for what the first way lost: whoever of the five he lets fight it.
 				var kept_form := LillomonBackRoom.form(picks[first], team[first].species)
-				var strongest := 0
-				for n in team.size():
+				var holder := LillomonSave.new()
+				holder.party = team
+				LillomonBackRoom.put_up(holder, [], kept_form)
+				var open_rows: Array = LillomonBackRoom.lend_rows(holder).filter(func(row: Dictionary) -> bool: return row.why == "")
+				var first_in: int = team.find(open_rows[0].who)
+				var strongest := first_in
+				for row: Dictionary in open_rows:
+					var n: int = team.find(row.who)
 					if LillomonBackRoom.standing(team[n], LillomonMonster.new(kept_form, level)) > LillomonBackRoom.standing(team[strongest], LillomonMonster.new(kept_form, level)):
 						strongest = n
-				for back: Array in [["back_first", 0], ["back_best", strongest]]:
+				for back: Array in [["back_first", first_in], ["back_best", strongest]]:
 					policy = "naive" if back[0] == "back_first" else "thinker"
 					rushed = true
 					for run in runs:

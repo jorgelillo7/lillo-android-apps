@@ -19,6 +19,8 @@ const NOT_WILD := "trastienda_no_salvaje"
 const LAST_FIGHTER := "trastienda_ultimo"
 const OPENS_A_WAY := "trastienda_camino"
 const TOO_FEW := "trastienda_pocos"
+const TOO_STRONG := "trastienda_sobrado"
+const TOO_WEAK := "trastienda_corto"
 
 
 ## Every species met wild somewhere (grass by day and by night, the rare one of a place, what a
@@ -301,6 +303,34 @@ static func rival(stock_now: Array, mine: LillomonMonster, day: int) -> String:
 	var fair: Array = stands.keys()
 	fair.sort_custom(func(a: String, b: String) -> bool: return stands[a] < stands[b] or (stands[a] == stands[b] and a < b))
 	return fair[absi(day) % mini(CLOSEST, fair.size())]
+
+
+## How far outside the band a fight of `mine` against `his` stands: 0 inside it, under 0 when it is
+## too hard for `mine` and over 0 when it is too easy.
+static func outside(mine: LillomonMonster, his: LillomonMonster) -> int:
+	var longer := LONGER if mine.rank() >= 2 else 0
+	var at := standing(mine, his)
+	if at < HARDEST - longer:
+		return at - (HARDEST - longer)
+	return maxi(0, at - (EASIEST - longer))
+
+
+## Every creature of the team, then of the box, for the fight to have the kept ones back, with why
+## it cannot fight it ("" when it can): [{who, together, why}]. Only a fight inside the band is
+## taken; with nobody inside it, whoever stands nearest to it fights.
+static func lend_rows(save: LillomonSave) -> Array:
+	var out: Array = []
+	var nearest := -1
+	var far := {}
+	for m: LillomonMonster in save.party + save.box:
+		var by := outside(m, his(save, m.level))
+		far[m] = by
+		out.append({"who": m, "together": 1, "why": "" if by == 0 else (TOO_STRONG if by > 0 else TOO_WEAK)})
+		if nearest < 0 or absi(by) < absi(far[out[nearest].who]):
+			nearest = out.size() - 1
+	if nearest >= 0 and not out.any(func(row: Dictionary) -> bool: return row.why == ""):
+		out[nearest].why = ""
+	return out
 
 
 ## The creature that fights for the dealer against `mine` on `day`, and joins if it is beaten: the

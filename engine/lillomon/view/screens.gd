@@ -1362,7 +1362,7 @@ func show_trials(save: LillomonSave) -> void:
 ## The back room's choice. With nothing `lent`, every creature of the team and the box with what it
 ## counts for, those that cannot go dimmed under their reason: one that goes alone is picked at a
 ## touch, and a common one is marked until three are, the first marked being the one that fights.
-## `lent`, any creature is picked to fight and none is put up. Emits back_room_picked with the
+## `lent`, a creature whose fight stands inside the band is picked to fight and none is put up. Emits back_room_picked with the
 ## group, [] when the player walks away.
 func show_back_room(save: LillomonSave, lent: bool) -> void:
 	_up = func() -> void: back_room_picked.emit([])
@@ -1392,7 +1392,7 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 	rows.add_theme_constant_override("h_separation", 8)
 	rows.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(rows)
-	var listed: Array = LillomonBackRoom.rows(save)
+	var listed: Array = LillomonBackRoom.lend_rows(save) if lent else LillomonBackRoom.rows(save)
 	var marked: Array = []
 	var notes := {}
 	var show_marks := func() -> void:
@@ -1404,7 +1404,7 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 			terms.text = texts.t("trastienda_faltan") % (LillomonBackRoom.TOGETHER[LillomonBackRoom.COMMON] - marked.size())
 	for entry: Dictionary in listed:
 		var m: LillomonMonster = entry.who
-		var why: String = "" if lent else str(entry.why)
+		var why: String = str(entry.why)
 		var row := Button.new()
 		row.name = "Row_%d" % rows.get_child_count()
 		# A row that cannot go stays a button, so that the focus of a controller passes over it.
@@ -1427,7 +1427,7 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 		words.alignment = BoxContainer.ALIGNMENT_CENTER
 		words.add_theme_constant_override("separation", 0)
 		var who := LillomonWidgets.text(texts.t("trastienda_uno") % [m.name(), m.level], 26, LillomonPalette.INK, true)
-		var said := texts.t("trastienda_presta") if lent else (texts.t(why) if why != "" else texts.t("trastienda_" + LillomonBackRoom.rarity(m.species)))
+		var said := texts.t(why) if why != "" else texts.t("trastienda_presta" if lent else "trastienda_" + LillomonBackRoom.rarity(m.species))
 		var note := LillomonWidgets.text(said, 20, LillomonPalette.MUTED)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for line: Label in [who, note]:

@@ -58,10 +58,11 @@ Before a version with it is uploaded the content-rating questionnaire has to be 
 
 ## Left as it is, and worth knowing
 
-- The fight to have them back has no band: any creature of the player's may fight it. The two
-  "Back" columns are that fight for the first of the team and for the one of five that stands
-  best; at level 25 the second wins 65 to 78 of 100, well over the first way to the same rare
-  one. Offering that fight only to creatures inside the band, as the first one is, would close it.
+- The fight to have them back uses the band of the first one: a creature that would stand over
+  it is dimmed ("Contra ese iría sobrado"), one that would stand under it too, and with nobody
+  inside it the nearest one fights, so what he keeps can be fought for on any day. Without the
+  band a bot sending its best of five won 65 to 78 of 100 at level 25; the "Back" columns are
+  with it.
 - A single pairing can still be one a bot never wins in eight fights; the band keeps him at most
   one hit ahead (two at the highest strength), not every pairing winnable.
 
@@ -80,17 +81,17 @@ level. "First" puts up the first he has something for and only hits; "careful" l
 and takes the fight that stands best; the third column is the careful one's fights in which its
 creature has the better element. Fights won of 100.
 
-| Level | Difficulty | First | Careful | Careful, better element (fights) | Back: first | Back: best of five | Creatures he has nothing for, of 100 |
+| Level | Difficulty | First | Careful | Careful, better element (fights) | Back: first let in | Back: best let in | Creatures he has nothing for, of 100 |
 |---|---|---|---|---|---|---|---|
-| 12 | easy | 31 | 55 | 53 (32) | 24 | 51 | 0 |
-| 12 | normal | 21 | 42 | 47 (32) | 12 | 26 | 0 |
-| 12 | hard | 5 | 16 | 9 (32) | 5 | 13 | 0 |
-| 25 | easy | 39 | 51 | 53 (88) | 30 | 78 | 9 |
-| 25 | normal | 25 | 29 | 26 (88) | 20 | 70 | 9 |
-| 25 | hard | 14 | 22 | 28 (88) | 15 | 65 | 9 |
-| 40 | easy | 29 | 50 | 62 (152) | 27 | 66 | 4 |
-| 40 | normal | 18 | 30 | 40 (152) | 22 | 54 | 4 |
-| 40 | hard | 21 | 34 | 42 (152) | 18 | 46 | 4 |
+| 12 | easy | 31 | 55 | 53 (32) | 24 | 48 | 0 |
+| 12 | normal | 21 | 42 | 47 (32) | 12 | 24 | 0 |
+| 12 | hard | 5 | 16 | 9 (32) | 5 | 8 | 0 |
+| 25 | easy | 39 | 51 | 53 (88) | 30 | 53 | 9 |
+| 25 | normal | 25 | 29 | 26 (88) | 18 | 41 | 9 |
+| 25 | hard | 14 | 22 | 28 (88) | 11 | 32 | 9 |
+| 40 | easy | 29 | 50 | 62 (152) | 25 | 38 | 4 |
+| 40 | normal | 18 | 30 | 40 (152) | 21 | 28 | 4 |
+| 40 | hard | 21 | 34 | 42 (152) | 18 | 16 | 4 |
 
 30 teams of five and 8 fights a pairing: 240 fights a cell for the first two columns. Single pairings still come out at 0 of 8 for a bot.
 

@@ -1029,8 +1029,9 @@ and speed for the whole fight, said in words when the fight opens and marked on 
 
 Won, the creature that fought joins as it fought, at that level, and is noted as owned. Lost, he keeps everything that was
 put up, whole, in the save, and from then on the back room offers only the fight for them, in
-which any creature of the player's fights and none is put up, against the same rare one until
-the matter is closed. That fight lost changes nothing. That fight won, the player chooses:
+which a creature of the player's fights and none is put up, against the same rare one until
+the matter is closed. Only a creature whose fight stands inside the band of the first one is
+taken, the others dimmed under their reason, and with nobody inside it the nearest one is. That fight lost changes nothing. That fight won, the player chooses:
 everything he keeps comes back, which is where the choice waits, or his rare one joins at the level of
 that fight and what he keeps is his for good, which is asked a second time naming them. What is
 said of the kept ones is said of one or of several as they are. A game closed at the choice
@@ -1056,7 +1057,7 @@ is used in its texts.
 - **WHEN** it is won **THEN** the first answer brings all of them back, and taking his rare one is asked twice and leaves them with him for good
 - **WHEN** the game is closed at the choice **THEN** the win is in the file and the choice is asked again
 - **WHEN** a save holds a kept creature that cannot be read, or none **THEN** it loads, and what can be read is given back
-- *Verifies:* `test_while_he_keeps_some_the_only_fight_is_for_them_and_his_offer_stays`, `test_taking_his_closes_the_deal_after_asking_twice`, `test_the_second_question_names_them_and_waits_on_the_no`, `test_closed_at_the_choice_the_win_is_kept_and_asked_again`, `test_a_game_from_before_the_back_room_and_a_broken_one_are_safe`, `test_the_stall_s_sign_and_the_back_room_speak_both_languages_without_a_forbidden_word`, `test_one_kept_is_spoken_of_as_one_and_three_as_three`, `test_the_stall_stands_with_its_sign_once_the_three_are_free`
+- *Verifies:* `test_while_he_keeps_some_the_only_fight_is_for_them_and_his_offer_stays`, `test_taking_his_closes_the_deal_after_asking_twice`, `test_the_second_question_names_them_and_waits_on_the_no`, `test_closed_at_the_choice_the_win_is_kept_and_asked_again`, `test_a_game_from_before_the_back_room_and_a_broken_one_are_safe`, `test_the_stall_s_sign_and_the_back_room_speak_both_languages_without_a_forbidden_word`, `test_one_kept_is_spoken_of_as_one_and_three_as_three`, `test_the_fight_to_have_them_back_takes_only_who_stands_inside_the_band_or_the_nearest`, `test_the_stall_stands_with_its_sign_once_the_three_are_free`
 
 #### Scenario: the name in one place
 - **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons
