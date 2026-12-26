@@ -1755,7 +1755,7 @@ func test_fight_lines_read_as_somebody_would_say_them_in_both_languages() -> voi
 	assert_eq(game.texts.t("stage_up").format(raised), "¡El ataque de Cangrillo sube!")
 	assert_eq(game.texts.t("used_item") % [game.texts.t("item_a_bocata"), "Cangrillo"], "Le das un bocata a Cangrillo.")
 	assert_eq(game.texts.t("use_on") % game.texts.t("item_a_tortilla"), "¿A quién le das un pincho de tortilla?")
-	assert_eq(game.texts.t("throw") % game.texts.t("item_a_pipas"), "Le ofreces unas pipas…")
+	assert_eq(game.texts.t("throw") % game.texts.t("item_a_pipas"), "Le ofreces una bolsa de pipas…")
 	for language: String in ["es", "en"]:
 		game.texts.language = language
 		for item: String in LillomonItems.ORDER:

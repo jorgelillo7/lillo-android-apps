@@ -418,8 +418,9 @@ func give(items: Dictionary) -> void:
 		bag[item] = int(bag.get(item, 0)) + int(items[item])
 
 
+## Heals the team and the creatures kept in the box.
 func heal() -> void:
-	for m in party:
+	for m in party + box:
 		m.restore()
 
 

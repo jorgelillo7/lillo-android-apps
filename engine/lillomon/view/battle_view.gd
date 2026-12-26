@@ -912,19 +912,28 @@ func _opens_its_card_when_held(button: Button, t: String) -> void:
 				_open_help(t)))
 
 
+## The room a treat's picture takes at the left of its button.
+const TREAT_ROOM := 60.0
+
+
 ## The choices before a beaten wild creature: each treat carried, with how it would fare, or let it go.
+## Side by side on a near-square screen there is no room for a treat's name: its picture says it.
 func _fill_offer() -> void:
+	var named := not _cramped()
 	var row: BoxContainer = HBoxContainer.new() if _wide() else VBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
 	for treat: String in battle.treats():
 		var ease := battle.offer_ease(treat)
-		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
+		var words: String = ("%s " % texts.t("item_" + treat) if named else "") + "×%d · %s" % [battle.bag[treat], texts.t("ease_" + ease)]
 		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
 		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
+		if _wide():
+			for state in ["normal", "hover", "pressed"]:
+				offer.get_theme_stylebox(state).content_margin_left = TREAT_ROOM
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(offer)

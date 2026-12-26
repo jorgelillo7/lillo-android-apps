@@ -135,7 +135,7 @@ func _interacted(kind: String, id: String) -> void:
 			save.rest(HOME[0], HOME[1])
 			_keep()
 			LillomonSound.play("heal")
-			await _tell(texts.t("healed"))
+			await _tell(texts.t("healed" if save.box.is_empty() else "healed_box"))
 			var bocatas := save.top_up(LillomonItems.BOCATA, MUM_BOCATAS) if save.flags.get("rival", false) else 0
 			if bocatas > 0:
 				_keep()
