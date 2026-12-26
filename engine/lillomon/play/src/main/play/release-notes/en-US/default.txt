@@ -1,6 +1,5 @@
-Beta 0.20.1
-What you asked for:
-- Change the order of your team from the Team screen: tap one, tap another, and they change places
-- Healing your team now heals the ones in the box too
-- Seeds come by the bag, and now it says so
-- On near-square screens, the buttons to offer food are easy to read
+Beta 0.21.0
+- The lemonade stall has a back room: one fight a day, one against one, for a rare lillomon. Theirs comes with a sugar rush, so choose well who fights
+- If you lose, yours stay there until you come and win them back
+- New button on the title screen to look for updates
+- Javi plays the Big Match against you on his own

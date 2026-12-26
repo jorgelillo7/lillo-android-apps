@@ -1,6 +1,5 @@
-Beta 0.20.1
-Lo que habéis pedido:
-- Cambia el orden de tu equipo desde la pantalla de Equipo: toca uno, toca otro y se cambian el sitio
-- Cuando curas al equipo, también se curan los de la caja
-- Las pipas vienen por bolsas, y ahora lo dice
-- En pantallas casi cuadradas, los botones para ofrecer comida se leen bien
+Beta 0.21.0
+- El puesto de limonada tiene trastienda: un combate al día, uno contra uno, por un lillomon raro. El suyo viene con un subidón de azúcar, así que elige bien quién pelea
+- Si pierdes, los tuyos se quedan allí hasta que vuelvas a ganarlos
+- Nuevo botón en la portada para buscar actualizaciones
+- Javi juega El Partidazo él solo contra ti
