@@ -1,6 +1,50 @@
-extends "res://story/encounters.gd"
-## The game set up from the command line: a screen, a place or a fight for a capture or a trial.
-## The options are listed at the top of main.gd.
+extends "res://main.gd"
+## The game set up from the command line: a screen, a place or a fight for a capture or a trial. It is
+## the script of staging.tscn, which scripts/engine-shot.sh runs in place of main.tscn; neither is in
+## the package (the exclude_filter of export_presets.cfg).
+##
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
+
+
+func _ready() -> void:
+	if LilloCapture.rehost(self):
+		return
+	var args := OS.get_cmdline_user_args()
+	if LilloArgs.has("--lang", args):
+		texts = LillomonTexts.for_language(LilloArgs.value("--lang", "es", args))
+	if LilloArgs.has("--hour", args):
+		var fixed := int(LilloArgs.value("--hour", "12", args))
+		clock = func() -> int: return fixed
+	super()
+	add_child(LilloCapture.new())
+
+
+func _begin() -> void:
+	var args := OS.get_cmdline_user_args()
+	if not (LilloArgs.has("--fresh", args) or "--fresh" in args):
+		save = LillomonSave.load_from(LilloSettings.PATH, LillomonSave.last_slot())
+	if LilloArgs.has("--hero", args):
+		save.hero = LilloArgs.value("--hero", "chica", args)
+	if LilloArgs.has("--champion", args):
+		save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	for flag: String in LilloArgs.value("--flags", "", args).split(",", false):
+		save.flags[flag] = true
+	if LilloArgs.has("--money", args):
+		save.money = int(LilloArgs.value("--money", "0", args))
+	if LilloArgs.has("--league", args):
+		save.flags[LillomonSave.LEAGUE_WON] = true
+	if LilloArgs.has("--party", args):
+		save.party.clear()
+		for id in LilloArgs.value("--party", "", args).split(","):
+			save.keep(_wild(id, int(LilloArgs.value("--level", "6", args))))
+		save.give(LillomonItems.FIRST_BAG)
+	_set_speed()
+	if not _debug_start(args):
+		_show_title()
+
+
 
 
 ## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.

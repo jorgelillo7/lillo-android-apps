@@ -3329,7 +3329,7 @@ func test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor() -> 
 func _last_leader() -> Array:
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
-			if n.get("stamp", "") == game.last_stamp():
+			if n.get("stamp", "") == game.STAMPS[-1]:
 				return [map, n]
 	return []
 
@@ -3453,7 +3453,7 @@ func test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing() -
 	assert_true(game.battle_view.battle.smart, "she plays with her head, as a leader does")
 	assert_eq(game.battle_view.battle.foes.size(), 4)
 	assert_eq(game.battle_view.battle.foes.back().level, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP + game.GRADE_OVER, "with one stamp held she stands with the second leader")
-	assert_eq(game.battle_view.scene, game.SCENES.realsitio, "in the street, not in a hall")
+	assert_eq(game.battle_view.scene, LillomonMaps.scene("realsitio"), "in the street, not in a hall")
 	await _play(func() -> bool: return not game.battle_view.visible and game.dialog.visible)
 	assert_eq(game.dialog._lines, game.texts.saying("amaya_won", 0), "she won")
 	await _play(_free)

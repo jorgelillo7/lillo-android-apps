@@ -3,23 +3,8 @@ extends Node2D
 ## name, talking with somebody, travelling between maps and keeping the game.
 ##
 ## The game is one node whose script is a chain, each file extending the one before: stage, fights,
-## road, legends, deals, big_match, ways, encounters, staging, and main.gd on top. A file may call
+## road, legends, deals, big_match, ways, encounters, and main.gd on top. A file may call
 ## what is in the files before it, never the ones after.
-
-## map -> the tune that plays there.
-const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio",
-	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio",
-	"puente": "campo", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
-	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo",
-	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo",
-	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "pan_era": "barrio",
-	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
-	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo",
-	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio",
-	"subterranea": "barrio", "subterranea_fondo": "barrio", "guarida": "barrio",
-	"sol": "barrio", "sala_1": "barrio", "sala_2": "barrio", "sala_3": "barrio", "sala_4": "barrio", "despacho": "barrio", "reloj": "barrio"}
 
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
@@ -276,7 +261,7 @@ func _announce() -> void:
 	_people()
 	_casts = 0
 	_show_goal()
-	LillomonSound.music(TUNES.get(world.map, "campo"))
+	LillomonSound.music(LillomonMaps.tune(world.map))
 	place.text = texts.t("map_" + world.map)
 	var met := save.met_in(world.map)
 	if met[1] > 0:
