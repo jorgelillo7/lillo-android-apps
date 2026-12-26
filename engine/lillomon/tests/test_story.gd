@@ -1356,6 +1356,44 @@ func _team_button_saying(words: String) -> Button:
 	return null
 
 
+func _team_rows() -> Array:
+	return game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
+		return not b.is_queued_for_deletion() and b.text == "" and b.custom_minimum_size.y == 92.0)
+
+
+func test_the_team_is_put_in_order_from_its_own_screen() -> void:
+	game.save.party = ["cangrillo", "chispin", "ciguin"].map(func(id: String) -> LillomonMonster: return LillomonMonster.new(id, 5))
+	var order := func() -> Array: return game.save.party.map(func(m: LillomonMonster) -> String: return m.species)
+	game.screens.show_team(game.save)
+	_team_button_saying(game.texts.t("sort")).pressed.emit()
+	await get_tree().process_frame
+	_team_rows()[2].pressed.emit()
+	assert_eq(order.call(), ["cangrillo", "chispin", "ciguin"], "the first tap only picks one up")
+	await get_tree().process_frame
+	_team_rows()[0].pressed.emit()
+	assert_eq(order.call(), ["ciguin", "chispin", "cangrillo"], "the second changes their places")
+	assert_eq(game.save.lead().species, "ciguin")
+	await get_tree().process_frame
+	assert_true(_team_rows()[0].has_meta(LillomonKeys.LEAD), "a controller stays where it left the creature")
+	_team_rows()[1].pressed.emit()
+	await get_tree().process_frame
+	_team_rows()[1].pressed.emit()
+	assert_eq(order.call(), ["ciguin", "chispin", "cangrillo"], "the same one twice is put down")
+	await get_tree().process_frame
+	game.screens.back()
+	await get_tree().process_frame
+	assert_true(game.screens.visible, "the way back leaves the order, not the team")
+	assert_not_null(_team_button_saying(game.texts.t("sort")))
+	_team_rows()[1].pressed.emit()
+	await get_tree().process_frame
+	assert_not_null(_team_button_saying(game.texts.t("make_lead")), "and a tap opens a page again")
+	game.save.party = [LillomonMonster.new("cangrillo", 5)]
+	game.screens.show_team(game.save)
+	await get_tree().process_frame
+	assert_null(_team_button_saying(game.texts.t("sort")), "one alone has no order")
+	game.screens.close()
+
+
 func test_the_sound_switch_takes_no_press_meant_for_the_team_button() -> void:
 	game.save.party = _strong()
 	for what: String in ["effects", "music"]:

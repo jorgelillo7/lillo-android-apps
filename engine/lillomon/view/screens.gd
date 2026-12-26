@@ -461,12 +461,16 @@ func show_starters() -> void:
 ## Milliseconds the team screen is open before its two sound switches take a press: the map's Team button
 ## lies over it sideways, and its second tap would silence the game.
 const TAP_AFTER := 400
+## The width of the button that puts the team in order, the same with either of its words.
+const SORT_WIDE := 250.0
 var _opened_at := 0
 
 
-## The party, to choose who goes first, and what is in the bag.
-func show_team(save: LillomonSave) -> void:
-	_up = Callable()
+## The party and what is in the bag. A tap on a creature opens its page; while `sorting` it picks
+## the creature up instead, and a second tap changes its place with the one tapped. `picked` is the
+## place of the one in hand, -1 for none; `at` the place a controller starts on.
+func show_team(save: LillomonSave, sorting := false, picked := -1, at := 0) -> void:
+	_up = (func() -> void: show_team(save)) if sorting else Callable()
 	if not visible:
 		_opened_at = Time.get_ticks_msec()
 	var column := _open(LillomonPalette.PAPER)
@@ -486,15 +490,38 @@ func show_team(save: LillomonSave) -> void:
 	column.custom_minimum_size.x = 660.0 if short else 560.0 * grid.columns
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 8)
+	# Over the list: on a near-square screen what comes under it is out of sight.
+	var over := HBoxContainer.new()
+	over.add_theme_constant_override("separation", 10)
+	column.add_child(over)
+	var says := "summary_hint"
+	if sorting:
+		says = "sort_hint" if picked < 0 else "sort_where"
+	var hint := LillomonWidgets.text(texts.t(says), 24, LillomonPalette.ACCENT if sorting else LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	over.add_child(hint)
+	if save.party.size() > 1:
+		var sort := LillomonWidgets.button(texts.t("sort_done" if sorting else "sort"), func() -> void: show_team(save, not sorting), 26, 68)
+		sort.custom_minimum_size.x = SORT_WIDE
+		over.add_child(sort)
 	column.add_child(grid)
 	for i in save.party.size():
-		var row := LillomonWidgets.member(save.party[i], texts, i == 0)
+		var row := LillomonWidgets.member(save.party[i], texts, i == 0, i == picked)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.pressed.connect(func() -> void: show_summary(save, i))
+		row.pressed.connect(func() -> void:
+			if not sorting:
+				show_summary(save, i)
+			elif picked < 0:
+				show_team(save, true, i, i)
+			else:
+				save.reorder(picked, i)
+				show_team(save, true, -1, i))
+		if i == at:
+			row.set_meta(LillomonKeys.LEAD, true)
 		grid.add_child(row)
-	var hint := LillomonWidgets.text(texts.t("summary_hint"), 24, LillomonPalette.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(hint)
 	var buttons := GridContainer.new()
 	buttons.columns = 4 if _wide() else (3 if short else 2)
 	buttons.add_theme_constant_override("h_separation", 10)

@@ -182,6 +182,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			for id in LilloArgs.value("--team", "", args).split(",", false):
 				save.party.append(LillomonMonster.new(id, 8))
 			_open_team()
+			if LilloArgs.has("--picked", args):
+				screens.show_team(save, true, int(LilloArgs.value("--picked", "", args)))
 		elif screen == "summary":
 			_open_team()
 			screens.show_summary(save, 0)
