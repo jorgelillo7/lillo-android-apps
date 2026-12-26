@@ -1,6 +1,7 @@
 # Lillomon: three legendaries, "los Andariegos" (the Wayfarers)
 
-Design only: nothing drawn, nothing built, no paid call made. Formats follow
+Built and in the game since 0.18 (`engine/lillomon/story/legends.gd`); this is the design it followed,
+and `openspec/specs/lillomon/` says what the game does. Formats follow
 `engine/lillomon/game/bestiary.gd`, `techniques.gd`, `tools/art/creatures.py` and the creature
 tables of `docs/plans/lillomon-stamps-4-9.md`. Catching follows `lillomon-catching.md`.
 
