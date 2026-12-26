@@ -1063,7 +1063,7 @@ is used in its texts.
 - **WHEN** the game is closed during the fight **THEN** the file holds the day's try as spent and everything else as before it
 - **WHEN** a technique leaves neither his attack nor his speed raised **THEN** the rush is over and it is said once
 - **WHEN** the team is full **THEN** what is won, and what comes back, goes to the box
-- *Verifies:* `test_saying_no_leaves_everything_and_the_offer_for_later`, `test_winning_brings_his_rare_one_and_costs_nothing`, `test_losing_leaves_it_whole_with_him_and_it_survives_the_file`, `test_closed_half_way_costs_the_day_s_try_and_nothing_else`, `test_a_rush_raises_attack_and_speed_for_the_whole_fight`, `test_lowering_what_the_rush_raised_ends_it_and_on_hard_he_carries_no_food`, `test_with_a_full_team_what_is_won_or_comes_back_goes_to_the_box`, `test_three_common_ones_go_together_and_come_back_together`
+- *Verifies:* `test_saying_no_leaves_everything_and_the_offer_for_later`, `test_winning_brings_his_rare_one_and_costs_nothing`, `test_losing_leaves_it_whole_with_him_and_it_survives_the_file`, `test_closed_half_way_costs_the_day_s_try_and_nothing_else`, `test_a_rush_raises_attack_and_speed_and_no_turn_wears_it_off`, `test_lowering_what_the_rush_raised_ends_it_and_on_hard_he_carries_no_food`, `test_with_a_full_team_what_is_won_or_comes_back_goes_to_the_box`, `test_three_common_ones_go_together_and_come_back_together`
 
 #### Scenario: winning them back
 - **WHEN** he keeps creatures **THEN** the only fight is for them, nothing is put up, and losing it leaves them and his offer as they were

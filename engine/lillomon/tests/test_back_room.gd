@@ -147,7 +147,7 @@ func test_what_he_puts_up_is_settled_by_the_day_and_never_beats_the_player_s_by_
 	assert_gt(found, 100)
 
 
-func test_a_rush_raises_attack_and_speed_for_the_whole_fight() -> void:
+func test_a_rush_raises_attack_and_speed_and_no_turn_wears_it_off() -> void:
 	var mine := LillomonMonster.new("mapachorro", 30)
 	var his := LillomonMonster.new("mapachorro", 30)
 	var battle := LillomonBattle.new([mine], [his], false, 7, {})
@@ -159,7 +159,7 @@ func test_a_rush_raises_attack_and_speed_for_the_whole_fight() -> void:
 		if battle.over():
 			break
 		battle.turn(LillomonTechniques.REST)
-		assert_gte(int(his.stages.get("attack", 0)), LillomonBattle.RUSH_AT_TOP, "nothing takes the rush away")
+		assert_gte(int(his.stages.get("attack", 0)), LillomonBattle.RUSH_AT_TOP, "no turn wears the rush off")
 	assert_true(battle.rush)
 	assert_eq(LillomonBattle.rush_of(LillomonMonster.new("mapillo", 12)).attack, LillomonBattle.RUSH.attack, "under the highest strength it raises less")
 
@@ -528,12 +528,22 @@ func test_a_full_box_does_not_hold_the_choice_up() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for obstacle: Dictionary in LillomonMaps.obstacles(map):
 			game.save.flags.erase(LillomonMaps.OPENED + str(obstacle.id))
-	assert_gt(LillomonBackRoom.closed_ways(game.save).size(), 20)
+	var ways := LillomonBackRoom.closed_ways(game.save)
+	assert_gt(ways.size(), 20)
+	var all: Array = game.save.party + game.save.box
+	for way: Array in ways:
+		var by_the_field: Array = LillomonField.openers(all, way[0]).map(func(found: Dictionary) -> LillomonMonster: return found.who)
+		assert_eq(way[1].size(), by_the_field.size(), "%s is opened by whoever the field says" % str(way[0].id))
+		assert_true(way[1].all(func(m: LillomonMonster) -> bool: return by_the_field.has(m)))
 	LillomonBackRoom.rows(game.save)
 	var began := Time.get_ticks_msec()
 	var rows := LillomonBackRoom.rows(game.save)
 	assert_lt(Time.get_ticks_msec() - began, 250, "three hundred creatures and every way closed")
 	assert_eq(rows.size(), 304)
+	LillomonBackRoom.put_up(game.save, [game.save.party[-1]], "caballitin", "siestero")
+	began = Time.get_ticks_msec()
+	assert_eq(LillomonBackRoom.lend_rows(game.save).size(), 303)
+	assert_lt(Time.get_ticks_msec() - began, 1000, "and the choice of who fights for them back")
 
 
 func test_a_clock_moved_ahead_and_back_does_not_lock_the_back_room() -> void:
@@ -581,7 +591,8 @@ func test_the_choice_after_winning_takes_no_press_meant_for_the_fight() -> void:
 	game.dialog.answer(0)
 	game.dialog.answer(1)
 	assert_true(game.dialog.asking, "an answer pressed as the question appears is not taken")
-	game.dialog.refuse()
+	assert_true(game.dialog.at_question())
+	game._back()
 	await _through([], [], "win")
 	assert_eq(int(game.save.flags.get(LillomonBackRoom.WON, 0)), LEVEL, "and Back leaves the choice for later")
 	assert_eq(LillomonBackRoom.kept(game.save).size(), 1)
@@ -770,10 +781,12 @@ func test_the_words_fit_anybody_and_say_what_they_mean() -> void:
 		if key.begins_with("trastienda"):
 			assert_false(str(es[key]).contains("Tranquilo"), "%s speaks to a hero and to a heroine alike" % key)
 			assert_false(str(es[key]).contains("Pasa"), "%s does not say going in with a word for declining" % key)
-	assert_string_contains(str(es["trastienda"]), "¿Entras?")
-	assert_string_contains(str(LillomonTexts.WORDS["en"]["trastienda_elige"]), "yours stays")
-	assert_string_contains(str(LillomonTexts.WORDS["en"]["trastienda_elige_varios"]), "yours stay ")
-	assert_false(str(es["trastienda_pone_poco"]).contains("raros"), "what is not of the rare ones is not called so")
+	var en: Dictionary = LillomonTexts.WORDS["en"]
+	assert_string_contains(str(es.get("trastienda")), "¿Entras?")
+	assert_string_contains(str(en.get("trastienda_elige")), "yours stays")
+	assert_string_contains(str(en.get("trastienda_elige_varios")), "yours stay ")
+	assert_true(es.has("trastienda_pone_poco"), "one that is not rare has its own words")
+	assert_false(str(es.get("trastienda_pone_poco")).contains("raros"), "and is not called one of the rare ones")
 
 
 func test_one_kept_is_spoken_of_as_one_and_three_as_three() -> void:

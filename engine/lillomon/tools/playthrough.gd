@@ -295,8 +295,8 @@ func _init() -> void:
 ## for the one chosen, a rested creature with the bag shut. Fights won of 100 by the bot that puts
 ## up the first it can and only hits, by the careful one (it looks at what he puts up against each
 ## of its five and takes the fight that stands best) and by the careful one when its creature has
-## the better element; by one that lowers first what the rush raised, in the teams where somebody
-## can; how many creatures of 100 he has nothing for; and the worst fight taken.
+## the better element; in the teams where somebody can lower what the rush raised, by one that
+## lowers until the rush is gone, by one that lowers once, and the same fights with no lowering; how many creatures of 100 he has nothing for; and the worst fight taken.
 func _back_room(runs: int, teams: int) -> void:
 	var stock := LillomonBackRoom.stock(LillomonMaps.MAPS.keys())
 	var mine_from: Array = LillomonBackRoom.commonness().keys().filter(func(id: String) -> bool: return not LillomonBackRoom.never(id))
@@ -304,7 +304,7 @@ func _back_room(runs: int, teams: int) -> void:
 	print("== the back room, rush %s and attack %d at the top, standing %d to %d: fights won of 100, %d teams of five, %d fights each; %d rare lines of %d" % [LillomonBattle.RUSH, LillomonBattle.RUSH_AT_TOP, LillomonBackRoom.HARDEST, LillomonBackRoom.EASIEST, teams, runs, stock.size(), mine_from.size()])
 	for level: int in BACK_ROOM_LEVELS:
 		for difficulty: String in ["easy", "normal", "hard"]:
-			var sums := {"naive": [0, 0], "careful": [0, 0], "better": [0, 0], "back_first": [0, 0], "back_best": [0, 0], "lowers": [0, 0]}
+			var sums := {"naive": [0, 0], "careful": [0, 0], "better": [0, 0], "back_first": [0, 0], "back_best": [0, 0], "lowers": [0, 0], "once": [0, 0], "same": [0, 0]}
 			var worst := [101.0, ""]
 			var none := 0
 			var asked := 0
@@ -362,8 +362,8 @@ func _back_room(runs: int, teams: int) -> void:
 						continue
 					if lowerer < 0 or LillomonBackRoom.standing(team[n], LillomonBackRoom.fighter(picks[n], team[n])) > LillomonBackRoom.standing(team[lowerer], LillomonBackRoom.fighter(picks[lowerer], team[lowerer])):
 						lowerer = n
-				if lowerer >= 0:
-					policy = "lowerer"
+				for way: Array in [["lowerer", "lowers"], ["lowers_once", "once"], ["thinker", "same"]] if lowerer >= 0 else []:
+					policy = way[0]
 					rushed = true
 					for run in runs:
 						rng.seed = hash([level, difficulty, team[lowerer].species, picks[lowerer], run, "lowers"])
@@ -372,8 +372,8 @@ func _back_room(runs: int, teams: int) -> void:
 						save.stamps = ["pano"]
 						var mine := LillomonMonster.new(team[lowerer].species, level)
 						save.party = [mine]
-						sums.lowers[0] += int(_fight(save, [LillomonBackRoom.fighter(picks[lowerer], mine)], false, false))
-						sums.lowers[1] += 1
+						sums[way[1]][0] += int(_fight(save, [LillomonBackRoom.fighter(picks[lowerer], mine)], false, false))
+						sums[way[1]][1] += 1
 				# The fight to have them back, for what the first way lost: whoever of the five he lets fight it.
 				var kept_form := LillomonBackRoom.form(picks[first], team[first].species)
 				var holder := LillomonSave.new()
@@ -397,8 +397,8 @@ func _back_room(runs: int, teams: int) -> void:
 						save.party = [LillomonMonster.new(team[back[1]].species, level)]
 						sums[back[0]][0] += int(_fight(save, [LillomonMonster.new(kept_form, level)], false, false))
 						sums[back[0]][1] += 1
-			print("   lv %d %-6s  first %3.0f  careful %3.0f  with the better element %3.0f (%d fights)  to have them back: first %3.0f  best of five %3.0f  lowering first %3.0f (%d fights)  nothing for %d of 100  worst %s %.0f" % [level, difficulty,
-				sums.naive[0] * 100.0 / maxi(1, sums.naive[1]), sums.careful[0] * 100.0 / maxi(1, sums.careful[1]), sums.better[0] * 100.0 / maxi(1, sums.better[1]), sums.better[1], sums.back_first[0] * 100.0 / maxi(1, sums.back_first[1]), sums.back_best[0] * 100.0 / maxi(1, sums.back_best[1]), sums.lowers[0] * 100.0 / maxi(1, sums.lowers[1]), sums.lowers[1], none * 100 / maxi(1, asked), worst[1], worst[0]])
+			print("   lv %d %-6s  first %3.0f  careful %3.0f  with the better element %3.0f (%d fights)  to have them back: first %3.0f  best of five %3.0f  lowering until the rush is gone %3.0f, once %3.0f, the same fights without lowering %3.0f (%d fights)  nothing for %d of 100  worst %s %.0f" % [level, difficulty,
+				sums.naive[0] * 100.0 / maxi(1, sums.naive[1]), sums.careful[0] * 100.0 / maxi(1, sums.careful[1]), sums.better[0] * 100.0 / maxi(1, sums.better[1]), sums.better[1], sums.back_first[0] * 100.0 / maxi(1, sums.back_first[1]), sums.back_best[0] * 100.0 / maxi(1, sums.back_best[1]), sums.lowers[0] * 100.0 / maxi(1, sums.lowers[1]), sums.once[0] * 100.0 / maxi(1, sums.once[1]), sums.same[0] * 100.0 / maxi(1, sums.same[1]), sums.lowers[1], none * 100 / maxi(1, asked), worst[1], worst[0]])
 	rushed = false
 
 
@@ -1319,13 +1319,14 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 			return usable[rng.randi() % usable.size()]
 	if policy == "naive":
 		return LillomonBattle.best_choice(mine, foe)
-	if policy == "lowerer":
-		var lowering := _lowers(mine, foe) if battle.rush else ""
+	if policy == "lowerer" or policy == "lowers_once":
+		var lowering := _lowers(mine, foe) if battle.rush and (policy == "lowerer" or battle.turns == 0) else ""
 		if lowering != "":
 			return lowering
+		var mine_is := policy
 		policy = "thinker"
 		var thought := _choice(battle, save)
-		policy = "lowerer"
+		policy = mine_is
 		return thought
 	if policy == "cheese":
 		return _cheese(battle, save)
