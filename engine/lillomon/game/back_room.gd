@@ -5,11 +5,13 @@ extends RefCounted
 
 ## The flags of a save: the last day the back room was played; the creatures the dealer keeps, each
 ## whole as LillomonMonster.to_dict gives it; the species of the rare one he has on the table
-## while he keeps them, as it fought; and whether the player has beaten him for them and still has to choose.
+## while he keeps them, as it fought, and its temperament; and the level at which the player has
+## beaten him for them, while the choice is still to be made.
 const DAY := "back_room_day"
 const KEPT := "back_room_kept"
 const HIS := "back_room_his"
 const WON := "back_room_won"
+const TEMPER := "back_room_temper"
 ## Species handed over by somebody of the story, whatever the grass holds.
 const GIFTS := ["parlotin", "huchin"]
 ## Why a creature cannot be put up, as the texts name each reason.
@@ -17,9 +19,6 @@ const NOT_WILD := "trastienda_no_salvaje"
 const LAST_FIGHTER := "trastienda_ultimo"
 const OPENS_A_WAY := "trastienda_camino"
 const TOO_FEW := "trastienda_pocos"
-## The lowest level of the creature that joins, and how far under the player's best it stands.
-const PRIZE_LEAST := 5
-const PRIZE_UNDER := 4
 
 
 ## Every species met wild somewhere (grass by day and by night, the rare one of a place, what a
@@ -113,12 +112,13 @@ static func kept(save: LillomonSave) -> Array:
 
 
 ## The dealer takes `group` out of `save`'s team and box and keeps it, with his `species` on the table.
-static func put_up(save: LillomonSave, group: Array, species: String) -> void:
+static func put_up(save: LillomonSave, group: Array, species: String, temperament := "") -> void:
 	for m: LillomonMonster in group:
 		save.party.erase(m)
 		save.box.erase(m)
 	save.flags[KEPT] = group.map(func(m: LillomonMonster) -> Dictionary: return m.to_dict())
 	save.flags[HIS] = species
+	save.flags[TEMPER] = temperament
 
 
 ## Everything he keeps goes back to `save`'s team, or its box, and the matter is closed.
@@ -130,7 +130,7 @@ static func give_back(save: LillomonSave) -> void:
 
 ## Nothing is kept and nothing is on the table any more.
 static func close(save: LillomonSave) -> void:
-	for flag: String in [KEPT, HIS, WON]:
+	for flag: String in [KEPT, HIS, WON, TEMPER]:
 		save.flags.erase(flag)
 
 
@@ -154,15 +154,19 @@ static func mend(save: LillomonSave) -> bool:
 	return false
 
 
-## The level of the creature that joins a game whose best stands at `best`.
-static func prize_level(best: int) -> int:
-	return maxi(PRIZE_LEAST, best - PRIZE_UNDER)
+## The temperament of his creature of `species` offered on `day`: settled with the offer.
+static func temper(species: String, day: int) -> String:
+	var all: Array = LillomonElements.TEMPERAMENTS.keys()
+	return all[(absi(day) + LillomonBestiary.SPECIES.keys().find(species)) % all.size()]
 
 
-## The creature that joins when the dealer loses the one of `species` that fought: that one, grown
-## on if `level` asks for it.
-static func prize(species: String, level: int) -> LillomonMonster:
-	return LillomonMonster.new(LillomonBestiary.grown(species, level), level)
+## His creature while he keeps some of `save`'s, at `level`: the one that fights for them, and the
+## one that joins if it is taken.
+static func his(save: LillomonSave, level: int) -> LillomonMonster:
+	var m := LillomonMonster.new(str(save.flags.get(HIS, "")), level)
+	if LillomonElements.TEMPERAMENTS.has(str(save.flags.get(TEMPER, ""))):
+		m.temperament = str(save.flags[TEMPER])
+	return m
 
 
 ## What an appearance in each list of a place counts for: its grass at any hour, its grass at
@@ -299,7 +303,9 @@ static func rival(stock_now: Array, mine: LillomonMonster, day: int) -> String:
 	return fair[absi(day) % mini(CLOSEST, fair.size())]
 
 
-## The creature that fights for the dealer against `mine`: the form of `base`'s line that matches
-## it, at its level.
-static func fighter(base: String, mine: LillomonMonster) -> LillomonMonster:
-	return LillomonMonster.new(form(base, mine.species), mine.level)
+## The creature that fights for the dealer against `mine` on `day`, and joins if it is beaten: the
+## form of `base`'s line that matches it, at its level.
+static func fighter(base: String, mine: LillomonMonster, day := 0) -> LillomonMonster:
+	var m := LillomonMonster.new(form(base, mine.species), mine.level)
+	m.temperament = temper(m.species, day)
+	return m

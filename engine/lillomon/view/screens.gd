@@ -1373,7 +1373,7 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 	var title := LillomonWidgets.text(texts.t("trastienda_titulo"), 40, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var terms := LillomonWidgets.text(texts.t("trastienda_normas_vuelta" if lent else "trastienda_normas"), 22, LillomonPalette.INK)
+	var terms := LillomonWidgets.text(texts.t(("trastienda_normas_vuelta" if LillomonBackRoom.kept(save).size() == 1 else "trastienda_normas_vuelta_varios") if lent else "trastienda_normas"), 22, LillomonPalette.INK)
 	terms.name = "Terms"
 	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1398,7 +1398,7 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 	var show_marks := func() -> void:
 		for m: LillomonMonster in notes:
 			var at := marked.find(m)
-			notes[m].text = texts.t("trastienda_comun") if at < 0 else texts.t("trastienda_pelea" if at == 0 else "trastienda_va")
+			notes[m].text = texts.t("trastienda_common") if at < 0 else texts.t("trastienda_pelea" if at == 0 else "trastienda_va")
 			notes[m].add_theme_color_override("font_color", LillomonPalette.MUTED if at < 0 else LillomonPalette.GOLD_INK)
 		if not marked.is_empty():
 			terms.text = texts.t("trastienda_faltan") % (LillomonBackRoom.TOGETHER[LillomonBackRoom.COMMON] - marked.size())

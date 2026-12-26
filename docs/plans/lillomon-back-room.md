@@ -43,9 +43,14 @@ Before a version with it is uploaded the content-rating questionnaire has to be 
   player (`HARDEST`, `EASIEST`; one hit lower between creatures at their highest strength, whose
   fights are longer, `LONGER`), and of those the ones that stand worst. With nothing in that
   band he says he has nothing for that creature and the player chooses another.
-- **What he shows is what fights**: the question names his creature in the form and at the level
-  it fights, and the level it would join at. Of a rare line he brings the form nearest in build
-  to the player's creature, whatever level it grows at; it joins in that form.
+- **What he shows is what is won**: the question names his creature in the form and at the level
+  it fights, and it joins exactly so, temperament included. Of a rare line he brings the form
+  nearest in build to the player's creature, whatever level it grows at. A low creature put up
+  wins a low one. In the fight to have them back it joins at the level of that fight.
+- **His creature is settled with the offer**: species, form and temperament come from the day and
+  the player's creature, and while he keeps something they are in the save.
+- **One and many**: every line said of what he keeps has a form for one and one for several
+  (`_varios`).
 - **There is no tie**: `LillomonBattle._least` keeps whoever decides a fight on its feet, so two
   creatures never fall in the same turn, and the fight has no turn limit.
 - **Closing the game during the fight** leaves it as before, the day unspent, as every fight
@@ -53,11 +58,10 @@ Before a version with it is uploaded the content-rating questionnaire has to be 
 
 ## Left as it is, and worth knowing
 
-- The fight to have them back is not measured: any creature of the player's may fight it, the
-  strongest and the best matched included, so it is easier than the first one.
-- Level does not count in what is put up: a low uncommon one can be put up for a rare one a few
-  levels under the player's best.
-- His creature's temperament is drawn when the fight starts.
+- The fight to have them back has no band: any creature of the player's may fight it. The two
+  "Back" columns are that fight for the first of the team and for the one of five that stands
+  best; at level 25 the second wins 65 to 78 of 100, well over the first way to the same rare
+  one. Offering that fight only to creatures inside the band, as the first one is, would close it.
 - A single pairing can still be one a bot never wins in eight fights; the band keeps him at most
   one hit ahead (two at the highest strength), not every pairing winnable.
 
@@ -76,20 +80,21 @@ level. "First" puts up the first he has something for and only hits; "careful" l
 and takes the fight that stands best; the third column is the careful one's fights in which its
 creature has the better element. Fights won of 100.
 
-| Level | Difficulty | First | Careful | Careful, better element (fights) | Creatures he has nothing for, of 100 |
-|---|---|---|---|---|---|
-| 12 | easy | 21 | 50 | 53 (32) | 0 |
-| 12 | normal | 15 | 28 | 44 (32) | 0 |
-| 12 | hard | 3 | 11 | 6 (32) | 0 |
-| 25 | easy | 29 | 53 | 52 (88) | 9 |
-| 25 | normal | 18 | 33 | 31 (88) | 9 |
-| 25 | hard | 14 | 26 | 31 (88) | 9 |
-| 40 | easy | 28 | 52 | 60 (152) | 4 |
-| 40 | normal | 18 | 32 | 34 (152) | 4 |
-| 40 | hard | 15 | 34 | 38 (152) | 4 |
+| Level | Difficulty | First | Careful | Careful, better element (fights) | Back: first | Back: best of five | Creatures he has nothing for, of 100 |
+|---|---|---|---|---|---|---|---|
+| 12 | easy | 31 | 55 | 53 (32) | 24 | 51 | 0 |
+| 12 | normal | 21 | 42 | 47 (32) | 12 | 26 | 0 |
+| 12 | hard | 5 | 16 | 9 (32) | 5 | 13 | 0 |
+| 25 | easy | 39 | 51 | 53 (88) | 30 | 78 | 9 |
+| 25 | normal | 25 | 29 | 26 (88) | 20 | 70 | 9 |
+| 25 | hard | 14 | 22 | 28 (88) | 15 | 65 | 9 |
+| 40 | easy | 29 | 50 | 62 (152) | 27 | 66 | 4 |
+| 40 | normal | 18 | 30 | 40 (152) | 22 | 54 | 4 |
+| 40 | hard | 21 | 34 | 42 (152) | 18 | 46 | 4 |
 
 30 teams of five and 8 fights a pairing: 240 fights a cell for the first two columns. Single pairings still come out at 0 of 8 for a bot.
 
 The aim was about 10-15 for the first, 35-40 for the careful one and 50-60 with the better
-element: on normal the first two are near it and the third is short of it. The rush raises speed two stages and attack one, two from the level at which
+element: on normal the first is a little over it, the careful one near it at level 12 and under it above,
+and the third is short of it. The rush raises speed two stages and attack one, two from the level at which
 creatures hit at their highest strength (`LillomonBattle.RUSH`, `RUSH_AT_TOP`).

@@ -212,7 +212,11 @@ func test_winning_brings_his_rare_one_and_costs_nothing() -> void:
 	assert_true(game.save.caught.has(his.species), "and it is noted as owned")
 	assert_true(LillomonSave.load_from().caught.has(his.species), "in the file too")
 	assert_true(game.save.seen.has(his.species))
-	assert_eq(his.level, LillomonBackRoom.prize_level(LEVEL), "a few levels under the player's best")
+	assert_eq(his.level, LEVEL, "at the level it fought at")
+	var stock := LillomonBackRoom.stock(LillomonAtlas.known(game.save).keys())
+	var shown := LillomonBackRoom.fighter(LillomonBackRoom.rival(stock, mine, 100), mine, 100)
+	assert_eq([his.species, his.temperament], [shown.species, shown.temperament], "the one that was shown and fought, temperament and all")
+	assert_eq(his.hp, his.max_hp(), "and whole")
 	assert_eq([mine.hp, mine.xp, mine.level], [3, xp, LEVEL], "the one that fought is as it was: a rested copy went in")
 	assert_eq(game.save.money, 77)
 	assert_true(LillomonBackRoom.kept(game.save).is_empty())
@@ -236,6 +240,8 @@ func test_losing_leaves_it_whole_with_him_and_it_survives_the_file() -> void:
 	assert_eq(game.save.flags[LillomonBackRoom.KEPT], [written], "whole: level, experience, temperament, techniques")
 	var offered := str(game.save.flags[LillomonBackRoom.HIS])
 	assert_eq(LillomonBackRoom.rarity(offered), LillomonBackRoom.RARE)
+	assert_eq(game.save.flags[LillomonBackRoom.TEMPER], LillomonBackRoom.temper(offered, 100), "his temperament is kept with the offer")
+	assert_eq(LillomonBackRoom.his(LillomonSave.load_from(), 9).temperament, LillomonBackRoom.temper(offered, 100), "and read back from the file")
 	var read := LillomonSave.load_from()
 	assert_eq(LillomonBackRoom.kept(read).map(func(m: LillomonMonster) -> Dictionary: return m.to_dict()), [written], "the file holds it")
 	assert_false(read.mend(), "and a game read back needs no mending")
@@ -269,9 +275,11 @@ func test_taking_his_closes_the_deal_after_asking_twice() -> void:
 	await _back_room([0, 0], [[mine]], "lose")
 	var offered := str(game.save.flags[LillomonBackRoom.HIS])
 	game.today = 101
+	var temper := str(game.save.flags[LillomonBackRoom.TEMPER])
+	game.save.party[0].level = 31
 	await _back_room([0, 1, 1, 1, 0], [[game.save.party[0]]], "win")
 	assert_eq(_all().size(), 4)
-	assert_eq(LillomonBestiary.base_of(_all()[-1].species), LillomonBestiary.base_of(offered), "his rare one joins")
+	assert_eq([_all()[-1].species, _all()[-1].level, _all()[-1].temperament], [offered, 31, temper], "his rare one joins as it fought that fight")
 	assert_true(game.save.caught.has(_all()[-1].species))
 	assert_false(_all().any(func(m: LillomonMonster) -> bool: return m.to_dict() == mine.to_dict()), "and the one he kept is his for good")
 	assert_true(LillomonBackRoom.kept(game.save).is_empty())
@@ -381,13 +389,13 @@ func test_closed_at_the_choice_the_win_is_kept_and_asked_again() -> void:
 			game.battle_view._choose(LillomonBattle.best_choice(game.battle_view.battle.mine, game.battle_view.battle.foe))
 		await get_tree().process_frame
 	var read := LillomonSave.load_from()
-	assert_true(read.flags.get(LillomonBackRoom.WON, false), "the file knows the fight was won")
+	assert_eq(int(read.flags.get(LillomonBackRoom.WON, 0)), LEVEL, "the file knows the fight was won, and at what level")
 	assert_eq(LillomonBackRoom.kept(read).size(), 1, "and he still keeps them")
 	game.dialog.answer(0)
 	await get_tree().process_frame
 	await _through([], [], "win")
 	assert_eq(_all()[-1].to_dict(), mine.to_dict())
-	game.save.flags[LillomonBackRoom.WON] = true
+	game.save.flags[LillomonBackRoom.WON] = LEVEL
 	LillomonBackRoom.put_up(game.save, [game.save.party[-1]], "caballitin")
 	game._keep()
 	await _back_room([], [])
@@ -467,6 +475,52 @@ func test_a_game_from_before_the_back_room_and_a_broken_one_are_safe() -> void:
 	broken.flags[LillomonBackRoom.WON] = true
 	assert_true(broken.mend())
 	assert_false(broken.flags.has(LillomonBackRoom.WON))
+
+
+func test_one_kept_is_spoken_of_as_one_and_three_as_three() -> void:
+	for language: String in ["es", "en"]:
+		for key: String in LillomonTexts.WORDS[language]:
+			if key.ends_with("_varios"):
+				assert_true(LillomonTexts.WORDS[language].has(key.trim_suffix("_varios")), "%s has its form for one (%s)" % [key, language])
+	var one: Array = [game.save.party[0]]
+	var three: Array = game.save.party.slice(1)
+	assert_eq(game._one_or_more("trastienda_seguro", one), "trastienda_seguro")
+	assert_eq(game._one_or_more("trastienda_seguro", three), "trastienda_seguro_varios")
+	for group: Array in [one, three]:
+		LillomonBackRoom.put_up(game.save, group, "caballitin", "siestero")
+		_done = false
+		var run := func() -> void:
+			await game._back_room(DEALER)
+			_done = true
+		run.call()
+		for i in 400:
+			if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+				break
+			game.dialog.advance()
+			await get_tree().process_frame
+		var many := group.size() > 1
+		assert_eq(game.dialog._lines[-1].contains("ganarlos"), many, "the question speaks of %d" % group.size())
+		assert_eq(game.dialog._lines[-1].contains("ganarlo de"), not many)
+		assert_eq((game.dialog._answers.get_child(0) as Button).text, "Pelear por ellos" if many else "Pelear por él")
+		game.dialog.answer(1)
+		await get_tree().process_frame
+		await _through([], [], "win")
+		LillomonBackRoom.give_back(game.save)
+
+
+func test_the_stall_stands_with_its_sign_once_the_three_are_free() -> void:
+	game.world.show_map("parque", Vector2i(13, 18), "up")
+	game.save.map = "parque"
+	game._announce()
+	assert_eq(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "res://assets/objects/%s.png" % game.DEAL_STALL)
+	game._deal_table()
+	await get_tree().process_frame
+	assert_string_contains(" ".join(game.dialog._lines), "«Si la vida te da limones, haz negocios con lillomones»")
+	for i in 200:
+		if not game.dialog.visible:
+			break
+		game.dialog.advance()
+		await get_tree().process_frame
 
 
 func test_the_stall_s_sign_and_the_back_room_speak_both_languages_without_a_forbidden_word() -> void:

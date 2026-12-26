@@ -230,12 +230,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "trastienda":
 			var dealer := {"id": "negociante", "actor": "diego"}
 			var step := LilloArgs.value("--step", "choice", args)
-			save.flags[LillomonSave.DEAL_FREED] = true
 			var rare := LillomonBackRoom.fighter("caballitin", save.party[0]).species
 			var common: Array = save.party.filter(func(m: LillomonMonster) -> bool: return not LillomonBackRoom.never(m.species))
 			var group: Array = common.slice(-3) if LilloArgs.has("--three", args) else common.slice(-1)
 			if ["back", "return", "settle"].has(step):
-				LillomonBackRoom.put_up(save, group, rare)
+				LillomonBackRoom.put_up(save, group, rare, "siestero")
+				if step == "settle":
+					save.flags[LillomonBackRoom.WON] = save.party[0].level
 			if LilloArgs.has("--asked", args):
 				_until_asked()
 			if step == "choice":
@@ -247,13 +248,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			elif step == "offer" or step == "back":
 				_back_room(dealer)
 			elif step == "sure":
-				_back_room_sure(dealer, group, LillomonMonster.new(rare, group[0].level), LillomonBackRoom.prize(rare, LillomonBackRoom.prize_level(save.best_level())))
+				_back_room_sure(dealer, group, LillomonBackRoom.fighter("caballitin", group[0], _day()))
 			elif step == "fight":
-				_back_room_fight(dealer, save.party[0], rare, func(_beaten: bool) -> void: pass)
+				_back_room_fight(dealer, save.party[0], LillomonBackRoom.fighter("caballitin", save.party[0], _day()), func(_beaten: bool) -> void: pass)
 			elif step == "won":
 				_dealer_says(dealer, texts.lines("trastienda_gana"))
 			elif step == "lost":
-				_dealer_says(dealer, texts.lines("trastienda_pierde"))
+				_dealer_says(dealer, texts.lines(_one_or_more("trastienda_pierde", group)))
 			elif step == "settle":
 				_back_room_choice(dealer)
 		elif screen == "trials":
