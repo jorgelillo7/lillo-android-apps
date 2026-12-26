@@ -211,6 +211,8 @@ const ABOUT_FONT := 24
 ## A whole finger across, for the arrows that turn the box's pages.
 const PAGE_ARROW := 96.0
 const SCROLLED := &"scrolled"
+## The game's page on Google Play, which opens in the store's own app.
+const STORE := "https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon"
 ## Where a sheet's list starts when it is drawn again after a tap in it.
 const SCROLL_TO := &"scroll_to"
 ## The least height a list that scrolls keeps.
@@ -259,7 +261,14 @@ func show_title() -> void:
 	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	page.add_child(column)
 	LilloFx.pop_in(title)
-	column.add_child(LillomonWidgets.button(texts.t("play"), func() -> void: play_pressed.emit(), 36, 84))
+	# The game has no way to know of a new version: its page on the store does, and offers it.
+	var newer := LillomonWidgets.button(texts.t("look_for_update"), func() -> void: OS.shell_open(STORE), 22, 60)
+	newer.name = "Update"
+	newer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(newer)
+	var play := LillomonWidgets.button(texts.t("play"), func() -> void: play_pressed.emit(), 36, 84)
+	play.set_meta(LillomonKeys.LEAD, true)
+	column.add_child(play)
 	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
 	beta.add_theme_constant_override("outline_size", 8)
 	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)

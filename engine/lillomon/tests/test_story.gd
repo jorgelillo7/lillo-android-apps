@@ -2526,6 +2526,17 @@ func test_the_team_in_order_mode_stays_scrolled_where_it_was() -> void:
 	assert_eq(screens._scrolled_by(), 150)
 
 
+func test_the_title_offers_the_store_page_and_a_controller_starts_on_play() -> void:
+	game.screens.show_title()
+	await get_tree().process_frame
+	assert_not_null(_team_button_saying(game.texts.t("look_for_update")))
+	assert_true(_team_button_saying(game.texts.t("play")).has_meta(LillomonKeys.LEAD))
+	var presets := ConfigFile.new()
+	assert_eq(presets.load("res://export_presets.cfg"), OK)
+	assert_true(LillomonScreens.STORE.ends_with("?id=" + str(presets.get_value("preset.0.options", "package/unique_name"))), "this game's own page")
+	game.screens.close()
+
+
 func test_the_pad_is_big_and_clear_of_the_hero_and_the_buttons() -> void:
 	for shape: Vector2i in [Vector2i(720, 1616), Vector2i(1616, 720), Vector2i(826, 720)]:
 		var screen := SubViewport.new()
