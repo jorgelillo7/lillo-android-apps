@@ -595,8 +595,8 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	assert_eq(_asked, 1, "asked once, at his court")
 	assert_eq(game.world.map, game.BIG_MATCH_COURT[0], "the match is at the courts of Meco")
 	assert_true(game.world.people.has(game.BIG_MATCH.id), "where he stands")
-	assert_eq(game.battle_view.trainer, "javi_pareja")
-	assert_eq(game.battle_view.callers.values().filter(func(who: String) -> bool: return who == "pareja_javi").size(), 3, "his partner calls out half of them")
+	assert_eq(game.battle_view.trainer, "javi", "he plays it alone")
+	assert_eq(game.battle_view.callers.values().filter(func(who: String) -> bool: return who == "javi").size(), 6, "he calls out all six")
 	var top: int = game.battle_view.battle.foes.map(func(m: LillomonMonster) -> int: return m.level).max()
 	assert_eq(top, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 9 + int(game.BIG_MATCH.over), "four under the leader of the moment for the stamps held")
 	await _play(_free, "lagarroca", 20000)
@@ -619,7 +619,7 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	await _play(_free)
 	assert_false(game.battle_view.visible, "one a day")
 	for language: String in ["es", "en"]:
-		for key: String in ["partidazo", "partidazo_lost", "partidazo_won", "javi_sends", "pareja_javi_sends", "got_trofeo", "got_raqueta", "javi_ready", "javi_go", "javi_3", "javi_6", "arturo_partido"]:
+		for key: String in ["partidazo", "partidazo_lost", "partidazo_won", "javi_sends", "got_trofeo", "got_raqueta", "javi_ready", "javi_go", "javi_3", "javi_6", "arturo_partido"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 		for zone: String in game.BIG_MATCH_ZONES:
 			for id: String in game.BIG_MATCH_ZONES[zone]:

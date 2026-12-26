@@ -951,8 +951,8 @@ yet; a trainer says yes only once fought, and a trainer beaten in a game saved b
 version counts. Whoever else could have played for a zone says once that they will come and
 cheer, and the ball boy says once what his part is. The goal SHALL show the count on a line of
 its own under the goal of the road. Javi pays coins and a bag at three and at six, once each.
-With eight he takes the player to the courts of Meco for one fight against him and his partner,
-one team of six called out by turns, fully grown and four levels under the leader of the moment
+With eight he takes the player to the courts of Meco for one fight against him alone,
+a team of six, fully grown and four levels under the leader of the moment
 for the stamps held, so that a careful player wins about half the time on arriving; losing it costs
 nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
 plays a rematch a day at his court.
@@ -963,7 +963,7 @@ plays a rematch a day at his court.
 - *Verifies:* `test_javi_gets_up_a_big_match_with_one_partner_from_each_zone`
 
 #### Scenario: the match
-- **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against two who call their creatures out by turns, their strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
+- **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against him alone, his strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
 - *Verifies:* `test_the_big_match_is_played_at_meco_against_two_and_pays_once`,
   `test_the_big_match_stands_four_levels_under_the_leader_of_the_moment`
 
