@@ -1374,11 +1374,15 @@ func test_the_team_is_put_in_order_from_its_own_screen() -> void:
 	assert_eq(order.call(), ["ciguin", "chispin", "cangrillo"], "the second changes their places")
 	assert_eq(game.save.lead().species, "ciguin")
 	await get_tree().process_frame
-	assert_true(_team_rows()[0].has_meta(LillomonKeys.LEAD), "a controller stays where it left the creature")
-	_team_rows()[1].pressed.emit()
-	await get_tree().process_frame
-	_team_rows()[1].pressed.emit()
+	for i in [1, 1]:
+		_team_rows()[i].pressed.emit()
+		await get_tree().process_frame
 	assert_eq(order.call(), ["ciguin", "chispin", "cangrillo"], "the same one twice is put down")
+	for i in [1, 2]:
+		_team_rows()[i].pressed.emit()
+		await get_tree().process_frame
+	assert_eq(order.call(), ["ciguin", "cangrillo", "chispin"])
+	assert_true(_team_rows()[2].has_meta(LillomonKeys.LEAD), "a controller stays where it left the creature")
 	await get_tree().process_frame
 	game.screens.back()
 	await get_tree().process_frame
@@ -2473,6 +2477,53 @@ func test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_u
 		assert_lte(view._menu.get_global_rect().end.y, float(shape.y), "the buttons are whole on %s" % shape)
 		var boxes: Array = ["mine", "foe"].map(func(who: String) -> Rect2: return view._sides[who].box.get_global_rect())
 		assert_lte(boxes[0].end.x, boxes[1].position.x, "the status boxes do not cover each other on %s" % shape)
+
+
+func test_the_offer_to_a_beaten_wild_one_fits_every_sideways_screen() -> void:
+	game.save.party = [LillomonMonster.new("chispin", 15)]
+	game.save.bag = {LillomonItems.PIPAS: 99, LillomonItems.PALOMITAS: 99}
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	game.reparent(screen)
+	var view: LillomonBattleView = game.battle_view
+	view.texts = game.texts
+	for shape: Vector2i in [Vector2i(827, 720), Vector2i(1024, 720), Vector2i(1280, 720), Vector2i(1560, 720)]:
+		screen.size = shape
+		var foe := LillomonMonster.new("sedalia", 23)
+		var battle := LillomonBattle.new(game.save.party, [foe], true, 0, game.save.bag)
+		view.start(battle, "")
+		battle.yielded = foe
+		battle.dart = 0.15
+		assert_true(battle.dart_helps(), "the four buttons are there")
+		for child in view._menu.get_children():
+			child.free()
+		view._fill_offer()
+		for frame in 4:
+			await get_tree().process_frame
+		var row: Control = view._menu.get_child(view._menu.get_child_count() - 1)
+		assert_eq(row.get_child_count(), 4)
+		assert_true(Rect2(Vector2.ZERO, shape).encloses(row.get_global_rect()), "whole on %s: %s" % [shape, row.get_global_rect()])
+	view.visible = false
+
+
+func test_the_team_in_order_mode_stays_scrolled_where_it_was() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(827, 720)
+	add_child_autofree(screen)
+	var screens := LillomonScreens.new()
+	screens.texts = game.texts
+	screen.add_child(screens)
+	screens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var save := LillomonSave.new()
+	save.party = ["cangrillo", "chispin", "ciguin", "liebarro", "lucerna"].map(func(id: String) -> LillomonMonster: return LillomonMonster.new(id, 5))
+	screens.show_team(save, true)
+	for frame in 8:
+		await get_tree().process_frame
+	(screens._sheet.get_meta(screens.SCROLLED) as ScrollContainer).scroll_vertical = 150
+	screens.show_team(save, true, 4, 4)
+	for frame in 8:
+		await get_tree().process_frame
+	assert_eq(screens._scrolled_by(), 150)
 
 
 func test_the_pad_is_big_and_clear_of_the_hero_and_the_buttons() -> void:

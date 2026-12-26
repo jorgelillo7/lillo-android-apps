@@ -127,6 +127,7 @@ func _shrink_to_fit(page: Control) -> void:
 		await get_tree().process_frame
 		if not is_instance_valid(page):
 			return
+		scroll.scroll_vertical = page.get_meta(SCROLL_TO, 0)
 		reach = _reach(page, Rect2(page.global_position, page.size))
 		if screen.encloses(reach):
 			return
@@ -159,6 +160,13 @@ func _scrolled(page: Control) -> ScrollContainer:
 	column.move_child(scroll, 0)
 	page.set_meta(SCROLLED, scroll)
 	return scroll
+
+
+## How far down the list of the sheet that is open has been scrolled.
+func _scrolled_by() -> int:
+	if not visible or not is_instance_valid(_sheet) or not _sheet.has_meta(SCROLLED):
+		return 0
+	return (_sheet.get_meta(SCROLLED) as ScrollContainer).scroll_vertical
 
 
 ## The rectangle `node` and everything shown inside it reach, starting from `so_far`. What a
@@ -203,6 +211,8 @@ const ABOUT_FONT := 24
 ## A whole finger across, for the arrows that turn the box's pages.
 const PAGE_ARROW := 96.0
 const SCROLLED := &"scrolled"
+## Where a sheet's list starts when it is drawn again after a tap in it.
+const SCROLL_TO := &"scroll_to"
 ## The least height a list that scrolls keeps.
 const SCROLL_LEAST := 160.0
 
@@ -473,7 +483,9 @@ func show_team(save: LillomonSave, sorting := false, picked := -1, at := 0) -> v
 	_up = (func() -> void: show_team(save)) if sorting else Callable()
 	if not visible:
 		_opened_at = Time.get_ticks_msec()
+	var scrolled := _scrolled_by() if sorting else 0
 	var column := _open(LillomonPalette.PAPER)
+	_sheet.set_meta(SCROLL_TO, scrolled)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("team"), 46, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1254,7 +1266,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 		row.pressed.connect(func() -> void:
 			if save.buy(item):
 				LillomonSound.play("heal")
-				show_shop(save, stock, texts.t("bought") % texts.t("item_" + item).to_lower())
+				show_shop(save, stock, texts.t("bought") % texts.t("item_a_" + item))
 			else:
 				show_shop(save, stock, texts.t("too_dear")))
 		row.custom_minimum_size.x = 500

@@ -1,6 +1,6 @@
-Beta 0.20.0
-- La Subterránea: a new place under San Fernando, half tiled for years. It opens with the Cloth Stamp
-- Mapillo and Mapachorro, two new lillomon: 122 in all
-- The raccoons keep something in their den. It is worth the trip
-- Before the first stamp, the game says where to heal
-- With a controller: B reads texts on and the focus is clearer
+Beta 0.20.1
+What you asked for:
+- Change the order of your team from the Team screen: tap one, tap another, and they change places
+- Healing your team now heals the ones in the box too
+- Seeds come by the bag, and now it says so
+- On near-square screens, the buttons to offer food are easy to read
