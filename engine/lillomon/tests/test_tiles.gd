@@ -317,3 +317,11 @@ func test_a_sheet_keeps_its_full_size_on_a_near_square_screen() -> void:
 		assert_eq(screens._sheet.scale, Vector2.ONE, "%s is not made smaller" % sheet)
 		assert_false(screens._sheet.has_meta(screens.SCROLLED), "%s is whole, with nothing to scroll" % sheet)
 		assert_true(Rect2(Vector2.ZERO, Vector2(screen.size)).encloses(screens._sheet.get_global_rect()), "%s is on the screen" % sheet)
+
+
+func test_a_thing_in_the_way_never_looks_like_the_scenery_of_its_map() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var scenery: Array = LillomonMaps.MAPS[map].get("looks", {}).values().map(func(look: String) -> String: return "res://assets/objects/%s.png" % look)
+		for obstacle: Dictionary in LillomonMaps.obstacles(map):
+			assert_false(scenery.has(LillomonWorld.obstacle_picture(obstacle.kind)), "%s of %s" % [obstacle.id, map])
+			assert_true(ResourceLoader.exists(LillomonWorld.obstacle_picture(obstacle.kind)) or LillomonWorld.OBSTACLES.has(obstacle.kind), "%s is drawn" % obstacle.kind)

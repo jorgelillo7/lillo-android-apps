@@ -100,7 +100,7 @@ const OBSTACLES := {
 		{"#": Color("2b2340"), "D": Color("1c1626"), "d": Color("2b2340"), "w": Color("f8f6ea")}],
 }
 ## kind of obstacle -> its picture in assets/objects, when it is not called as the kind is.
-const OBSTACLE_PICTURES := {"zarza": "bramble", "palet": "cajas_baldosas"}
+const OBSTACLE_PICTURES := {"zarza": "bramble"}
 ## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
 const FIND := [
 	"..........w.",
@@ -456,10 +456,15 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 	people[id] = {"sprite": sprite, "at": at}
 
 
+## The path of the drawn picture of an obstacle of `kind`; those with none there are in OBSTACLES.
+static func obstacle_picture(kind: String) -> String:
+	return "res://assets/objects/%s.png" % OBSTACLE_PICTURES.get(kind, kind)
+
+
 ## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
 func add_obstacle(id: String, at: Vector2i, kind: String) -> void:
 	var sprite := Sprite2D.new()
-	var drawn := "res://assets/objects/%s.png" % OBSTACLE_PICTURES.get(kind, kind)
+	var drawn := obstacle_picture(kind)
 	sprite.centered = false
 	if ResourceLoader.exists(drawn):
 		sprite.texture = load(drawn)
