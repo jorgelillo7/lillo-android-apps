@@ -65,18 +65,18 @@ bocatas in the bag where it is open; fights won of 100 by the bot that thinks, 4
 | Trial | Condition | Normal | Hard |
 |---|---|---|---|
 | Hilaria | the bag shut | 100, 100, 100 | 100, 100, 100 |
-| Sole | the first two | 52, 25, 95 | 68, 5, 22 |
+| Sole | the first two | 52, 22, 100 | 68, 5, 22 |
 | Máximo | first forms only | 100 with five at his level; 0 with five that grow by a deed at 60 | the same |
-| Amparo | roca stays at home | 100, 68, 100 | 82, 28, 35 |
-| Fulgencio | 18 turns | 80, 100, 40 | 80, 98, 22 |
+| Amparo | roca stays at home | 100, 70, 100 | 82, 28, 35 |
+| Fulgencio | 18 turns | 80, 100, 35 | 80, 98, 22 |
 | Casimiro | the first two | 100, 92, 5 | 92, 32, 5 |
-| Candela | 18 turns | 88, 20, 62 | 95, 38, 90 |
-| Reme | 30 turns | 95, 18, 80 | 72, 5, 45 |
-| Rubén and Fabio | the first two | 98, 100, 28 | 62, 55, 15 |
-| The President | the first three | 68, 15, 95 | 22, 25, 48 |
-| Luisín | the first four | 88, 85, 88 | 75, 85, 80 |
-| The gang in a row | each their star, no rest | 98, 90, 100 | 90, 62, 98 |
-| The six Old Ones, beside them | | 88, 92, 80 | 72, 45, 32 |
+| Candela | 18 turns | 85, 20, 65 | 95, 38, 90 |
+| Reme | 30 turns | 95, 18, 75 | 72, 5, 45 |
+| Rubén and Fabio | the first two | 100, 100, 22 | 62, 55, 15 |
+| The President | the first three | 75, 15, 95 | 22, 25, 48 |
+| Luisín | the first four | 85, 88, 90 | 75, 85, 80 |
+| The gang in a row | each their star, no rest | 98, 90, 98 | 90, 62, 98 |
+| The six Old Ones, beside them | | 88, 90, 78 | 72, 45, 32 |
 
 These are the figures with reactions, the four marks, the called moves and the gifts in. Run on the
 rules before them, the same cells gave, in the order of the table: 100, 100, 100 and 100, 100, 100;
