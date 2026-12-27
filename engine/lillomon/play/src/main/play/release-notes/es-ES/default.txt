@@ -1,5 +1,8 @@
-Beta 0.21.0
-- El puesto de limonada tiene trastienda: un combate al día, uno contra uno, por un lillomon raro. El suyo viene con un subidón de azúcar, así que elige bien quién pelea
-- Si pierdes, los tuyos se quedan allí hasta que vuelvas a ganarlos
-- Nuevo botón en la portada para buscar actualizaciones
-- Javi juega El Partidazo él solo contra ti
+Beta 0.22.0
+- Coslada, Alcalá, Vallecas, Rivas, Sol… todos los pueblos rehechos para que los reconozcas de un vistazo
+- Unos 90 entrenadores nuevos por el camino
+- Reacciones en combate: si sale la chispa, ese golpe pega más
+- Los guardasellos cantan su jugada; varios son más duros
+- El puesto de limonada tiene trastienda: un combate al día por un lillomon raro
+- El pádel contra Luisín se juega
+- Botón en la portada para buscar actualizaciones

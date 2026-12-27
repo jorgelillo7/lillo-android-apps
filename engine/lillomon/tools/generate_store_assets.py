@@ -28,6 +28,8 @@ LOCALES = {
             "04-fight": ("Combates por turnos", "contra otros entrenadores"),
             "05-wild": ("Atrapa lillomon", "en la hierba alta"),
             "06-bestiary": ("Completa", "tu bestiario"),
+            "07-park": ("Monumentos de media Europa", "sin salir de Torrejón"),
+            "08-alcala": ("Nueve pueblos,", "nueve sellos"),
         },
     },
     "en-US": {
@@ -40,6 +42,8 @@ LOCALES = {
             "04-fight": ("Turn-based fights", "against other trainers"),
             "05-wild": ("Catch lillomon", "in the tall grass"),
             "06-bestiary": ("Fill in", "your bestiary"),
+            "07-park": ("Half of Europe's monuments", "without leaving Torrejón"),
+            "08-alcala": ("Nine towns,", "nine stamps"),
         },
     },
 }
