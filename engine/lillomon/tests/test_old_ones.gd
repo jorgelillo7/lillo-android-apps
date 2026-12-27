@@ -289,5 +289,79 @@ func test_in_the_ending_the_six_cross_the_square_in_their_own_pictures() -> void
 	for i in 6:
 		var shape: Sprite2D = game._crossing[i]
 		assert_eq(shape.texture.resource_path, "res://assets/creatures/%s.png" % LillomonBestiary.OLD_ONES[i])
-		assert_eq(shape.scale, Vector2.ONE * game.ENDING_GROWN, "far larger than anybody in the square")
+		assert_eq(shape.texture.get_width() * shape.scale.x, float(game.ENDING_ACROSS), "far larger than anybody in the square, and each as large as the others whatever its grid")
+		assert_eq(shape.scale.x, roundf(shape.scale.x), "at a whole number of its pixels")
 		assert_eq(shape.modulate.a, 1.0, "awake, in full colour")
+
+
+func test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_poses_too() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(720, 1440)
+	await get_tree().process_frame
+	for id: String in LillomonBestiary.OLD_ONES:
+		var picture: Texture2D = load("res://assets/creatures/%s.png" % id)
+		var side := picture.get_width()
+		assert_has([Vector2(64, 64), Vector2(96, 96)], picture.get_size(), "%s is drawn on everybody's grid or on the Wayfarers'" % id)
+		var drawn := picture.get_image().get_used_rect().size
+		if side == 96:
+			assert_gt(maxi(drawn.x, drawn.y), 64, "%s: a picture on the larger grid is of a creature drawn larger, not of a small one with room round it" % id)
+		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
+		game.battle_view.texts = game.texts
+		game.battle_view.start(battle, "")
+		await get_tree().process_frame
+		var view: LillomonBattleView = game.battle_view
+		var sprite: TextureRect = view._sides.foe.sprite
+		var still := sprite.custom_minimum_size.x / picture.get_width()
+		assert_false(view._wide())
+		var came := -1.0
+		while not is_equal_approx(came, sprite.global_position.x):
+			came = sprite.global_position.x
+			await get_tree().process_frame
+		sprite.get_parent().queue_sort()
+		await get_tree().process_frame
+		assert_eq(sprite.scale, view._full("foe"), "%s keeps its size when the screen is laid out again" % id)
+		assert_almost_eq(still * view._full("foe").x, view.PIXEL * view.LEGEND_SCALE * view.SPRITE / side, 0.001, "%s fills a Wayfarer's frame: on the larger grid one of its pixels is one of the backdrop's" % id)
+		assert_lte(sprite.get_global_transform().origin.x + sprite.size.x * sprite.scale.x, view.size.x, "%s is whole on the screen" % id)
+		for frame: int in [view.WINDUP, view.STRIKE, view.HURT]:
+			view.pose("foe", frame)
+			var strip: Texture2D = load("res://assets/creatures/poses/%s.png" % id)
+			assert_almost_eq(view._sides.foe.pose.size.y / strip.get_height(), still, 0.001, "%s, pose %d: its pixels do not grow when it moves" % [id, frame])
+		view.pose("foe", view.REST)
+		game.battle_view.finished.emit()
+		await get_tree().process_frame
+	window.size = size
+
+
+func test_a_wayfarers_pixels_do_not_grow_when_it_moves() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("mayriton", 40)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	view.pose("foe", view.STRIKE)
+	var strip: Texture2D = load("res://assets/creatures/poses/mayriton.png")
+	assert_almost_eq(view._sides.foe.pose.size.y / strip.get_height(), view._sides.foe.sprite.custom_minimum_size.x / 96.0, 0.001)
+	assert_almost_eq(view._sides.foe.pose.position.y + view._sides.foe.pose.size.y, view._sides.foe.sprite.custom_minimum_size.y, 0.001, "its feet stay on the ground")
+
+
+func test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(1440, 720)
+	await get_tree().process_frame
+	for id: String in ["teselonte", "sietelomas", "martinebla", "cortadon"]:
+		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
+		game.battle_view.texts = game.texts
+		game.battle_view.start(battle, "")
+		await get_tree().process_frame
+		var view: LillomonBattleView = game.battle_view
+		assert_true(view._wide())
+		var fills: bool = id in ["martinebla", "cortadon"]
+		assert_almost_eq(view._full("foe").x, view.LEGEND_SCALE_TALL if fills else view.LEGEND_SCALE, 0.001, id)
+		game.battle_view.finished.emit()
+		await get_tree().process_frame
+	window.size = size
