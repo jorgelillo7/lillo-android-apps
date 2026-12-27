@@ -33,8 +33,8 @@ const ENDING_ROW := Vector2i(5, 5)
 const ENDING_CROWD := [["granja", "tere"], ["realsitio", "hilaria"], ["taller", "sole"], ["parque", "maximo"], ["control", "amparo"], ["claustro", "fulgencio"], ["yeseria", "casimiro"], ["tahona", "candela"], ["observatorio", "reme"], ["bar", "tabernero"]]
 const ENDING_PERSON := "ending_"
 const ENDING_SHAPES := 6
-## How many times its picture each of the old ones is drawn at as it crosses the square.
-const ENDING_GROWN := 3
+## How many times its picture each of the old ones is drawn at as it crosses the square: the map's own grain.
+const ENDING_GROWN := 2
 ## Seconds between one of them setting out across the square and the next.
 const ENDING_APART := 2.6
 ## Set once the champion has shown the player who lives at his home now.

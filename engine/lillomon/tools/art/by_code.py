@@ -1,6 +1,6 @@
 """What code changes in a creature's picture after it is drawn: Garabato's lines made about twice as thick with its
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
-Cangrillo and Pinzarro seen from behind, and the closed thistle bud on Cardillo's head.
+Cangrillo and Pinzarro seen from behind, and the closed thistle bud on Cardillo's head, more nest holes down Cortadón's front.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -111,6 +111,17 @@ def cardillo():
         im.save(OUT / folder / "cardillo.png")
 
 
+def cortadon():
+    """Nest holes down its front instead of one pair on its chest."""
+    im = Image.open(DRAWN / "cortadon.png").convert("RGBA"); p = im.load()
+    ink = p[49, 38]
+    p[31, 38] = p[32, 38]
+    for x, y in ((38, 47), (57, 51), (45, 58), (33, 55), (61, 62)):
+        for i in (0, 1):
+            for j in (0, 1): p[x + i, y + j] = ink
+    im.save(OUT / "cortadon.png")
+
+
 if __name__ == "__main__":
-    garabato(); garabato_back(); porrazo(); pincers(); cardillo()
+    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); cortadon()
     print("done")

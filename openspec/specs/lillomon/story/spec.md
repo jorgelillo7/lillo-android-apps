@@ -1427,7 +1427,10 @@ apart and counts them apart, and after the ending the goal says how many are in 
 Six creatures of the same strength, above any last form, SHALL belong to nobody but Luisín: none
 lives wild, none is in another trainer's team, and none can be caught, so a beaten one never
 waits for a treat. Each has its picture, its poses, a page in both languages and a technique of
-its own, and is drawn larger than other creatures in a fight, as the legendaries are.
+its own, and is drawn larger than other creatures in a fight, as the legendaries are: on the
+legendaries' grid of 96, so that one of its pixels is one of the backdrop's, whole on the screen,
+with something small on it that says how large it is. A creature's poses SHALL be drawn in the
+pixels of its picture, whatever its grid.
 
 Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
 shows once who lives with him now and fights with the six, at the champion's level, as often as
@@ -1446,6 +1449,11 @@ their own shown once one of them has been met.
 #### Scenario: nobody's but his
 - **WHEN** the creatures, maps and teams are looked at **THEN** the six are drawn, told and equally strong, each uses its own technique at his level, none lives wild or is another trainer's, and a beaten one does not wait for a treat
 - *Verifies:* `test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them`
+
+#### Scenario: as large as a Wayfarer
+- **WHEN** one of the six comes out upright **THEN** its picture is 96 pixels a side, each of them the size of the backdrop's, none of it past the edge of the screen, and its three poses keep that pixel
+- **WHEN** a Wayfarer attacks or is hurt **THEN** its pixels are those of its picture at rest and its feet stay on the ground
+- *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`
 
 #### Scenario: before the Last Stage
 - **WHEN** he is fought at home with the Last Stage not won **THEN** he brings the team he always had and the six are not beaten

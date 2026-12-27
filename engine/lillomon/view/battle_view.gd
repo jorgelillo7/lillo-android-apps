@@ -90,6 +90,8 @@ const LEGEND_HELD := 0.5
 const LEGEND_LIGHT := 0.45
 const LEGEND_DARK := 0.62
 const LEGEND_PIVOT := 0.8
+## The same for an Old One, whose picture fills its frame from side to side: as near the edge as leaves it whole.
+const OLD_PIVOT := 0.6
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -548,8 +550,9 @@ func _refresh(who: String) -> void:
 	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
 	side.sprite.scale = _full(who)
-	# A legendary grows away from the edge of the screen, not past it.
-	var from_edge := (LEGEND_PIVOT if who == "foe" else 1.0 - LEGEND_PIVOT) if LillomonBestiary.legendary(m.species) else 0.5
+	# One that towers grows away from the edge of the screen, not past it.
+	var away := LEGEND_PIVOT if LillomonBestiary.legendary(m.species) else OLD_PIVOT if LillomonBestiary.towers(m.species) else 0.5
+	var from_edge := away if who == "foe" else 1.0 - away
 	side.sprite.pivot_offset.x = SPRITE * PIXEL * from_edge
 	LillomonEffects.glowing(side.sprite, LEGEND_GLOW if LillomonBestiary.legendary(m.species) else 0.0)
 	LillomonEffects.aura(side.sprite, "" if _hurried() else m.species, float(SPRITE * PIXEL), PIXEL / _full(who).x)
@@ -662,8 +665,10 @@ func pose(who: String, frame: int) -> void:
 	cut.atlas = strip
 	cut.region = Rect2(cell.x * frame, 0, cell.x, cell.y)
 	side.pose.texture = cut
-	side.pose.size = cell * PIXEL
+	# A pose is drawn in its picture's own pixels: a picture on a larger grid has smaller ones.
 	var tall := float(SPRITE * PIXEL)
+	var still: Texture2D = load(_art(who, _monster(who).species, ""))
+	side.pose.size = cell * tall / still.get_width()
 	side.pose.position = Vector2((tall - side.pose.size.x) / 2.0, tall - side.pose.size.y)
 	side.pose.visible = true
 	side.sprite.self_modulate.a = 0.0

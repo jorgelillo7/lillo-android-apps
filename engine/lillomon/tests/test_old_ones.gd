@@ -291,3 +291,50 @@ func test_in_the_ending_the_six_cross_the_square_in_their_own_pictures() -> void
 		assert_eq(shape.texture.resource_path, "res://assets/creatures/%s.png" % LillomonBestiary.OLD_ONES[i])
 		assert_eq(shape.scale, Vector2.ONE * game.ENDING_GROWN, "far larger than anybody in the square")
 		assert_eq(shape.modulate.a, 1.0, "awake, in full colour")
+
+
+func test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_poses_too() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(720, 1440)
+	await get_tree().process_frame
+	for id: String in LillomonBestiary.OLD_ONES:
+		var picture: Texture2D = load("res://assets/creatures/%s.png" % id)
+		assert_eq(picture.get_size(), Vector2(96, 96), "%s is drawn on the Wayfarers' grid" % id)
+		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
+		game.battle_view.texts = game.texts
+		game.battle_view.start(battle, "")
+		await get_tree().process_frame
+		var view: LillomonBattleView = game.battle_view
+		var sprite: TextureRect = view._sides.foe.sprite
+		var still := sprite.custom_minimum_size.x / picture.get_width()
+		assert_false(view._wide())
+		var came := -1.0
+		while not is_equal_approx(came, sprite.global_position.x):
+			came = sprite.global_position.x
+			await get_tree().process_frame
+		sprite.scale = view._full("foe")
+		assert_almost_eq(still * view._full("foe").x, float(view.PIXEL), 0.001, "%s: one of its pixels is one of the backdrop's" % id)
+		assert_lte(sprite.get_global_transform().origin.x + sprite.size.x * sprite.scale.x, view.size.x, "%s is whole on the screen" % id)
+		for frame: int in [view.WINDUP, view.STRIKE, view.HURT]:
+			view.pose("foe", frame)
+			var strip: Texture2D = load("res://assets/creatures/poses/%s.png" % id)
+			assert_almost_eq(view._sides.foe.pose.size.y / strip.get_height(), still, 0.001, "%s, pose %d: its pixels do not grow when it moves" % [id, frame])
+		view.pose("foe", view.REST)
+		game.battle_view.finished.emit()
+		await get_tree().process_frame
+	window.size = size
+
+
+func test_a_wayfarers_pixels_do_not_grow_when_it_moves() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("mayriton", 40)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	view.pose("foe", view.STRIKE)
+	var strip: Texture2D = load("res://assets/creatures/poses/mayriton.png")
+	assert_almost_eq(view._sides.foe.pose.size.y / strip.get_height(), view._sides.foe.sprite.custom_minimum_size.x / 96.0, 0.001)
+	assert_almost_eq(view._sides.foe.pose.position.y + view._sides.foe.pose.size.y, view._sides.foe.sprite.custom_minimum_size.y, 0.001, "its feet stay on the ground")
