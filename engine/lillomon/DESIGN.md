@@ -58,6 +58,12 @@ button, its chip and a creature's chips all wear it.
   `tools/art/buildings.py` over a block-in that fixes their tiles and doors, and read back one
   colour a pixel. A house is four to six tiles wide and half roof. A picture drawn finer or
   coarser than the tiles does not go on the map.
+- **Places drawn by code**: the landmarks of a place may be drawn by a generator of its own,
+  `tools/generate_<place>.py` on `tools/kit.py` (the road east of Meco is `generate_villanueva.py`), at the same grain and with the same
+  three tones and navy outline. A landmark that is ground and not a wall (a hill, the hump of the
+  tractor track) is listed in `LillomonTown.OPEN_GROUND`, so it throws no wall's shade. Somebody
+  who needs a figure of their own and is close to one already drawn is recoloured from it
+  (`tools/art/recoloured.py`): no crest, no brand, no likeness of anybody.
 - **A room** is a floor (`tarima`), a wall seen from above round it (`pared`) and a back wall face
   on (`frente`), with the furniture standing against it.
 - **Screens** are built for both ways round: one column upright, two side by side when wide.

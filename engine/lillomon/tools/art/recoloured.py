@@ -125,6 +125,167 @@ def paqui():
     return sheet
 
 
+ALBERTO_HAIR = {(95, 67, 61): (44, 38, 44), (67, 51, 49): (28, 24, 30), (58, 35, 28): (20, 16, 22)}
+ALBERTO_JACKET = {(235, 119, 39): (46, 46, 56), (205, 87, 27): (32, 32, 40), (129, 55, 20): (18, 18, 24), (155, 52, 35): (22, 22, 30),
+                  (255, 216, 127): (54, 54, 66), (239, 205, 107): (48, 48, 60), (217, 160, 83): (34, 34, 44), (211, 144, 51): (34, 34, 44),
+                  (171, 103, 57): (24, 24, 32)}
+ALBERTO_TROUSERS = {(103, 107, 63): (38, 38, 48), (67, 51, 49): (20, 20, 28), (90, 83, 93): (70, 70, 84)}
+ALBERTO_RIM = (104, 108, 126)
+ALBERTO_TOP = ((206, 210, 218), (168, 172, 184), (112, 116, 128))
+PABLO_SHIRT = {(62, 76, 97): (212, 44, 50), (34, 56, 97): (176, 30, 44), (39, 36, 63): (118, 20, 38)}
+PABLO_TRIM = (250, 204, 40)
+PABLO_HAIR = {(54, 50, 48): (84, 56, 40), (38, 34, 32): (56, 36, 28), (42, 38, 36): (60, 40, 30), (43, 50, 26): (60, 40, 30)}
+PABLO_BEARD = (62, 40, 34)
+PABLO_HELD = {(57, 129, 203), (94, 164, 228), (48, 92, 153), (93, 138, 197), (244, 238, 100), (120, 188, 86), (195, 195, 50), (219, 57, 105), (222, 37, 65), (237, 108, 145)}
+PABLO_HELD_PALE = {(240, 246, 253), (248, 223, 227), (175, 178, 202)}
+
+
+def alberto():
+    """Alberto, a grown-up: chatarrero's sheet with very dark hair combed back, the hairline a little high at the temples, a little longer
+    behind, a dark full beard, a black leather jacket with pale edges and zips, open over a pale grey hooded top with a
+    plain dark smudge, black trousers."""
+    sheet = Image.open(ACTORS / "chatarrero.png").convert("RGBA")
+    swap(sheet, ALBERTO_HAIR, rows=(0, 30))
+    swap(sheet, ALBERTO_JACKET, rows=(27, 52))
+    swap(sheet, ALBERTO_TROUSERS, rows=(44, 63))
+    blacks = set(ALBERTO_JACKET.values())
+
+    def seam(px, x, y):
+        beside = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < sheet.width and 0 <= y + dy < sheet.height]
+        return any(c[:3] in blacks for c in beside) and any(c[3] == 0 for c in beside)
+    swap(sheet, {(133, 66, 42): ALBERTO_RIM, (129, 55, 20): ALBERTO_RIM, (18, 18, 24): ALBERTO_RIM}, rows=(27, 50), test=seam)
+
+    def inside(px, x, y):
+        return sum(px[x + dx, y + dy][:3] in blacks for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2
+    swap(sheet, {(133, 66, 42): (18, 18, 24), (129, 55, 20): (18, 18, 24), (155, 52, 35): (18, 18, 24)}, rows=(27, 50), test=inside)
+    px = sheet.load()
+    hair, top, shade, smudge = ALBERTO_HAIR[(95, 67, 61)], *ALBERTO_TOP
+
+    def skin(p):
+        return p[3] == 255 and p[0] > 190 and 110 < p[1] < 210 and p[2] < 180 and p[0] - p[2] > 60
+    # the hair: over the crown and down the back
+    grown = {DOWN: [(y, 5, 26) for y in range(9, 16)] + [(16, 11, 20), (16, 5, 6), (16, 25, 26), (17, 5, 6), (17, 25, 26)],
+             RIGHT: [(y, 3, 25) for y in range(9, 15)] + [(15, 3, 21), (16, 3, 18)] + [(y, 3, 11) for y in range(17, 30)],
+             LEFT: [(y, 6, 28) for y in range(9, 15)] + [(15, 10, 28), (16, 13, 28)] + [(y, 20, 28) for y in range(17, 30)],
+             UP: [(y, 4, 27) for y in range(8, 30)]}
+    for facing, frame, x0, y0 in frames(sheet):
+        for y, xa, xb in grown[facing]:
+            for x in range(xa, xb + 1):
+                if skin(px[x0 + x, y0 + y]):
+                    px[x0 + x, y0 + y] = hair + (255,)
+    # the hooded top between the open fronts of the jacket, and the zips
+    front = {(x, y): top for y in range(32, 47) for x in range(13, 19)}
+    front |= {(13, y): shade for y in range(32, 47)} | {(x, 31): shade for x in (12, 13, 18, 19)}
+    front |= {(x, y): smudge for x in (15, 16, 17) for y in (37, 38)} | {(16, 39): smudge}
+    front |= {(10, 36): ALBERTO_RIM, (21, 36): ALBERTO_RIM, (10, 41): ALBERTO_RIM, (21, 41): ALBERTO_RIM} | {(12, y): ALBERTO_RIM for y in range(33, 46, 3)}
+    paint(sheet, DOWN, front)
+    paint(sheet, RIGHT, {(x, y): top for x in (20, 21) for y in range(31, 44)} | {(19, 36): ALBERTO_RIM, (19, 41): ALBERTO_RIM})
+    paint(sheet, LEFT, {(x, y): top for x in (10, 11) for y in range(31, 44)} | {(12, 36): ALBERTO_RIM, (12, 41): ALBERTO_RIM})
+    return sheet
+
+
+def empty_hand(sheet):
+    """Takes what diego's sheet holds out of every frame: seen from the front and the back the arm of that side becomes
+    the mirror of the other; seen from the right what sticks out behind is cleared, and the frames seen from the left are
+    those mirrored."""
+    px = sheet.load()
+
+    def held(x, y):
+        p = px[x, y]
+        return p[3] and (p[:3] in PABLO_HELD or (p[:3] in PABLO_HELD_PALE and y % FH < 50))
+    for facing, frame, x0, y0 in frames(sheet):
+        mine = [(x, y) for y in range(28, 56) for x in range(FW) if held(x0 + x, y0 + y)]
+        if facing == LEFT:
+            right = sheet.crop((x0, RIGHT * FH, x0 + FW, RIGHT * FH + FH)).transpose(Image.FLIP_LEFT_RIGHT)
+            sheet.paste(right, (x0, y0))
+            px = sheet.load()
+        elif facing == RIGHT:
+            edges = [(x, y) for y in range(28, 56) for x in range(17, FW) if px[x0 + x, y0 + y][:3] in ((34, 56, 97), (39, 36, 63)) and px[x0 + x, y0 + y][3]
+                     and not any(px[x0 + x + dx, y0 + y + dy][:3] == (62, 76, 97) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if x + dx < FW)]
+            for x, y in mine + edges:
+                px[x0 + x, y0 + y] = (0, 0, 0, 0)
+        elif mine:
+            left = sum(x for x, _ in mine) / len(mine) < FW / 2
+            xa, xb = (0, 15) if left else (16, FW - 1)
+            for y in range(min(y for _, y in mine) - 2, max(y for _, y in mine) + 3):
+                for x in range(xa, xb + 1):
+                    px[x0 + x, y0 + y] = px[x0 + FW - 1 - x, y0 + y]
+    # what is left loose beside the body goes too
+    for facing, frame, x0, y0 in frames(sheet):
+        solid = {(x, y) for y in range(FH - 4) for x in range(FW) if px[x0 + x, y0 + y][3]}
+        while solid:
+            piece, edge = set(), [next(iter(solid))]
+            while edge:
+                at = edge.pop()
+                if at in solid:
+                    solid.discard(at)
+                    piece.add(at)
+                    edge += [(at[0] + dx, at[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if len(piece) < 20:
+                for x, y in piece:
+                    px[x0 + x, y0 + y] = (0, 0, 0, 0)
+
+
+def pablo():
+    """Pablo, a grown-up: diego's sheet with dark brown hair that stands up a little at the front, a full short beard, a wide
+    smile, a plain red shirt with yellow at the collar and at the end of each sleeve, and nothing in his hands."""
+    sheet = Image.open(ACTORS / "diego.png").convert("RGBA")
+    empty_hand(sheet)
+    swap(sheet, PABLO_HAIR, rows=(0, 30))
+    swap(sheet, PABLO_SHIRT, rows=(26, 50))
+    px = sheet.load()
+    red = {c + (255,) for c in PABLO_SHIRT.values()}
+
+    def skin(p):
+        return p[3] == 255 and p[0] > 200 and 120 < p[1] < 210 and p[2] < 180 and p[0] - p[2] > 60
+    for facing, frame, x0, y0 in frames(sheet):
+        trim = []
+        for x in range(FW):
+            column = [y for y in range(26, 52) if px[x0 + x, y0 + y] in red]
+            if not column:
+                continue
+            if skin(px[x0 + x, y0 + column[-1] + 1]) and column[-1] < 42:
+                trim.append((x, column[-1]))
+            if 11 <= x <= 20 and facing == DOWN:
+                trim.append((x, column[0]))
+        for x, y in trim:
+            px[x0 + x, y0 + y] = PABLO_TRIM + (255,)
+    hair, teeth = PABLO_HAIR[(54, 50, 48)], (250, 250, 246)
+    dark = PABLO_HAIR[(38, 34, 32)]
+    beard = {(x, y): PABLO_BEARD for x, y in ((8, 21), (9, 22), (9, 23), (10, 24), (11, 22), (12, 22), (13, 22), (14, 22), (15, 22), (16, 22), (17, 22), (18, 22),
+                                              (19, 22), (20, 22), (20, 23), (19, 24), (21, 21))}
+    paint(sheet, DOWN, {**beard, **{(x, 23): teeth for x in range(12, 18)}})
+    # the tuft: two rows standing on the front of the hair
+    px = sheet.load()
+    for facing, frame, x0, y0 in frames(sheet):
+        top = next(y for y in range(FH) if any(px[x0 + x, y0 + y][3] for x in range(FW)))
+        across = [x for x in range(FW) if px[x0 + x, y0 + top + 1][3]]
+        if facing == UP:
+            continue
+        across = [x for x in range(FW) if px[x0 + x, y0 + top + 2][3]]
+        a, b = across[0], across[-1]
+        if facing == DOWN:
+            lifted = [(x, top, hair) for x in range(a + 1, b)] + [(x, top - 1, hair) for x in range(a + 3, b - 2)]
+            lifted += [(x, top - 2, dark) for x in range(a + 3, b - 2)] + [(a, top, dark), (b, top, dark), (a + 1, top - 1, dark), (a + 2, top - 1, dark), (b - 1, top - 1, dark), (b - 2, top - 1, dark)]
+        else:
+            step = 1 if facing == RIGHT else -1
+            front = b - 1 if facing == RIGHT else a + 1
+            lifted = [(front - step * i, top, hair) for i in range(0, 9)] + [(front - step * i, top - 1, hair) for i in range(0, 5)]
+            lifted += [(front - step * i, top - 2, dark) for i in range(0, 5)] + [(front + step, top, dark), (front + step, top - 1, dark)]
+            lifted += [(front - step * i, top - 1, dark) for i in range(5, 9)]
+        for x, y, colour in lifted:
+            px[x0 + x, y0 + y] = colour + (255,)
+        if facing == RIGHT:
+            reds = {c + (255,) for c in PABLO_SHIRT.values()}
+            for y in range(28, 56):
+                for x in range(18, FW - 1):
+                    if px[x0 + x, y0 + y] in reds and (y >= 45 or (px[x0 + x - 1, y0 + y] not in reds and px[x0 + x + 1, y0 + y] not in reds)):
+                        px[x0 + x, y0 + y] = (0, 0, 0, 0)
+    for frame in range(4):
+        sheet.paste(sheet.crop((frame * FW, RIGHT * FH, frame * FW + FW, RIGHT * FH + FH)).transpose(Image.FLIP_LEFT_RIGHT), (frame * FW, LEFT * FH))
+    return sheet
+
+
 # ---------------------------------------------------------------- fight figures
 
 
@@ -262,7 +423,7 @@ def figures(out):
     print("made trainers/paqui.png", made["paqui"].size)
 
 
-SHEETS = {"paqui": paqui, "tabernero": tabernero}
+SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo}
 
 
 def main(names, out=None):

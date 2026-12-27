@@ -1,5 +1,5 @@
 """Draws the hills south of the Henares: the badlands of Los Cerros and their survey pillar, Villalbilla's church
-and wash-house, the red rock of the gullies, the church, the culture house and the view of Los Santos, and the hermitage by the
+and wash-house, the great gully and the ochre banks of the gullies, the church, the culture house and the view of Los Santos, and the hermitage by the
 river, on the pixel of the world and in its colours (assets/buildings/, assets/objects/). Needs Pillow.
 
     python tools/generate_lossantos.py [name ...]
@@ -95,12 +95,13 @@ FACE_ACROSS = 8
 FACE_RISE = 14
 
 
-def carcava(ramp=MARL, seed="carcava", beds=(9, 37)):
-    """The sheet of a furrowed face in the tones of `ramp`, with pale `beds` that far under its top."""
+def carcava(ramp=MARL, seed="carcava", beds=(9, 37), gap=(11, 19)):
+    """The sheet of a furrowed face in the tones of `ramp`, with pale `beds` that far under its top and its ridges
+    `gap` pixels apart."""
     wide = FACE_ACROSS * TILE
     cell = TILE + FACE_RISE
     art = Image.new("RGBA", (wide * 4, cell * 4), CLEAR)
-    ridges = ribs(wide, seed)
+    ridges = ribs(wide, seed, gap)
 
     def crest(x):
         out = max((o * max(0.0, 1 - min(abs(x % wide - a), wide - abs(x % wide - a)) / 9) for a, o in ridges), default=0)
@@ -324,40 +325,6 @@ def encina():
     return under(outlined(art), lambda s: s.ellipse((8, 48, 50, 59), fill=SHADOW))
 
 
-def pena_bermeja():
-    """The red rock among the white gullies: a round hill of red earth over a foot of gypsum, scrub on its back and two
-    pines on its top, 160 x 140."""
-    art = hill(160, 140, [(84, 82, 104), (40, 44, 70)], RED_EARTH, "bermeja", (70,), 0)
-    r = random.Random("bermeja scrub")
-    px = art.load()
-    for x in range(160):
-        solid = [y for y in range(140) if px[x, y][3] == 255]
-        if len(solid) < 14:
-            continue
-        foot = max(solid)
-        lip = foot - 13 - round(3 * math.sin(x / 9.0) + 1.5 * math.sin(x / 3.7))
-        for y in range(max(lip, min(solid) + 4), foot + 1):
-            side = px[x, y][0] / 255
-            px[x, y] = rgba(mix((176, 160, 138), (252, 248, 236), max(0.0, min(1.0, (side - 0.5) * 2.2))))
-        if lip > min(solid) + 4:
-            px[x, lip] = rgba(RED_EARTH[0])
-    for _ in range(60):
-        x, y = r.randrange(14, 146), r.randrange(34, 118)
-        if px[x, y][3] == 255 and px[x, max(0, y - 9)][3] == 255 and r.random() < 1.25 - y / 110:
-            bush(art, x, y, r.choice((3, 4, 5)), r)
-    crown = Image.new("RGBA", art.size, CLEAR)
-    d = ImageDraw.Draw(crown)
-    for x, foot, tall in ((74, 34, 26), (94, 36, 21)):
-        d.line((x, foot - tall // 2, x, foot), fill=rgba((92, 62, 52)), width=2)
-        for dx, dy, half in ((-6, 0, 6), (5, 2, 6), (0, -5, 7)):
-            cy = foot - tall + 8 + dy
-            d.ellipse((x + dx - half, cy - 4, x + dx + half, cy + 4), fill=rgba(OAK[1]))
-            d.ellipse((x + dx - half, cy - 4, x + dx + half - 3, cy + 1), fill=rgba(OAK[2]))
-            d.line((x + dx - half + 2, cy - 3, x + dx, cy - 3), fill=rgba(OAK[4]))
-    art.alpha_composite(outlined(crown))
-    return laid(art, mix(RED_EARTH[0], INK[:3], 0.6))
-
-
 # ---------------------------------------------------------------- walls
 
 
@@ -519,63 +486,67 @@ def santos_church():
     return under(outlined(art), lambda s: s.rectangle((2, 240, 223, 249), fill=SHADOW))
 
 
-def portico_church():
-    """Villalbilla's church: a square tower of stone with a plastered belfry, a long roof in two steps, and before it a
-    portico of five arches of pale stone, 224 x 230."""
+SLATE = ((150, 160, 176), (104, 114, 134), (70, 78, 98))
+
+
+def gable_church():
+    """Villalbilla's church: one plain gable front of pale rubble stone with a single arched door under a small
+    pediment and a round window over it, a low wing under slate to its left and, set back behind the wing, a square
+    belfry with two openings; stone steps before the door, 224 x 230."""
     art, _ = sheet(224, 230)
-    ashlar(art, (64, 106, 210, 222), PALE_STONE, "nave", 0.66, 7, 13, 0.14)
-    tiles(art, [(76, 72), (196, 72), (218, 104), (62, 104)], 3)
+    # the belfry, behind
+    ashlar(art, (16, 58, 58, 222), PALE_STONE, "belfry", 0.6, 6, 11, 0.12)
+    ashlar(art, (59, 58, 68, 150), PALE_STONE, "belfry side", 0.36, 6, 9)
+    for x in (22, 40):
+        arch(art, x, x + 11, 70, 98, PALE_STONE)
+        bell(ImageDraw.Draw(art), x + 5, 80)
     d = ImageDraw.Draw(art)
-    d.line((76, 71, 196, 71), fill=rgba((248, 190, 148)))
-    eaves(art, 62, 216, 104, PALE_STONE)
-    for x in (92, 124, 156, 188):
-        window(d, x, 113, 6, 10, PALE_STONE, "round")
-    # the second step of the roof, over the aisle
-    tiles(art, [(66, 128), (204, 128), (220, 152), (58, 152)], 1)
+    band(d, 14, 70, 104, PALE_STONE, 4)
+    tiles(art, [(36, 38), (40, 38), (64, 58), (10, 58)], 2)
     d = ImageDraw.Draw(art)
-    d.line((66, 127, 204, 127), fill=rgba((248, 190, 148)))
-    # the tower
-    ashlar(art, (12, 88, 56, 222), PALE_STONE, "tower", 0.74, 7, 12, 0.08)
-    ashlar(art, (57, 88, 70, 152), PALE_STONE, "tower side", 0.4, 7, 9)
+    d.polygon([(40, 38), (74, 58), (64, 58)], fill=rgba((158, 84, 66)))
+    band(d, 10, 73, 57, PALE_STONE, 3)
+    finial(d, 38, 38)
+    # the low wing under slate
+    ashlar(art, (4, 164, 76, 222), PALE_STONE, "wing", 0.7, 6, 12, 0.14)
     d = ImageDraw.Draw(art)
-    d.rectangle((12, 42, 56, 87), fill=rgba(PLASTER[3]))
-    d.rectangle((57, 42, 70, 87), fill=rgba(PLASTER[1]))
-    speckle(art, (12, 42, 56, 87), [PLASTER[2], PLASTER[4]], 0.07, "plaster")
-    speckle(art, (57, 42, 70, 87), [PLASTER[0], PLASTER[2]], 0.07, "plaster side")
-    bricks(art, (12, 44, 16, 87), WARM_BRICK, "corner a", 4, 5)
-    bricks(art, (52, 44, 56, 87), WARM_BRICK, "corner b", 4, 5)
-    for x in (20, 37):
-        arch(art, x, x + 10, 51, 78, [WARM_BRICK[2], WARM_BRICK[2], WARM_BRICK[1], WARM_BRICK[1], WARM_BRICK[0]])
-        bell(ImageDraw.Draw(art), x + 5, 60)
+    d.polygon([(18, 140), (70, 140), (80, 164), (2, 164)], fill=rgba(SLATE[1]))
+    d.polygon([(18, 140), (44, 140), (30, 164), (2, 164)], fill=rgba(SLATE[0]))
+    for y in range(144, 164, 5):
+        d.line((4 + (164 - y) // 2, y, 78 - (164 - y) // 3, y), fill=rgba(SLATE[2]))
+    eaves(art, 2, 80, 164, PALE_STONE)
+    window(ImageDraw.Draw(art), 34, 184, 7, 12, PALE_STONE, "round")
+    # the gable front
+    ashlar(art, (72, 60, 218, 222), PALE_STONE, "front", 0.8, 7, 13, 0.16)
+    px = art.load()
+    for x in range(72, 219):
+        edge = 100 - round((1 - abs(x - 145) / 73) * 40)
+        for y in range(56, edge):
+            px[x, y] = CLEAR
+        for y in range(edge, edge + 3):
+            px[x, y] = rgba(PALE_STONE[4] if y == edge else PALE_STONE[1 if y == edge + 2 else 3])
     d = ImageDraw.Draw(art)
-    d.rectangle((61, 56, 65, 76), fill=rgba(DARK))
-    band(d, 10, 72, 86, PALE_STONE, 5)
-    window(d, 31, 112, 6, 14, PALE_STONE, "round")
-    tiles(art, [(38, 12), (41, 12), (60, 40), (7, 40)], 2)
+    d.line((72, 100, 72, 222), fill=rgba(PALE_STONE[4]))
+    d.rectangle((214, 100, 218, 222), fill=rgba(PALE_STONE[1]))
+    # the round window
+    d.ellipse((146, 96, 166, 116), fill=rgba(PALE_STONE[4]), outline=rgba(PALE_STONE[0]))
+    d.ellipse((150, 100, 162, 112), fill=rgba(DARK))
+    d.line((156, 100, 156, 112), fill=rgba(PALE_STONE[2]))
+    d.line((150, 106, 162, 106), fill=rgba(PALE_STONE[2]))
+    # the door in its frame
+    d.rectangle((126, 168, 132, 221), fill=rgba(PALE_STONE[4]))
+    d.rectangle((162, 168, 168, 221), fill=rgba(PALE_STONE[3]))
+    d.rectangle((124, 162, 170, 168), fill=rgba(PALE_STONE[4]))
+    d.line((124, 168, 170, 168), fill=rgba(PALE_STONE[1]))
+    d.polygon([(124, 162), (147, 148), (170, 162)], fill=rgba(PALE_STONE[3]), outline=rgba(PALE_STONE[0]))
+    d.rectangle((144, 154, 150, 160), fill=rgba(PALE_STONE[1]))
+    arch(art, 135, 159, 176, 221, PALE_STONE, (52, 42, 52), PLANK)
+    ashlar(art, (2, 218, 220, 226), PALE_STONE, "footing", 0.6, 5, 16, 0.15)
     d = ImageDraw.Draw(art)
-    d.polygon([(41, 12), (76, 40), (60, 40)], fill=rgba((158, 84, 66)))
-    for i in range(3, 28, 5):
-        d.line((42 + round(i * 0.7), 12 + i, 41 + round(i * 1.24), 12 + i), fill=rgba((124, 64, 56)))
-    band(d, 8, 75, 39, PALE_STONE, 4)
-    finial(d, 40, 12)
-    # the portico
-    ashlar(art, (8, 176, 216, 222), PALE_STONE, "portico", 0.86, 7, 14, 0.1)
-    tiles(art, [(22, 152), (206, 152), (222, 177), (2, 177)], 5)
-    ImageDraw.Draw(art).line((22, 151, 206, 151), fill=rgba((248, 190, 148)))
-    eaves(art, 4, 220, 176, PALE_STONE)
-    for i, x in enumerate((24, 63, 101, 139, 178)):
-        arch(art, x, x + 22, 186, 221, PALE_STONE, (52, 42, 52), PLANK if i == 2 else None)
-        if i != 2:
-            d = ImageDraw.Draw(art)
-            d.rectangle((x + 4, 200, x + 22, 214), fill=rgba((82, 68, 70)))
-            d.rectangle((x, 212, x + 22, 221), fill=rgba(PALE_STONE[2]))
-            d.line((x, 212, x + 22, 212), fill=rgba(PALE_STONE[4]))
-    ashlar(art, (5, 218, 219, 226), PALE_STONE, "footing", 0.6, 5, 16, 0.15)
-    d = ImageDraw.Draw(art)
-    d.rectangle((94, 219, 130, 228), fill=rgba(PALE_STONE[4]))
-    d.line((94, 223, 130, 223), fill=rgba(PALE_STONE[1]))
-    d.line((94, 228, 130, 228), fill=rgba(PALE_STONE[1]))
-    return under(outlined(art), lambda s: s.rectangle((4, 221, 223, 229), fill=SHADOW))
+    for k, (a, b) in enumerate(((120, 174), (114, 180), (108, 186))):
+        d.rectangle((a, 219 + k * 3, b, 221 + k * 3), fill=rgba(PALE_STONE[4 - k]))
+        d.line((a, 222 + k * 3 - 1, b, 222 + k * 3 - 1), fill=rgba(PALE_STONE[1]))
+    return under(outlined(art), lambda sh: sh.rectangle((2, 221, 223, 229), fill=SHADOW))
 
 
 def humosa_hermitage():
@@ -893,11 +864,134 @@ def valley():
     return art
 
 
+CLAY = [(98, 66, 46), (138, 98, 64), (176, 132, 86), (204, 166, 112), (226, 198, 150), (240, 224, 186)]
+BROOM = [(70, 84, 44), (104, 120, 54), (150, 158, 66), (214, 196, 76)]
+
+
+OCRE_GAP = (23, 43)
+
+
+def carcava_ocre():
+    """The cut bank of a gully in ochre clay, with no bed of gypsum: the sheet `carcava` lays, in broad uneven
+    buttresses, with a cleft between each two that opens downhill and takes in a smaller one from either side."""
+    art = carcava(CLAY, "carcava ocre", (), OCRE_GAP)
+    wide, cell = FACE_ACROSS * TILE, TILE + FACE_RISE
+    ridges = ribs(wide, "carcava ocre", OCRE_GAP)
+    px = art.load()
+    dark = mix(CLAY[0], (56, 42, 48), 0.45)
+
+    def cut(x, y, block, row, amount):
+        x = block * wide + x % wide
+        y = row * cell + y
+        if px[x, y][3] == 255:
+            px[x, y] = rgba(mix(px[x, y][:3], dark, amount))
+    for i, (at, _) in enumerate(ridges):
+        nxt = ridges[(i + 1) % len(ridges)][0] + (wide if i + 1 == len(ridges) else 0)
+        middle = at + 0.46 * (nxt - at)
+        reach = (nxt - at) * 0.3
+        for block in range(4):
+            for row in range(4):
+                first = FACE_RISE - 4 if row < 2 else 0
+                for y in range(first, cell):
+                    down = (y - first) / (cell - first)
+                    lean = 2.2 * math.sin(2 * math.pi * y / 64)
+                    half = 0.6 + (reach * 0.42) * down ** 1.5
+                    for dx in range(-int(half) - 1, int(half) + 2):
+                        if abs(dx) <= half:
+                            cut(round(middle + lean) + dx, y, block, row, 0.85 if dx <= 0 else 0.6)
+                    if row < 2 and 0.12 < down < 0.62:
+                        for side in (-1, 1):
+                            away = reach * (0.62 - down) * 1.5
+                            cut(round(middle + lean + side * (half + away)), y, block, row, 0.6)
+    return art
+
+
+RAVINE = (
+    ((86, 82), (70, 56), 23, 15), ((70, 56), (38, 34), 15, 9), ((38, 34), (16, 44), 9, 4), ((38, 34), (46, 14), 9, 4),
+    ((70, 56), (108, 36), 14, 9), ((108, 36), (138, 50), 9, 4), ((108, 36), (98, 14), 9, 4), ((70, 56), (74, 30), 9, 4),
+    ((66, 82), (30, 78), 10, 4), ((100, 80), (134, 84), 10, 4),
+)
+
+
+def carcava_grande():
+    """The great gully seen from the path: a cut in the ground that branches uphill like a tree, each arm narrower
+    than the one it feeds, with fluted walls of ochre clay under a scalloped rim, a shaded bed with its trickle, broom
+    along the edge and an olive on one shoulder, 160 x 112."""
+    wide, high = 160, 112
+    art = Image.new("RGBA", (wide, high), CLEAR)
+    px = art.load()
+    r = random.Random("carcava grande")
+
+    def deep(x, y):
+        best = 99.0
+        for (ax, ay), (bx, by), wa, wb in RAVINE:
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+            best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy) - (wa + (wb - wa) * t))
+        return best + 1.6 * math.sin(x / 2.9 + y / 4.1) + 1.1 * math.sin(y / 2.3 - x / 5.3)
+    inside = [[deep(x, y) < 0 for x in range(wide)] for y in range(high)]
+    flute = [r.uniform(-0.1, 0.1) for _ in range(wide)]
+    for x in range(wide):
+        run = 0
+        for y in range(high):
+            if not inside[y][x]:
+                run = 0
+                continue
+            run += 1
+            depth = -deep(x, y)
+            span = min((i for i in range(1, 30) if y + i >= high or not inside[y + i][x]), default=30)
+            wall = max(4, min(15, (run + span - 1) * 3 // 5))
+            if run <= wall:
+                light = 0.86 - 0.3 * run / wall + (0.13 if x // 3 % 2 else -0.1) + flute[x] * 0.5 + (0.1 if run <= 2 else 0.0)
+                tone = toned([rgba(c) for c in CLAY], light, x, y)
+            else:
+                far = min(1.0, (run - wall) / 8)
+                tone = rgba(mix(mix(CLAY[0], (56, 42, 48), 0.5 - 0.22 * far), CLAY[2], 0.12 * min(1.0, depth / 16)))
+            px[x, y] = tone
+    for y in range(high):
+        for x in range(wide):
+            if not inside[y][x]:
+                continue
+            left = sum(1 for i in (1, 2, 3) if x - i >= 0 and inside[y][x - i])
+            right = sum(1 for i in (1, 2, 3) if x + i < wide and inside[y][x + i])
+            below = y + 1 < high and inside[y + 1][x]
+            if left < 3 and right == 3:
+                px[x, y] = rgba(mix(px[x, y][:3], CLAY[0], 0.45))
+            elif right < 3 and left == 3:
+                px[x, y] = rgba(mix(px[x, y][:3], CLAY[5], 0.5))
+            if not below:
+                px[x, y] = rgba(mix(CLAY[1], INK[:3], 0.5))
+    for (ax, ay), (bx, by), wa, _ in RAVINE[:5]:
+        for step in range(40):
+            t = step / 40
+            x, y = round(ax + (bx - ax) * t + 1.5 * math.sin(step / 3.0)), round(ay + (by - ay) * t) + 2
+            if 0 <= y < high and inside[y][x] and inside[max(0, y - 9)][x] and wa > 8:
+                px[x, y] = rgba(mix(CLAY[0], (70, 84, 96), 0.5))
+    art = outlined(art, rgba(mix(CLAY[0], INK[:3], 0.55)))
+    for x, y in ((6, 30), (26, 12), (62, 10), (124, 16), (152, 66), (146, 100), (10, 96), (48, 108), (118, 108)):
+        bush(art, x, y, r.choice((4, 5)), r, BROOM)
+        art.putpixel((x - 1, y - 4), rgba(BROOM[3]))
+        art.putpixel((x + 2, y - 3), rgba(BROOM[3]))
+    for x, y in ((80, 98), (96, 88), (58, 62), (104, 54)):
+        bush(art, x, y, 3, r, SCRUB)
+    crown = Image.new("RGBA", art.size, CLEAR)
+    d = ImageDraw.Draw(crown)
+    x, foot = 148, 34
+    d.line((x, foot - 12, x, foot), fill=rgba((92, 62, 52)), width=2)
+    for dx, dy, half in ((-6, 0, 6), (5, 1, 6), (0, -5, 7)):
+        cy = foot - 15 + dy
+        d.ellipse((x + dx - half, cy - 4, x + dx + half, cy + 4), fill=rgba((104, 124, 96)))
+        d.ellipse((x + dx - half, cy - 4, x + dx + half - 3, cy + 1), fill=rgba((146, 164, 128)))
+    art.alpha_composite(outlined(crown))
+    return art
+
+
 DRAWN = {
+    "carcava_ocre": (OBJECTS, carcava_ocre), "carcava_grande_5": (BUILDINGS, carcava_grande),
     "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "cerro_rojo_8": (BUILDINGS, red_pyramid),
     "esparto": (OBJECTS, esparto), "vertice": (OBJECTS, vertice), "encina": (OBJECTS, encina),
-    "pena_bermeja_5": (BUILDINGS, pena_bermeja), "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
-    "iglesia_portico_7": (BUILDINGS, portico_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),
+    "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
+    "iglesia_hastial_7": (BUILDINGS, gable_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),
 }
 
 

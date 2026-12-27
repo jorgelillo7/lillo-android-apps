@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_alcala import opening, plaster  # noqa: E402
 from generate_torrejon import band, mix, ramp5, tiles, toned, under  # noqa: E402
 from kit import (BUILDINGS, INK, IRON, OBJECTS, SHADOW, STONE, WOOD, YELLOW, B, D, L, block, bricks, grounded,  # noqa: E402
-                 outlined, rgba, sheet)
+                 outlined, rgba, sheet, speckle)
 
 CREAM = ((246, 232, 206), (228, 208, 176), (184, 158, 128))
 RIM = ramp5((250, 240, 220), (150, 124, 104))
@@ -120,7 +120,75 @@ def white_rock():
     return grounded(outlined(art), (3, 36, 57, 47))
 
 
-PICTURES = {"iglesia_velilla_7": (BUILDINGS, church), "penasco_blanco": (OBJECTS, white_rock)}
+OCHRE = ramp5((238, 206, 142), (150, 108, 66))
+GLASS = ((44, 52, 74), (70, 86, 112), (120, 146, 170))
+CLAY_ROOF = ((214, 112, 84), (176, 78, 62), (128, 54, 52))
+
+
+def town_hall():
+    """The town hall: a block of sand-ochre plaster three floors high under wide eaves, dark glass in rows of three,
+    three glazed bays on the ground floor with the door in one, flags on the first floor, and at its right end a
+    square clock tower that rises over the roof under a small red cap, 128 x 156."""
+    art, d = sheet(128, 156)
+
+    def wall(box, light):
+        d.rectangle(box, fill=rgba(toned([rgba(c) for c in OCHRE], light, 0, 0)[:3]))
+        speckle(art, box, [OCHRE[2], OCHRE[3]], 0.05, "ochre %d" % box[0])
+    # the block
+    wall((4, 52, 98, 148), 0.66)
+    d.rectangle((2, 46, 100, 51), fill=rgba(OCHRE[4]))
+    d.line((2, 51, 100, 51), fill=rgba(OCHRE[1]))
+    d.rectangle((0, 42, 102, 45), fill=rgba(CLAY_ROOF[0]))
+    d.line((0, 45, 102, 45), fill=rgba(CLAY_ROOF[2]))
+    for x in (34, 66):
+        d.line((x, 54, x, 110), fill=rgba(OCHRE[1]))
+        d.line((x + 1, 54, x + 1, 110), fill=rgba(OCHRE[4]))
+    for row, y in enumerate((58, 86)):
+        for x in (10, 42, 74):
+            d.rectangle((x - 1, y - 1, x + 19, y + 19), fill=rgba(OCHRE[1]))
+            d.rectangle((x, y, x + 18, y + 18), fill=rgba(GLASS[0]))
+            d.rectangle((x, y, x + 8, y + 8), fill=rgba(GLASS[1]))
+            d.line((x + 9, y, x + 9, y + 18), fill=rgba(OCHRE[0]))
+            d.line((x, y + 9, x + 18, y + 9), fill=rgba(OCHRE[0]))
+            d.line((x + 2, y + 2, x + 5, y + 2), fill=rgba(GLASS[2]))
+    for i, (x, tones) in enumerate(((16, ((200, 52, 52), (200, 52, 52))), (36, ((200, 52, 52), (240, 196, 60))), (56, ((52, 84, 168), (52, 84, 168))), (76, ((236, 236, 240), (92, 150, 210))))):
+        d.line((x, 68, x, 84), fill=rgba(INK[:3]))
+        d.polygon([(x + 1, 69), (x + 8, 71), (x + 7, 80), (x + 1, 78)], fill=rgba(tones[0]))
+        d.rectangle((x + 1, 72, x + 7, 75), fill=rgba(tones[1]))
+    band(d, 2, 100, 112, OCHRE, 3)
+    # the ground floor: three glazed bays, the door in the third
+    for i, x in enumerate((8, 38, 68)):
+        d.rectangle((x - 1, 121, x + 23, 148), fill=rgba(OCHRE[1]))
+        d.polygon([(x, 126), (x + 4, 122), (x + 18, 122), (x + 22, 126), (x + 22, 148), (x, 148)], fill=rgba(GLASS[0]))
+        d.polygon([(x, 126), (x + 4, 122), (x + 10, 122), (x + 10, 136), (x, 136)], fill=rgba(GLASS[1]))
+        if i == 2:
+            d.line((x + 11, 124, x + 11, 148), fill=rgba(OCHRE[0]))
+            d.rectangle((x + 8, 136, x + 9, 138), fill=rgba(OCHRE[4]))
+            d.rectangle((x + 13, 136, x + 14, 138), fill=rgba(OCHRE[4]))
+        else:
+            d.line((x, 140, x + 22, 140), fill=rgba(OCHRE[0]))
+    # the clock tower
+    wall((100, 22, 124, 148), 0.78)
+    d.rectangle((120, 22, 124, 148), fill=rgba(OCHRE[1]))
+    d.line((100, 22, 100, 148), fill=rgba(OCHRE[4]))
+    band(d, 98, 126, 60, OCHRE, 3)
+    d.ellipse((105, 34, 119, 48), fill=rgba((248, 246, 236)), outline=rgba(OCHRE[0]))
+    d.line((112, 41, 112, 37), fill=rgba(INK[:3]))
+    d.line((112, 41, 115, 42), fill=rgba(INK[:3]))
+    d.rectangle((108, 24, 116, 30), fill=rgba(GLASS[0]))
+    d.rectangle((96, 18, 128, 21), fill=rgba(OCHRE[4]))
+    d.line((96, 21, 127, 21), fill=rgba(OCHRE[1]))
+    d.polygon([(112, 6), (127, 18), (97, 18)], fill=rgba(CLAY_ROOF[1]))
+    d.polygon([(112, 6), (112, 18), (97, 18)], fill=rgba(CLAY_ROOF[0]))
+    d.line((112, 0, 112, 6), fill=rgba(INK[:3]))
+    for y in (76, 100, 124):
+        d.rectangle((108, y, 116, y + 10), fill=rgba(GLASS[0]))
+        d.rectangle((108, y, 111, y + 4), fill=rgba(GLASS[1]))
+    d.rectangle((2, 146, 126, 149), fill=rgba(OCHRE[1]))
+    return under(outlined(art), lambda sh: sh.rectangle((2, 147, 127, 155), fill=SHADOW))
+
+
+PICTURES = {"iglesia_velilla_7": (BUILDINGS, church), "ayto_velilla_4": (BUILDINGS, town_hall), "penasco_blanco": (OBJECTS, white_rock)}
 
 
 def main(names):

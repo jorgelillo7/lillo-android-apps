@@ -288,7 +288,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_true(game.world.people.has("negociante"), "the day of the last deal they are still at their table")
 	assert_eq(LillomonMaps.tile("parque", game.DEAL_TABLE_AT), "9", "which stands where the game says")
 	assert_string_contains(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "mesa_negocios")
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._announce()
 	assert_false(game.world.people.has("negociante_meco"), "and nobody is held at Meco")
@@ -306,7 +306,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	await _play(_free)
 	assert_eq(str(game.save.flags[LillomonSave.DEAL_KIND]), "", "the note on the table settles the deal that waited")
 	assert_eq(game.save.money, before, "which gave nothing back")
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._announce()
 	for id: String in ["negociante_meco", "socio_meco_1", "socio_meco_2", "guardia_cuartelillo"]:
@@ -753,6 +753,8 @@ func test_losing_to_the_rival_at_the_station_sends_the_player_home_and_he_waits(
 	var weak := LillomonMonster.new("cardillo", 4)
 	weak.hp = 1
 	_at_the_station([weak])
+	# With one point of health the Cardillo still wins about one fight in forty: these dice lose it.
+	game.rng.seed = 1
 	game._interacted("person", "rival")
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked and game.world.map == "valleaguado")
 	assert_false(game.save.flags.get("rematch", false))
@@ -828,6 +830,7 @@ func test_the_road_to_san_fernando_waits_for_the_rematch() -> void:
 		game.save.map = from[0]
 		game.save.at = from[1] + Vector2i.LEFT
 		game._enter_world()
+		game.world.show_map(from[0], from[1] + Vector2i.LEFT, "right")
 		game._stepped(from[1])
 		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 		assert_eq([game.world.map, game.world.player_at], [from[0], from[1] + Vector2i.LEFT], "not yet from %s" % from[0])
@@ -1436,6 +1439,40 @@ func test_waking_at_home_the_first_time_the_mother_tells_the_way_back() -> void:
 			if game.world.map == "valleaguado" and _free.call() and not said.is_empty():
 				break
 		assert_eq(said.has(game.texts.lines("mum_way")[0]), time == 0, "told once")
+
+
+func test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads_on() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.flags["rematch"] = true
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.flags[LillomonAtlas.SEEN + "luisin"] = true
+	game.screens.close()
+	var way := Vector2i(29, 13)
+	game.save.map = "meco"
+	game.save.at = way + Vector2i.LEFT
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game.world.show_map("meco", way + Vector2i.LEFT, "right")
+	game._stepped(way)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("road_needs_camino")], "the shut way says why")
+	await _play(_free)
+	assert_eq([game.world.map, game.world.player_at], ["meco", way + Vector2i.LEFT], "and sends the player back")
+	game.save.flags[LillomonSave.LEAGUE_WON] = true
+	assert_eq(game.save.goal()[0], "goal_villanueva", "with the Lillostela the goal names the town past it")
+	game.world.show_map("meco", way + Vector2i.LEFT, "right")
+	game._stepped(way)
+	await _play(func() -> bool: return game.world.map == "tractores" and _free())
+	assert_eq(game.world.map, "tractores", "and the way leads on")
+	for hop: Array in [["tractores", Vector2i(23, 0), "villanueva"], ["villanueva", Vector2i(33, 9), "alovera"]]:
+		var door := LillomonMaps.exit_at(hop[0], hop[1])
+		game.world.show_map(hop[0], hop[1] + (Vector2i.DOWN if hop[1].y == 0 else Vector2i.LEFT), "up" if hop[1].y == 0 else "right")
+		game._stepped(hop[1])
+		await _play(func() -> bool: return game.world.map == hop[2] and _free())
+		assert_eq([game.world.map, game.world.player_at], [hop[2], Vector2i(door.land[0], door.land[1])], "%s leads to %s" % [hop[0], hop[2]])
+	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "villanueva", false), "walking into Villanueva is kept")
+	assert_false(game.save.goal()[0] in ["goal_villanueva", "goal_alovera"], "and the goal moves on past both towns")
 
 
 func test_the_road_toward_mejorada_opens_with_the_first_stamp() -> void:
@@ -3824,7 +3861,7 @@ func test_a_deal_still_waiting_is_paid_when_the_three_are_let_go() -> void:
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
 	game.save.money = 100
 	game.save.deal("libros", 100, 200)
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._free_dealers(LillomonMaps.npc("meco", "guardia_cuartelillo"))
 	await _play(_free)

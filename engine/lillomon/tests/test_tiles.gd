@@ -340,7 +340,7 @@ func test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player() -> voi
 	world._place(world.player, world.player_at, "left", 0)
 	world._process(0.0)
 	assert_almost_eq(bridge.modulate.a, LillomonWorld.OVER_HERO, 0.001, "the player is seen through it")
-	world.show_map("meco", Vector2i(28, 8))
+	world.show_map("meco", Vector2i(28, 16))
 	assert_true(world.overhead.is_empty(), "and stays on its own map")
 
 

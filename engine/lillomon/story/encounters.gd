@@ -218,7 +218,7 @@ func _stepped(at: Vector2i) -> void:
 		if exit.to == RIVAL_GUARDS and not save.flags.get("rematch", false):
 			world.locked = true
 			await _tell(texts.t("road_closed_rival"))
-			world.show_map(world.map, at + Vector2i.LEFT, "left")
+			world.show_map(world.map, at - LillomonWorld.DIRECTIONS[world.facing], world.facing)
 			save.at = world.player_at
 			_people()
 			return

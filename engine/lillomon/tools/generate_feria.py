@@ -855,6 +855,89 @@ def turnstile():
     art = outlined(art)
     return grounded(art, (1, 32, 30, 35))
 
+RAIL = ((236, 96, 78), (200, 55, 45), (132, 36, 44))
+LATTICE = ((178, 184, 196), (132, 138, 154), (88, 92, 112))
+TRAIN = ((255, 176, 84), (240, 132, 44), (176, 84, 36))
+
+
+def coaster_track():
+    """The line of the ride from left to right, a point every pixel or so: the station, the lift hill, the first
+    drop, the loop and the brake run."""
+    line = []
+
+    def run(points):
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            steps = max(2, int(math.hypot(bx - ax, by - ay)))
+            for i in range(steps):
+                t = i / steps
+                ease = (1 - math.cos(t * math.pi)) / 2
+                line.append((ax + (bx - ax) * t, ay + (by - ay) * ease))
+    run([(8, 152), (44, 152), (196, 26), (212, 22), (228, 26), (292, 156), (320, 158), (348, 158)])
+    for i in range(0, 721):
+        a = math.radians(90 + i / 2)
+        line.append((348 + i / 24 - 60 * math.cos(a), 98 + 60 * math.sin(a)))
+    run([(378, 158), (408, 158), (440, 152), (504, 152)])
+    return line
+
+
+def coaster():
+    """The ride that hangs over the top deck: a red rail that climbs, drops and turns a whole loop, on grey lattice
+    towers, with an orange train of three cars near the top of the climb, 512 x 192. Its foot is the
+    scaffold under the deck, so it is seen through and walked under."""
+    art, d = sheet(512, 192)
+    track = coaster_track()
+    foot = 190
+    # the towers stand under the outer run of the track, never inside the loop
+    for x in list(range(20, 300, 34)) + list(range(424, 500, 34)):
+        top = min(y for tx, y in track if abs(tx - x) < 3) + 5
+        if foot - top < 10:
+            continue
+        for side in (-4, 4):
+            d.line((x + side, top, x + side, foot), fill=rgba(LATTICE[1]), width=2)
+            d.line((x + side, top, x + side, foot), fill=rgba(LATTICE[0] if side < 0 else LATTICE[2]))
+        for y in range(int(top), foot - 8, 10):
+            d.line((x - 4, y, x + 4, y + 9), fill=rgba(LATTICE[2]))
+            d.line((x + 4, y, x - 4, y + 9), fill=rgba(LATTICE[1]))
+        d.rectangle((x - 7, foot - 3, x + 7, foot), fill=rgba(LATTICE[2]))
+    # two legs hold the loop from outside
+    for x0, x1 in ((300, 322), (440, 418)):
+        d.line((x0, foot, x1, 110), fill=rgba(LATTICE[1]), width=3)
+        d.line((x0, foot, x1, 110), fill=rgba(LATTICE[0]))
+    # the rail: two red tubes with ties between them and a dark spine under
+    for i, (x, y) in enumerate(track):
+        nx, ny = track[min(i + 1, len(track) - 1)]
+        px_, py_ = track[max(i - 1, 0)]
+        dx, dy = nx - px_, ny - py_
+        long = math.hypot(dx, dy) or 1.0
+        ox, oy = -dy / long, dx / long
+        if oy > 0:
+            ox, oy = -ox, -oy
+        for off, tone in ((3.2, RAIL[2]), (2.2, RAIL[2]), (0.0, RAIL[1]), (-1.0, RAIL[0]), (-3.0, RAIL[1]), (-4.0, RAIL[0])):
+            art.putpixel((max(0, min(511, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(tone))
+        if i % 9 == 0:
+            for off in (-2.0, 1.0):
+                art.putpixel((max(0, min(511, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(RAIL[2]))
+    # the train, on the climb
+    at = [i for i, (x, y) in enumerate(track) if 120 < x < 190 and i < 300]
+    for car in range(3):
+        x, y = track[at[0] + 8 + car * 24]
+        nx, ny = track[at[0] + 20 + car * 24]
+        slope = math.atan2(ny - y, nx - x)
+        body = Image.new("RGBA", (26, 20), CLEAR)
+        b = ImageDraw.Draw(body)
+        b.rounded_rectangle((1, 6, 24, 15), 4, fill=rgba(TRAIN[1]), outline=rgba(INK[:3]))
+        b.line((3, 7, 20, 7), fill=rgba(TRAIN[0]))
+        b.rectangle((3, 13, 22, 14), fill=rgba(TRAIN[2]))
+        b.rectangle((8, 3, 15, 7), fill=rgba((66, 70, 92)))
+        b.ellipse((9, 0, 14, 5), fill=rgba((236, 200, 170)), outline=rgba(INK[:3]))
+        for wx in (5, 18):
+            b.ellipse((wx - 2, 15, wx + 2, 19), fill=rgba((52, 52, 66)))
+        body = body.rotate(-math.degrees(slope), resample=Image.NEAREST, expand=True)
+        art.alpha_composite(body, (round(x - body.width / 2 + 6 * math.sin(slope)), round(y - body.height / 2 - 9)))
+    return outlined(art)
+
+
+
 PICTURES = {
     "buildings/tren_bruja_5.png": ghost_train,
     "buildings/caseta_tiro_5.png": shooting_gallery,
@@ -868,6 +951,7 @@ PICTURES = {
     "objects/bruja_carton.png": cardboard_witch,
     "objects/caldero.png": cauldron,
     "objects/vagoneta.png": coaster_car,
+    "buildings/montana_rusa.png": coaster,
     "objects/andamio.png": trestle,
     "objects/generador.png": generator_set,
     "objects/tombola.png": raffle_shutter,

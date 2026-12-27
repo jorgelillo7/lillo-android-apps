@@ -487,8 +487,8 @@ crosses. The goal line SHALL send the holder of the fifth stamp, once in the gal
 Santos and there to its stamp.
 
 These hills SHALL be dry country under broom, not a green wood, and each of their places SHALL be
-known by what stands in it: the badlands and the survey pillar of Los Cerros, the church with a
-portico and the wash-house of Villalbilla, the red rock over the white gullies, the tower church and
+known by what stands in it: the badlands and the survey pillar of Los Cerros, the plain gable
+church and the wash-house of Villalbilla, the great gully among the banks of ochre clay, the tower church and
 the old school of Los Santos, the brick hermitage by the bridge. At the railing of Los Santos the
 screen SHALL climb to show the valley, the river and the towns beyond it, never so far that the
 player leaves the screen. A trainer on the hills outside the main fights pays a tenth and is
@@ -542,7 +542,7 @@ yes or no, a few lines go by with the Parlotín shown, no fight screen opens, an
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
 #### Scenario: the long walk to Meco
-- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province is shut for the whole story with a guard beside it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
 - *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
 
@@ -1735,6 +1735,44 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 - **WHEN** it keeps none **THEN** they are where a plain screen has them
 - *Verifies:* `test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side`
 
+### Requirement: Every way between places holds at every stage
+
+Each place SHALL be named in the stage of the story that opens it, and at each stage a game SHALL walk
+to every place opened so far and to none of a later one, with its obstacles open or shut, and from
+wherever it walks it SHALL be able to walk home. At the end every tile that can be stood on SHALL be
+walked to, but twelve of grass in El Cerro.
+
+A way out SHALL land on free ground that is no other way out, no more than two tiles from the way
+back, and the press that crossed it, held, SHALL NOT cross back. A way that is shut SHALL put the
+player back on the tile they came from. A train SHALL leave the player on free ground before the
+panel. There SHALL be ground beside whoever heals, and the mark of a map SHALL point only at ways that
+are open and walked to. No rim tile that can be walked SHALL be a way out nobody can step on.
+
+A game kept on a tile that is now a wall or a doorway SHALL wake on ground beside it, and never on a
+way out, open or shut; one kept on the rim of a street stays where it is.
+
+#### Scenario: the ways, stage by stage
+- **WHEN** the story is walked from home at each of its stages **THEN** every place is in one stage, each stage reaches what it opens and nothing later, home is walked back to from everywhere, and at the end no tile is left unwalked but the twelve of El Cerro
+- *Verifies:* `test_every_place_is_named_in_the_stage_that_opens_it`,
+  `test_each_stage_reaches_what_it_opens_and_nothing_of_a_later_one`,
+  `test_whoever_walks_somewhere_can_walk_home_at_every_stage`,
+  `test_at_the_end_every_tile_that_can_be_stood_on_is_walked_to`
+
+#### Scenario: crossing a way
+- **WHEN** every way out is read **THEN** it lands on free ground beside the way back, and the tile after it in the direction it was entered by is not a way back
+- **WHEN** a way that a stamp, a flag or the rival shuts is read **THEN** it is stepped on from the map, and nothing puts the player back to a fixed side of it
+- **WHEN** the halts, the healers and the marks are read at every stage **THEN** a train leaves the player looking at the panel, there is ground beside whoever heals and where the story stands the player, and a mark shows only open ways that are walked to
+- *Verifies:* `test_a_way_out_lands_on_free_ground_beside_the_way_back`,
+  `test_the_press_that_crosses_a_way_does_not_cross_back`,
+  `test_a_shut_way_sends_the_player_back_onto_the_map`,
+  `test_a_train_leaves_the_player_on_free_ground_before_the_panel`,
+  `test_beside_whoever_heals_there_is_ground_at_every_stage`,
+  `test_the_mark_points_only_at_ways_that_are_open_and_walked_to`
+
+#### Scenario: a game kept on a door or a wall
+- **WHEN** a game kept on a tile of the avenue that is now a wall or on a door of Paracuellos or Rivas is opened, with no stamp and with nine **THEN** it wakes in the same place, on ground, and on no way out
+- *Verifies:* `test_a_game_kept_on_a_tile_that_is_now_a_door_or_a_wall_wakes_beside_it`
+
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
@@ -1888,6 +1926,62 @@ rematch with one of them SHALL bring the six once they have come back.
 - *Verifies:* `test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin`,
   `test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts`,
   `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
+
+### Requirement: The road east of Meco
+
+The street that leaves Meco to the east SHALL stay shut for the whole story and open once the Lillostela
+is won: until then whoever steps on it is told why and stays, and the guard who stands beside it
+says the same; from then on the way is walked and he has other words. Past it there SHALL be three places in a row, each leading only to its neighbours: the
+tractor track, Villanueva de la Torre and Alovera. The track is dry, with no water and no ford; its
+landmark is a hump of the track's own earth, ten tiles long and from verge to verge, with a small blue
+car resting on its crest and Alberto, whose car it is, standing under it; the way round is one tile
+wide along its foot. Villanueva has its church, its town hall, a
+roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
+the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by the east, north of the square, and comes into Alovera by its west; the road east, which is
+Azuqueca's, is fenced with a sign and leads nowhere. Alovera is where the road ends for now: the lane
+south is behind a combine stopped across it, the fenced works of a beach lie beside that lane with a bather already saving a place at the fence, somebody beside
+each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
+does not exist.
+
+Nobody on the road gives a stamp and the highest level stays as it was: what is wild on the track is
+between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. Nothing is wild
+in the two towns. The three places have a sheet of their own on the map, and once Luisín's house has
+been seen the goal SHALL name Villanueva until it has been walked into, and then Alovera until it has.
+In Alovera the square SHALL lie between the church's arcade and the town hall, with the fountain in it.
+Meco SHALL have a street of three pairs of twin houses along its south, none of which opens, and one sign
+for them.
+
+#### Scenario: the way opens with the ending
+- **WHEN** the way out of Meco is read with nine stamps and the night watchman beaten **THEN** it is shut and nobody is sent east; with the Lillostela won it is open, the map gives the way to Alovera and back through the track and Villanueva, and its notice exists in both languages
+- **WHEN** the guard of Meco is read **THEN** he is always there, beside the way and never on it, the tile before the way is free, and he has other words once the Lillostela is won, in both languages
+- **WHEN** the player steps on the way in the game with nine stamps **THEN** the notice is told and the player is put back; with the Lillostela the goal names Villanueva, the way leads to the track, the track to Villanueva and Villanueva to Alovera, and having walked into Villanueva the goal moves on
+- *Verifies:* `test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads_on`,
+  `test_the_road_east_opens_once_the_story_is_won_and_not_a_step_before`,
+  `test_the_guard_of_meco_stands_beside_the_way_and_says_another_thing_once_it_opens`
+
+#### Scenario: the estate of Meco
+- **WHEN** Meco is read **THEN** three pictures of twin houses stand south of the old town, a paved street runs before every one of their doors, none of the doors is a way out, and one sign names the estate and can be read from the street
+- *Verifies:* `test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them`
+
+#### Scenario: every way of the road and where it ends
+- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its east rim, north of the square, and nothing else on that rim leads anywhere, with a sign that says so
+- **WHEN** Alovera is walked from its ways in **THEN** it leads only back to Villanueva, nobody can stand on the sand of the works or on the lane beyond the combine, no rim tile without a way out is reached in any of the three, and the worker, the farmer and their two signs can be reached
+- *Verifies:* `test_every_way_of_the_road_lands_on_open_ground_and_leads_back`,
+  `test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on`
+
+#### Scenario: what is seen on it
+- **WHEN** the track is read **THEN** the hump covers ten tiles of the track's three rows and rises over them, nobody walks through it, the way round is one tile wide, the track reaches both its feet and both ends of the map are joined round it, no row holds water, a ford or a bridge, it is drawn as ground, and Alberto stands under the crest facing his car, off the way round, and does not fight
+- **WHEN** Villanueva is read **THEN** its church, town hall, painted chalet and houses have their pictures, the statue stands on the roundabout, Pablo stands at his own door and does not fight, he and Alberto have their own figures and speak in both languages, and there is a shop and a vet
+- *Verifies:* `test_the_hump_lies_across_the_track_with_the_car_on_it_and_its_owner_beside`,
+  `test_villanueva_has_its_mayor_its_square_and_its_roundabout`
+
+#### Scenario: who is met on it
+- **WHEN** everybody, every sign and every find of the three maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
+- **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest, and nothing is wild in the towns
+- **WHEN** the map and the goal are read **THEN** the three places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, and no longer once it has been there
+- *Verifies:* `test_everybody_on_the_road_can_be_reached_and_speaks_both_languages`,
+  `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,
+  `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`
 
 ### Requirement: The train between halts already walked
 

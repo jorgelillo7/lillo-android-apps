@@ -50,8 +50,8 @@ func test_the_village_is_villalbilla_on_the_maps_and_on_its_sign() -> void:
 
 
 func test_each_place_has_its_landmark() -> void:
-	for spot: Array in [["cerros", "barranco_5"], ["cerros", "cerro_rojo_8"], ["villalbilla", "iglesia_portico_7"], ["villalbilla", "lavadero_6"],
-			["carcavas", "pena_bermeja_5"], ["lossantos", "iglesia_santos_7"], ["lossantos", "casa_cultura_6"], ["ermita", "ermita_humosa_7"]]:
+	for spot: Array in [["cerros", "barranco_5"], ["cerros", "cerro_rojo_8"], ["villalbilla", "iglesia_hastial_7"], ["villalbilla", "lavadero_6"],
+			["carcavas", "carcava_grande_5"], ["lossantos", "iglesia_santos_7"], ["lossantos", "casa_cultura_6"], ["ermita", "ermita_humosa_7"]]:
 		assert_true(LillomonMaps.MAPS[spot[0]].pictures.values().has(spot[1]), "%s: %s" % spot)
 	assert_eq(LillomonMaps.MAPS.lossantos.get("over", [{}])[0].get("picture", ""), "vista_henares")
 	assert_eq(LillomonMaps.look("cerros", "S", ""), "vertice", "a survey pillar and no statue on the hill")

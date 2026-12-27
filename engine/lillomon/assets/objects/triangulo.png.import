@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ow1ve00tnajc"
-path="res://.godot/imported/pena_bermeja_5.png-2525359144a878b1b127f536147aa3bf.ctex"
+uid="uid://c3wofb5xyfku5"
+path="res://.godot/imported/triangulo.png-3316968aa2fa996b72ef182467c078e5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/pena_bermeja_5.png"
-dest_files=["res://.godot/imported/pena_bermeja_5.png-2525359144a878b1b127f536147aa3bf.ctex"]
+source_file="res://assets/objects/triangulo.png"
+dest_files=["res://.godot/imported/triangulo.png-3316968aa2fa996b72ef182467c078e5.ctex"]
 
 [params]
 
