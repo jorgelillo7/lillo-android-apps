@@ -11,7 +11,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IE".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IEJ".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -1162,10 +1162,10 @@ func game_team(who: Dictionary) -> Array:
 func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates() -> void:
 	var nine := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 	assert_eq(LillomonAtlas.way("albufera", "noria", nine), ["albufera", "lago", "feria", "bruja", "rusa", "noria"], "the wheel is reached through the rides, on foot")
-	assert_true(LillomonAtlas.way("albufera", "lago", nine.slice(0, 8)).is_empty(), "the stairs of the metro ask for the stamp the wristband comes with")
+	assert_true(LillomonAtlas.way("albufera", "lago", nine.slice(0, 8)).is_empty(), "the stairs of the Albufera ask for the stamp the wristband comes with")
 	var stairs := LillomonMaps.exit_at("albufera", Vector2i(3, 6))
 	assert_eq([stairs.to, stairs.stamp, stairs.notice], ["lago", "barrio", "road_needs_metro"])
-	assert_eq(LillomonMaps.exit_at("lago", Vector2i(3, 7)).to, "albufera", "and the same stairs lead back")
+	assert_eq(LillomonMaps.exit_at("lago", Vector2i(8, 19)).to, "albufera", "and the same stairs lead back")
 	for map: String in ["lago", "feria", "rusa", "noria"]:
 		assert_true(LillomonMaps.night_at(map, 12), "%s is under a night sky at noon" % map)
 		assert_eq(LillomonAtlas.sheet_of(map), 6)

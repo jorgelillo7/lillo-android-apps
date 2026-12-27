@@ -39,6 +39,8 @@ const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
 const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
+## Whoever fights in the square before the Last Stage.
+const SQUARE := ["estatua_humana", "guitarrista_sol", "opositora_sol"]
 ## How many of TRAINERS are met before the rival's second fight.
 const REMATCH_AFTER := 15
 const POLICIES := ["naive", "thinker", "rester"]
@@ -87,7 +89,7 @@ const ROAD := [
 		"trainers": ["gruista_valdecarros", "visitante_valdecarros", "aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "frutera_villa", "muralista_villa", "botanica_villa", "repartidor_villa", "mensajero_albufera", "quiosquero_albufera", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"],
 		"beside": ["gruista_valdecarros", "visitante_valdecarros", "frutera_villa", "muralista_villa", "botanica_villa", "mensajero_albufera", "quiosquero_albufera", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio"]},
 	{"gate": "fair", "grass": ["lago", "feria", "bruja"], "walk": 8, "leader": "sereno", "stamp": "",
-		"trainers": ["remero_lago", "limpiadora", "feriante", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
+		"trainers": ["remero_lago", "pescador_lago", "piraguista_lago", "limpiadora", "feriante", "montador_feria", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
 ]
 
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
@@ -1107,6 +1109,8 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 			gates["leader"]["to"] = state.to
 			gates["leader"]["met"] = state.met
 			return gates
+	for id: String in SQUARE:
+		_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 	_stage(save, state)
 	gates["last stage"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
