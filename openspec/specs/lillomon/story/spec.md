@@ -461,12 +461,18 @@ bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line S
 holder of the seventh stamp to Rivas and there to its stamp.
 
 Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
-lines are said, it goes, and nothing else of the game changes; it is never seen again.
+lines are said, it goes, and nothing else of the game changes; it is never seen again. Whatever
+shows itself so SHALL be whole on the screen, over the words and with no line of the goal across it,
+upright and sideways.
 
 #### Scenario: down the river
 - **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, each of its trainers has water beside them that the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
 - **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: a shape on every screen
+- **WHEN** the heron of Rivas or the eighth hill of Vallecas shows itself, upright or sideways **THEN** all of it is on the screen, off the box of the words, and the goal's line is away until it goes
+- *Verifies:* `test_what_shows_itself_once_stands_clear_of_the_words_and_the_goal`
 
 #### Scenario: trainers in their kayaks
 - **WHEN** the player rows up to a kayaker and presses the action **THEN** the fight begins there, and the boat does not go onto their tile
