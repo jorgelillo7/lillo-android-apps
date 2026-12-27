@@ -165,7 +165,7 @@ bookcase and the television SHALL each have something to say.
 
 ### Requirement: The champion's house
 
-The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
+The block at the west end of the Casco's square SHALL have a door into one room with walls on its sides,
 a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
@@ -178,7 +178,7 @@ Stamp is not his to give at home: the pass SHALL show it, apart from the leaders
 counted with them, once the Last Stage is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
-- **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
+- **WHEN** the player walks into the door of that block in the Casco **THEN** they stand on the mat of his room
 - **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
 - **WHEN** the room names a picture of its own for a piece of furniture **THEN** that picture is used once it is drawn, and the usual one until then
 - *Verifies:* `test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back`
@@ -473,12 +473,16 @@ nothing is written brings nothing. Nobody worn out casts.
 
 ### Requirement: The seventh stamp, in Meco
 
-Over the hermitage's bridge a drove road SHALL run north to a railway halt named after Meco and
-far from it, and from the halt a plain sixty tiles wide west to the town. A flock in the drove
+Over the hermitage's bridge the Santos road SHALL run north, under the motorway, to a railway halt
+named after Meco and far from it: its two tracks and two platforms are crossed on arrival, and past
+them stand a hut, a stall that sells food, a roundabout and warehouses. From the halt a plain sixty
+tiles wide runs west to the town, under a second motorway, with ripe wheat to the horizon that nobody
+walks into. The drove road itself is only signposted, at the town's west edge. A flock in the Santos
 road's gap moves for water or plant, and the way round through the pasture needs no technique; a
 sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
 Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
-and a shop, a church, a café one goes into, Pan-Era, two padel courts with an ordinary
+and a shop, the church on its square, with its brick tower and its red crossing, grain silos, a wash
+house, a pelota wall, a café one goes into, Pan-Era, two padel courts with an ordinary
 trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
 leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
 twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
@@ -490,7 +494,7 @@ yes or no, a few lines go by with the Parlotín shown, no fight screen opens, an
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
 #### Scenario: the long walk to Meco
-- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
 - *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
 
@@ -599,7 +603,7 @@ changes nothing.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
-Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel by the lake of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
 in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
 bring four creatures whose strongest is a first creature nobody else of the five has, with the
@@ -670,7 +674,7 @@ gold; a place the game has not been to is a blank box with no name. A game keeps
 has been to; one saved before they were kept SHALL show every place on the way from the farm to
 where it stands. Every place SHALL have a spot of its own on its sheet and a short name in both
 languages. The Corredor SHALL be drawn on more than one sheet, each with a name: the one opened is
-the player's, a way that runs on to another sheet ends in an arrow toward it, and another sheet
+the player's, a way that runs on to another sheet ends in an arrow on the side of the place it leaves by, and another sheet
 is offered once the game has been to a place on it or is sent to one.
 
 #### Scenario: the corner
@@ -694,6 +698,7 @@ is offered once the game has been to a place on it or is sent to one.
 - *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
   `test_the_atlas_shows_only_the_places_a_game_has_been_to`,
   `test_every_place_has_a_spot_on_the_atlas_and_a_short_name`,
+  `test_a_way_to_another_sheet_leaves_a_place_on_the_side_it_really_does`,
   `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
@@ -1422,9 +1427,12 @@ where the team last rested, or at home, with the team and the coins as they were
 - **WHEN** a fight begins from the boat **THEN** what is kept during the fight is that place
 - **WHEN** the game is closed on the tile of somebody who has left the park **THEN** it opens in the park
 - **WHEN** a saved place is water and the game has no boat **THEN** it opens at home, or where the team last rested, with the team whole
+- **WHEN** a saved place is any tile of the road to Meco that is now a wall, a field or a building **THEN** it opens on the same map, on free ground close by, never shut in behind an obstacle still closed
 - *Verifies:* `test_a_game_kept_in_the_boat_reloads_on_the_water`, `test_a_fight_begun_from_the_boat_holds_the_place`,
   `test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there`,
-  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`
+  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`,
+  `test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_tile_that_is`,
+  `test_a_game_moved_to_free_ground_can_walk_out_of_it`
 
 #### Scenario: the map has changed since
 - **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
@@ -1582,6 +1590,36 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
 the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
 with no way out there SHALL stop the player at the rim and say that it leaves the demo.
+
+What stands higher than the walkers SHALL be drawn over them: a motorway bridge, a platform's canopy.
+It SHALL thin out while it hides the player, and the marks of a fight are drawn over it.
+
+#### Scenario: under the bridge
+- **WHEN** the player walks under the motorway on the plain of Meco **THEN** the bridge is over them and is seen through, and it is whole again once they are past
+- *Verifies:* `test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player`
+
+#### Scenario: open country
+- **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
+- *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
+
+The towns SHALL be told by what they have in reality. In Coslada: a dry meadow with rows of pines in
+the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
+on a bare paved square, with its church and its glass station, in the Casco; the Woman west of the
+library and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
+station house in its quarter, whose bridge leaves to the east. A game kept on any tile these maps had
+before SHALL open on the same map, on free ground it can walk out from.
+
+#### Scenario: Coslada at a glance
+- **WHEN** the maps of Coslada are looked at **THEN** each has its landmarks, where they really are, nobody else has its town hall, and everybody, every sign and every find is reached and in sight
+- **WHEN** a game was kept on a tile of theirs that is now a wall, water or a thing **THEN** it opens on the same map, on free ground it can walk out from, and on every other tile it does not move
+- **WHEN** the player wants no fight **THEN** the ten trainers added there can be walked past, nobody asks for them, and all are under the first leader's level
+- *Verifies:* `test_the_square_has_its_round_town_hall_and_its_own_paving`, `test_the_woman_looks_up_from_her_roundabout_west_of_the_library`,
+  `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
+  `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
+  `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`,
+  `test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader`
 
 #### Scenario: from the wetland to the old town
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it

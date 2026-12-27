@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvm15nkb6xij3"
-path="res://.godot/imported/iglesia_cupula_7.png-12d5e14ac2eb569443a907ed8e965906.ctex"
+uid="uid://dkmjbugr704uv"
+path="res://.godot/imported/colmenas.png-448f47e567ef55cacbbbce3ba59d2e59.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/iglesia_cupula_7.png"
-dest_files=["res://.godot/imported/iglesia_cupula_7.png-12d5e14ac2eb569443a907ed8e965906.ctex"]
+source_file="res://assets/objects/colmenas.png"
+dest_files=["res://.godot/imported/colmenas.png-448f47e567ef55cacbbbce3ba59d2e59.ctex"]
 
 [params]
 

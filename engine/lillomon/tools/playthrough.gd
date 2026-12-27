@@ -37,12 +37,12 @@ const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
-const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
+const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
 ## Whoever fights in the square before the Last Stage.
 const SQUARE := ["estatua_humana", "guitarrista_sol", "opositora_sol"]
 ## How many of TRAINERS are met before the rival's second fight.
-const REMATCH_AFTER := 5
+const REMATCH_AFTER := 15
 const POLICIES := ["naive", "thinker", "rester"]
 ## The bots that keep a support technique among their three and use it.
 const MARKERS := ["builder", "cheese"]
@@ -51,7 +51,8 @@ const MARKERS := ["builder", "cheese"]
 ## and, optionally, how many levels under the starter they are (one when absent).
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
-const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
+const MEETS := {"pescador": [5, ["liebarro"]], "pinera": [5, ["liebarro"]], "cometa": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "petanca": [6, WITH_TWO], "ciclista_puerto": [6, WITH_TWO],
+	"revisor": [6, WITH_TWO], "musico": [7, WITH_TWO], "repartidor_casco": [7, WITH_TWO], "patinadora": [7, WITH_THREE], "patos": [7, WITH_THREE], "cinefila": [8, WITH_THREE], "viajero": [8, WITH_THREE], "mozo_nave": [8, WITH_THREE], "jardinera_estacion": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
 	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "trashumante_novato": [9, WITH_THREE], "corredor_urgencias": [9, WITH_THREE],
 	"aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "hortelana_huerta": [12, WITH_THREE], "patinadora_libertad": [12, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
@@ -77,7 +78,7 @@ const ROAD := [
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
 		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
-		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "trashumante", "viajera_apeadero", "izan_apeadero", "corredor_llanos", "ornitologa", "acampado", "ciclista_llanos", "repartidora", "jugador_padel", "amasador", "hornera"]},
+		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "tractorista", "trashumante", "colmenera", "ferroviario", "viajera_apeadero", "izan_apeadero", "carretillera", "corredor_llanos", "cosechadora", "ornitologa", "acampado", "ciclista_llanos", "alondrera", "repartidora", "silera", "jugador_padel", "pelotari", "amasador", "hornera"]},
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
 		"trainers": ["piraguista_sur", "pescadora_sur", "remera", "fotografo", "geologa_cantiles", "pastor_cantiles", "escaladora", "anillador", "censista"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
