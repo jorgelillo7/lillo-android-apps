@@ -37,12 +37,12 @@ const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
-const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
+const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "nadador_cerro", "pinonera", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
 ## Whoever fights in the square before the Last Stage.
 const SQUARE := ["estatua_humana", "guitarrista_sol", "opositora_sol"]
 ## How many of TRAINERS are met before the rival's second fight.
-const REMATCH_AFTER := 15
+const REMATCH_AFTER := 17
 const POLICIES := ["naive", "thinker", "rester"]
 ## The bots that keep a support technique among their three and use it.
 const MARKERS := ["builder", "cheese"]
@@ -52,7 +52,7 @@ const MARKERS := ["builder", "cheese"]
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
 const MEETS := {"pescador": [5, ["liebarro"]], "pinera": [5, ["liebarro"]], "cometa": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "petanca": [6, WITH_TWO], "ciclista_puerto": [6, WITH_TWO],
-	"revisor": [6, WITH_TWO], "musico": [7, WITH_TWO], "repartidor_casco": [7, WITH_TWO], "patinadora": [7, WITH_THREE], "patos": [7, WITH_THREE], "cinefila": [8, WITH_THREE], "viajero": [8, WITH_THREE], "mozo_nave": [8, WITH_THREE], "jardinera_estacion": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
+	"revisor": [6, WITH_TWO], "musico": [7, WITH_TWO], "repartidor_casco": [7, WITH_TWO], "patinadora": [7, WITH_THREE], "patos": [7, WITH_THREE], "cinefila": [8, WITH_THREE], "nadador_cerro": [8, WITH_THREE], "pinonera": [8, WITH_THREE], "viajero": [8, WITH_THREE], "mozo_nave": [8, WITH_THREE], "jardinera_estacion": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
 	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "trashumante_novato": [9, WITH_THREE], "corredor_urgencias": [9, WITH_THREE],
 	"aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "hortelana_huerta": [12, WITH_THREE], "patinadora_libertad": [12, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
@@ -75,8 +75,8 @@ const ROAD := [
 		"trainers": ["hortelana_avalon", "ciclista_avalon", "spotter", "radarista", "deposito_paracuellos", "mirona", "patinadora_paracuellos", "becario", "senalera"],
 		"beside": ["hortelana_avalon", "radarista", "deposito_paracuellos", "patinadora_paracuellos"]},
 	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
-		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ornitologo_torote", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "mozo_almacen", "corredora_laredo", "izan_alcala", "restauradora", "estudiante", "tuno", "opositor", "doctoranda"],
-		"beside": ["parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "ornitologo_torote", "mozo_almacen", "corredora_laredo", "restauradora", "tuno"]},
+		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ornitologo_torote", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "mozo_almacen", "corredora_laredo", "izan_alcala", "restauradora", "estudiante", "tuno", "contadora_nidos", "hortelano_palacio", "opositor", "doctoranda"],
+		"beside": ["parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "ornitologo_torote", "mozo_almacen", "corredora_laredo", "restauradora", "tuno", "contadora_nidos", "hortelano_palacio"]},
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
 		"trainers": ["estudiante_isla", "monitora_castillo", "restaurador_mosaico", "excavador", "guia", "vecina_ruinas", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "pajarera_cerros", "cabrero", "ciclista_cerros", "olivarero", "lavandera", "patinadora_villalbilla",
 			"geologo", "fosiles_carcavas", "ciclista_carcavas", "pintora_carcavas", "antenista", "chaval_santos", "actriz_santos", "parapente_santos", "peon", "enlucidora"],
@@ -84,7 +84,8 @@ const ROAD := [
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
 		"trainers": ["corredor_ermita", "pastora_ermita", "pescador_humosa", "pastor_galiana", "segadora", "tractorista", "trashumante", "colmenera", "ferroviario", "viajera_apeadero", "izan_apeadero", "carretillera", "corredor_llanos", "cosechadora", "ornitologa", "acampado", "ciclista_llanos", "alondrera", "repartidora", "silera", "jugador_padel", "pelotari", "amasador", "hornera"]},
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
-		"trainers": ["piraguista_sur", "pescadora_sur", "hortelana_piul", "remera", "trenero_puente", "maquinista_campillo", "pajarera_campillo", "fotografo", "ciclista_campillo", "pajarera_cantiles", "geologa_cantiles", "pastor_cantiles", "ciclista_cantiles", "escaladora", "anillador", "censista"]},
+		"trainers": ["piraguista_sur", "pescadora_sur", "hortelana_piul", "remera", "trenero_puente", "pescador_raso", "patinadora_velilla", "maquinista_campillo", "pajarera_campillo", "fotografo", "ciclista_campillo", "pajarera_cantiles", "geologa_cantiles", "pastor_cantiles", "ciclista_cantiles", "escaladora", "anillador", "censista"],
+		"beside": ["pescador_raso", "patinadora_velilla"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
 		"trainers": ["gruista_valdecarros", "visitante_valdecarros", "aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "frutera_villa", "muralista_villa", "botanica_villa", "repartidor_villa", "mensajero_albufera", "quiosquero_albufera", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"],
 		"beside": ["gruista_valdecarros", "visitante_valdecarros", "frutera_villa", "muralista_villa", "botanica_villa", "mensajero_albufera", "quiosquero_albufera", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio"]},

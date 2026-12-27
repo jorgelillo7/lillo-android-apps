@@ -108,10 +108,10 @@ def creeper(art, x0, x1, top, foot, seed):
     d = ImageDraw.Draw(art)
     tones = ((44, 92, 66), (66, 128, 72), (98, 164, 84), (142, 200, 106))
     spots = []
-    for _ in range(260):
+    for _ in range(520):
         x, share = rng.uniform(x0, x1), rng.random() ** 0.8
         bow = 1 - ((x - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2
-        y = foot - (foot - top) * share * max(0.15, bow)
+        y = foot - (foot - top) * share * max(0.2, bow ** 0.6)
         spots.append((round(x), round(y)))
     for x, y in spots:
         d.ellipse((x - 3, y - 2, x + 3, y + 3), fill=rgba(tones[0]))
@@ -170,7 +170,7 @@ def palace():
     art, d = sheet(448, 250)
     foot = 242
     tiles(art, [(8, 62), (346, 62), (352, 74), (0, 74)])
-    ashlar(art, (3, 78, 348, foot), HONEY, "front", 0.66, 7, 14, 0.1)
+    ashlar(art, (3, 78, 348, foot), HONEY, "front", 0.74, 7, 14, 0.1)
     speckle(art, (3, 78, 348, foot), [HONEY[4], HONEY[1], mix(HONEY[2], (214, 150, 110), 0.5)], 0.05, "front")
     ashlar(art, (3, foot - 16, 348, foot), HONEY, "socle", 0.46, 8, 18, 0.1)
     ashlar(art, (3, 78, 348, 118), HONEY, "attic", 0.84, 10, 26, 0.08)
@@ -299,9 +299,8 @@ def convent():
             d.line((a, y + 5, b, y + 5), fill=rgba(STONE[1]))
     ashlar(art, (4, foot - 14, 219, foot), STONE, "convent foot", 0.62, 7, 18, 0.16)
     d = ImageDraw.Draw(art)
-    for x in (22, 201):
-        ball(d, (x - 6, 92, x + 6, 104), three(STONE))
-        d.rectangle((x - 4, 103, x + 4, 108), fill=rgba(STONE[2]))
+    ball(d, (16, 92, 28, 104), three(STONE))
+    d.rectangle((18, 103, 26, 108), fill=rgba(STONE[2]))
     # a framed stone high in the gable, left plain
     d.rectangle((101, 62, 123, 82), fill=rgba(STONE[1]))
     d.rectangle((102, 63, 122, 81), fill=rgba(STONE[3]))
@@ -346,7 +345,7 @@ def convent():
     d.line((88, foot + 1, 136, foot + 1), fill=rgba(STONE[1]))
     d.line((cx, 12, cx, 30), fill=INK, width=2)
     d.line((cx - 5, 18, cx + 6, 18), fill=INK, width=2)
-    nest(d, 178, 98, 1, "convent")
+    nest(d, 200, 109, 1, "convent")
     return under(outlined(art), lambda s: s.rectangle((8, foot, 223, 235), fill=SHADOW))
 
 

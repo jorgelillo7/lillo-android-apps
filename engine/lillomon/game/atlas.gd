@@ -13,12 +13,12 @@ const PLACES := {
 	"vega": {"at": [4, 3]}, "lagunas": {"at": [5, 3]}, "mejorada": {"at": [5, 4]}, "olivar": {"at": [6, 4]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},
 	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
-	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 1], "sheet": 1}, "complutum": {"at": [0, 1], "sheet": 1},
+	"palacio": {"at": [1, 0], "sheet": 1}, "garena": {"at": [0, 1], "sheet": 1}, "alcala": {"at": [1, 1], "sheet": 1}, "isla": {"at": [2, 2], "sheet": 1}, "complutum": {"at": [0, 2], "sheet": 1},
 	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
 	"cerros": {"at": [0, 1], "sheet": 2}, "villalbilla": {"at": [0, 2], "sheet": 2}, "carcavas": {"at": [1, 2], "sheet": 2},
 	"lossantos": {"at": [1, 1], "sheet": 2}, "ermita": {"at": [1, 0], "sheet": 2}, "yeseria": {"in": "lossantos"},
 	"meco": {"at": [0, 0], "sheet": 3}, "llanos": {"at": [1, 0], "sheet": 3}, "apeadero": {"at": [2, 0], "sheet": 3}, "galiana": {"at": [2, 1], "sheet": 3},
-	"riosur": {"at": [1, 0], "sheet": 4}, "rivas": {"at": [1, 1], "sheet": 4}, "cantiles": {"at": [0, 1], "sheet": 4}, "observatorio": {"in": "rivas"},
+	"riosur": {"at": [1, 0], "sheet": 4}, "velilla": {"at": [2, 0], "sheet": 4}, "rivas": {"at": [1, 1], "sheet": 4}, "cantiles": {"at": [0, 1], "sheet": 4}, "observatorio": {"in": "rivas"},
 	"tiopio": {"at": [0, 0], "sheet": 5}, "albufera": {"at": [0, 1], "sheet": 5}, "palomeras": {"at": [0, 2], "sheet": 5}, "villa": {"at": [1, 1], "sheet": 5}, "valdecarros": {"at": [2, 2], "sheet": 5}, "vicalvaro": {"at": [2, 0], "sheet": 5}, "ambroz": {"at": [3, 0], "sheet": 5}, "almodovar": {"at": [2, 1], "sheet": 5}, "bar": {"in": "albufera"},
 	"rusa": {"at": [0, 0], "sheet": 6}, "noria": {"at": [1, 0], "sheet": 6}, "feria": {"at": [1, 1], "sheet": 6}, "lago": {"at": [2, 1], "sheet": 6}, "bruja": {"in": "feria"},
 	"sol": {"at": [0, 0], "sheet": 7}, "sala_1": {"in": "sol"}, "sala_2": {"in": "sol"}, "sala_3": {"in": "sol"}, "sala_4": {"in": "sol"}, "despacho": {"in": "sol"}, "reloj": {"in": "sol"},
@@ -26,7 +26,7 @@ const PLACES := {
 	"casa": {"in": "valleaguado"}, "subterranea": {"in": "realsitio"}, "subterranea_fondo": {"in": "subterranea"}, "guarida": {"in": "subterranea_fondo"}, "luisin": {"in": "casco"}, "catedral": {"in": "mejorada"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
-const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 2), Vector2i(2, 2), Vector2i(4, 3), Vector2i(3, 2), Vector2i(1, 1)]
+const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 3), Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(4, 3), Vector2i(3, 2), Vector2i(1, 1)]
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],

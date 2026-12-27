@@ -75,3 +75,43 @@ func test_nobody_new_goes_round_the_first_steps_by_the_pine_hill() -> void:
 	save.party = [LillomonMonster.new("cangrillo", 6)]
 	for at: Vector2i in LillomonAtlas.heading(save, "humedal").exits:
 		assert_ne(LillomonMaps.exit_at("humedal", at).to, "elcerro", "and the mark does not point there")
+
+
+func test_the_palace_stands_over_its_square_and_a_nest_on_every_tower_of_the_wall() -> void:
+	assert_eq(_leads("alcala").has("palacio"), true)
+	assert_eq(_leads("palacio"), ["alcala"])
+	assert_eq(LillomonAtlasSheet.side("alcala", "palacio"), Vector2i.LEFT)
+	var pictures: Array = LillomonTiles.buildings("palacio").map(func(b: Dictionary) -> String: return b.picture.get_file().get_basename())
+	pictures.sort()
+	assert_eq(pictures, ["bernardas_7", "muralla_este_14", "muralla_oeste_12", "palacio_14"])
+	for x: int in [14, 15]:
+		for y in range(13, 18):
+			assert_true(LillomonMaps.walkable("palacio", Vector2i(x, y)), "through the arch at (%d, %d)" % [x, y])
+
+
+func test_the_storks_of_the_orchard_are_met_at_the_level_of_the_town() -> void:
+	assert_eq(LillomonMaps.MAPS["palacio"].levels, LillomonMaps.MAPS["alcala"].levels)
+	for bird: String in ["ciguin", "cigona"]:
+		assert_true(LillomonMaps.MAPS["palacio"].wild.has(bird))
+
+
+func test_velilla_is_reached_by_boat_and_its_lagoon_holds_what_no_other_water_does() -> void:
+	assert_eq(_leads("velilla"), ["riosur"])
+	assert_true(LillomonMaps.sailed("riosur"))
+	assert_eq(LillomonAtlasSheet.side("riosur", "velilla"), Vector2i.RIGHT)
+	var elsewhere := {}
+	for map: String in LillomonMaps.MAPS:
+		if map != "velilla":
+			for id: String in LillomonMaps.MAPS[map].get("fish", {}).get("wild", []) + LillomonMaps.MAPS[map].get("wild", []) + LillomonMaps.MAPS[map].get("night", []):
+				elsewhere[id] = true
+	var own: Array = LillomonMaps.MAPS["velilla"].fish.wild.filter(func(id: String) -> bool: return not elsewhere.has(id))
+	assert_eq(own, ["cubillo"], "a bucket")
+
+
+func test_whoever_was_added_off_the_road_pays_a_tenth_within_the_levels_of_the_place() -> void:
+	for map: String in ["elcerro", "palacio", "velilla"]:
+		for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if npc.has("team"):
+				assert_eq(npc.get("pays", 1.0), 0.1, npc.id)
+				for member: Array in npc.team:
+					assert_between(member[1], LillomonMaps.MAPS[map].levels[0], LillomonMaps.MAPS[map].levels[1], npc.id)

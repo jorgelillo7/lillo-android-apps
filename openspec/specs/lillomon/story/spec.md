@@ -1779,6 +1779,20 @@ before SHALL open on the same map, on free ground it can walk out from.
   `test_nobody_new_goes_round_the_first_steps_by_the_pine_hill`,
   `test_the_atlas_shows_only_the_places_a_game_has_been_to`
 
+#### Scenario: the palace of the storks
+- **WHEN** the player leaves Alcalá by its west side **THEN** they come to the archbishops' palace over its square, with the wall south of it, a nest on every tower and an arch to walk through
+- **WHEN** they walk the tall grass of the orchard **THEN** storks come out, at the levels of the town
+- *Verifies:* `test_the_palace_stands_over_its_square_and_a_nest_on_every_tower_of_the_wall`,
+  `test_the_storks_of_the_orchard_are_met_at_the_level_of_the_town`
+
+#### Scenario: Velilla, off the river
+- **WHEN** the player lands on the east bank of the Jarama below Mejorada **THEN** a path leads to Velilla de San Antonio, and in its lagoon bites a creature met in no other water or grass
+- *Verifies:* `test_velilla_is_reached_by_boat_and_its_lagoon_holds_what_no_other_water_does`
+
+#### Scenario: fights off the road
+- **WHEN** a trainer of El Cerro, the palace or Velilla is beaten **THEN** they pay a tenth, and their team is within the levels of their map
+- *Verifies:* `test_whoever_was_added_off_the_road_pays_a_tenth_within_the_levels_of_the_place`
+
 #### Scenario: a railway to walk under
 - **WHEN** the player walks into Valleaguado from the old town, along the cycle lane by the Torote or down the south road of the lagoons **THEN** the railway goes over them on its bridge and is seen through
 - *Verifies:* `test_the_railway_crosses_over_the_road_where_the_towns_change_side_of_it`
