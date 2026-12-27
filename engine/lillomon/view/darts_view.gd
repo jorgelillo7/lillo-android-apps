@@ -86,6 +86,18 @@ func show_rival(theirs: Array) -> void:
 	_wait = SHOWN
 
 
+## Leaves the board: a game not thrown to its end is not played, and `finished` brings no darts.
+func skip() -> void:
+	if _closing:
+		_closing = false
+		closed.emit()
+	elif visible and _landed.size() < LillomonDarts.THROWS:
+		_landed.clear()
+		_worth.clear()
+		visible = false
+		finished.emit([])
+
+
 func _write() -> void:
 	var thrown := mini(_landed.size() + 1, LillomonDarts.THROWS)
 	_score.text = "%s · %s: %d" % [texts.t("darts_throw") % [thrown, LillomonDarts.THROWS], texts.t("darts_you"), LillomonDarts.total(_worth)]

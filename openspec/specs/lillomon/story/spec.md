@@ -415,7 +415,7 @@ maps had SHALL go on where the player can stand and walk out.
 
 #### Scenario: up to the cliff and home by the bridge
 - **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
-- **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, and with it to the bridge
+- **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, and with it down the slope to Los Berrocales
 - **WHEN** the goal lies past a way the game's stamps do not open **THEN** the minimap's mark points along a way they do open, and a game from before places were kept is shown no place past such a way
 - **WHEN** a game had beaten the fourth leader without the bike **THEN** it is given on loading
 - **WHEN** a game was saved on any tile of the five maps, on foot or with the bike, before they took their present shape **THEN** it wakes on that map, on ground with a way out
@@ -682,8 +682,9 @@ usual coins and experience and hand one thing over.
 
 #### Scenario: three darts
 - **WHEN** the player faces the board and takes the game **THEN** the board has the screen, the action button throws one dart at a time, and after the third and the rival's total the bar is walked again
+- **WHEN** back is pressed before the third dart **THEN** the bar is walked again and no game was played
 - **WHEN** a dart's place is scored **THEN** the middle is worth most, each ring out less and off the board nothing, the mark passes through the middle again and again and beyond the edge, and the two rivals' hands are worth the same on average with different spreads
-- *Verifies:* `test_three_darts_are_thrown_at_the_board_with_the_action_button`, `test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand`
+- *Verifies:* `test_three_darts_are_thrown_at_the_board_with_the_action_button`, `test_back_leaves_the_dartboard_without_a_game_played`, `test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand`
 
 ### Requirement: Trainers of a leader's grade
 
@@ -774,7 +775,8 @@ is offered once the game has been to a place on it or is sent to one.
 #### Scenario: toward the goal
 - **WHEN** a new game stands at home **THEN** the mark is on the door, and at the farm on Aunt Tere
 - **WHEN** the goal is two places away **THEN** the marks are on the ways out that lead there
-- *Verifies:* `test_the_atlas_points_at_the_goal_from_anywhere`
+- **WHEN** a way that waits for a fight has been opened by winning it **THEN** the mark goes through it: from the wheel to the cable car, and from room to room of the Last Stage, to who waits in each and then onward
+- *Verifies:* `test_the_atlas_points_at_the_goal_from_anywhere`, `test_the_mark_leads_from_the_wheel_to_the_last_room`
 
 #### Scenario: the sheet
 - **WHEN** the minimap is tapped **THEN** the map of the Corredor opens with the player's place, and back closes it

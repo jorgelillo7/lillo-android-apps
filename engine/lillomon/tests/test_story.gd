@@ -3976,6 +3976,24 @@ func test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper() -> vo
 	await _play(_free)
 
 
+func test_back_leaves_the_dartboard_without_a_game_played() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game._enter_world()
+	game._travel("bar", Vector2i(2, 2), "up")
+	await _play(_free)
+	game.world.interact()
+	await _play(func() -> bool: return game.darts.visible)
+	game._action()
+	game._back()
+	await _play(_free)
+	assert_true(game.pad.visible and not game.darts.visible and not game.world.locked, "the bar is walked again")
+	assert_false(game.save.flags.get(game.DARTS_WON, false), "and nothing was won")
+	assert_true(game.in_world, "nor was the game left")
+
+
 func test_three_darts_are_thrown_at_the_board_with_the_action_button() -> void:
 	game.screens.close()
 	game.save.party = _strong()
