@@ -1310,6 +1310,14 @@ func _lowers(mine: LillomonMonster, foe: LillomonMonster) -> String:
 	return ""
 
 
+## What the bot takes the foe to be about to do: what a leader has called (a rest when it is no
+## technique), else its hardest hit.
+func _their_move(battle: LillomonBattle) -> String:
+	if battle.calls and battle.called != "":
+		return battle.called if LillomonTechniques.FAMILIES.has(battle.called) and LillomonBattle.can_use(battle.foe, battle.called) else LillomonTechniques.REST
+	return LillomonBattle.best_choice(battle.foe, battle.mine)
+
+
 func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
@@ -1330,7 +1338,7 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		return thought
 	if policy == "cheese":
 		return _cheese(battle, save)
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	# The cheapest strength that finishes the foe, when one does.
 	for t: String in mine.techniques():
@@ -1341,6 +1349,9 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 				return LillomonBattle.at(t, r)
 	var mark := _sure_mark(battle, coming)
 	if policy == "rester" and not mine.primed:
+		return LillomonTechniques.REST
+	# A leader that has called a turn with no hit in it gives a rest for nothing.
+	if battle.calls and coming == 0 and not mine.primed and mine.aliento * 2 < mine.max_aliento():
 		return LillomonTechniques.REST
 	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty():
 		var other := _answer(battle, save, mine)
@@ -1423,7 +1434,7 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	var boost := LillomonTechniques.REST_BOOST if mine.primed else 1.0
 	for t: String in mine.techniques():

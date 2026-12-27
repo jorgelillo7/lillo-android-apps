@@ -218,3 +218,70 @@ func test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned() -> vo
 	assert_true(LillomonBattle.marks(other.mine, "calambrazo", other.foe))
 	other.foe.stun_rest = 2
 	assert_false(LillomonBattle.marks(other.mine, "calambrazo", other.foe), "one just stunned")
+
+
+func _leader_fight(seed_value: int, difficulty := "hard") -> LillomonBattle:
+	var party := [LillomonMonster.new("cangrillo", 40), LillomonMonster.new("chispin", 40), LillomonMonster.new("lagarroca", 40)]
+	var foes := [LillomonMonster.new("chispin", 40), LillomonMonster.new("lagarroca", 40), LillomonMonster.new("murallon", 42)]
+	var battle := LillomonBattle.new(party, foes, false, seed_value)
+	battle.set_up(difficulty, true, 3)
+	return battle
+
+
+func test_a_leader_s_creature_does_what_it_called_the_turn_before() -> void:
+	var kept := 0
+	for seed_value in range(1, 13):
+		var battle := _leader_fight(seed_value)
+		assert_true(battle.calls)
+		assert_ne(battle.called, "", "the first move is called before the first turn")
+		for i in 30:
+			if battle.over():
+				break
+			if battle.must_switch:
+				battle.turn(LillomonBattle.SWITCH + str(battle.party.find(LillomonBattle._first_up(battle.party))))
+				continue
+			var called := battle.called
+			var could := LillomonTechniques.FAMILIES.has(called) and LillomonBattle.can_use(battle.foe, called)
+			var did: Array = battle.turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool:
+				return e.get("who", "") == "foe" and ["technique", "rest", "switch", "item", "blocked"].has(e.type))
+			if did.is_empty() or did[0].type == "blocked":
+				continue
+			kept += 1
+			match called:
+				LillomonBattle.FOE_SWITCH:
+					assert_eq(did[0].type, "switch", "seed %d" % seed_value)
+				LillomonBattle.FOE_ITEM:
+					assert_eq(did[0].type, "item", "seed %d" % seed_value)
+				LillomonTechniques.REST:
+					assert_eq(did[0].type, "rest", "seed %d" % seed_value)
+				_:
+					if could:
+						assert_eq(did[0].get("technique", ""), called, "seed %d" % seed_value)
+	assert_gt(kept, 60)
+
+
+func test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first() -> void:
+	var plain := LillomonBattle.new([LillomonMonster.new("cangrillo", 40)], [LillomonMonster.new("chispin", 40)], false, 3)
+	plain.set_up("hard", false, 3)
+	assert_false(plain.calls)
+	assert_eq(plain.called, "")
+	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true, "tip_hour": true}
+	assert_ne(LillomonTips.next(plain, {}, told), "tip_called")
+	assert_eq(LillomonTips.next(_leader_fight(3), {}, told), "tip_called")
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for key: String in ["calls", "calls_rest", "calls_switch", "calls_item"]:
+			assert_ne(texts.t(key), key)
+		assert_true(texts.t("tip_called").begins_with("Tía Tere siempre dice" if language == "es" else "Aunt Tere always says"))
+
+
+func test_a_change_called_by_a_creature_cornered_since_is_not_made() -> void:
+	var battle := _leader_fight(3)
+	battle.called = LillomonBattle.FOE_SWITCH
+	battle._foe_next = battle.foes[2]
+	battle.foe.state = "acorralado"
+	battle.foe.state_turns = 3
+	var out := battle.foe
+	var events := battle.turn(LillomonTechniques.REST)
+	assert_true(events.filter(func(e: Dictionary) -> bool: return e.type == "switch" and e.who == "foe").is_empty())
+	assert_true(battle.foe == out or out.fainted())

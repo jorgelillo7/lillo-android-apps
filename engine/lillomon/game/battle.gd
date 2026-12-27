@@ -123,6 +123,10 @@ var in_hour := ""
 ## works on the figures.
 var smart := false
 var foe_bocatas := 0
+## True in a leader's fight: what its creature does is settled a turn ahead and shown, `called`
+## (a technique, LillomonTechniques.REST, FOE_SWITCH or FOE_ITEM; "" before the fight is set up).
+var calls := false
+var called := ""
 var _foe_switches := 0
 ## The creature the foe set out to send in when it planned this turn's change.
 var _foe_next: LillomonMonster
@@ -205,6 +209,9 @@ func set_up(difficulty: String, leader := false, stamps := 1) -> void:
 	foe_bocatas = maxi(0, carried) if smart else 0
 	if smart and bool(rules.counter):
 		foe = _best_against(mine, null)
+	calls = leader
+	if calls:
+		called = _foe_plan()
 
 
 ## How much the player's `threat` endangers `m`: the worst its elements do to it, as
@@ -490,7 +497,7 @@ func turn(choice: String) -> Array:
 		if choice.begins_with(SWITCH):
 			_switch(int(choice.trim_prefix(SWITCH)), events)
 		return events
-	var other := _foe_plan()
+	var other := _called_or_plan()
 	var foe_busy := other == FOE_SWITCH or other == FOE_ITEM
 	_resting = {"mine": choice == LillomonTechniques.REST or choice.begins_with(SWITCH),
 		"foe": other == LillomonTechniques.REST or other == FOE_SWITCH}
@@ -526,6 +533,14 @@ func turn(choice: String) -> Array:
 		return events
 	_end_of_turn(events)
 	return events
+
+
+## What the foe does this turn: what it called, when it calls its moves and still can; else what it
+## plans now. A change called by a creature that has since been cornered is not made.
+func _called_or_plan() -> String:
+	if not calls or called == "" or (called == FOE_SWITCH and foe.state == "acorralado"):
+		return _foe_plan()
+	return called
 
 
 ## What the foe does this turn: a leader may change creature or feed its strongest instead of a technique.
@@ -792,6 +807,8 @@ func _end_of_turn(events: Array) -> void:
 		var fallen := foe
 		foe = _best_against(mine, null) if smart and bool(rules.counter) and not mine.fainted() else _first_up(foes)
 		events.append({"type": "next", "who": "foe", "fallen": fallen})
+	if calls and not over():
+		called = _foe_plan()
 	var beaten := wild and _all_down(foes) and not _all_down(party) and catchable(foe)
 	if beaten and not treats().is_empty():
 		yielded = foe

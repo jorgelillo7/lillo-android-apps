@@ -2223,6 +2223,11 @@ const WORDS := {
 		"state_does_acorralado": "no puede cambiarse por otro",
 		"state_does_abollado": "ni descansar ni subir la defensa le cubren",
 		"held_in": "¡%s está acorralado y no puede salir!",
+		"calls": "Canta: %s",
+		"calls_rest": "descansar",
+		"calls_switch": "cambiar",
+		"calls_item": "comer",
+		"tip_called": "Tía Tere siempre dice: «Un líder canta su jugada. Mira qué va a hacer su lillomon y adelántate.»",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4438,6 +4443,11 @@ const WORDS := {
 		"state_does_acorralado": "it cannot be changed for another",
 		"state_does_abollado": "neither resting nor raised defence covers it",
 		"held_in": "%s is cornered and cannot leave!",
+		"calls": "Calls: %s",
+		"calls_rest": "a rest",
+		"calls_switch": "a change",
+		"calls_item": "a snack",
+		"tip_called": "Aunt Tere always says: “A leader calls the play. See what their lillomon will do next and get ahead of it.”",
 	},
 }
 

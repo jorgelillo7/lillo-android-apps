@@ -578,6 +578,10 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	if who == "foe" and battle.calls and battle.called != "" and m == battle.foe and not m.fainted():
+		var call_chip := LillomonWidgets.chip(texts.t("calls") % called_label(), LillomonPalette.INK)
+		call_chip.name = "Called"
+		chips.add_child(call_chip)
 	if who == "foe" and battle.rush:
 		chips.add_child(LillomonWidgets.chip(texts.t("trastienda_subidon"), LillomonPalette.GOLD))
 	_place_chips(who)
@@ -979,10 +983,24 @@ func _carried() -> Array:
 	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0 and not LillomonItems.for_the_road(item))
 
 
+## What the leader's creature has called for the next turn, in words.
+func called_label() -> String:
+	match battle.called:
+		LillomonTechniques.REST:
+			return texts.t("calls_rest")
+		LillomonBattle.FOE_SWITCH:
+			return texts.t("calls_switch")
+		LillomonBattle.FOE_ITEM:
+			return texts.t("calls_item")
+	return LillomonTechniques.label(battle.called, maxi(0, LillomonBattle.best_rank(battle.foe, battle.called)), texts.language)
+
+
 func _set_enabled(on: bool) -> void:
 	_busy = not on
 	_menu.modulate.a = 1.0 if on else 0.45
 	if on:
+		if battle.calls and not battle.over() and _monster("foe") == battle.foe:
+			_show_chips("foe")
 		_fill_menu()
 	else:
 		for b in _menu.find_children("*", "BaseButton", true, false):
