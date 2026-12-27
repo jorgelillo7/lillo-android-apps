@@ -348,3 +348,11 @@ func test_every_picture_hung_over_a_map_exists() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
 			assert_true(ResourceLoader.exists("res://assets/buildings/%s.png" % piece.picture), "%s: %s" % [map, piece.picture])
+
+
+func test_a_thing_in_the_way_never_looks_like_the_scenery_of_its_map() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var scenery: Array = LillomonMaps.MAPS[map].get("looks", {}).values().map(func(look: String) -> String: return "res://assets/objects/%s.png" % look)
+		for obstacle: Dictionary in LillomonMaps.obstacles(map):
+			assert_false(scenery.has(LillomonWorld.obstacle_picture(obstacle.kind)), "%s of %s" % [obstacle.id, map])
+			assert_true(ResourceLoader.exists(LillomonWorld.obstacle_picture(obstacle.kind)) or LillomonWorld.OBSTACLES.has(obstacle.kind), "%s is drawn" % obstacle.kind)

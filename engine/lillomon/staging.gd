@@ -1,6 +1,50 @@
-extends "res://story/encounters.gd"
-## The game set up from the command line: a screen, a place or a fight for a capture or a trial.
-## The options are listed at the top of main.gd.
+extends "res://main.gd"
+## The game set up from the command line: a screen, a place or a fight for a capture or a trial. It is
+## the script of staging.tscn, which scripts/engine-shot.sh runs in place of main.tscn; neither is in
+## the package (the exclude_filter of export_presets.cfg).
+##
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
+
+
+func _ready() -> void:
+	if LilloCapture.rehost(self):
+		return
+	var args := OS.get_cmdline_user_args()
+	if LilloArgs.has("--lang", args):
+		texts = LillomonTexts.for_language(LilloArgs.value("--lang", "es", args))
+	if LilloArgs.has("--hour", args):
+		var fixed := int(LilloArgs.value("--hour", "12", args))
+		clock = func() -> int: return fixed
+	super()
+	add_child(LilloCapture.new())
+
+
+func _begin() -> void:
+	var args := OS.get_cmdline_user_args()
+	if not (LilloArgs.has("--fresh", args) or "--fresh" in args):
+		save = LillomonSave.load_from(LilloSettings.PATH, LillomonSave.last_slot())
+	if LilloArgs.has("--hero", args):
+		save.hero = LilloArgs.value("--hero", "chica", args)
+	if LilloArgs.has("--champion", args):
+		save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	for flag: String in LilloArgs.value("--flags", "", args).split(",", false):
+		save.flags[flag] = true
+	if LilloArgs.has("--money", args):
+		save.money = int(LilloArgs.value("--money", "0", args))
+	if LilloArgs.has("--league", args):
+		save.flags[LillomonSave.LEAGUE_WON] = true
+	if LilloArgs.has("--party", args):
+		save.party.clear()
+		for id in LilloArgs.value("--party", "", args).split(","):
+			save.keep(_wild(id, int(LilloArgs.value("--level", "6", args))))
+		save.give(LillomonItems.FIRST_BAG)
+	_set_speed()
+	if not _debug_start(args):
+		_show_title()
+
+
 
 
 ## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.
@@ -80,7 +124,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -117,6 +161,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_casts = int(LilloArgs.value("--casts", "0", args))
 			world.interact.call_deferred()
 			_tap_for_the_picture(int(LilloArgs.value("--taps", "0", args)))
+		if LilloArgs.has("--glimpse", args):
+			_glimpse(save.at)
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
@@ -126,6 +172,12 @@ func _debug_start(args: PackedStringArray) -> bool:
 			goal.visible = false
 			darts.start(texts.t("name_" + DARTS_RIVALS[0]))
 			darts.throw()
+		elif screen == "padel":
+			_cover_world()
+			padel.start(LillomonWorld.hero_sheet(save.hero, false), "emma", ["javi", PADEL_FRIEND])
+			if LilloArgs.has("--play", args):
+				padel._phase = "coming"
+				padel._stroke(LilloArgs.value("--play", "clean", args))
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), int(LilloArgs.value("--foe-level", "4", args)))
 			if LilloArgs.has("--known", args):
@@ -223,7 +275,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_interacted("sign", "sign_incidents")
 		elif screen == "halts":
 			_cover_world()
-			screens.show_halts(LillomonMaps.halts({"seen_estacion": true, "seen_alcala": true, "seen_apeadero": true, "seen_villa": true, "seen_lago": true}, save.map))
+			screens.show_halts(LillomonMaps.halts(LillomonMaps.STATIONS.keys().reduce(func(seen: Dictionary, halt: String) -> Dictionary: return seen.merged({LillomonAtlas.SEEN + halt: true}), {}), save.map))
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)

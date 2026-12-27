@@ -347,9 +347,11 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the nine is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the thirteen is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
-- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+- **WHEN** each is walked to from the edge of its map with the creature that opens it **THEN** it opens, breath is paid, a find that was out of reach is taken, the way out is clear, and the saved game keeps it open and the find taken
+- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`,
+  `test_every_side_way_is_walked_opened_and_kept`
 
 ### Requirement: The fourth stamp, on the cliff
 
@@ -474,8 +476,9 @@ same day they say so and heal nobody.
 South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
 which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
 the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
-are never crossed, so the way from the north jetty to the south one is the water. Its three
-trainers stand on landings and are come to from the boat, a wall of reeds that opens to metal or
+are never crossed, so the way from the north jetty to the south one is the water. Two of
+its trainers sit in kayaks on the water and fight from there, nobody rows over them, and a third
+fishes from an islet; a game saved where one of them is now goes on beside them. A wall of reeds that opens to metal or
 plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
 game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
 fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
@@ -486,12 +489,24 @@ bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line S
 holder of the seventh stamp to Rivas and there to its stamp.
 
 Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
-lines are said, it goes, and nothing else of the game changes; it is never seen again.
+lines are said, it goes, and nothing else of the game changes; it is never seen again. Whatever
+shows itself so SHALL be whole on the screen, over the words and with no line of the goal across it,
+upright and sideways.
 
 #### Scenario: down the river
-- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
+- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, each of its trainers has water beside them that the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
 - **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: a shape on every screen
+- **WHEN** the heron of Rivas or the eighth hill of Vallecas shows itself, upright or sideways **THEN** all of it is on the screen, off the box of the words, and the goal's line is away until it goes
+- *Verifies:* `test_what_shows_itself_once_stands_clear_of_the_words_and_the_goal`
+
+#### Scenario: trainers in their kayaks
+- **WHEN** the player rows up to a kayaker and presses the action **THEN** the fight begins there, and the boat does not go onto their tile
+- **WHEN** a game kept on the water where a kayaker is now, or on the landings where they stood, is opened **THEN** it goes on one tile beside them, or where it was
+- *Verifies:* `test_a_kayaker_fights_from_the_water_and_the_boat_goes_round_them`,
+  `test_a_game_kept_where_a_kayak_is_now_goes_on_beside_it`
 
 #### Scenario: the boat and the heron
 - **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out
@@ -648,29 +663,42 @@ is offered once the game has been to a place on it or is sent to one.
   `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
-On entering a place its name SHALL be written for a moment across the top of the screen, in the
-middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
-neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
-top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
-name is off a room, and keep its place at the top otherwise, the name under however many lines it takes. When all its lines do not fit under the name,
-as two do not at home on a near-square screen, it goes back to the top. Under the name of a place with grass it
-SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
-night and the rare one, naming none.
+On entering a place, house and room included, a card with its name SHALL slide in at the top of the
+screen: the name large; under it, small, the town it is in when the name does not say it; and, in a
+place with grass, how many of the lillomon that live there have been met and how many there are, by
+day, by night and the rare one, naming none. A map gives its town as `town`; a building without one
+takes that of the place it stands in, and a map with neither says its name alone.
 
-#### Scenario: the name of a room with the phone on its side
-- **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
-- **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
-- **WHEN** the band is too thin for it **THEN** its name is under the room
-- **WHEN** neither the band nor what is left under the room fits it **THEN** its name is at the top, in the middle
-- **WHEN** the cathedral is entered at 2340x1080, 1280x720, 4:3, 827x720 or upright, in either language **THEN** the name with its count and the goal's line do not touch
-- **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
-- **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
-- **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
-- *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
-  `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
-  `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
-  `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
+The card SHALL wait for the change of place, a talk, a fight or a sheet to end, stay about two and a
+half seconds without stopping the player or taking a touch, and go at once when any of those comes
+up, without coming back. It SHALL never lie over the player, the small map, the pad, the buttons or a
+cutout: it goes beside or under what is in the way, and leaves when the player walks under it. The
+goal's line steps aside while it is up. A place left less than fifteen seconds before SHALL not say
+its name again: coming back out of a house, or waking where the fight was lost.
+
+#### Scenario: the card with the name
+- **WHEN** any place is entered, upright or sideways, on long, short, 4:3 and near-square screens, in either language **THEN** the card is whole on the screen with no word cut, off the player, the small map, the pad and the buttons
+- **WHEN** the wetland is entered with two of its five met **THEN** the card says its name, Coslada, and 2 of 5
+- **WHEN** a talk or a fight starts **THEN** the card is gone in that frame; one that was up when the place was entered is let finish first
+- **WHEN** the player comes straight back out of a house **THEN** the street does not say its name again
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_every_place_says_its_name_and_the_town_only_when_the_name_does_not`,
+  `test_the_card_stays_a_moment_while_the_player_walks_and_goes`,
+  `test_the_card_waits_for_the_change_of_place_and_goes_at_once_with_a_talk_or_a_fight`,
+  `test_coming_back_out_or_waking_where_the_fight_was_lost_does_not_repeat_the_name`,
+  `test_the_card_gives_way_to_the_player_who_walks_under_it`, `test_the_card_keeps_off_the_notch`,
+  `test_a_place_says_how_many_of_its_lillomon_have_been_met`
+
+### Requirement: The goal's line keeps off a room
+The goal's line SHALL be at the top of the screen. A room does not fill a screen on its side: where
+the room reaches up under the line, the line SHALL be written in the band beside the room, or under
+the room when that band is too thin; where neither has height for it above the controls, it stays at
+the top.
+
+#### Scenario: the goal in a room with the phone on its side
+- **WHEN** home is entered with two lines of goal, sideways, upright or near-square **THEN** every line is whole, off the small map and the controls
+- *Verifies:* `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 
 ### Requirement: The world is drawn on whole pixels
 The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
@@ -699,7 +727,7 @@ A panel whose contents are taller than the screen SHALL scroll, with its last ro
 list, and never be made smaller to fit its height. The team screen SHALL say the game saves
 itself and have its way back across the whole width. A creature's page SHALL show its breath as
 it stands out of its top, and mark the one that goes first without a button that does nothing.
-The goal line and a place's name SHALL stand on a dark backing of their own.
+The goal line SHALL stand on a dark backing of its own, and a place's name on a card.
 
 #### Scenario: nine techniques
 - **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen
@@ -986,6 +1014,14 @@ for the stamps held, so that a careful player wins about half the time on arrivi
 nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
 plays a rematch a day at his court.
 
+After that fight the match itself SHALL be played with the racket: a set of three points, the player
+and the partner of Coslada against Javi and Luisín. The ball bounces where a ring closes and the
+action button or a touch gives it back: on the bounce it wins the point, near it the rally goes on
+quicker, and the third one given back wins the point; far off, or not at all, the point is theirs. It
+SHALL last under a minute whatever happens, be left at any moment by a button on the screen or by going back,
+and change nothing of the game: won, lost or left, only what Javi says of it differs. He offers
+another set whenever there is no rematch left that day.
+
 #### Scenario: partners
 - **WHEN** nobody has asked **THEN** nobody speaks of the match
 - **WHEN** Javi has asked **THEN** the goal shows none of eight under the goal of the road, a beaten trainer of a zone says yes, another of the same zone says once that they will cheer, a trainer never fought does not say yes, and at three Javi pays once
@@ -995,6 +1031,15 @@ plays a rematch a day at his court.
 - **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against him alone, his strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
 - *Verifies:* `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`,
   `test_the_big_match_stands_four_levels_under_the_leader_of_the_moment`
+
+#### Scenario: the set with the racket
+- **WHEN** every ball is given back on the bounce **THEN** the set is won; **WHEN** none is **THEN** it is lost; **WHEN** the button or back is pressed **THEN** it is left; and in all of them the coins, the bag, the team and the saved game are as they were
+- **WHEN** the button is pressed with the ball still far **THEN** nothing happens
+- **WHEN** it is seen upright and sideways, in both languages **THEN** the court is whole, and the words and the button are whole and off it
+- *Verifies:* `test_a_set_is_won_lost_or_skipped_and_nothing_is_won_or_lost_with_it`,
+  `test_a_stroke_on_the_bounce_wins_the_point_and_one_far_off_loses_it`, `test_the_longest_match_is_under_a_minute`,
+  `test_a_press_while_the_ball_is_far_is_no_stroke_and_a_touch_is_one`,
+  `test_the_court_and_its_words_fit_every_screen_without_meeting`
 
 #### Scenario: the picture behind a special fight
 - **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
@@ -1262,8 +1307,9 @@ place, the time played and the difficulty. A game is erased from its own row, af
 
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
 earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
-the team, from the team to the world, from the world (saving) or a half-chosen new game to the
-title, and only from the title out of the game. In a fight it, and a controller's B, close the list
+the team, from the team to the world, from a half-chosen new game or the list of games to the title.
+From the world to the title (saving) and from the title out of the game it SHALL ask first, and back
+over that question is the no, so that pressing it on and on leaves neither. One press closes one thing. In a fight it, and a controller's B, close the list
 open over it, never the one that asks who goes in next; with none open they do nothing. While the screen fades or somebody walks in, it waits. A tune loops at its end.
 
 #### Scenario: keeping a game
@@ -1271,6 +1317,8 @@ open over it, never the one that asks who goes in next; with none open they do n
 - **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** back or Escape is pressed on the map, once or forty times **THEN** a question comes and goes and the player is still on the map; a yes keeps the game and shows the title
+- **WHEN** it is pressed at the title, once or forty times **THEN** the game stays open; a yes to the question closes it
 - **WHEN** back or B is pressed with the team, the bag or the help open over a fight **THEN** the list closes and the turn is still to be chosen; the change after a fall stays
 - **WHEN** back is pressed while the screen fades into another place or scene **THEN** the game stays in the world and the scene goes on
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
@@ -1280,6 +1328,9 @@ open over it, never the one that asks who goes in next; with none open they do n
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
   `test_back_waits_for_a_fade_to_end`,
+  `test_leaving_the_map_is_asked_and_no_number_of_presses_gets_past_the_question`,
+  `test_leaving_the_game_is_asked_at_the_title_and_never_reached_by_pressing_on`,
+  `test_back_from_the_games_kept_is_the_title_and_the_next_press_only_asks`, `test_each_press_of_escape_closes_one_screen`,
   `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
@@ -1437,12 +1488,15 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** the screen is touched **THEN** the focus goes away
 - **WHEN** A is pressed on any controller **THEN** it talks, moves a line on or presses the button in focus, and B leaves an open screen
 - **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
+- **WHEN** B is pressed on the map **THEN** the press is taken there: nothing under the map hears it, and let go under a talk that began meanwhile it does not stay held
 - **WHEN** a game is opened for the first time **THEN** the run switch is on
 - **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
 - **WHEN** the player is inside a building with the run switch on **THEN** they walk, and run again outside
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
   `test_a_controller_s_a_talks_and_presses_and_its_b_goes_back`,
   `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`,
+  `test_b_on_the_map_is_taken_to_run_and_reaches_nothing_else`,
+  `test_b_over_a_talk_a_question_or_a_screen_goes_back_and_does_not_run`,
   `test_inside_a_building_the_player_walks_even_with_the_run_switch_on`
 
 ### Requirement: The whole screen steers
@@ -1502,7 +1556,8 @@ It SHALL thin out while it hides the player, and the marks of a fight are drawn 
 
 The player SHALL be asked for a name once, at the end of the Way before the Lillostela is shown, and
 SHALL be able to change it from the pass once the Lillostela is won. The name is picked from a fixed
-list, or none; there is nowhere to type. No name of the list is borne by anybody in the game or is a
+list, or none; there is nowhere to type. A button in reach of a finger and of a controller, and back,
+SHALL close the list with the name as it was. No name of the list is borne by anybody in the game or is a
 word of it. The Lillostela SHALL be made out to the name picked, which fits its band, and to nobody in
 particular with none. The name is kept in the save; a save without one, or with a name that is not of
 the list, opens with none and loses nothing. The pass SHALL count the diplomas won on the board of trials.
@@ -1515,8 +1570,10 @@ the list, opens with none and loses nothing. The pass SHALL count the diplomas w
 - **WHEN** the Lillostela is shown with no name **THEN** it says what it always said; with the longest name, for either hero, the line fits its band
 - **WHEN** the holder of the Lillostela opens the pass **THEN** a button leads to the names, which are buttons with nothing to type in, the one picked is written in the save and on the pass; without the Lillostela there is no such button
 - **WHEN** the Last Stage is won **THEN** a name is picked before the Lillostela is shown
+- **WHEN** the list is closed by its button or by back **THEN** the name stays as it was, and at the end of the Way the Lillostela is made out to nobody in particular
 - *Verifies:* `test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits`,
-  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_way_ends_under_the_clock_with_the_lillostela`
+  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_list_of_names_has_a_button_that_closes_it`,
+  `test_the_names_asked_at_the_end_of_the_way_may_be_closed_by_button_or_by_back`, `test_the_way_ends_under_the_clock_with_the_lillostela`
 
 #### Scenario: diplomas on the pass
 - **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all
@@ -1548,8 +1605,8 @@ rematch with one of them SHALL bring the six once they have come back.
 
 ### Requirement: The train between halts already walked
 
-Five places are halts of the train: the station quarter, Alcalá, Meco's halt, Villa de Vallecas and the
-lake. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Seven places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.
@@ -1562,7 +1619,8 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
 - **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
 - *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
-  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`
+  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`,
+  `test_the_station_of_the_old_town_sells_its_ticket_too`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 
@@ -1640,7 +1698,7 @@ rival asks nothing, so it never carries it.
 B or Escape over a text already read SHALL move it on, and close its last line, without leaving the
 map. Over a talk that ends in a question it SHALL answer nothing until the question is on screen and
 its answers have waited as long as a finger must; then it is the refusal. E or Tab SHALL open the
-team from the map, as Start, X and Y do. A place's name and the goal SHALL never be written among
+team from the map, as Start, X and Y do. A place's card and the goal SHALL never be among
 the pad and the buttons.
 
 #### Scenario: B reads on and refuses only a question shown
@@ -1652,7 +1710,9 @@ the pad and the buttons.
 - **WHEN** E is pressed on the map **THEN** the team opens
 - *Verifies:* `test_the_team_opens_from_the_map_by_keyboard`
 
-#### Scenario: names off the controls
-- **WHEN** a room ends among the controls **THEN** its name stays at the top; while it ends above them the name goes under the room
-- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+#### Scenario: words off the controls
+- **WHEN** a place is entered **THEN** its card touches neither the pad nor a button
+- **WHEN** a room ends among the controls **THEN** the goal stays at the top; while it ends above them the goal goes under the room
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 

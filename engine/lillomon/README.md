@@ -50,8 +50,9 @@ behaviour in [openspec/specs/lillomon/](../../openspec/specs/lillomon/) and the 
 game/        the rules, no nodes: creatures, techniques, fights, maps, trials, texts, the saved game
 story/       what happens: a chain of scripts, each extending the one before (below)
 view/        the drawing: the world, the fight, the dialogue, the menus, the controls
-staging.gd   sets a game up from the command line, for screenshots and tests
-main.gd      start, title and input; its header lists the options after `--`
+staging.gd   sets a game up from the command line, for screenshots (staging.tscn; not in the package);
+             its header lists the options after `--`
+main.gd      start, title and input
 assets/      sprites, portraits, backdrops, sounds, the font
 tools/       generators of the art and the sounds, the balance bots, store captures, smoke test
 tests/       GUT tests
@@ -60,7 +61,7 @@ play/        the Google Play listing and the release notes
 
 The game's one node is scripted by a chain: `story/stage.gd` (state, talk, travel), `fights.gd`,
 `road.gd`, `legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `trials.gd`, `encounters.gd` (what a
-word and a step lead to), then `staging.gd` and `main.gd`. A file calls what is in the files before
+word and a step lead to), then `main.gd`. A file calls what is in the files before
 it, never after.
 
 ## Art

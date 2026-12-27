@@ -2,13 +2,15 @@
 
 Run from the repo root: python3 engine/lillomon/tools/generate_stall.py
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / "assets" / "objects"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import INK, OBJECTS  # noqa: E402
+
 SIZE = (60, 48)
-INK = (44, 40, 62, 255)
 TOP, TOP_LIT, TOP_EDGE = (214, 216, 222, 255), (236, 238, 242, 255), (150, 154, 168, 255)
 LEG, LEG_LIT = (96, 102, 122, 255), (160, 168, 186, 255)
 PAPER, PAPER_LINE = (250, 248, 240, 255), (150, 160, 190, 255)
@@ -88,7 +90,7 @@ def lemonade() -> Image.Image:
 
 def main() -> None:
     for name, picture in (("mesa_negocios", business()), ("mesa_limonada", lemonade())):
-        picture.save(OUT / f"{name}.png")
+        picture.save(OBJECTS / f"{name}.png")
         print(name)
 
 

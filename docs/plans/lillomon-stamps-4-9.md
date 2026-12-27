@@ -2961,8 +2961,7 @@ box cannot strike through, the line reads "Fin de obra: 2011, 2015, 2019, en bre
 - The jetty at Mejorada asks for the Loaf Stamp, with which the boat always comes, and says the
   boat's notice; no exit asks for an item (E2 is not built).
 - The boat (E6): `"boat": true` on `riosur`, `LillomonMaps.can_step(..., afloat)` and the world's
-  `afloat`. Trainers afloat (E19) are not built: the kayaker stands on the island and the rower on
-  the west meadow. The cool box of the backwater lies on an islet.
+  `afloat`. Trainers afloat (E19): the kayaker and the rower wait on the water, each in a kayak. The cool box of the backwater lies on an islet.
 - The glimpse (E9) is a map's `sightings` with a `picture`: a heron-shaped patch of mist drawn by
   code stands on the lagoon while its two lines are said, once. Martinebla itself is not drawn.
 - `cortado_cantiles` is written like the other technique-only obstacles.

@@ -11,8 +11,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_meco import (ASSETS, CLEAR, INK, IRON, METAL, RED, STONE, WOOD_INK, YELLOW, B, D, L, block, grounded, outlined,  # noqa: E402
-                           sheet, speckle)
+from generate_meco import METAL  # noqa: E402
+from kit import (ASSETS, CLEAR, INK, IRON, RED, YELLOW, B, D, L, block, grounded, outlined,  # noqa: E402
+                 sheet, speckle)
 
 CONCRETE = ((222, 216, 202), (192, 186, 174), (148, 142, 136))
 ASPHALT = ((108, 112, 132), (90, 94, 116), (72, 76, 98))

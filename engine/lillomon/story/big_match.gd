@@ -9,6 +9,9 @@ const BALL_BOY := "arturo"
 ## What Javi hands over at so many partners: [coins, things for the bag].
 const BIG_MATCH_LOTS := {3: [300, {"palomitas": 3, "bocata": 2}], 6: [600, {"palomitas": 5, "tortilla": 3}]}
 
+## Who plays at Javi's side of the net.
+const PADEL_FRIEND := "luisin"
+
 ## A creature that winning the match brings, "" for none.
 const BIG_MATCH_BRINGS := ""
 
@@ -61,6 +64,8 @@ func _javi(who: Dictionary) -> void:
 	if save.flags.get(LillomonSave.BIG_MATCH_WON, false):
 		if int(save.flags.get(JAVI_DAY, -1)) >= _day() or save.worn_out() or not await _ask_to_fight(who.id, face, "javi_rematch"):
 			await _say(who.id, face, "javi_after")
+			if await _asks(who.id, face, texts.lines("padel_again")):
+				await _play_padel(who)
 			return
 		var day := _day()
 		var foes: Array = LillomonMaps.rematch_team(BIG_MATCH.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
@@ -122,3 +127,17 @@ func _javi(who: Dictionary) -> void:
 	if BIG_MATCH_BRINGS != "":
 		await _bring({"id": BIG_MATCH.id, "brings": BIG_MATCH_BRINGS})
 	_show_goal()
+	await _say(who.id, face, "partido_grande")
+	await _play_padel(who)
+
+
+## The set of the Big Match, with the partner of the player's own zone against Javi and Luisín: won,
+## lost or skipped, only what is said of it changes.
+func _play_padel(who: Dictionary) -> void:
+	var partner: String = str(save.flags.get(LillomonSave.PARTNER + "coslada", BIG_MATCH_ZONES.coslada[0]))
+	_cover_world()
+	padel.start(LillomonWorld.hero_sheet(world.hero, world.scarf), partner, [BIG_MATCH.actor, PADEL_FRIEND])
+	var how: String = await padel.finished
+	padel.visible = false
+	_uncover_world()
+	await _say(who.id, _face(who), "padel_" + how)

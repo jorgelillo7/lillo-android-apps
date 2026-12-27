@@ -447,12 +447,6 @@ static func catchable(target: LillomonMonster) -> bool:
 	return float(target.data().catch) > 0.0
 
 
-## How `treat` would fare, for the player: "hard", "fair" or "easy".
-static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false, fed := 0) -> String:
-	var odds := catch_chance(target, treat, clean_win, fed)
-	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
-
-
 ## The treats the player carries, in the bag's order.
 func treats() -> Array:
 	return LillomonItems.ORDER.filter(func(item: String) -> bool:

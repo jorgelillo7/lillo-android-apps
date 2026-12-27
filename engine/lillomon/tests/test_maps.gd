@@ -758,7 +758,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 10)
+	assert_eq(sides, 13)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -1062,7 +1062,7 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	assert_true(by_boat.has(south), "by boat the south landing is reached with nothing opened")
 	for id: String in ["piraguista_sur", "remera", "pescadora_sur"]:
 		var who := LillomonMaps.npc("riosur", id)
-		assert_ne(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])), "w", "%s stands on a landing" % id)
+		assert_eq(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])) == "w", id != "pescadora_sur", "%s: two are out on the water and one fishes from the bank" % id)
 		var faced := false
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			faced = faced or by_boat.has(Vector2i(who.at[0], who.at[1]) + side)
@@ -1218,7 +1218,7 @@ func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void
 	assert_eq([lead.stamp, lead.key, lead.needs, lead.partner], ["barrio", "pulsera", ["apuntadora", "camarero_bar"], "primo_fabio"])
 	assert_eq(beside.sides_with, "primo_ruben")
 	assert_false(beside.has("team"), "the two bring one team")
-	assert_eq(game.last_stamp(), "barrio")
+	assert_eq(game.STAMPS[-1], "barrio")
 	assert_eq(lead.turns.size(), lead.team.size(), "each of the team has whoever calls it out")
 	assert_lte(lead.team.size(), 6)
 	for i in lead.turns.size():
@@ -1300,7 +1300,7 @@ func test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den() 
 	var kept: Array = LillomonMaps.finds("guarida").filter(func(find: Dictionary) -> bool: return find.get("keeps", "") == "antifaz")
 	assert_eq(kept.size(), 1, "the den holds the mask")
 	for map: String in UNDER:
-		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % load("res://story/fights.gd").SCENES[map]), "%s has its backdrop" % map)
+		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % LillomonMaps.scene(map)), "%s has its backdrop" % map)
 		for letter: String in LillomonMaps.MAPS[map].looks:
 			assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS[map].looks[letter]), "%s draws %s" % [map, letter])
 

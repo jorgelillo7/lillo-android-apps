@@ -16,103 +16,18 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
-OBJECTS = ASSETS / "objects"
-BUILDINGS = ASSETS / "buildings"
-INK = (44, 40, 62, 255)
-WOOD_INK = (67, 46, 39, 255)
-CLEAR = (0, 0, 0, 0)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import (ASSETS, B, BRICK, BUILDINGS, CLEAR, D, INK, IRON, L, LEAF, ORANGE, PALE_WOOD,  # noqa: E402
+                 RED, SANDSTONE, SKY, SOIL, STONE, STRAW, WOOD, WOOD_INK, YELLOW, arch_opening, ball, block,
+                 bricks, clock, cornice, grounded, outlined, rgba, shadow, sheet, speckle)
 
-
-def rgba(c):
-    return tuple(c[:3]) + (255,)
-
-
-## material -> (light, base, dark): three tones, light from the top left.
-WOOD = ((204, 152, 98), (164, 112, 70), (118, 78, 50))
-PALE_WOOD = ((226, 192, 136), (196, 158, 104), (150, 112, 72))
-STRAW = ((248, 222, 132), (226, 184, 86), (178, 134, 58))
 BURLAP = ((236, 212, 164), (212, 182, 130), (168, 136, 94))
-STONE = ((214, 208, 196), (176, 168, 156), (128, 120, 114))
 WOOL = ((252, 250, 238), (232, 224, 204), (190, 180, 164))
-SOIL = ((158, 112, 78), (124, 86, 60), (92, 62, 46))
-LEAF = ((150, 210, 100), (96, 170, 74), (58, 118, 60))
 ADOBE = ((232, 196, 148), (206, 164, 116), (160, 120, 84))
-BRICK = ((214, 112, 78), (178, 82, 58), (128, 56, 46))
 FLOUR = ((252, 252, 246), (232, 230, 220), (196, 192, 182))
 CRUST = ((236, 178, 94), (204, 136, 62), (150, 92, 44))
 DOUGH = ((252, 240, 214), (240, 222, 186), (210, 186, 146))
-IRON = ((120, 120, 132), (84, 84, 98), (56, 54, 68))
-YELLOW = ((255, 236, 96), (250, 204, 40), (214, 150, 30))
-ORANGE = ((255, 170, 80), (236, 120, 40), (184, 80, 34))
-SKY = ((150, 206, 240), (96, 166, 222), (62, 116, 184))
-RED = ((232, 110, 92), (204, 70, 58), (150, 46, 48))
 SHEEP_FACE = ((110, 96, 98), (72, 62, 68), (50, 42, 50))
-
-
-def L(m):
-    return rgba(m[0])
-
-
-def B(m):
-    return rgba(m[1])
-
-
-def D(m):
-    return rgba(m[2])
-
-
-def sheet(wide, high):
-    art = Image.new("RGBA", (wide, high), CLEAR)
-    return art, ImageDraw.Draw(art)
-
-
-def outlined(art, ink=INK):
-    """`art` with a one-pixel outline round every silhouette, on the four sides of each solid pixel."""
-    out = art.copy()
-    src, px = art.load(), out.load()
-    for y in range(art.height):
-        for x in range(art.width):
-            if src[x, y][3]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < art.width and 0 <= ny < art.height and src[nx, ny][3] == 255:
-                    px[x, y] = ink
-                    break
-    return out
-
-
-def ball(d, box, m, light=True):
-    """An ellipse in three tones: dark rim to the bottom right, base, a light spot to the top left."""
-    x0, y0, x1, y1 = box
-    d.ellipse(box, fill=D(m))
-    d.ellipse((x0, y0, x1 - max(1, (x1 - x0) // 6), y1 - max(1, (y1 - y0) // 5)), fill=B(m))
-    if light and x1 - x0 >= 4:
-        w, h = max(1, (x1 - x0) // 3), max(1, (y1 - y0) // 3)
-        d.ellipse((x0 + 1, y0 + 1, x0 + 1 + w, y0 + 1 + h), fill=L(m))
-
-
-def block(d, box, m):
-    """A box lit from the top left: a light top and left edge, a dark bottom and right edge."""
-    x0, y0, x1, y1 = box
-    d.rectangle(box, fill=B(m))
-    d.line((x0, y0, x1, y0), fill=L(m))
-    d.line((x0, y0, x0, y1), fill=L(m))
-    d.line((x0, y1, x1, y1), fill=D(m))
-    d.line((x1, y0, x1, y1), fill=D(m))
-
-
-def speckle(art, box, colours, share, seed):
-    """Scatters `colours` over the solid pixels of `box`, a `share` of them, for grain."""
-    rng = random.Random(seed)
-    px = art.load()
-    x0, y0, x1, y1 = box
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            if 0 <= x < art.width and 0 <= y < art.height and px[x, y][3] == 255 and rng.random() < share:
-                px[x, y] = rgba(rng.choice(colours))
 
 
 def sprouts(d, points):
@@ -226,22 +141,6 @@ def trough():
     # moss at the foot and a splash on the ground
     d.point([(3, 29), (4, 29), (4, 28), (27, 29), (28, 29)], fill=B(LEAF))
     return grounded(outlined(art), (0, 27, 31, 31))
-
-
-SHADOW = (40, 44, 40, 90)
-
-
-def shadow(d, box):
-    """A soft shadow on the ground under a thing."""
-    d.ellipse(box, fill=SHADOW)
-
-
-def grounded(art, box):
-    """`art` standing on a soft shadow drawn under it."""
-    under = Image.new("RGBA", art.size, CLEAR)
-    shadow(ImageDraw.Draw(under), box)
-    under.alpha_composite(art)
-    return under
 
 
 def sheep(facing):
@@ -1225,20 +1124,6 @@ def bakery():
     return art
 
 
-def awning(d, x0, x1, y0, y1, a, b):
-    """A striped awning from x0 to x1, its scalloped edge at y1."""
-    d.polygon([(x0 + 2, y0), (x1 - 2, y0), (x1, y1 - 2), (x0, y1 - 2)], fill=INK)
-    for x in range(x0 + 1, x1):
-        stripe = a if ((x - x0) // 5) % 2 == 0 else b
-        top = y0 + 1 + (1 if x < x0 + 3 or x > x1 - 3 else 0)
-        d.line((x, top, x, y1 - 3), fill=rgba(stripe))
-        if (x - x0) % 5 in (1, 2, 3):
-            d.point((x, y1 - 2), fill=rgba(stripe))
-        d.point((x, y0 + 1), fill=rgba(tuple(min(255, c + 30) for c in stripe)))
-    for x in range(x0, x1 + 1, 5):
-        d.point((x, y1 - 2), fill=INK)
-
-
 def pan_era():
     """Pan-Era, a village café, from casa_5 with its door where casa_5 has it: a tiled roof, sage walls, two
     tall many-paned windows with flower boxes under a plain teal canopy with a scalloped cream trim, a teal
@@ -1312,35 +1197,6 @@ def pan_era():
                     d.point((x + col, 66 + row), fill=(250, 240, 210, 255))
         x += len(rows[0]) + 1
     return art
-
-
-def bricks(art, box, m, seed, course=4, length=9):
-    """Fills `box` with running-bond bricks in the three tones of `m`."""
-    d = ImageDraw.Draw(art)
-    x0, y0, x1, y1 = box
-    d.rectangle(box, fill=B(m))
-    rng = random.Random(seed)
-    for y in range(y0, y1 + 1, course):
-        d.line((x0, y + course - 1, x1, y + course - 1), fill=D(m))
-        shift = (length // 2) * (((y - y0) // course) % 2)
-        for x in range(x0 - shift, x1 + 1, length):
-            if x >= x0:
-                d.line((x, y, x, y + course - 2), fill=D(m))
-            if rng.random() < 0.35:
-                d.line((max(x + 1, x0), y, min(x + length - 2, x1), y), fill=L(m))
-
-
-def clock(d, cx, cy, r):
-    """A plain round clock: a white face, a dark rim, hour dots and two hands, no figures."""
-    d.ellipse((cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1), fill=INK)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(250, 248, 236, 255))
-    d.arc((cx - r, cy - r, cx + r, cy + r), 20, 200, fill=(214, 210, 196, 255))
-    for a in range(0, 360, 90):
-        t = math.radians(a)
-        d.point((round(cx + (r - 1) * math.cos(t)), round(cy + (r - 1) * math.sin(t))), fill=INK)
-    d.line((cx, cy, cx, cy - r + 2), fill=INK)
-    d.line((cx, cy, cx + r - 3, cy + 1), fill=INK)
-    d.point((cx, cy), fill=B(RED))
 
 
 def halt():
@@ -1432,10 +1288,6 @@ def halt():
     return art
 
 
-CHURCH_BRICK = ((222, 136, 96), (190, 104, 72), (138, 70, 54))
-SANDSTONE = ((246, 230, 192), (222, 198, 150), (174, 146, 104))
-
-
 def quoins(art, x0, x1, y0, y1, seed):
     """Stone corner blocks up both edges of a wall, alternately long and short."""
     d = ImageDraw.Draw(art)
@@ -1444,22 +1296,6 @@ def quoins(art, x0, x1, y0, y1, seed):
         for x, wide in ((x0, w), (x1 - w + 1, w)):
             block(d, (x, y, x + wide - 1, min(y + 6, y1)), SANDSTONE)
             d.line((x, min(y + 6, y1), x + wide - 1, min(y + 6, y1)), fill=D(SANDSTONE))
-
-
-def cornice(d, x0, x1, y):
-    d.rectangle((x0 - 2, y, x1 + 2, y + 3), fill=INK)
-    d.rectangle((x0 - 1, y + 1, x1 + 1, y + 2), fill=B(SANDSTONE))
-    d.line((x0 - 1, y + 1, x1 + 1, y + 1), fill=L(SANDSTONE))
-
-
-def arch_opening(d, x0, y0, x1, y1, fill, frame=SANDSTONE):
-    """A round-headed opening with a stone frame."""
-    d.rectangle((x0 - 2, y0 + (x1 - x0) // 2, x1 + 2, y1 + 1), fill=INK)
-    d.pieslice((x0 - 2, y0 - 2, x1 + 2, y0 + (x1 - x0) + 2), 180, 360, fill=INK)
-    d.rectangle((x0 - 1, y0 + (x1 - x0) // 2, x1 + 1, y1), fill=B(frame))
-    d.pieslice((x0 - 1, y0 - 1, x1 + 1, y0 + (x1 - x0) + 1), 180, 360, fill=L(frame))
-    d.rectangle((x0, y0 + (x1 - x0) // 2, x1, y1), fill=fill)
-    d.pieslice((x0, y0, x1, y0 + (x1 - x0)), 180, 360, fill=fill)
 
 
 TILE = ((232, 164, 122), (190, 112, 82), (138, 74, 62))

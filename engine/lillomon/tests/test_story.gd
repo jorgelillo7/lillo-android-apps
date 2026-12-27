@@ -1484,64 +1484,6 @@ func test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good() -> void:
 	assert_eq(game.world.person_at(at), "", "coming back, it is not there again")
 
 
-func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen() -> void:
-	var name := Vector2(200, 40)
-	var upright: Rect2 = game.place_seat(Vector2(720, 1560), Rect2(-24, 524, 768, 512), name)
-	assert_eq(upright.get_center().x, 360.0, "upright the room starts under the name, which stays in the middle")
-	var sideways: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(396, 104, 768, 512), name)
-	assert_lte(sideways.end.x, 396.0, "sideways the room reaches the top, and the name is beside it")
-	assert_gte(sideways.position.x, 0.0)
-	assert_gte(sideways.size.x, name.x, "with room for it")
-	assert_eq(sideways.position.y, upright.position.y, "as far down the screen as anywhere")
-	var squeezed: Rect2 = game.place_seat(Vector2(960, 720), Rect2(96, 104, 768, 512), name)
-	assert_eq(squeezed.get_center().x, 480.0, "a band too thin for it leaves it in the middle")
-	assert_gte(squeezed.position.y, 616.0, "under the room")
-	assert_lte(squeezed.end.y, 720.0)
-	var filled: Rect2 = game.place_seat(Vector2(960, 540), Rect2(96, 14, 768, 512), name)
-	assert_eq(filled.position.y, upright.position.y, "and a room that leaves no room anywhere has it at the top")
-	var over_the_pad: Rect2 = game.place_seat(Vector2(720, 1560), Rect2(-24, 0, 768, 1300), name, 1240.0)
-	assert_eq(over_the_pad.position.y, game.PLACE_TOP, "a room that ends among the controls keeps the name at the top")
-	assert_gt(game.place_seat(Vector2(720, 1560), Rect2(-24, 0, 768, 1100), name, 1240.0).position.y, game.PLACE_TOP, "and under the room while it ends above them")
-	var outdoors: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(), name)
-	assert_eq(outdoors.get_center().x, 780.0, "and so it stays over a map that is not a room")
-	game.save.party = _strong()
-	game.save.map = "luisin"
-	game.save.at = Vector2i(5, 5)
-	game.screens.close()
-	game._enter_world()
-	assert_eq(game.place.text, game.texts.t("map_luisin"))
-	var room := Rect2(game.world.position, Vector2(LillomonMaps.size("luisin")) * LillomonWorld.TILE * game.world.zoom)
-	var seat: Rect2 = game.place_seat(get_viewport().get_visible_rect().size, room, game._written(game.place, -1.0))
-	assert_eq(game.place.position, seat.position, "and it is written where that says")
-
-
-func test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral() -> void:
-	for language: String in ["es", "en"]:
-		for size: Vector2i in [Vector2i(1560, 720), Vector2i(1280, 720), Vector2i(960, 720), Vector2i(827, 720), Vector2i(720, 1560)]:
-			var port := SubViewport.new()
-			port.size = size
-			add_child_autofree(port)
-			var there: Node = load("res://main.tscn").instantiate()
-			there.texts = LillomonTexts.for_language(language)
-			port.add_child(there)
-			await get_tree().process_frame
-			there.save.party = _strong()
-			there.save.flags["rival"] = true
-			there.save.map = "catedral"
-			there.save.at = Vector2i(9, 9)
-			there.screens.close()
-			there._enter_world()
-			await wait_process_frames(3)
-			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
-			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
-			# What the label draws, not what the game measured: its own lines end inside its pill.
-			for i in 2:
-				var l: Label = [there.place, there.goal][i]
-				var ends := l.global_position.y + l.get_line_count() * l.get_line_height()
-				assert_lte(ends, pills[i].end.y + 1.0, "%s at %s: %d lines inside their pill" % [language, size, l.get_line_count()])
-				assert_lte(ends, float(size.y), "%s at %s: whole on screen" % [language, size])
-
-
 func test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens() -> void:
 	# 960x720, and 1240x1080 in the units of the 720 base.
 	for size: Vector2i in [Vector2i(960, 720), Vector2i(827, 720), Vector2i(1560, 720), Vector2i(720, 1560)]:
@@ -1563,28 +1505,26 @@ func test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens() -> voi
 			there._enter_world()
 			await wait_process_frames(3)
 			assert_string_contains(there.goal.text, "\n")
-			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
-			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
-			for pill: Rect2 in pills:
-				assert_true(Rect2(Vector2.ZERO, size).encloses(pill), "%s at %s: whole on screen, %s" % [language, size, pill])
+			var pill: Rect2 = (there.goal.get_node("Pill") as Panel).get_global_rect()
+			assert_true(Rect2(Vector2.ZERO, size).encloses(pill), "%s at %s: whole on screen, %s" % [language, size, pill])
+			assert_false(pill.intersects(there.minimap.get_global_rect()), "%s at %s: off the small map" % [language, size])
+			for control: Rect2 in [there.team_button.get_global_rect(), Rect2(there.pad.pad_centre(), Vector2.ZERO).grow(LillomonPad.RADIUS)]:
+				assert_false(pill.intersects(control), "%s at %s: off the controls" % [language, size])
 			var ends: float = there.goal.global_position.y + there.goal.get_line_count() * there.goal.get_line_height()
-			assert_lte(ends, pills[1].end.y + 1.0, "%s at %s: every line in its pill" % [language, size])
+			assert_lte(ends, pill.end.y + 1.0, "%s at %s: every line in its pill" % [language, size])
 
 
-func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
-	var name := Vector2(200, 40)
-	var sideways := Vector2(1560, 720)
-	var room := Rect2(396, 104, 768, 512)
-	var beside: Rect2 = game.goal_seat(sideways, game.place_seat(sideways, room, name), name.y)
-	assert_gte(beside.position.y, game.PLACE_TOP + name.y, "sideways it is under the name")
-	assert_lte(beside.position.x + beside.size.x, room.position.x, "in the same band, off the room")
-	var thin := Vector2(960, 720)
-	var squeezed: Rect2 = game.goal_seat(thin, game.place_seat(thin, Rect2(96, 104, 768, 512), name), name.y)
-	assert_gte(squeezed.position.y, 616.0 + name.y, "under the room with the name when the band is too thin")
-	assert_eq(squeezed.size.x, thin.x)
-	var upright := Vector2(720, 1560)
-	assert_false(game.goal_seat(upright, game.place_seat(upright, Rect2(-24, 524, 768, 512), name), name.y).has_area(), "upright it keeps its place")
-	assert_false(game.goal_seat(sideways, game.place_seat(sideways, Rect2(), name), name.y).has_area(), "and so it does outdoors")
+func test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen() -> void:
+	var line := Rect2(500, 32, 420, 40)
+	var high := func(wide: float) -> float: return 40.0 if wide >= 420.0 else 80.0
+	var beside: Rect2 = game.goal_seat(Vector2(1560, 720), Rect2(396, 40, 768, 640), line, 400.0, high)
+	assert_eq(beside.position.y, line.position.y, "as far down the screen as anywhere")
+	assert_lte(beside.end.x, 396.0, "in the band beside the room")
+	var under: Rect2 = game.goal_seat(Vector2(960, 1200), Rect2(96, 40, 768, 512), line, 900.0, high)
+	assert_gte(under.position.y, 552.0, "under the room when the band is too thin")
+	assert_false(game.goal_seat(Vector2(960, 720), Rect2(96, 40, 768, 640), line, 400.0, high).has_area(), "and it stays when nothing has room for it")
+	assert_false(game.goal_seat(Vector2(720, 1560), Rect2(-24, 524, 768, 512), line, 1240.0, high).has_area(), "a room that starts lower leaves it alone")
+	assert_false(game.goal_seat(Vector2(1560, 720), Rect2(), line, 400.0, high).has_area(), "and so does the open air")
 	game.save.party = _strong()
 	game.screens.close()
 	game._enter_world()
@@ -1744,7 +1684,6 @@ func test_the_team_and_creature_pages_say_what_a_new_player_looks_for() -> void:
 		assert_gte(arrow.custom_minimum_size.x, 96.0, "a whole finger across")
 	game.screens.close()
 	assert_not_null(game.goal.get_node_or_null("Pill"), "the goal line has its backing")
-	assert_not_null(game.place.get_node_or_null("Pill"), "and the place's name")
 
 
 func test_fight_lines_read_as_somebody_would_say_them_in_both_languages() -> void:
@@ -3041,12 +2980,12 @@ func test_a_place_says_how_many_of_its_lillomon_have_been_met() -> void:
 	game.save.meet("nocturcio")
 	game.save.meet("murallon")
 	game._enter_world()
-	assert_eq(game.place.text, "%s\n%s" % [game.texts.t("map_humedal"), game.texts.t("place_met") % [2, 5]],
+	assert_eq(game.banner.lines(), [game.texts.t("map_humedal"), "Coslada", game.texts.t("place_met") % [2, 5]],
 		"the night's and the rare one are counted, never named")
 	game.save.map = "casco"
 	game.save.at = Vector2i(22, 5)
 	game._enter_world()
-	assert_eq(game.place.text, game.texts.t("map_casco"), "a place with no grass says its name alone")
+	assert_eq(game.banner.lines(), [game.texts.t("map_casco"), "Coslada"], "a place with no grass has no count")
 
 
 func test_the_chart_of_elements_opens_from_the_team_and_from_a_fight() -> void:
@@ -3212,8 +3151,6 @@ func test_a_beaten_trainer_asks_for_a_rematch_once_a_day() -> void:
 	var where: String = LillomonMaps.trainers()[first]
 	assert_string_contains(game.goal.text, game.texts.t("goal_mejorada"), "the road goes on")
 	assert_string_contains(game.goal.text, game.texts.t("goal_rematch") % [game.texts.t("name_" + first), game.texts.t("map_" + where)])
-	await wait_process_frames(2)
-	assert_gt(game.place.global_position.y, game.goal.global_position.y + game._written(game.goal, game.goal.size.x).y, "the place's name is under both lines")
 	game._travel(where, Vector2i(10, 2), "down")
 	await _play(_free)
 	assert_true(game.world.marked(first))
@@ -3329,7 +3266,7 @@ func test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor() -> 
 func _last_leader() -> Array:
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
-			if n.get("stamp", "") == game.last_stamp():
+			if n.get("stamp", "") == game.STAMPS[-1]:
 				return [map, n]
 	return []
 
@@ -3453,7 +3390,7 @@ func test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing() -
 	assert_true(game.battle_view.battle.smart, "she plays with her head, as a leader does")
 	assert_eq(game.battle_view.battle.foes.size(), 4)
 	assert_eq(game.battle_view.battle.foes.back().level, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP + game.GRADE_OVER, "with one stamp held she stands with the second leader")
-	assert_eq(game.battle_view.scene, game.SCENES.realsitio, "in the street, not in a hall")
+	assert_eq(game.battle_view.scene, LillomonMaps.scene("realsitio"), "in the street, not in a hall")
 	await _play(func() -> bool: return not game.battle_view.visible and game.dialog.visible)
 	assert_eq(game.dialog._lines, game.texts.saying("amaya_won", 0), "she won")
 	await _play(_free)

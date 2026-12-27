@@ -26,6 +26,9 @@ its box), `battle`, `wild` (`--foe=`,
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
 `entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
 
+They are read by `staging.gd`, the script of `staging.tscn`, which `scripts/engine-shot.sh` runs in place of
+the game's own scene; the package leaves both out, so the game a player installs takes no options.
+
 ## Before sending a build
 
 1. `scripts/engine-test.sh engine/lillomon`.
@@ -169,6 +172,7 @@ Sun ability name, and names must also read clearly to any player.
 
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
   letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
+- Every generator drawn by code takes its ink, its shared colours and its finishes from `tools/kit.py`.
 - What stands among the walkers with openings to pass through (a gate, a tower) goes in the map's `over` with its
   `foot`; `@` marks where it is in the way. `tools/generate_torrejon.py [name ...]` draws the monuments of the park,
   Torrejón's square and station and the iron bridge.

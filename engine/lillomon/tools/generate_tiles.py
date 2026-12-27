@@ -16,8 +16,12 @@ kept one pixel wide. Pictures the menus show (food, temper icons, the fight's st
 """
 import math
 import random
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import CLEAR, INK, WOOD_INK  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ## The unit the first drawings were made on, and the size the world is drawn at.
@@ -26,11 +30,8 @@ SIZE = 32
 K = SIZE // S
 TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto", "wheat"]
 
-INK = (44, 40, 62, 255)
-WOOD_INK = (67, 46, 39, 255)
 SHADOW = (42, 43, 53, 102)
 GRASS_RIM = (104, 178, 122, 255)
-CLEAR = (0, 0, 0, 0)
 
 
 def solid(colour, specks=(), seed=0, n=10):
@@ -232,7 +233,6 @@ def risco_edge(kind):
 
 def asphalt(seed):
     return solid((122, 128, 152, 255), [(112, 118, 142, 255), (134, 140, 162, 255), (112, 118, 142, 255)], seed, 6)
-
 
 PAVING = [(234, 224, 204, 255), (226, 214, 192, 255), (240, 232, 214, 255)]
 
@@ -1213,7 +1213,6 @@ def fine_fountain():
         d.rectangle((x, y, x, y + 1), fill=WATER[1])
     return outlined(im)
 
-
 FINE = {"grass": fine_grass, "risco": fine_grass, "tall": fine_tall, "sand": fine_sand, "dirt": lambda seed: fine_sand(seed + 4, DIRT),
     "soil": fine_soil, "water": fine_water, "pavement": fine_paving, "road": fine_road, "plaza": fine_plaza, "seto": fine_seto, "wheat": fine_wheat}
 
@@ -1693,7 +1692,6 @@ def fountain():
     d.arc((0, 10, 15, 22), 20, 160, fill=(140, 142, 162, 255))
     return outlined(im)
 
-
 KING = (
     "......LLL.....",
     ".....LLLLS....",
@@ -1900,8 +1898,6 @@ def stand():
     im = Image.new("RGBA", (64, 20), CLEAR)
     ImageDraw.Draw(im).ellipse((2, 4, 61, 17), fill=(20, 24, 50, 90))
     return im
-
-
 
 
 def crown(im, box, bumps=True):
@@ -2263,7 +2259,6 @@ def block(d, box, colour, top=0):
         d.line((x0, y0, x1, y0), fill=lit)
     d.line((x1, y0 + 1, x1, y1), fill=dark)
     d.line((x0, y1, x1, y1), fill=dark)
-
 
 GOODS = [(236, 96, 84, 255), (250, 206, 76, 255), (104, 180, 110, 255), (96, 160, 226, 255), (244, 240, 230, 255), (232, 140, 60, 255)]
 PALE_WOOD, DARK_WOOD = (214, 172, 122), (150, 104, 74)

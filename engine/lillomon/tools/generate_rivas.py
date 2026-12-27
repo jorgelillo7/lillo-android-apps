@@ -4,7 +4,7 @@ works fence.
 
   .venv/bin/python engine/lillomon/tools/generate_rivas.py [name ...]   (no names: all; from anywhere)
 
-Drawn with the helpers of generate_meco.py at the world's grain: three tones a material lit from the top
+Drawn with the helpers of kit.py at the world's grain: three tones a material lit from the top
 left and an outline round each silhouette. Nothing is read from outside the repo, and the noise is
 seeded, so a run makes the same files.
 """
@@ -16,8 +16,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_meco import (ASSETS, CLEAR, INK, WOOD_INK, B, D, L, IRON, LEAF, PALE_WOOD, RED, SKY, SOIL, STONE,  # noqa: E402
-                           STRAW, WOOD, YELLOW, ball, block, grounded, outlined, rgba, sheet, speckle)
+from kit import (ASSETS, B, BAYER, CLEAR, D, INK, IRON, L, LEAF, PALE_WOOD, RED, SKY, STONE, STRAW, WOOD,  # noqa: E402
+                 WOOD_INK, YELLOW, grounded, outlined, rgba, sheet, speckle)
 
 TUBE = ((250, 130, 90), (226, 82, 52), (164, 50, 40))
 REED = ((176, 196, 110), (126, 152, 76), (82, 104, 58))
@@ -43,6 +43,27 @@ def boat():
         d.line((x, 15, x, 19), fill=D(TUBE))
     d.point([(21, 1), (22, 1), (21, 18), (22, 18)], fill=(236, 236, 232, 255))
     return outlined(art)
+
+
+def kayak():
+    """A kayak seen from its side, high enough to hide the legs of whoever sits in it, its paddle across: 48 x 24."""
+    art, d = sheet(48, 24)
+    hull = ((250, 196, 92), (232, 140, 48), (176, 88, 40))
+    d.polygon([(1, 11), (7, 8), (40, 8), (46, 11), (40, 18), (34, 20), (13, 20), (7, 18)], fill=B(hull))
+    d.line([(2, 11), (7, 9), (40, 9), (45, 11)], fill=L(hull))
+    d.polygon([(3, 14), (8, 17), (14, 19), (33, 19), (39, 17), (44, 14), (34, 20), (13, 20)], fill=D(hull))
+    d.line((9, 13, 38, 13), fill=(246, 244, 232, 255))
+    d.ellipse((13, 5, 34, 11), fill=(48, 50, 62, 255))
+    d.rectangle((13, 8, 34, 9), fill=L(hull))
+    d.line((5, 3, 42, 10), fill=B(PALE_WOOD), width=2)
+    for x, y in ((1, 1), (39, 8)):
+        d.ellipse((x, y, x + 7, y + 5), fill=(84, 160, 196, 255))
+        d.line((x + 2, y + 1, x + 5, y + 1), fill=(150, 210, 232, 255))
+    art = outlined(art)
+    d = ImageDraw.Draw(art)
+    for x0, x1, y in ((4, 14, 21), (20, 34, 22), (38, 44, 20)):
+        d.line((x0, y, x1, y), fill=(226, 242, 250, 255))
+    return art
 
 
 def reeds():
@@ -345,7 +366,6 @@ def notebook_lectern():
 # ---------------------------------------------------------------- the mist and the works
 
 
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 def heron_in_mist():
@@ -433,6 +453,7 @@ def works_fence():
 ## file under assets/ -> the function that draws it.
 PICTURES = {
     "objects/barca.png": boat,
+    "objects/piragua.png": kayak,
     "objects/carrizo.png": reeds,
     "objects/cortado.png": cliff_gap,
     "buildings/centro_5.png": visitors_centre,
