@@ -105,37 +105,43 @@ func test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on() -> v
 		assert_true(LillomonMaps.MAPS.alovera.signs.any(func(s: Dictionary) -> bool: return s.text == sign), sign)
 
 
-func test_the_hump_fills_the_track_with_the_car_on_it_and_is_walked_round() -> void:
-	var hump := _picture_of("tractores", "resalto_coche_8")
+func test_the_hump_lies_across_the_track_with_the_car_on_it_and_its_owner_beside() -> void:
+	var hump := _picture_of("tractores", "resalto_coche_10")
 	assert_false(hump.is_empty())
+	assert_eq([hump.at, hump.size], [Vector2i(8, 19), Vector2i(10, 3)], "ten tiles of the track, from verge to verge")
 	var art: Vector2 = load(hump.picture).get_size()
-	assert_eq(art.x, 256.0, "eight tiles long")
-	assert_gt(art.y, 180.0, "and taller than any house of the road")
+	assert_eq(art.x, 320.0)
+	assert_gt(art.y, 3 * 32.0 + 64, "it rises two tiles over the track, the car on top of that")
 	var reached := _reached("tractores")
-	for x in range(9, 17):
+	var track: Array = LillomonMaps.MAPS.tractores.rows
+	for x in range(8, 18):
 		for y in range(19, 22):
 			assert_false(reached.has(Vector2i(x, y)), "nobody walks through it: %d,%d" % [x, y])
-	assert_true(reached.has(Vector2i(8, 20)) and reached.has(Vector2i(17, 20)), "the track reaches both of its feet")
+		assert_eq(track[22][x], "~", "the way round is squeezed along its foot")
+		assert_ne(track[23][x], "~", "one tile wide")
+	assert_true(reached.has(Vector2i(7, 20)) and reached.has(Vector2i(18, 20)), "the track reaches both of its feet")
 	assert_true(reached.has(Vector2i(22, 1)) and reached.has(Vector2i(1, 20)), "and both ends are joined round it")
-	var track: Array = LillomonMaps.MAPS.tractores.rows
 	for row: String in track:
 		for letter: String in ["w", "k", "g"]:
 			assert_false(row.contains(letter), "a dry track: no water, no ford, no bridge")
 	assert_true(LillomonMaps.MAPS.tractores.signs.any(func(s: Dictionary) -> bool: return s.text == "sign_coche_resalto"))
-	assert_true(LillomonTown.OPEN_GROUND.has("resalto_coche_8"), "it is ground, not a wall: it throws no wall's shade")
+	assert_true(LillomonTown.OPEN_GROUND.has("resalto_coche_10"), "it is ground, not a wall: it throws no wall's shade")
+	var alberto := LillomonMaps.npc("tractores", "alberto")
+	assert_eq([alberto.actor, alberto.facing, alberto.has("team")], ["alberto", "up", false], "Alberto looks up at his car and does not fight")
+	assert_true(alberto.at[0] > 10 and alberto.at[0] < 16 and alberto.at[1] == 23, "under the crest, off the way round")
+	assert_true(reached.has(Vector2i(alberto.at[0], 22)), "and is spoken to from it")
 
 
-func test_villanueva_has_its_two_neighbours_its_square_and_its_roundabout() -> void:
+func test_villanueva_has_its_mayor_its_square_and_its_roundabout() -> void:
 	var town: Dictionary = LillomonMaps.MAPS.villanueva
 	for name: String in ["iglesia_villanueva_7", "ayto_villanueva_6", "chalet_frances_4", "adosados_crema_6"]:
 		var building := _picture_of("villanueva", name)
 		assert_false(building.is_empty(), name)
 		assert_true(ResourceLoader.exists(building.picture), name)
 	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "victoria_3"), "the winged statue stands on the roundabout")
-	var alberto := LillomonMaps.npc("villanueva", "alberto")
 	var pablo := LillomonMaps.npc("villanueva", "pablo")
-	assert_eq([alberto.actor, pablo.actor], ["alberto", "pablo"])
-	assert_false(alberto.has("team") or pablo.has("team"), "neither of them fights")
+	assert_eq(pablo.actor, "pablo")
+	assert_false(pablo.has("team"), "the mayor does not fight")
 	var chalet := _picture_of("villanueva", "chalet_frances_4")
 	assert_true(pablo.at[0] >= chalet.at.x and pablo.at[0] < chalet.at.x + chalet.size.x and pablo.at[1] > chalet.at.y, "Pablo stands at his own door")
 	for id: String in ["alberto", "pablo"]:

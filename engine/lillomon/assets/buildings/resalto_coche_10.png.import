@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y78pe2d8sucm"
-path="res://.godot/imported/resalto_coche_8.png-022fbb4c0499f7912e18453e43a80854.ctex"
+uid="uid://dykou4soay0ko"
+path="res://.godot/imported/resalto_coche_10.png-f5884d39fe28dfbec7a2b2dee8015c51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/resalto_coche_8.png"
-dest_files=["res://.godot/imported/resalto_coche_8.png-022fbb4c0499f7912e18453e43a80854.ctex"]
+source_file="res://assets/buildings/resalto_coche_10.png"
+dest_files=["res://.godot/imported/resalto_coche_10.png-f5884d39fe28dfbec7a2b2dee8015c51.ctex"]
 
 [params]
 

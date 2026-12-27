@@ -27,21 +27,60 @@ TUFT = ((226, 208, 122), (201, 178, 90), (150, 128, 62))
 # ---------------------------------------------------------------- the track
 
 
-def stranded_car():
-    """The small blue car of assets/objects, turned to face east, with one paler door, a dent and no shadow: 64 x 42."""
-    car = Image.open(OBJECTS / "coche_azul.png").convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT)
-    px = car.load()
-    for y in range(car.height):
-        for x in range(car.width):
-            r, g, b, a = px[x, y]
-            if a < 255:
-                px[x, y] = CLEAR
-            elif (r, g, b) == (82, 124, 196) and 26 <= x <= 37 and 16 <= y <= 30:
-                px[x, y] = (104, 146, 210, 255)
-    d = ImageDraw.Draw(car)
-    d.line((47, 24, 50, 26), fill=(52, 82, 142, 255))
-    d.point((48, 26), fill=(140, 180, 232, 255))
-    return car
+CAR = ((91, 155, 216), (47, 111, 181), (31, 74, 128))
+GLASS = ((226, 242, 248), (191, 224, 238), (132, 176, 204))
+TYRE = (42, 42, 48)
+TRACK = ((238, 210, 164), (226, 192, 142), (208, 172, 122), (176, 138, 94))
+BANK = ((204, 166, 116), (180, 140, 94), (150, 112, 74), (120, 86, 58))
+
+
+def small_car():
+    """A small blue hatchback seen from its side, nose to the right, three tiles long: old, clean, one rear door a
+    shade paler and a dent on the front wing; no badge and no plate. 96 x 54, the wheels its lowest pixels."""
+    art, d = sheet(96, 54)
+    # the body and the cabin
+    d.polygon([(4, 40), (3, 28), (8, 22), (22, 21), (33, 6), (64, 6), (77, 21), (90, 24), (93, 30), (93, 40)], fill=B(CAR))
+    d.polygon([(8, 22), (22, 21), (33, 6), (64, 6), (66, 8), (34, 8), (24, 23), (9, 24)], fill=L(CAR))
+    d.line((77, 21, 90, 24), fill=L(CAR))
+    d.rectangle((4, 34, 93, 40), fill=D(CAR))
+    d.line((5, 33, 92, 33), fill=rgba(mix(CAR[1], CAR[2], 0.5)))
+    # the glass: two side windows with the sky on them
+    for pane in ([(27, 21), (35, 9), (48, 9), (48, 21)], [(51, 9), (63, 9), (73, 21), (51, 21)]):
+        d.polygon(pane, fill=B(GLASS))
+        d.line((pane[0], pane[1]), fill=D(GLASS))
+    d.polygon([(36, 10), (41, 10), (33, 20), (29, 20)], fill=L(GLASS))
+    d.polygon([(53, 10), (57, 10), (55, 20), (52, 20)], fill=L(GLASS))
+    # the doors: the rear one a shade paler, as from another car of the same colour
+    px = art.load()
+    for y in range(22, 34):
+        for x in range(27, 49):
+            if px[x, y] == B(CAR):
+                px[x, y] = rgba(mix(CAR[1], CAR[0], 0.45))
+    for x in (26, 49, 74):
+        d.line((x, 22, x, 37), fill=D(CAR))
+    d.rectangle((43, 25, 46, 26), fill=rgba((214, 220, 228)))
+    d.rectangle((68, 25, 71, 26), fill=rgba((214, 220, 228)))
+    # the dent on the front wing, lights and bumpers
+    d.line((81, 27, 85, 29), fill=D(CAR))
+    d.line((81, 28, 84, 30), fill=L(CAR))
+    d.rectangle((90, 27, 93, 30), fill=rgba((250, 232, 150)))
+    d.point((93, 27), fill=rgba((255, 250, 214)))
+    d.rectangle((3, 26, 5, 30), fill=rgba((206, 58, 54)))
+    d.rectangle((1, 36, 6, 40), fill=rgba((150, 154, 166)))
+    d.rectangle((89, 36, 95, 40), fill=rgba((150, 154, 166)))
+    d.line((1, 36, 6, 36), fill=rgba((200, 204, 214)))
+    d.line((89, 36, 95, 36), fill=rgba((200, 204, 214)))
+    d.line((76, 20, 79, 17), fill=D(CAR))
+    d.rectangle((77, 15, 80, 17), fill=D(CAR))
+    # the wheels, under their arches
+    for cx in (21, 75):
+        d.pieslice((cx - 13, 28, cx + 13, 54), 180, 360, fill=rgba((24, 34, 56)))
+        d.ellipse((cx - 10, 33, cx + 10, 53), fill=rgba(TYRE))
+        d.arc((cx - 10, 33, cx + 10, 53), 190, 300, fill=rgba((84, 84, 96)))
+        d.ellipse((cx - 5, 38, cx + 5, 48), fill=rgba((190, 194, 204)))
+        d.ellipse((cx - 2, 41, cx + 2, 45), fill=rgba((120, 124, 138)))
+        d.point((cx - 3, 40), fill=rgba((240, 242, 246)))
+    return outlined(art)
 
 
 def tilted(art, drop):
@@ -53,64 +92,77 @@ def tilted(art, drop):
 
 
 def hump_with_car():
-    """The hump of the tractor track seen from its side: a bank of dry earth eight tiles long and taller than a house,
-    ruts up both faces, and on its crest a small blue car resting on its belly with no wheel on the ground, 256 x 190."""
-    art, d = sheet(256, 190)
+    """The hump of the tractor track: the track's own earth heaped across it from verge to verge, ten tiles long, the
+    way up one side and down the other worn into two deep ruts, and on its narrow crest a small blue car resting on
+    its belly with no wheel on the ground. Seen as the map is, from the south and a little above: the bank's near
+    side below, the top of the track over it. 320 x 176; the three rows of the track are its footprint."""
+    art, d = sheet(328, 176)
     r = random.Random("resalto")
-    foot, crest, mid = 182, 62, 128
+    front, deep, tall, mid = 175, 100, 52, 164
 
-    def top(x):
-        t = abs(x - mid) / 124.0
-        if t >= 1:
-            return foot
-        flat = 0.06
-        rise = 1.0 if t < flat else 0.5 + 0.5 * math.cos(math.pi * ((t - flat) / (1 - flat)) ** 0.92)
-        return foot - (foot - crest) * rise + 1.8 * math.sin(x / 9.0) * (1 - rise) * 2
+    def rise(x):
+        away = abs(x - mid)
+        bell = 0.55 / (1 + (away / 84.0) ** 2.6) + 0.45 / (1 + (away / 32.0) ** 2.6)
+        fade = min(1.0, max(0.0, (164 - away) / 60.0))
+        return max(0.0, tall * (bell - 0.1) / 0.9) * fade * fade * (3 - 2 * fade)
 
     px = art.load()
-    for x in range(4, 252):
-        y0 = round(top(x))
-        for y in range(y0, foot + 1):
-            depth = (y - y0) / max(1.0, foot - crest)
-            side = (x - mid) / 124.0
-            light = 0.78 - 0.36 * side - 0.5 * depth + r.uniform(-0.07, 0.07)
-            if y - y0 < 3:
-                light += 0.2
-            px[x, y] = toned([rgba(c) for c in EARTH], light, x, y)
-    # beds of the earth, a little darker, following the bank's own line
-    for lift, tone in ((0.34, EARTH[2]), (0.58, EARTH[1]), (0.8, EARTH[2])):
-        for x in range(8, 248):
-            y = round(foot - (foot - top(x)) * (1 - lift))
-            if top(x) + 6 < y < foot - 2 and r.random() < 0.8:
-                px[x, y] = rgba(tone)
-    # the paired ruts of the tractors, up one face, over the crest and down the other
-    for off in (7, 17):
-        for x in range(10, 247):
-            y = round(top(x)) + off + round(3 * abs(x - mid) / 124.0)
-            if y < foot - 1:
-                px[x, y] = rgba(RUT)
-                px[x, y + 1] = rgba(mix(RUT, EARTH[0], 0.5))
-                if r.random() < 0.35:
-                    px[x, y - 1] = rgba(EARTH[4])
-    # stones and dry tufts
+    track = [rgba(c) for c in reversed(TRACK)]
+    bank = [rgba(c) for c in reversed(BANK)]
+    for x in range(0, 328):
+        h = rise(x)
+        slope = rise(x - 2) - rise(x + 2)
+        top = round(front - deep - h)
+        edge = round(front - h)
+        # the top of the track, lit on the side that faces west
+        for y in range(top, edge):
+            light = 0.6 + 0.16 * slope + r.uniform(-0.05, 0.05)
+            px[x, y] = toned(track, light, x, y)
+        # the near side of the bank, in strata
+        for y in range(edge, min(front + 1, 176)):
+            depth = (y - edge) / max(1.0, h)
+            light = 0.72 - 0.45 * depth + 0.04 * slope + r.uniform(-0.06, 0.06) - 0.12 * (int(depth * 5) % 2)
+            px[x, y] = toned(bank, light, x, y)
+        if h >= 1:
+            px[x, edge] = rgba(TRACK[0])
+            px[x, edge + 1] = rgba(BANK[0])
+    # the two ruts of the tractors, each a pair of grooves, running the whole length over the crest
+    for at in (26, 66):
+        for x in range(0, 328):
+            h = rise(x)
+            if h < 1.5 and x % 7 > 3:
+                continue
+            for k, tone in ((0, TRACK[3]), (1, BANK[2]), (2, TRACK[3]), (3, TRACK[0])):
+                y = round(front - at - k - h)
+                px[x, y] = rgba(tone if (x + k) % 9 else TRACK[2])
+            if x % 6 == 0:
+                px[x, round(front - at - 5 - h)] = rgba(TRACK[3])
+    d = ImageDraw.Draw(art)
+    # stones, and dry tufts along the foot
     for _ in range(26):
-        x = r.randrange(14, 242)
-        y = r.randrange(round(top(x)) + 26, foot) if top(x) + 28 < foot else foot - 2
-        d.rectangle((x, y, x + 2, y + 1), fill=rgba(EARTH[5]))
-        d.line((x, y + 2, x + 2, y + 2), fill=rgba(EARTH[0]))
-    for _ in range(30):
-        x = r.randrange(8, 248)
-        y = min(foot, r.randrange(round(top(x)) + 4, foot + 1) if top(x) + 5 < foot else foot)
-        for k, h in ((-2, 3), (0, 5), (2, 4)):
-            d.line((x + k, y, x + k + (k // 2), y - h), fill=rgba(TUFT[1 if k else 0]))
-        d.point((x + 1, y), fill=rgba(TUFT[2]))
-    # the fresh scrape where the car's floor touches the crest
-    d.line((mid - 13, crest, mid + 14, crest), fill=rgba(EARTH[5]))
-    d.line((mid - 9, crest + 1, mid + 10, crest + 1), fill=rgba((244, 222, 168)))
-    art = outlined(art, rgba(mix(EARTH[0], INK[:3], 0.5)))
-    car = outlined(tilted(stranded_car(), 4))
-    art.alpha_composite(car, (mid - 31, crest - 39))
-    return under(art, lambda s: s.ellipse((2, foot - 5, 254, foot + 7), fill=SHADOW))
+        x = r.randrange(40, 290)
+        if rise(x) > 10:
+            y = round(front - r.uniform(0.12, 0.8) * rise(x))
+            d.rectangle((x, y, x + 2, y + 1), fill=rgba(BANK[0]))
+            d.line((x, y + 2, x + 2, y + 2), fill=rgba(BANK[3]))
+    for _ in range(22):
+        x = r.randrange(20, 300)
+        for k, tall_ in ((-2, 3), (0, 5), (2, 4)):
+            d.line((x + k, front, x + k + k // 2, front - tall_), fill=rgba(TUFT[1 if k else 0]))
+        d.point((x + 1, front), fill=rgba(TUFT[2]))
+    art = outlined(art, rgba(mix(BANK[3], INK[:3], 0.3))).crop((4, 0, 324, 176))
+    mid -= 4
+    d = ImageDraw.Draw(art)
+    # the car on the crest, nose a little down: its shade on the earth, the scrape where its floor rests
+    belly = front - 46 - tall
+    d.ellipse((mid - 40, belly + 2, mid + 44, belly + 16), fill=rgba(TRACK[3]))
+    d.ellipse((mid - 15, belly - 2, mid + 16, belly + 4), fill=rgba(BANK[3]))
+    for x in range(mid - 14, mid + 15, 3):
+        d.line((x, belly + 3, x + 6, belly + 5), fill=rgba((244, 226, 184)))
+    d.line((mid + 15, belly + 6, mid + 28, belly + 14), fill=rgba((244, 226, 184)))
+    car = tilted(small_car(), 5)
+    art.alpha_composite(car, (mid - 49, belly - 42))
+    return art
 
 
 def warning_triangle():
@@ -688,7 +740,7 @@ def sand_heap():
 
 
 PICTURES = {
-    "resalto_coche_8": (BUILDINGS, hump_with_car),
+    "resalto_coche_10": (BUILDINGS, hump_with_car),
     "triangulo": (OBJECTS, warning_triangle),
     "mojon_linde": (OBJECTS, boundary_stone),
     "carrizo_seco": (OBJECTS, dry_reeds),

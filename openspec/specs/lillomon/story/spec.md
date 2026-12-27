@@ -1895,11 +1895,11 @@ The street that leaves Meco to the east SHALL stay shut for the whole story and 
 is won: until then whoever steps on it is told why and stays, and the guard who stands beside it
 says the same; from then on the way is walked and he has other words. Past it there SHALL be three places in a row, each leading only to its neighbours: the
 tractor track, Villanueva de la Torre and Alovera. The track is dry, with no water and no ford; its
-landmark is a hump of earth eight tiles long and taller than a house, with a small blue car resting on
-its crest, which fills the track and is walked round. Villanueva has its church, its town hall, a
-roundabout with a winged statue, a shop, a vet, and two neighbours who talk and do not fight: Alberto,
-whose car it is, on the square, and Pablo, the mayor, at the door of a chalet painted blue, white and
-red under a flag of the same three. Alovera is where the road ends for now: to the east are the fenced
+landmark is a hump of the track's own earth, ten tiles long and from verge to verge, with a small blue
+car resting on its crest and Alberto, whose car it is, standing under it; the way round is one tile
+wide along its foot. Villanueva has its church, its town hall, a
+roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
+the door of a chalet painted blue, white and red under a flag of the same three. Alovera is where the road ends for now: to the east are the fenced
 works of a beach, the lane south is behind a combine stopped across it, somebody beside
 each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
 does not exist.
@@ -1922,10 +1922,10 @@ been seen the goal SHALL name Villanueva until it has been walked into.
   `test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on`
 
 #### Scenario: what is seen on it
-- **WHEN** the track is read **THEN** the hump's picture is eight tiles long and taller than a house, nobody walks through it, the track reaches both its feet and both ends of the map are joined round it, no row holds water, a ford or a bridge, and it is drawn as ground
-- **WHEN** Villanueva is read **THEN** its church, town hall, painted chalet and houses have their pictures, the statue stands on the roundabout, Alberto and Pablo have their own figures, speak in both languages and do not fight, Pablo stands at his own door, and there is a shop and a vet
-- *Verifies:* `test_the_hump_fills_the_track_with_the_car_on_it_and_is_walked_round`,
-  `test_villanueva_has_its_two_neighbours_its_square_and_its_roundabout`
+- **WHEN** the track is read **THEN** the hump covers ten tiles of the track's three rows and rises over them, nobody walks through it, the way round is one tile wide, the track reaches both its feet and both ends of the map are joined round it, no row holds water, a ford or a bridge, it is drawn as ground, and Alberto stands under the crest facing his car, off the way round, and does not fight
+- **WHEN** Villanueva is read **THEN** its church, town hall, painted chalet and houses have their pictures, the statue stands on the roundabout, Pablo stands at his own door and does not fight, he and Alberto have their own figures and speak in both languages, and there is a shop and a vet
+- *Verifies:* `test_the_hump_lies_across_the_track_with_the_car_on_it_and_its_owner_beside`,
+  `test_villanueva_has_its_mayor_its_square_and_its_roundabout`
 
 #### Scenario: who is met on it
 - **WHEN** everybody, every sign and every find of the three maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
