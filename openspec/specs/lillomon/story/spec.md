@@ -1653,7 +1653,7 @@ rival asks nothing, so it never carries it.
 B or Escape over a text already read SHALL move it on, and close its last line, without leaving the
 map. Over a talk that ends in a question it SHALL answer nothing until the question is on screen and
 its answers have waited as long as a finger must; then it is the refusal. E or Tab SHALL open the
-team from the map, as Start, X and Y do. A place's name and the goal SHALL never be written among
+team from the map, as Start, X and Y do. A place's card and the goal SHALL never be among
 the pad and the buttons.
 
 #### Scenario: B reads on and refuses only a question shown
@@ -1667,5 +1667,5 @@ the pad and the buttons.
 
 #### Scenario: names off the controls
 - **WHEN** a room ends among the controls **THEN** its name stays at the top; while it ends above them the name goes under the room
-- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`
 
