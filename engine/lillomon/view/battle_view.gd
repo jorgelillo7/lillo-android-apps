@@ -578,6 +578,8 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	if battle.last_awake(m):
+		chips.add_child(LillomonWidgets.chip(texts.t("last_awake"), LillomonPalette.STATE.asustado))
 	if who == "foe" and battle.calls and battle.called != "" and m == battle.foe and not m.fainted():
 		var call_chip := LillomonWidgets.chip(texts.t("calls") % called_label(), LillomonPalette.INK)
 		call_chip.name = "Called"
@@ -1247,11 +1249,21 @@ func _finish() -> void:
 		_end(false, false)
 
 
+func _on_early(e: Dictionary) -> void:
+	await _say(texts.t("early") % _monster(e.who).name())
+
+
 func _on_rest(e: Dictionary) -> void:
 	LillomonSound.play("rest")
 	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
 	_show_aliento()
 	_show_chips(e.who)
+	if int(e.get("napped", 0)) > 0:
+		LillomonEffects.burst(self, "luz", _centre(e.who), 20)
+		create_tween().tween_property(_sides[e.who].bar, "value", _monster(e.who).hp, 0.3)
+		_colour_bar(_sides[e.who].bar)
+		await _say(texts.t("napped") % _monster(e.who).name())
+		return
 	await _say(texts.t("rests") % _monster(e.who).name())
 
 

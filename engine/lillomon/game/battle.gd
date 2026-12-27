@@ -58,6 +58,11 @@ const CARACTER_TIMES := [2.0, 3.0]
 const FUELLE_BREATH := [1, 2]
 ## The breath a creature gets back each turn beside the rest when the fight is in its hour.
 const HOUR_BREATH := 1
+## The gift of each temperament, beside its line's don: an early bird acts first on a fight's first
+## turn; a napper's first rest of a fight gives back NAP_HEALS of its health; a night owl left alone
+## of a team of two or more hits LAST_AWAKE times as hard.
+const NAP_HEALS := 0.15
+const LAST_AWAKE := 1.15
 ## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
 const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
@@ -180,6 +185,18 @@ func start_rush() -> void:
 ## The breath the mask takes from `target` when it still has it.
 static func mask_takes(target: LillomonMonster) -> int:
 	return maxi(MASK_DRAIN, int(target.max_aliento() * MASK_SHARE))
+
+
+## The temperament whose gift `m` has now: its own, and none while it is ruffled.
+static func gift(m: LillomonMonster) -> String:
+	return "" if m.state == "despeinado" else m.temperament
+
+
+## True while `m` is a night owl left alone of a team of two or more.
+func last_awake(m: LillomonMonster) -> bool:
+	var side := party if party.has(m) else foes
+	return gift(m) == "trasnochador" and not m.fainted() and side.size() >= 2 \
+		and side.all(func(o: LillomonMonster) -> bool: return o == m or o.fainted())
 
 
 ## `player` and `enemy` are each one creature or a list of them.
@@ -475,7 +492,8 @@ func treats() -> Array:
 ## `at`), LillomonTechniques.REST, SWITCH + a party index, or ITEM + an item's id. Returns what happened, in order: dictionaries with a `type` of
 ## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted, reacted (the state
 ## the hit ended by reacting with it, when it did), and user_left +
-## user_fainted when the user's own health moved}, "rest" {who},
+## user_fainted when the user's own health moved}, "rest" {who, napped (the health a napper's first rest gave back)}, "early" {who} (an early bird
+## went first where its speed would not have let it),
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by (what it moved), limit (it can go no further now)}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
 ## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount (0 when the mask found none), mask (true when the mask took it)} (aliento lost), "capture"
@@ -521,6 +539,11 @@ func turn(choice: String) -> Array:
 		var hurry := {"mine": LillomonTechniques.first(choice.get_slice(":", 0)), "foe": LillomonTechniques.first(other)}
 		if hurry.mine != hurry.foe:
 			mine_first = hurry.mine
+		var early := {"mine": turns == 0 and gift(mine) == "madrugador", "foe": turns == 0 and gift(foe) == "madrugador"}
+		if early.mine != early.foe and not rests.mine and not rests.foe:
+			if mine_first != early.mine:
+				events.append({"type": "early", "who": "mine" if early.mine else "foe"})
+			mine_first = early.mine
 		if rests.mine != rests.foe:
 			mine_first = rests.mine
 		if not mine_first:
@@ -628,7 +651,11 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if actor.state == "sofocado":
 			share *= LillomonTechniques.WINDED_REST
 		actor.aliento = mini(actor.max_aliento(), actor.aliento + int(ceil(actor.max_aliento() * share)))
-		events.append({"type": "rest", "who": who})
+		var napped := 0
+		if gift(actor) == "siestero" and actor.rests == 1:
+			napped = mini(actor.max_hp() - actor.hp, int(ceil(actor.max_hp() * NAP_HEALS)))
+			actor.hp += napped
+		events.append({"type": "rest", "who": who, "napped": napped})
 		return
 	actor.aliento -= cost(actor, technique, r)
 	actor.opens += 1
@@ -655,6 +682,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if was_primed:
 			dealt = int(dealt * LillomonTechniques.REST_BOOST)
 			event.primed = true
+		if last_awake(actor):
+			dealt = int(dealt * LAST_AWAKE)
 		if _resting[other] and not family.get("pierce", false) and target.state != "abollado":
 			var cover := LillomonTechniques.REST_COVER
 			if target.don() == "caparazon":

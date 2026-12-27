@@ -285,3 +285,58 @@ func test_a_change_called_by_a_creature_cornered_since_is_not_made() -> void:
 	var events := battle.turn(LillomonTechniques.REST)
 	assert_true(events.filter(func(e: Dictionary) -> bool: return e.type == "switch" and e.who == "foe").is_empty())
 	assert_true(battle.foe == out or out.fainted())
+
+
+func _of(species: String, level: int, temperament: String) -> LillomonMonster:
+	var m := LillomonMonster.new(species, level)
+	m.temperament = temperament
+	return m
+
+
+func test_an_early_bird_acts_first_on_the_first_turn_and_only_then() -> void:
+	var slow := _of("latacol", 30, "madrugador")
+	var fast := _of("ciguin", 30, "siestero")
+	assert_lt(slow.fighting("speed"), fast.fighting("speed"))
+	var battle := LillomonBattle.new([slow], [fast], false, 3)
+	var move := _sure_hit(slow)
+	var first := battle.turn(move)
+	assert_eq(first[0].type, "early", "the turn says who got up early")
+	assert_eq(first[0].who, "mine")
+	assert_eq(first[1].who, "mine", "and it acts first")
+	var second: Array = battle.turn(move).filter(func(e: Dictionary) -> bool: return e.type == "technique" or e.type == "rest")
+	assert_eq(second[0].who, "foe", "from the second turn on speed decides again")
+	var both := LillomonBattle.new([_of("latacol", 30, "madrugador")], [_of("ciguin", 30, "madrugador")], false, 3)
+	assert_eq(both.turn(move)[0].who, "foe", "two early birds go by speed")
+	var ruffled := _of("latacol", 30, "madrugador")
+	ruffled.state = "despeinado"
+	ruffled.state_turns = 3
+	assert_eq(LillomonBattle.new([ruffled], [_of("ciguin", 30, "siestero")], false, 3).turn(move)[0].who, "foe", "a ruffled one has no gift")
+
+
+func test_a_napper_s_first_rest_of_a_fight_gives_health_back() -> void:
+	var napper := _of("latacol", 30, "siestero")
+	napper.hp = 10
+	var battle := LillomonBattle.new([napper], [_of("ciguin", 5, "madrugador")], false, 3)
+	var rest: Dictionary = battle.turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool: return e.type == "rest" and e.who == "mine")[0]
+	assert_eq(rest.napped, int(ceil(napper.max_hp() * LillomonBattle.NAP_HEALS)))
+	var again: Dictionary = battle.turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool: return e.type == "rest" and e.who == "mine")[0]
+	assert_eq(again.napped, 0, "only the first")
+	var other := _of("latacol", 30, "madrugador")
+	other.hp = 10
+	var plain: Dictionary = LillomonBattle.new([other], [_of("ciguin", 5, "madrugador")], false, 3).turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool: return e.type == "rest" and e.who == "mine")[0]
+	assert_eq(plain.napped, 0)
+
+
+func test_a_night_owl_left_alone_of_its_team_hits_harder() -> void:
+	var owl := _of("cangrillo", 40, "trasnochador")
+	var mate := _of("ciguin", 40, "madrugador")
+	var battle := LillomonBattle.new([owl, mate], [_of("murallon", 60, "madrugador")], false, 3)
+	assert_false(battle.last_awake(owl), "with a teammate standing")
+	mate.hp = 0
+	assert_true(battle.last_awake(owl))
+	assert_false(LillomonBattle.new([owl], [_of("murallon", 60, "madrugador")], false, 3).last_awake(owl), "one that came alone is not left alone")
+	assert_false(battle.last_awake(battle.foe))
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for key: String in ["early", "napped", "last_awake"]:
+			assert_ne(texts.t(key), key)
