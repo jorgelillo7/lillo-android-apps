@@ -10,6 +10,11 @@ signal bumped(at: Vector2i)
 ## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
 const GYPSUM := Color(1.14, 1.17, 1.26)
 const GYPSUM_TERRAINS := ["sand", "talud"]
+## What turns the grass of a "dry" map to a meadow in summer.
+const STRAW := Color(1.3, 0.94, 0.86)
+const STRAW_TERRAINS := ["grass", "tall"]
+## The same on a slope burnt "gold".
+const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68)}
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -120,9 +125,10 @@ const FIND_INKS := {"#": Color("2b2340"), "p": Color("f0dcae"), "P": Color("d9bd
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
 ## One plain grass tile in this many has wild flowers.
 const WILD_FLOWER_ONE_IN := 17
-## The ground tall grass lifts its blades over, on the tile behind it.
+## Terrains whose blades rise over the tile behind them, their pictures, and the ground they rise over.
+const TIPS := {"tall": "tall_tips", "wheat": "wheat_tips"}
 const TIPS_OVER := ["grass", "sand", "dirt", "soil"]
-## The rows at the foot of tall_tips.png that lie on the grass's own tile.
+## The rows at the foot of those pictures that lie on the grass's own tile.
 const TIPS_ROOTED := 10
 ## Tiles of woods drawn round every map.
 const BORDER := 14
@@ -352,6 +358,7 @@ func _shade() -> void:
 func _in_grass(stir: bool) -> void:
 	var deep := LillomonTiles.ground(map, player_at) == "tall"
 	_blades.visible = deep
+	_blades.modulate = _straw("tall")
 	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5 * GRAIN)
 	if not (deep and stir):
 		return
@@ -797,8 +804,19 @@ func _draw() -> void:
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
 
+## What grows on tile `at` past the edge of a map with scrub `around` it, "" for bare ground.
+static func scrub(at: Vector2i) -> String:
+	return ["", "retama", "", "", "bush", "", "retama_seca", "", "", "", "retama"][LillomonTiles.variant(at + Vector2i(5, 2), 11)]
+
+
 ## One tree of the woods past the edge, on tile `at`: each leans a little and takes a shade.
 func draw_wood(at: Vector2i) -> void:
+	if LillomonMaps.MAPS[map].get("around", "") == "scrub":
+		var bush := scrub(at)
+		if bush != "":
+			var grown := _picture("res://assets/objects/%s.png" % bush)
+			draw_texture(grown, Vector2(at.x * TILE + (TILE - grown.get_width()) / 2.0 + (LillomonTiles.variant(at, 7) - 3) * GRAIN, (at.y + 1) * TILE - grown.get_height()))
+		return
 	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2 + (at.y % 2) * 6 - 3, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2) * GRAIN
 	var tree := _picture("res://assets/objects/tree.png")
 	draw_texture(tree, Vector2(at.x * TILE + (TILE - tree.get_width()) / 2.0, (at.y + 1) * TILE - tree.get_height()) + nudge,
@@ -809,10 +827,14 @@ func picture(path: String) -> Texture2D:
 	return _picture(path)
 
 
+## A map's own "paving" is a pattern this many tiles a side, laid on its squares in place of the brick.
+const PAVING_TILES := 4
+
+
 func _draw_ground(at: Vector2i) -> void:
 	var spot := Vector2(at * TILE)
 	draw_texture_rect_region(ground, Rect2(spot, Vector2(TILE, TILE)),
-		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE))
+		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE), _straw("grass"))
 	var terrain := LillomonTiles.ground(map, at)
 	var under := LillomonTiles.under(map, at)
 	if under != "" and under != terrain:
@@ -824,12 +846,20 @@ func _draw_ground(at: Vector2i) -> void:
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
 ## are ground: whoever stands on that tile is drawn over them.
 func _draw_tips(at: Vector2i) -> void:
-	if LillomonTiles.ground(map, at) != "tall" or not TIPS_OVER.has(LillomonTiles.ground(map, at + Vector2i.UP)):
+	var terrain := LillomonTiles.ground(map, at)
+	if not TIPS.has(terrain) or not TIPS_OVER.has(LillomonTiles.ground(map, at + Vector2i.UP)):
 		return
-	var tips := _picture("res://assets/objects/tall_tips.png")
+	var tips := _picture("res://assets/objects/%s.png" % TIPS[terrain])
 	var high := tips.get_height()
 	draw_texture_rect_region(tips, Rect2(at.x * TILE, at.y * TILE + TIPS_ROOTED - high, TILE, high),
-		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high))
+		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high), _straw(terrain))
+
+
+func _straw(terrain: String) -> Color:
+	var dry: Variant = LillomonMaps.MAPS[map].get("dry", false)
+	if not dry or terrain not in STRAW_TERRAINS:
+		return Color.WHITE
+	return GOLD[terrain] if dry is String else STRAW
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -839,7 +869,12 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var same := func(to: Vector2i) -> bool:
 		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
-	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else Color.WHITE
+	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
+	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
+	if terrain == "plaza" and paving != "":
+		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),
+			Rect2(Vector2(posmod(at.x, PAVING_TILES), posmod(at.y, PAVING_TILES)) * TILE, Vector2(TILE, TILE)))
+		return
 	for q in 4:
 		var corner := Vector2i(q % 2, q / 2)
 		var side := corner * 2 - Vector2i.ONE
@@ -855,7 +890,7 @@ func _draw_flat(at: Vector2i) -> void:
 	var tile := LillomonMaps.tile(map, at)
 	var spot := Vector2(at * TILE)
 	if tile == "f":
-		draw_texture_rect_region(_picture("res://assets/objects/fence.png"), Rect2(spot, Vector2(TILE, TILE)),
+		draw_texture_rect_region(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, "f", "fence")), Rect2(spot, Vector2(TILE, TILE)),
 			Rect2(LillomonTiles.fence(map, at) * TILE, 0, TILE, TILE))
 	elif tile == "o":
 		draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(spot, Vector2(TILE, TILE)),
@@ -865,7 +900,7 @@ func _draw_flat(at: Vector2i) -> void:
 		draw_texture_rect_region(bushes, Rect2(spot, Vector2(TILE, TILE)),
 			Rect2(LillomonTiles.variant(at, bushes.get_width() / TILE) * TILE, 0, TILE, TILE))
 	elif LillomonTiles.FLAT.has(tile) and not LillomonTiles.on_wall(map, at):
-		draw_texture(_picture("res://assets/objects/%s.png" % LillomonTiles.FLAT[tile]), spot)
+		draw_texture(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.FLAT[tile])), spot)
 
 
 func _process(delta: float) -> void:
@@ -1014,8 +1049,8 @@ func lay(picture: String, at: Vector2i, grown := 1) -> Sprite2D:
 func dim() -> ColorRect:
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.03, 0.09, 0.0)
-	shade.position = Vector2(-4, -4) * TILE
-	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(8, 8)) * TILE
+	shade.position = Vector2(-BORDER, -BORDER) * TILE
+	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(BORDER, BORDER) * 2) * TILE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.z_index = OVER_THE_DARK - 1
 	standing.add_child(shade)
@@ -1145,6 +1180,13 @@ func watch(at: Vector2i) -> void:
 	_follow()
 
 
+## How many tiles to the left of the player at column `x` a tall screen looks on `map`: what its "view" gives, coming on
+## over the two columns before it.
+static func lean(of_map: String, x: float) -> float:
+	var over: Array = LillomonMaps.MAPS[of_map].get("view", [])
+	return 0.0 if over.is_empty() else float(over[1]) * clampf((over[0] + 2.0 - x) / 2.0, 0.0, 1.0)
+
+
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
 ## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
@@ -1152,6 +1194,8 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if view.x < view.y:
+		want.x += lean(map, player.position.x / TILE) * TILE * zoom
 	if watched != Vector2i(-1, -1):
 		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
 		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between

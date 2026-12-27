@@ -220,6 +220,25 @@ func test_a_fight_that_teaches_nothing_gives_no_experience() -> void:
 	assert_eq(battle.rewards(battle.foe), [])
 
 
+func test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience() -> void:
+	var foe := LillomonMonster.new("liebarro", 30)
+	var mine := LillomonMonster.new("murallon", 30)
+	var battle := LillomonBattle.new([mine], [foe], false, 7)
+	battle.foe.hp = 0
+	var whole: int = LillomonBattle.reward(foe)
+	var prize: int = preload("res://main.gd").prize_of([foe])
+	foe.pays = 0.25
+	assert_eq(battle.rewards(foe), [[mine, int(whole * 0.25)]])
+	assert_eq(preload("res://main.gd").prize_of([foe]), int(prize * 0.25))
+
+
+func test_a_trainer_who_pays_a_share_still_gives_a_thing() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if person.has("pays"):
+				assert_true(LillomonItems.ORDER.has(person.get("gives", "")), "%s gives something" % person.id)
+
+
 func test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written() -> void:
 	for t: Dictionary in LillomonTrials.TRIALS:
 		if t.foes.size() > 1:

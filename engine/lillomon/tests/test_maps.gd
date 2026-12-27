@@ -11,7 +11,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IE".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -811,8 +811,8 @@ func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_
 	assert_eq(LillomonAtlas.way("torrejon", "control"), ["torrejon", "avalon", "paracuellos", "control"])
 	assert_eq(LillomonAtlas.way("paracuellos", "estacion"), ["paracuellos", "cuesta", "berrocales", "estacion"], "the way down the cliff ends at home")
 	var three := ["pano", "chatarra", "maqueta"]
-	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(4, 19)), LillomonMaps.exit_at("paracuellos", Vector2i(5, 19)),
-		LillomonMaps.exit_at("estacion", Vector2i(0, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 8))]
+	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(8, 22)), LillomonMaps.exit_at("paracuellos", Vector2i(9, 22)),
+		LillomonMaps.exit_at("estacion", Vector2i(0, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 13)), LillomonMaps.exit_at("berrocales", Vector2i(0, 14))]
 	for e: Dictionary in gated:
 		assert_false(e.is_empty())
 		assert_false(LillomonMaps.exit_open(e, three), "the way to %s waits for the fourth stamp" % e.to)
@@ -887,7 +887,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 	done.party = [LillomonMonster.new("chispin", 25)]
 	done.stamps = ["pano", "chatarra", "maqueta", "cantil"]
 	done.flags = {LillomonAtlas.SEEN + "berrocales": true}
-	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 8)], "with the four, the mark at the riverside points over the bridge home")
+	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 13), Vector2i(0, 14)], "with the four, the mark at the riverside points over the bridge home")
 	var mended := LillomonSave.new()
 	mended.party = [LillomonMonster.new("chispin", 25)]
 	mended.flags = {"rival": true, "beat_amparo": true}

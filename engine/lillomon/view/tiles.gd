@@ -8,16 +8,18 @@ const SIZE := 32
 const HALF := SIZE / 2
 ## Art pixels to one pixel of the 16-pixel grain: a distance written for that grain is multiplied by it.
 const GRAIN := SIZE / 16
-const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
+const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto", "wheat"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
-	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto"}
-## Things that stand on whatever ground is to their left.
+	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto", "$": "wheat", "#": "dirt"}
+## Things that stand on whatever ground is to their left; beside a field of wheat, on the grass at its edge.
 const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOX@"
 ## Reeds grow on a bank: never on the bridge to their left.
 const REEDS := "j"
 ## Terrains that wall a place in: past the map's corner they carry on, where another place has grass.
 const WALLS := ["muro", "pared"]
+## Terrains that carry on past the map's corner to the horizon.
+const OPEN := ["muro", "pared", "wheat"]
 ## Small things drawn flat on the ground.
 const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush",
 	"j": "reeds", "e": "ledge", "m": "junk", "u": "drum", "V": "window", "K": "counter", "g": "rug",
@@ -52,14 +54,14 @@ static func ground(map: String, at: Vector2i) -> String:
 			return LillomonTown.ground(map, at, "" if corner else ground(map, inside))
 		if corner:
 			var last := ground(map, inside)
-			return last if last in WALLS else "grass"
+			return last if last in OPEN else "grass"
 		return GROUND.get(LillomonMaps.tile(map, inside), "grass")
 	var tile := LillomonMaps.tile(map, at)
 	if GROUND.has(tile):
 		return GROUND[tile]
 	if tile in ON_NEIGHBOUR or (tile in BUILDING and LillomonMaps.MAPS[map].get("rides", false)):
 		var beside := ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
-		return "grass" if tile == REEDS and beside == "boards" else beside
+		return "grass" if beside == "wheat" or (tile == REEDS and beside == "boards") else beside
 	return "grass"
 
 

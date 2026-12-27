@@ -66,9 +66,9 @@ const ROAD := [
 		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "pescador_puente", "pintora_puente", "patinadora_torrejon", "campanero_torrejon", "cartero_torrejon", "hostelero_torrejon",
 			"jardinera", "guarda_parque", "patinadora_parque", "remero_parque", "corredor_parque", "guia_parque", "fotografo_parque"]},
 	{"gate": "stamp 4", "grass": ["avalon"], "walk": 8, "leader": "amparo", "stamp": "cantil",
-		"trainers": ["ciclista_avalon", "spotter", "mirona", "becario", "senalera"]},
+		"trainers": ["hortelana_avalon", "ciclista_avalon", "spotter", "radarista", "deposito_paracuellos", "mirona", "patinadora_paracuellos", "becario", "senalera"]},
 	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
-		"trainers": ["izan_cuesta", "corredora_cuesta", "ciclista_cuesta", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"]},
+		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"]},
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
 		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
@@ -1140,11 +1140,16 @@ func _mark(save: LillomonSave, state: Dictionary) -> Dictionary:
 
 func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	var team: Array = []
+	var pays := 1.0
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
+				pays = person.get("pays", 1.0)
 				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
-	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
+	return team.map(func(member: Array) -> LillomonMonster:
+		var foe: LillomonMonster = Game.with_plan(_foe(member[0], member[1]), member[2])
+		foe.pays = pays
+		return foe)
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.
