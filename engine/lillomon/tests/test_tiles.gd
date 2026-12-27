@@ -24,9 +24,9 @@ func test_a_path_that_leaves_the_map_carries_on_past_its_edge() -> void:
 
 
 func test_a_lamp_stands_on_the_ground_beside_it() -> void:
-	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(9, 7)), "M")
-	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(9, 7)), "plaza")
-	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(9, 7)), "the sculpture is in the way")
+	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(4, 7)), "M")
+	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(4, 7)), "plaza")
+	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(4, 7)), "the sculpture is in the way")
 
 
 func test_a_fence_joins_the_fences_next_to_it() -> void:
@@ -44,7 +44,7 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 				assert_true(LillomonTiles.GROUND.has(tile) or LillomonTiles.FLAT.has(tile) or LillomonTiles.TALL.has(tile)
 					or tile in LillomonTiles.BUILDING or tile in ["f", "@"], "%s: tile %s has no picture" % [map, tile])
 	assert_eq(LillomonTiles.buildings("granja").size(), 1)
-	assert_eq(LillomonTiles.buildings("estacion").size(), 2, "the sign on the wall is part of its building")
+	assert_eq(LillomonTiles.buildings("estacion").size(), 4, "the sign on the wall is part of its building")
 
 
 func test_every_person_has_a_walking_sheet() -> void:
@@ -127,8 +127,8 @@ func test_somebody_on_a_beat_walks_it_gives_way_and_turns_round() -> void:
 func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so() -> void:
 	assert_true(LillomonMaps.closed_way("valleaguado", Vector2i(31, 6)), "the road east of Valleaguado goes nowhere yet")
 	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(31, 6)))
-	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 8)), "a way out is open")
-	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 8)))
+	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 11)), "a way out is open")
+	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 11)))
 	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 0)), "woods are not a street")
 	var texts := LillomonTexts.new()
 	for language: String in ["es", "en"]:
@@ -147,7 +147,7 @@ func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says
 
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 	assert_false(LillomonMaps.walkable("estacion", Vector2i(5, 4)), "the platform behind the station's roof is out of sight, and out of reach")
-	assert_true(LillomonMaps.walkable("estacion", Vector2i(10, 4)), "between the two halls it is in sight")
+	assert_true(LillomonMaps.walkable("estacion", Vector2i(11, 4)), "between the two halls it is in sight")
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			var at := Vector2i(n.at[0], n.at[1])
@@ -162,7 +162,7 @@ func test_past_a_town_s_edge_come_a_street_and_blocks_and_past_the_country_s_the
 	var size := LillomonMaps.size("casco")
 	assert_eq(LillomonTiles.ground("casco", Vector2i(-LillomonTown.RING[0], -3)), "road", "the ring road")
 	assert_eq(LillomonTiles.ground("casco", Vector2i(size.x + LillomonTown.BLOCKS_FROM, size.y + 9)), "pavement", "the blocks stand on pavement")
-	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 6)), "road", "the street to the Puerto carries on through them")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 11)), "road", "the street to the Puerto carries on through them")
 	assert_eq(LillomonTiles.ground("granja", Vector2i(-5, -5)), "grass")
 
 

@@ -165,7 +165,7 @@ bookcase and the television SHALL each have something to say.
 
 ### Requirement: The champion's house
 
-The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
+The block at the west end of the Casco's square SHALL have a door into one room with walls on its sides,
 a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
@@ -178,7 +178,7 @@ Stamp is not his to give at home: the pass SHALL show it, apart from the leaders
 counted with them, once the Last Stage is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
-- **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
+- **WHEN** the player walks into the door of that block in the Casco **THEN** they stand on the mat of his room
 - **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
 - **WHEN** the room names a picture of its own for a piece of furniture **THEN** that picture is used once it is drawn, and the usual one until then
 - *Verifies:* `test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back`
@@ -603,7 +603,7 @@ changes nothing.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
-Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel by the lake of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
 in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
 bring four creatures whose strongest is a first creature nobody else of the five has, with the
@@ -1582,6 +1582,25 @@ It SHALL thin out while it hides the player, and the marks of a fight are drawn 
 #### Scenario: open country
 - **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
 - *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
+
+The towns SHALL be told by what they have in reality. In Coslada: a dry meadow with rows of pines in
+the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
+on a bare paved square, with its church and its glass station, in the Casco; the Woman west of the
+library and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
+station house in its quarter, whose bridge leaves to the east. A game kept on any tile these maps had
+before SHALL open on the same map, on free ground it can walk out from.
+
+#### Scenario: Coslada at a glance
+- **WHEN** the maps of Coslada are looked at **THEN** each has its landmarks, where they really are, nobody else has its town hall, and everybody, every sign and every find is reached and in sight
+- **WHEN** a game was kept on a tile of theirs that is now a wall, water or a thing **THEN** it opens on the same map, on free ground it can walk out from, and on every other tile it does not move
+- **WHEN** the player wants no fight **THEN** the ten trainers added there can be walked past, nobody asks for them, and all are under the first leader's level
+- *Verifies:* `test_the_square_has_its_round_town_hall_and_its_own_paving`, `test_the_woman_looks_up_from_her_roundabout_west_of_the_library`,
+  `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
+  `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
+  `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`,
+  `test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader`
 
 #### Scenario: from the wetland to the old town
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
