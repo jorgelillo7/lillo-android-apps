@@ -156,5 +156,7 @@ func test_a_building_stands_on_the_street_only_with_street_on_both_sides() -> vo
 	for map: String in LillomonTown.MAPS:
 		for b: Dictionary in LillomonTiles.buildings(map):
 			var sides: Array = [b.at + Vector2i.LEFT, b.at + Vector2i(b.size.x, 0)].map(func(at: Vector2i) -> String: return LillomonTiles.ground(map, at))
-			if "grass" in sides:
+			if "risco" in sides:
+				assert_eq(LillomonTiles.ground(map, b.at), "risco", "%s of %s stands on the terrace it is on" % [b.picture.get_file(), map])
+			elif "grass" in sides:
 				assert_eq(LillomonTiles.ground(map, b.at), "grass", "%s of %s keeps its lawn" % [b.picture.get_file(), map])

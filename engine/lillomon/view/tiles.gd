@@ -72,7 +72,8 @@ static func ground(map: String, at: Vector2i) -> String:
 	return "grass"
 
 
-## The ground a town's building on tile `at` stands on: what lies on both sides of it, a hedge aside, else grass.
+## The ground a town's building on tile `at` stands on: raised ground beside it, else what lies
+## on both sides of it, a hedge aside, else grass.
 static func _street(map: String, at: Vector2i) -> String:
 	var found := ""
 	for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
@@ -83,6 +84,8 @@ static func _street(map: String, at: Vector2i) -> String:
 		var beside := ground(map, to) if to.x >= 0 and to.x < LillomonMaps.size(map).x else "seto"
 		if beside == "seto":
 			continue
+		if beside == "risco":
+			return beside
 		if found != "" and beside != found:
 			return "grass"
 		found = beside
