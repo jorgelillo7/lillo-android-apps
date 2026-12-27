@@ -1682,7 +1682,7 @@ const WORDS := {
 			"campanero_vicalvaro": ["Subo a la torre todos los días. Desde arriba se ve quién llega tarde."],
 			"campanero_vicalvaro_2": ["El reloj va bien. Son las demás cosas las que se adelantan."],
 			"vecina_vicalvaro": ["Yo no vivo en Madrid. Vivo en Vicálvaro. Que Madrid esté alrededor no es culpa mía."],
-			"vecina_vicalvaro_2": ["¿Vienes andando desde Coslada? Pues siéntate, hijo, que el banco es gratis."],
+			"vecina_vicalvaro_2": ["¿Vienes andando desde Coslada? Pues siéntate, que el banco es gratis."],
 			"nino_vicalvaro": ["Si chuto fuerte, la próxima portería es la de Vallecas."],
 			"name_viajera_vicalvaro": "Pasajera",
 			"viajera_vicalvaro": ["Espero el tren. Bueno, espero que venga. No es lo mismo."],
