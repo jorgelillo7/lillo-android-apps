@@ -128,6 +128,10 @@ const BACK_SOON := 15000
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(19, 13)
 const MASCOT_LEVEL := 5
+## The building with the clock, stopped at five to twelve until the ending makes it strike.
+const CLOCK_MAP := "sol"
+const CLOCK_AT := Vector2i(11, 1)
+const CLOCK_AT_TWELVE := "casa_sellos_doce_9"
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]
 
@@ -187,6 +191,8 @@ var _stays := false
 var _wake_says := ""
 ## True while the end of the Way is being told: no goal, map, pad or Team button over the scene.
 var _staged := false
+## True from the scene of the ending in which the clock strikes until the ending is told.
+var _struck := false
 ## The old ones still crossing the square at the end of the Way.
 var _crossing: Array = []
 ## The picture behind the leader's fight that comes.
@@ -238,6 +244,8 @@ func _people() -> void:
 		save.store()
 	if world.map == DEAL_MAP and save.flags.get(LillomonSave.DEAL_FREED, false):
 		world.reskin(DEAL_TABLE_AT, DEAL_STALL)
+	if world.map == CLOCK_MAP and save.won_league() and (_struck or not save.flags.get(LillomonSave.ENDING_OWED, false)):
+		world.rebuild(CLOCK_AT, CLOCK_AT_TWELVE)
 	for who: Dictionary in LillomonMaps.MAPS[world.map].npcs:
 		if world.people.has(who.id) and not LillomonMaps.present(who, save.flags):
 			world.remove_person(who.id)

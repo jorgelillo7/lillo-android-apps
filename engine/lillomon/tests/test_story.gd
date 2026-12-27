@@ -3786,9 +3786,32 @@ func test_a_game_closed_while_the_ending_is_told_tells_it_again() -> void:
 	game._continue()
 	await _play(func() -> bool: return game.screens.find_child("Lillostela", true, false) != null, "lagarroca", 20000)
 	assert_true(game.world.people.has(game.ENDING_PERSON + "0"), "the neighbours gather again")
+	assert_string_contains(_clock_house(), "doce", "and the clock strikes again")
 	game.screens.lillostela_closed.emit()
 	await _play(func() -> bool: return not game.save.flags.has(LillomonSave.ENDING_OWED), "lagarroca", 20000)
 	assert_false(LillomonSave.load_from().flags.has(LillomonSave.ENDING_OWED), "and once told to the end it is owed no more")
+
+
+func test_the_clock_of_the_square_stands_at_twelve_once_it_has_struck() -> void:
+	var stopped := "res://assets/buildings/casa_sellos_9.png"
+	var struck := "res://assets/buildings/casa_sellos_doce_9.png"
+	for flags: Array in [[[], stopped], [[LillomonSave.LEAGUE_WON, LillomonSave.ENDING_OWED], stopped], [[LillomonSave.LEAGUE_WON], struck]]:
+		game.screens.close()
+		game.save.party = _strong()
+		game.save.stamps = NINE.duplicate()
+		game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "beat_sereno": true}
+		for flag: String in flags[0]:
+			game.save.flags[flag] = true
+		game.save.map = "sol"
+		game.save.at = Vector2i(15, 7)
+		game.save = LillomonSave.from_dict(game.save.to_dict())
+		game._enter_world()
+		assert_eq(_clock_house(), flags[1], "a game kept with %s" % [flags[0]])
+
+
+## The picture of the building with the clock, as the square shows it.
+func _clock_house() -> String:
+	return game.world.built[Vector2i(11, 1)].texture.resource_path
 
 
 func test_a_deal_still_waiting_is_paid_when_the_three_are_let_go() -> void:
@@ -3818,6 +3841,7 @@ func test_the_way_ends_under_the_clock_with_the_lillostela() -> void:
 	assert_eq(game.save.called, "Vera", "a name is picked for it before it is shown")
 	assert_eq(game.world.map, game.STAGE_REST[0], "the end is told down in the square")
 	assert_true(game.world.people.has(game.ENDING_PERSON + "0"), "with the neighbours of the Way gathered there")
+	assert_string_contains(_clock_house(), "doce", "under a clock that has just struck twelve")
 	assert_false(game.goal.visible or game.minimap.visible or game.pad.visible or game.team_button.visible, "and nothing drawn over the scene")
 	var sheet: TextureRect = game.screens.find_child("Lillostela", true, false)
 	assert_not_null(sheet, "the Lillostela is shown over the whole screen")

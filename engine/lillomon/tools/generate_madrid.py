@@ -175,9 +175,10 @@ def terrace(tiles):
     return outlined(art)
 
 
-def stamp_house():
+def stamp_house(struck=False):
     """The Casa de los Sellos: long and low, white stone round panels of red brick, a flat parapet, a rubber stamp in
-    relief in the gable over the door, and on top the square clock tower with its open belfry, 288 x 276."""
+    relief in the gable over the door, and on top the square clock tower with its open belfry, 288 x 316. The clock
+    stands at five to twelve, or at twelve once it has `struck`."""
     art, d = sheet(288, 276)
     red = CHURCH_BRICK
     stone = TOWN_STONE
@@ -312,10 +313,13 @@ def stamp_house():
         t = math.radians(a)
         for r in (10, 11) if a % 90 else (9, 10, 11):
             d.point((round(143.5 + r * math.cos(t)), round(53.5 + r * math.sin(t))), fill=INK)
-    # five to twelve
     d.line((143, 54, 143, 47), fill=INK, width=2)
-    d.line((143, 54, 138, 45), fill=INK)
-    d.line((144, 54, 139, 45), fill=INK)
+    if struck:
+        d.line((143, 54, 143, 43), fill=INK)
+        d.line((144, 54, 144, 43), fill=INK)
+    else:
+        d.line((143, 54, 138, 45), fill=INK)
+        d.line((144, 54, 139, 45), fill=INK)
     d.rectangle((142, 53, 145, 55), fill=B(GUNWALE))
     d.rectangle((111, 25, 176, 29), fill=B(stone))
     d.line((111, 25, 176, 25), fill=L(stone))
@@ -868,6 +872,7 @@ def painted_grey(path):
 
 PICTURES = {
     "casa_sellos_9": (BUILDINGS, stamp_house),
+    "casa_sellos_doce_9": (BUILDINGS, lambda: stamp_house(struck=True)),
     "fachada_sol_4": (BUILDINGS, lambda: terrace(4)),
     "fachada_sol_6": (BUILDINGS, lambda: terrace(6)),
     "jinete_5": (BUILDINGS, rider),

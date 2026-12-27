@@ -1130,7 +1130,7 @@ and, past the watchman, to the cable car.
 The lake SHALL show its jet, its boats by the boathouse and its pines, with the halt of the service train
 south of the water; what lies in its reeds is reached only by boat. The Puerta del Sol SHALL be a paved
 square closed on every side by its houses, with no grass or trees in sight: the red and white building with
-the clock tower at the top, stopped at five to twelve, the king on his horse, the white statue on its
+the clock tower at the top, stopped at five to twelve and at twelve once the ending has made it strike, the king on his horse, the white statue on its
 column and the glass dome, its streets fenced off for the works. No sign, building or statue there SHALL
 carry a real brand, a flag, a coat of arms or the mark of the underground. The trainers added to these
 places and to the fair are optional and worth a tenth, and each leaves an item. A game kept on any tile of
@@ -1139,6 +1139,11 @@ the earlier shapes of these maps SHALL go on in the same place, whatever it had 
 #### Scenario: what is where
 - **WHEN** the maps are looked at **THEN** every door leads to every other on foot, everybody and every sign can be reached, the halt stands by the line and no water lies south of the road, and the square shows no grass however far the screen reaches
 - *Verifies:* `test_every_way_to_the_end_is_open_from_every_door`, `test_everybody_and_everything_to_read_can_be_reached`, `test_the_station_is_by_the_line_and_the_lake_away_from_it`, `test_the_picnic_in_the_reeds_is_only_reached_by_boat`, `test_the_square_is_closed_by_houses_with_no_grass_in_sight`, `test_the_optional_fights_pay_a_tenth_and_leave_something`
+
+#### Scenario: the clock strikes
+- **WHEN** the square is seen before the ending, or in a game closed while it was being told **THEN** the clock stands at five to twelve
+- **WHEN** the ending gathers the neighbours in the square, or a game with the Way complete is opened there, also one finished in an earlier version **THEN** it stands at twelve
+- *Verifies:* `test_the_clock_of_the_square_stands_at_twelve_once_it_has_struck`, `test_the_way_ends_under_the_clock_with_the_lillostela`, `test_a_game_closed_while_the_ending_is_told_tells_it_again`
 
 #### Scenario: an older game
 - **WHEN** a game kept on any tile of the lake, the fair or the square as they were is opened, before the watchman, with the ending owed or with the Way complete **THEN** it goes on in that place on ground that leads out

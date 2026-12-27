@@ -401,6 +401,7 @@ func surprise() -> void:
 
 func _stand_things() -> void:
 	things.clear()
+	built.clear()
 	var size := LillomonMaps.size(map)
 	for y in size.y:
 		for x in size.x:
@@ -408,7 +409,7 @@ func _stand_things() -> void:
 			if LillomonTiles.TALL.has(tile):
 				things[Vector2i(x, y)] = _stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
 	for b in LillomonTiles.buildings(map):
-		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
+		built[b.at] = _stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 	overhead.clear()
 	raised.clear()
 	floors.clear()
@@ -482,6 +483,8 @@ func _hides_player(piece: Dictionary) -> bool:
 
 ## The tall things standing on the map, by tile.
 var things := {}
+## The buildings standing on the map, by their top left tile.
+var built := {}
 
 
 ## Puts a picture on the map with its foot at `foot` (pixels), centred on it or starting at it.
@@ -501,6 +504,12 @@ func reskin(at: Vector2i, picture: String) -> void:
 		var drawn := _picture("res://assets/objects/%s.png" % picture)
 		things[at].texture = drawn
 		things[at].offset = Vector2(-drawn.get_width() / 2.0, -drawn.get_height())
+
+
+## Shows the building whose top left tile is `at` as `picture`, of the same size, instead.
+func rebuild(at: Vector2i, picture: String) -> void:
+	if built.has(at):
+		built[at].texture = _picture("res://assets/buildings/%s.png" % picture)
 
 
 func _picture(path: String) -> Texture2D:
