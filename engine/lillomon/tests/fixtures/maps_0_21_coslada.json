@@ -1,0 +1,113 @@
+{
+ "humedal": {
+  "rows": [
+   "TaaTTTTTTTaaTTTTTTTTTT",
+   "TaaT.o....aa..O.,,,,,T",
+   "TaaT,,,...aa....,,,,,T",
+   "TaaT,,,..aaa.o...,,,.T",
+   "TaaT.....aaa.........T",
+   "TaaTrrrrrraa..b.U.o..T",
+   "TaaTwwwwwwjaa...U....T",
+   "TaaTwwwwkkkkaaaaaab..T",
+   "TaaTwwwwwwwjaa.......T",
+   "TaaTwwwwwwj.aa..O....T",
+   "TaaTrrrrrr..aa.o.o...T",
+   "TaaT..o.....aa.......T",
+   "TaaT,,,.....aa..s..U.T",
+   "TaaT,,,,....aa.,,,,U.T",
+   "TaaT,,,,.b..aa.,,,,..T",
+   "aaaaaaaaaaaaaa.,,,...T",
+   "T.o..O...o......r..o.T",
+   "TTTTTTTTTTTTTTTTTTTTTT"
+  ]
+ },
+ "puerto": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTT",
+   "T.RRRR.RRRRR.RRRRRR....T",
+   "T.RRRR.RRRRR.RRRRRR..o.T",
+   "T.BWDB.BWDWB.BWDWWB.s..T",
+   "To.Xa.o.Xa.o.aaaaaaaao.T",
+   "T======================T",
+   "T-----------------------",
+   "T-----------------------",
+   "T=======================",
+   "Taaaaaaaaaaaaaaaaaaaaaaa",
+   "TT.l.xxxxxaaaU......o..T",
+   "T.o..xxFxxaaa.RRRRRR.o.T",
+   "TT.b.xxxxxaaa.RRRRRR...T",
+   "T.o.U..o..aaaUBBBBBB.b.T",
+   "TT...O...aaaaa.o.....oTT",
+   "TTTTTTTTTTTaaTTTTTTTTTTT"
+  ]
+ },
+ "casco": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "T.RRRRRR.RRRRR.RRRR.RRRR.T",
+   "T.RRRRRR.RRRRR.RRRR.RRRR.T",
+   "T.BWWDWB.BWDWB.BWDB.BWDB.T",
+   "ToUU.a.Uo.Xa.l...ao.U.aXoT",
+   "==========================",
+   "--------------------------",
+   "--------------------------",
+   "==========================",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "T.o.UaaaU.xxxxxxx.Uaaa.o.T",
+   "TT.b.aaa..xxxFxxx..aaab.TT",
+   "T.o..aaaaaxxxxxxxaaaaa.o.T",
+   "TT.l.aaa.o.......o.aaa.lTT",
+   "T.o..aaa.RRRRRRR.s.aaa.o.T",
+   "TT...aaa.RRRRRRR...aaa.U.T",
+   "TTUU.aaa.RRRRRRR...aaa.U.T",
+   "TT.o.aaa.BWWDWWB.o.aaa...T",
+   "T....aaaaaaaaaaaaaaaaa.b.T",
+   "TppppppppppppppppppppppppT",
+   "tttttttttttttttttttttttttt",
+   "tttttttttttttttttttttttttt",
+   "TffffffffffffffffffffffffT",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+ },
+ "valleaguado": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTaaTTTTTTTTTT",
+   "T.RRRR.RRRR.RRRRRR..aa.RRRRRRR.T",
+   "T.RRRR.RRRR.RRRRRR..aa.RRRRRRR.T",
+   "T.BWDB.BWDB.BBBBBB..aasBWWDWWB.T",
+   "T.oaaX.o.aX.U.a.o.U.aa.oU.a.Uo.T",
+   "================================",
+   "--------xxxx--------------------",
+   "--------xMxx--------------------",
+   "============s===================",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "T.UUUUUU.l.o.aaa.o...l.UUUUUUU.T",
+   "T........o.rrrrr.......o.......T",
+   "T.RRRRRR..jwwwwwj.qqqq.RRRRRRR.T",
+   "T.RRRRRR.Orwwwwwr.qqPq.RRRRRRR.T",
+   "T.BWDWWB.sjwwwwwj.qqqq.BWWDWWB.T",
+   "T.oaaa.....rrrrr.sqqqq.o.aaa.o.T",
+   "T..aaaaaaaaaaaaaaaaaaaaaaaaa...T",
+   "T.UU.oUU..UU..f..UU.oUU..UU....T",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+ },
+ "estacion": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTT",
+   "TffffffffffffffffffffT",
+   "tttttttttttttttttttttt",
+   "tttttttttttttttttttttt",
+   "pppppppppppppppppppppT",
+   "T.xRRRRRRRxxRRRRRRRx.T",
+   "T.xRRRRRRRxxRRRRRRRx.T",
+   "T.xBWWDWWBxxBWWDWWBx.T",
+   "T.xxxxxxxxxxxxxxxxxx.T",
+   "T.l.U..o.aaaa......l.T",
+   "T.o......aaaaaaaaaaaaa",
+   "TT...b...aaaaaaaaaaaaa",
+   "T.O.o....aaa..U.o.O..T",
+   "TTTTTTTTTTaaTTTTTTTTTT"
+  ]
+ }
+}
