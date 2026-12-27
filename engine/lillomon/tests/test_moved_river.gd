@@ -132,7 +132,11 @@ func test_the_lagoon_has_its_cliffs_to_the_north_and_the_centre_and_its_elephant
 	for at: String in pictures:
 		row[pictures[at]] = int(at.split(",")[1])
 		assert_true(ResourceLoader.exists("res://assets/buildings/%s.png" % pictures[at]), pictures[at])
+	for piece: Dictionary in LillomonMaps.MAPS.rivas.over:
+		row[piece.picture] = int(piece.foot[1])
+		assert_true(ResourceLoader.exists("res://assets/buildings/%s.png" % piece.picture), piece.picture)
 	var jetty := 9
+	assert_lt(row.tren_vapor, jetty)
 	assert_lt(row.acantilado_13, jetty)
 	assert_lt(row.iglesia_rivas_5, jetty)
 	for south: String in ["centro_campillo_7", "elefantes_3", "observatorio_5", "puente_arganda_9"]:
