@@ -488,7 +488,7 @@ Santos and there to its stamp.
 
 These hills SHALL be dry country under broom, not a green wood, and each of their places SHALL be
 known by what stands in it: the badlands and the survey pillar of Los Cerros, the church with a
-portico and the wash-house of Villalbilla, the red rock over the white gullies, the tower church and
+portico and the wash-house of Villalbilla, the great gully among the banks of ochre clay, the tower church and
 the old school of Los Santos, the brick hermitage by the bridge. At the railing of Los Santos the
 screen SHALL climb to show the valley, the river and the towns beyond it, never so far that the
 player leaves the screen. A trainer on the hills outside the main fights pays a tenth and is

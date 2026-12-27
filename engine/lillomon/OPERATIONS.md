@@ -344,7 +344,7 @@ The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photo
 |---|---|---|---|
 | `cerros` | the badlands of Los Cerros, their steep hill of brick-red earth, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
 | `villalbilla` | the church with its portico of arches; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
-| `carcavas` | gullies of white gypsum and the red rock over them | between the two villages | `lossantos` (north) |
+| `carcavas` | banks of ochre clay cut by clefts and the great gully that branches uphill, among broom and olives. The great gully is no one gully of the place | between the two villages | `lossantos` (north) |
 | `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
 | `ermita` | the hermitage of brick and rubble with its lantern, among holm oaks | below the village, by the bridge over the Henares | `galiana` (north, over the bridge) |
 

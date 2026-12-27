@@ -1,5 +1,5 @@
 """Draws the hills south of the Henares: the badlands of Los Cerros and their survey pillar, Villalbilla's church
-and wash-house, the red rock of the gullies, the church, the culture house and the view of Los Santos, and the hermitage by the
+and wash-house, the great gully and the ochre banks of the gullies, the church, the culture house and the view of Los Santos, and the hermitage by the
 river, on the pixel of the world and in its colours (assets/buildings/, assets/objects/). Needs Pillow.
 
     python tools/generate_lossantos.py [name ...]
@@ -95,12 +95,13 @@ FACE_ACROSS = 8
 FACE_RISE = 14
 
 
-def carcava(ramp=MARL, seed="carcava", beds=(9, 37)):
-    """The sheet of a furrowed face in the tones of `ramp`, with pale `beds` that far under its top."""
+def carcava(ramp=MARL, seed="carcava", beds=(9, 37), gap=(11, 19)):
+    """The sheet of a furrowed face in the tones of `ramp`, with pale `beds` that far under its top and its ridges
+    `gap` pixels apart."""
     wide = FACE_ACROSS * TILE
     cell = TILE + FACE_RISE
     art = Image.new("RGBA", (wide * 4, cell * 4), CLEAR)
-    ridges = ribs(wide, seed)
+    ridges = ribs(wide, seed, gap)
 
     def crest(x):
         out = max((o * max(0.0, 1 - min(abs(x % wide - a), wide - abs(x % wide - a)) / 9) for a, o in ridges), default=0)
@@ -322,40 +323,6 @@ def encina():
             d.line((x, y, x + 1, y), fill=rgba(tone))
             art.putpixel((x, y + 1), rgba(OAK[0] if x + y > 46 else OAK[2]))
     return under(outlined(art), lambda s: s.ellipse((8, 48, 50, 59), fill=SHADOW))
-
-
-def pena_bermeja():
-    """The red rock among the white gullies: a round hill of red earth over a foot of gypsum, scrub on its back and two
-    pines on its top, 160 x 140."""
-    art = hill(160, 140, [(84, 82, 104), (40, 44, 70)], RED_EARTH, "bermeja", (70,), 0)
-    r = random.Random("bermeja scrub")
-    px = art.load()
-    for x in range(160):
-        solid = [y for y in range(140) if px[x, y][3] == 255]
-        if len(solid) < 14:
-            continue
-        foot = max(solid)
-        lip = foot - 13 - round(3 * math.sin(x / 9.0) + 1.5 * math.sin(x / 3.7))
-        for y in range(max(lip, min(solid) + 4), foot + 1):
-            side = px[x, y][0] / 255
-            px[x, y] = rgba(mix((176, 160, 138), (252, 248, 236), max(0.0, min(1.0, (side - 0.5) * 2.2))))
-        if lip > min(solid) + 4:
-            px[x, lip] = rgba(RED_EARTH[0])
-    for _ in range(60):
-        x, y = r.randrange(14, 146), r.randrange(34, 118)
-        if px[x, y][3] == 255 and px[x, max(0, y - 9)][3] == 255 and r.random() < 1.25 - y / 110:
-            bush(art, x, y, r.choice((3, 4, 5)), r)
-    crown = Image.new("RGBA", art.size, CLEAR)
-    d = ImageDraw.Draw(crown)
-    for x, foot, tall in ((74, 34, 26), (94, 36, 21)):
-        d.line((x, foot - tall // 2, x, foot), fill=rgba((92, 62, 52)), width=2)
-        for dx, dy, half in ((-6, 0, 6), (5, 2, 6), (0, -5, 7)):
-            cy = foot - tall + 8 + dy
-            d.ellipse((x + dx - half, cy - 4, x + dx + half, cy + 4), fill=rgba(OAK[1]))
-            d.ellipse((x + dx - half, cy - 4, x + dx + half - 3, cy + 1), fill=rgba(OAK[2]))
-            d.line((x + dx - half + 2, cy - 3, x + dx, cy - 3), fill=rgba(OAK[4]))
-    art.alpha_composite(outlined(crown))
-    return laid(art, mix(RED_EARTH[0], INK[:3], 0.6))
 
 
 # ---------------------------------------------------------------- walls
@@ -897,76 +864,129 @@ CLAY = [(98, 66, 46), (138, 98, 64), (176, 132, 86), (204, 166, 112), (226, 198,
 BROOM = [(70, 84, 44), (104, 120, 54), (150, 158, 66), (214, 196, 76)]
 
 
-def rills(art, starts, seed, reach=None):
-    """Furrows cut by water down a face of earth: each starts thin near the top at one of `starts` (x, y), wanders
-    down, takes in two short branches from either side and widens to its foot; dark in its bed, lit on one lip."""
-    r = random.Random(seed)
-    px = art.load()
-    wide, high = art.size
-
-    def cut(x, y, deep):
-        for i in range(-(deep // 2), deep - deep // 2):
-            if 0 <= x + i < wide and 0 <= y < high and px[x + i, y][3] == 255:
-                px[x + i, y] = rgba(mix(px[x + i, y][:3], CLAY[0], 0.62 if i <= 0 else 0.4))
-        if 0 <= x + deep < wide and 0 <= y < high and px[x + deep, y][3] == 255:
-            px[x + deep, y] = rgba(mix(px[x + deep, y][:3], CLAY[5], 0.45))
-    for x0, y0 in starts:
-        x, long = float(x0), (reach or high) - y0
-        forks = sorted(r.sample(range(4, max(6, long // 2)), 2)) if long > 14 else []
-        for step in range(long):
-            y = y0 + step
-            x += r.choice((-0.6, -0.3, 0.0, 0.3, 0.6))
-            cut(round(x), y, 1 + (step > long // 3) + (step > 2 * long // 3))
-            for fork in forks:
-                if step <= fork:
-                    side = -1 if fork == forks[0] else 1
-                    cut(round(x + side * (fork - step) * 0.8 + side), y, 1)
+OCRE_GAP = (23, 43)
 
 
 def carcava_ocre():
-    """The face of a gully in ochre clay, with no bed of gypsum: the sheet `carcava` lays, cut by branching rills."""
-    art = carcava(CLAY, "carcava ocre", ())
-    cell = TILE + FACE_RISE
-    wide = FACE_ACROSS * TILE
-    r = random.Random("regueros")
-    along = [x for x in range(5, wide - 4, 11)]
-    for row in range(4):
-        for ends in range(4):
-            piece = art.crop((ends * wide, row * cell, ends * wide + wide, row * cell + cell))
-            top = 2 if row >= 2 else FACE_RISE - 6
-            rills(piece, [(x + r.randint(-2, 2), top + (x * 7) % 5) for x in along], "reguero %d" % row)
-            art.paste(piece, (ends * wide, row * cell))
+    """The cut bank of a gully in ochre clay, with no bed of gypsum: the sheet `carcava` lays, in broad uneven
+    buttresses, with a cleft between each two that opens downhill and takes in a smaller one from either side."""
+    art = carcava(CLAY, "carcava ocre", (), OCRE_GAP)
+    wide, cell = FACE_ACROSS * TILE, TILE + FACE_RISE
+    ridges = ribs(wide, "carcava ocre", OCRE_GAP)
+    px = art.load()
+    dark = mix(CLAY[0], (56, 42, 48), 0.45)
+
+    def cut(x, y, block, row, amount):
+        x = block * wide + x % wide
+        y = row * cell + y
+        if px[x, y][3] == 255:
+            px[x, y] = rgba(mix(px[x, y][:3], dark, amount))
+    for i, (at, _) in enumerate(ridges):
+        nxt = ridges[(i + 1) % len(ridges)][0] + (wide if i + 1 == len(ridges) else 0)
+        middle = at + 0.46 * (nxt - at)
+        reach = (nxt - at) * 0.3
+        for block in range(4):
+            for row in range(4):
+                first = FACE_RISE - 4 if row < 2 else 0
+                for y in range(first, cell):
+                    down = (y - first) / (cell - first)
+                    lean = 2.2 * math.sin(2 * math.pi * y / 64)
+                    half = 0.6 + (reach * 0.42) * down ** 1.5
+                    for dx in range(-int(half) - 1, int(half) + 2):
+                        if abs(dx) <= half:
+                            cut(round(middle + lean) + dx, y, block, row, 0.85 if dx <= 0 else 0.6)
+                    if row < 2 and 0.12 < down < 0.62:
+                        for side in (-1, 1):
+                            away = reach * (0.62 - down) * 1.5
+                            cut(round(middle + lean + side * (half + away)), y, block, row, 0.6)
     return art
 
 
+RAVINE = (
+    ((86, 82), (70, 56), 23, 15), ((70, 56), (38, 34), 15, 9), ((38, 34), (16, 44), 9, 4), ((38, 34), (46, 14), 9, 4),
+    ((70, 56), (108, 36), 14, 9), ((108, 36), (138, 50), 9, 4), ((108, 36), (98, 14), 9, 4), ((70, 56), (74, 30), 9, 4),
+    ((66, 82), (30, 78), 10, 4), ((100, 80), (134, 84), 10, 4),
+)
+
+
 def carcava_grande():
-    """The great gully: a long eroded slope of pale clay and ochre with three uneven crests, cut from top to foot by
-    branching furrows, broom along its top and an olive on one shoulder, 160 x 124."""
-    art = hill(160, 124, [(40, 44, 74), (92, 50, 100), (134, 32, 62)], CLAY, "carcava grande", (), 0)
+    """The great gully seen from the path: a cut in the ground that branches uphill like a tree, each arm narrower
+    than the one it feeds, with fluted walls of ochre clay under a scalloped rim, a shaded bed with its trickle, broom
+    along the edge and an olive on one shoulder, 160 x 112."""
+    wide, high = 160, 112
+    art = Image.new("RGBA", (wide, high), CLEAR)
     px = art.load()
-    tops = {x: min((y for y in range(124) if px[x, y][3] == 255), default=None) for x in range(160)}
-    rills(art, [(x, tops[x] + 4 + (x * 5) % 9) for x in range(8, 154, 9) if tops[x] is not None and tops[x] < 104], "carcava grande", 116)
-    r = random.Random("retama de la carcava")
-    for x in range(10, 150, 13):
-        if tops[x] is not None and tops[x] < 100:
-            bush(art, x + r.randint(-2, 2), tops[x] + 5, r.choice((3, 4)), r, BROOM)
+    r = random.Random("carcava grande")
+
+    def deep(x, y):
+        best = 99.0
+        for (ax, ay), (bx, by), wa, wb in RAVINE:
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+            best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy) - (wa + (wb - wa) * t))
+        return best + 1.6 * math.sin(x / 2.9 + y / 4.1) + 1.1 * math.sin(y / 2.3 - x / 5.3)
+    inside = [[deep(x, y) < 0 for x in range(wide)] for y in range(high)]
+    flute = [r.uniform(-0.1, 0.1) for _ in range(wide)]
+    for x in range(wide):
+        run = 0
+        for y in range(high):
+            if not inside[y][x]:
+                run = 0
+                continue
+            run += 1
+            depth = -deep(x, y)
+            span = min((i for i in range(1, 30) if y + i >= high or not inside[y + i][x]), default=30)
+            wall = max(4, min(15, (run + span - 1) * 3 // 5))
+            if run <= wall:
+                light = 0.86 - 0.3 * run / wall + (0.13 if x // 3 % 2 else -0.1) + flute[x] * 0.5 + (0.1 if run <= 2 else 0.0)
+                tone = toned([rgba(c) for c in CLAY], light, x, y)
+            else:
+                far = min(1.0, (run - wall) / 8)
+                tone = rgba(mix(mix(CLAY[0], (56, 42, 48), 0.5 - 0.22 * far), CLAY[2], 0.12 * min(1.0, depth / 16)))
+            px[x, y] = tone
+    for y in range(high):
+        for x in range(wide):
+            if not inside[y][x]:
+                continue
+            left = sum(1 for i in (1, 2, 3) if x - i >= 0 and inside[y][x - i])
+            right = sum(1 for i in (1, 2, 3) if x + i < wide and inside[y][x + i])
+            below = y + 1 < high and inside[y + 1][x]
+            if left < 3 and right == 3:
+                px[x, y] = rgba(mix(px[x, y][:3], CLAY[0], 0.45))
+            elif right < 3 and left == 3:
+                px[x, y] = rgba(mix(px[x, y][:3], CLAY[5], 0.5))
+            if not below:
+                px[x, y] = rgba(mix(CLAY[1], INK[:3], 0.5))
+    for (ax, ay), (bx, by), wa, _ in RAVINE[:5]:
+        for step in range(40):
+            t = step / 40
+            x, y = round(ax + (bx - ax) * t + 1.5 * math.sin(step / 3.0)), round(ay + (by - ay) * t) + 2
+            if 0 <= y < high and inside[y][x] and inside[max(0, y - 9)][x] and wa > 8:
+                px[x, y] = rgba(mix(CLAY[0], (70, 84, 96), 0.5))
+    art = outlined(art, rgba(mix(CLAY[0], INK[:3], 0.55)))
+    for x, y in ((6, 30), (26, 12), (62, 10), (124, 16), (152, 66), (146, 100), (10, 96), (48, 108), (118, 108)):
+        bush(art, x, y, r.choice((4, 5)), r, BROOM)
+        art.putpixel((x - 1, y - 4), rgba(BROOM[3]))
+        art.putpixel((x + 2, y - 3), rgba(BROOM[3]))
+    for x, y in ((80, 98), (96, 88), (58, 62), (104, 54)):
+        bush(art, x, y, 3, r, SCRUB)
     crown = Image.new("RGBA", art.size, CLEAR)
     d = ImageDraw.Draw(crown)
-    x, foot = 126, tops[126] + 4
+    x, foot = 148, 34
     d.line((x, foot - 12, x, foot), fill=rgba((92, 62, 52)), width=2)
     for dx, dy, half in ((-6, 0, 6), (5, 1, 6), (0, -5, 7)):
-        cy = foot - 16 + dy
+        cy = foot - 15 + dy
         d.ellipse((x + dx - half, cy - 4, x + dx + half, cy + 4), fill=rgba((104, 124, 96)))
         d.ellipse((x + dx - half, cy - 4, x + dx + half - 3, cy + 1), fill=rgba((146, 164, 128)))
     art.alpha_composite(outlined(crown))
-    return laid(art, mix(CLAY[0], INK[:3], 0.6))
+    return art
 
 
 DRAWN = {
     "carcava_ocre": (OBJECTS, carcava_ocre), "carcava_grande_5": (BUILDINGS, carcava_grande),
     "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "cerro_rojo_8": (BUILDINGS, red_pyramid),
     "esparto": (OBJECTS, esparto), "vertice": (OBJECTS, vertice), "encina": (OBJECTS, encina),
-    "pena_bermeja_5": (BUILDINGS, pena_bermeja), "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
+    "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
     "iglesia_portico_7": (BUILDINGS, portico_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),
 }
 
