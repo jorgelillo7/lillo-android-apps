@@ -83,7 +83,8 @@ const ROAD := [
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
 		"trainers": ["piraguista_sur", "pescadora_sur", "hortelana_piul", "remera", "trenero_puente", "maquinista_campillo", "pajarera_campillo", "fotografo", "ciclista_campillo", "pajarera_cantiles", "geologa_cantiles", "pastor_cantiles", "ciclista_cantiles", "escaladora", "anillador", "censista"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
-		"trainers": ["aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "repartidor_villa", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"]},
+		"trainers": ["gruista_valdecarros", "visitante_valdecarros", "aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "frutera_villa", "muralista_villa", "botanica_villa", "repartidor_villa", "mensajero_albufera", "quiosquero_albufera", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"],
+		"beside": ["gruista_valdecarros", "visitante_valdecarros", "frutera_villa", "muralista_villa", "botanica_villa", "mensajero_albufera", "quiosquero_albufera", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio"]},
 	{"gate": "fair", "grass": ["lago", "feria", "bruja"], "walk": 8, "leader": "sereno", "stamp": "",
 		"trainers": ["remero_lago", "limpiadora", "feriante", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
 ]

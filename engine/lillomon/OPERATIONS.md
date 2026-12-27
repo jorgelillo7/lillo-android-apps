@@ -200,7 +200,7 @@ Sun ability name, and names must also read clearly to any player.
   goes on to the horizon.
 - What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
   start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
-  `tools/generate_street.py` draws what several places share.
+  `tools/generate_street.py` draws what several places share, `tools/generate_vallecas_places.py` the five of Vallecas.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -296,6 +296,18 @@ The eighth stretch, down the Jarama and then west, by the region's green-route g
 | `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
 | `cantiles` | the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
 | `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |
+
+The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west) |
+| `villa` | Paseo de Federico García Lorca and the church of San Pedro Ad Víncula, stone and brick with a slate spire; the air tree of the Ensanche's boulevard brought beside the square. The mural is our own drawing | the old village, with its station north-west of the church and the line north of both. The air tree is really south-west of it | `albufera` (west) |
+| `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
+| `palomeras` | the brick estates of Palomeras with their tall arches, and a pond as in its park. The water fight has no name or date | south of the avenue; the park is also south | `albufera` |
+| `tiopio` | Parque del Cerro del Tío Pío: seven grass hills and the terrace over the city. From it Madrid lies to the west; the map looks north to it | north of the avenue | `albufera` |
+
+The skyline is an arrangement of the city's tall outlines, not a survey of what is seen from the railing.
 
 ## Controller
 

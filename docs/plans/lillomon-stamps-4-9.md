@@ -3012,11 +3012,11 @@ the Villa (the study places it south-east of the Villa; the map joins them direc
 
 | Id | Real place | Size | What is on it | Exits |
 |---|---|---|---|---|
-| `valdecarros` | Valdecarros | 32×18 | route: a grid of empty streets, five plots of tall grass, a fence across the west with the undergrowth in its one gap (`maleza`: the shears), a site hut behind a shutter (`cierre`: rayo or metal, rank 2) with a find; 3 trainers | E `cantiles`, W `villa` |
-| `villa` | Villa de Vallecas | 36×20 | town: Lejanías, church with a tower, shop, vet, the square; 1 trainer; Izan on the platform | E `valdecarros`, W `albufera` |
-| `albufera` | Avenida de la Albufera | 30×16 | a street of blocks: the closed metro mouth and its guard, 2 trainers; no wild creatures | E `villa`, N `tiopio`, S `palomeras` |
-| `palomeras` | Palomeras | 26×18 | the neighbourhood's square in the middle of the water fight: 3 trainers with buckets; a yard behind a cat that will not move (`gato`: oscuridad or agua, rank 2) with a find; grass | N `albufera` |
-| `tiopio` | Cerro del Tío Pío | 30×20 | the park: a path, four slopes of grass, two flights of stairs to the hilltop (a bank), the stage with Paqui after her two riggers, a corner behind stacked crates only Bidonazo flattens (side reward), the glimpse of Sietelomas; 3 trainers | S `albufera` |
+| `valdecarros` | Valdecarros | 32×18 | route: a grid of empty streets, a crane over a block still in concrete, five plots of tall grass, a fence across the west with the undergrowth in its one gap (`maleza`: the shears), a site hut behind a shutter (`cierre`: rayo or metal, rank 2) with a find; 5 trainers | E `cantiles`, W `villa` |
+| `villa` | Villa de Vallecas | 36×28 | town: Lejanías, the church with its spire, shop, vet, the promenade with two fountains, the air tree; 4 trainers; Izan on the platform | E `valdecarros`, W `albufera` |
+| `albufera` | Avenida de la Albufera | 30×18 | a street of blocks under the motorway's bridge: the closed metro mouth and its guard, 4 trainers; no wild creatures | E `villa`, N `tiopio`, S `palomeras` |
+| `palomeras` | Palomeras | 26×24 | the neighbourhood's square between brick estates, in the middle of the water fight: 3 trainers with buckets and 2 by the pond; a yard behind a cat that will not move (`gato`: oscuridad or agua, rank 2) with a find; grass | N `albufera` |
+| `tiopio` | Cerro del Tío Pío | 30×27 | the park: seven hills, Madrid beyond the railing, a path, four slopes of grass, two flights of stairs to the hilltop (a bank), the stage with Paqui after her two riggers, a corner behind stacked crates only Bidonazo flattens (side reward), the glimpse of Sietelomas; 5 trainers | S `albufera` |
 
 The leader stands outdoors for once: the stage is the `:` ground of the hilltop, drawn as
 boards (`looks`), and the fight's backdrop is the city at sunset.
