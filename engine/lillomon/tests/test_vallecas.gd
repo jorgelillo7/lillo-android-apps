@@ -111,7 +111,9 @@ func _over(map: String) -> Array:
 func test_each_place_has_what_it_is_known_by() -> void:
 	assert_eq(_pictures("tiopio").filter(func(p: String) -> bool: return p.begins_with("loma_")).size(), 7, "the park has its seven hills")
 	assert_has(_over("tiopio"), "vista_madrid", "and the city lies past the railing")
-	assert_gt(LillomonMaps.MAPS.tiopio.get("lookout", 0), 0, "which the screen climbs to")
+	assert_almost_eq(LillomonWorld.lookout("tiopio", 1.0, 19.0), 5.0, 0.01, "which the screen climbs to at the railing")
+	assert_almost_eq(LillomonWorld.lookout("tiopio", 1.0, 9.0), 2.7, 0.01, "less of it on a low screen")
+	assert_eq(LillomonWorld.lookout("tiopio", 12.0, 19.0), 0.0, "and leaves behind further down")
 	assert_has(_pictures("villa"), "iglesia_villa_7")
 	assert_has(_over("villa"), "arbol_aire")
 	assert_has(_over("albufera"), "puente_r2")

@@ -126,7 +126,7 @@ const MINIMAP_GAP := 12.0
 const BACK_SOON := 15000
 ## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
-const MASCOT_AT := Vector2i(18, 13)
+const MASCOT_AT := Vector2i(19, 13)
 const MASCOT_LEVEL := 5
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]

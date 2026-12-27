@@ -12,11 +12,9 @@ const GYPSUM := Color(1.14, 1.17, 1.26)
 const GYPSUM_TERRAINS := ["sand", "talud"]
 ## What turns the grass of a "dry" map to a meadow in summer.
 const STRAW := Color(1.3, 0.94, 0.86)
-const STRAW_TERRAINS := ["grass", "tall", "risco"]
-## Raised ground stays paler than the ground around it.
-const STRAW_RAISED := Color(1.42, 1.03, 0.92)
+const STRAW_TERRAINS := ["grass", "tall"]
 ## The same on a slope burnt "gold".
-const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68), "risco": Color(1.62, 1.02, 0.88)}
+const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68)}
 ## Pictures of bare earth: they bring their own shade, not the straight one of a wall.
 const HILLS := ["loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6"]
 const TILE := LillomonTiles.SIZE
@@ -794,8 +792,6 @@ func _draw() -> void:
 			var at := Vector2i(x, y)
 			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
 			_draw_tips(at)
-			if inside:
-				_draw_face(at)
 			LillomonTown.paint(self, map, at)
 			if inside:
 				_draw_flat(at)
@@ -808,6 +804,8 @@ func _draw() -> void:
 				draw_wood(at)
 	for b in LillomonTiles.buildings(map):
 		if LillomonMaps.MAPS[map].get("pictures", {}).get("%d,%d" % [b.at.x, b.at.y], "") in HILLS:
+			continue
+		if b.picture.get_file().get_basename() in LillomonTown.OPEN_GROUND:
 			continue
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
@@ -847,23 +845,8 @@ func _draw_ground(at: Vector2i) -> void:
 	var under := LillomonTiles.under(map, at)
 	if under != "" and under != terrain:
 		_draw_terrain(at, under)
-	if terrain != "grass" and not (terrain == "talud" and _faced()):
+	if terrain != "grass":
 		_draw_terrain(at, terrain)
-
-
-## True when the faces of the map's banks have a picture of their own.
-func _faced() -> bool:
-	return LillomonMaps.look(map, LillomonTiles.FACE, "") != ""
-
-
-## Lays the map's own picture of a bank's face on tile `at`; it rises a little over the tile behind.
-func _draw_face(at: Vector2i) -> void:
-	if LillomonTiles.ground(map, at) != "talud" or not _faced():
-		return
-	var art := _picture("res://assets/objects/%s.png" % LillomonMaps.look(map, LillomonTiles.FACE, ""))
-	var high := art.get_height() / 4
-	draw_texture_rect_region(art, Rect2(at.x * TILE, (at.y + 1) * TILE - high, TILE, high),
-		Rect2(Vector2(LillomonTiles.face_piece(map, at) * Vector2i(TILE, high)), Vector2(TILE, high)), GYPSUM if LillomonMaps.pale(map) else Color.WHITE)
 
 
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
@@ -882,9 +865,7 @@ func _straw(terrain: String) -> Color:
 	var dry: Variant = LillomonMaps.MAPS[map].get("dry", false)
 	if not dry or terrain not in STRAW_TERRAINS:
 		return Color.WHITE
-	if dry is String:
-		return GOLD[terrain]
-	return STRAW_RAISED if terrain == "risco" else STRAW
+	return GOLD[terrain] if dry is String else STRAW
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -892,8 +873,7 @@ func _straw(terrain: String) -> Color:
 func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var spot := Vector2(at * TILE)
 	var same := func(to: Vector2i) -> bool:
-		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain \
-			or (terrain == "risco" and LillomonTiles.ground(map, to) == "talud" and _faced())
+		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
 	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
 	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
@@ -1219,6 +1199,13 @@ static func lookout(map: String, row: float, high: float) -> float:
 	return minf(climbs, high * LOOKOUT_SHARE) * clampf(inverse_lerp(LOOKOUT_ROWS[1], LOOKOUT_ROWS[0], row), 0.0, 1.0)
 
 
+## How many tiles to the left of the player at column `x` a tall screen looks on `map`: what its "view" gives, coming on
+## over the two columns before it.
+static func lean(of_map: String, x: float) -> float:
+	var over: Array = LillomonMaps.MAPS[of_map].get("view", [])
+	return 0.0 if over.is_empty() else float(over[1]) * clampf((over[0] + 2.0 - x) / 2.0, 0.0, 1.0)
+
+
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
 ## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
@@ -1226,6 +1213,8 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if view.x < view.y:
+		want.x += lean(map, player.position.x / TILE) * TILE * zoom
 	if watched != Vector2i(-1, -1):
 		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
 		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between
