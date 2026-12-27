@@ -586,7 +586,7 @@ func test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once() -> 
 	game._enter_world()
 	assert_eq(game.save.partners(), LillomonSave.PARTNERS)
 	assert_string_contains(game.goal.text, game.texts.t("partido_goal_ready"))
-	game.world.show_map("alcala", Vector2i(28, 21), "up")
+	game.world.show_map("alcala", Vector2i(35, 7), "up")
 	game._mark_fights()
 	assert_true(game.world.marked("javi"), "a mark hangs over him with the eight in")
 	game.today = 399

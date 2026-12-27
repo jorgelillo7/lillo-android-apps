@@ -263,6 +263,18 @@ photograph from the air, and photographs on Wikimedia Commons:
 | `cuesta` | the bare slope under the town and the hill of the castle of Malsobaco, its top cut flat | south-west of the town | `berrocales` (south) |
 | `berrocales` | Los Berrocales, an estate among pines, and the Viveros bridge: cut stone and round arches, rebuilt in 1569. Two arches are drawn; how many it has was not checked | east of the Jarama; the bridge is 3 km further south, north-east of the Barrio de la Estación | `estacion` (west, over the bridge) |
 
+The fifth stretch, along the railway to Alcalá, by OpenStreetMap, the railway map and photographs on Wikimedia
+Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `garena` | the cycle lane beside the tracks, the Torote stream half way (where one town ends and the other begins), warehouses and the halt of La Garena. The stopped train is the game's joke, its colours invented | 10 km of road between the two towns | `torrejon` (west), `alcala` (east) |
+| `alcala` | the station with the Laredo mansion beside it to the north; under it Calle Mayor between its two arcades, the Magistral with its tower and, south-west of it, the Puerta de Madrid; to the east Plaza de Cervantes (bandstand, the town hall on its west side, the tower left of Santa María at its south end) and the old college's front beyond. Shields and the writer's statue are left out | the whole old town, 1 km across, in 50 tiles | `complutum` (south-west, through the gate), `isla` (south-east), `claustro` (the college door) |
+| `claustro` | the main court of the college: three storeys of arches round a paved floor and its well. The rings of its floor are a guess | behind the front | `alcala` |
+| `complutum` | the Roman town: the forum's paving and columns, the Paredón del Milagro, the painted house under its roof, the mosaic of the fishermen (in life 600 m north-west of the forum), flats at its edge | south-west of the town | `alcala` (north), `galerias` |
+| `galerias` | invented, but for the vaults under the forum | under the ruins in the game only | `complutum`, `cerros` |
+| `isla` | Isla del Colegio: a bend of the Henares that points south, the mill channel with its sluice house, the wooden play castle, the bare clay cliffs over the far bank | south-east of the town | `alcala` (west) |
+
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
 

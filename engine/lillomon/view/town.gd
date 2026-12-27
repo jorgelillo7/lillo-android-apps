@@ -3,7 +3,7 @@
 class_name LillomonTown
 extends RefCounted
 
-const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio"]
+const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala"]
 ## Ground that carries on past the edge to the horizon: a street, a river, the railway.
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
 ## Pictures of ground laid out and of bare hills, with no walls to throw a shade.
