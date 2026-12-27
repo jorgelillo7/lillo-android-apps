@@ -345,3 +345,16 @@ func test_a_night_owl_left_alone_of_its_team_hits_harder() -> void:
 		for key: String in ["early", "napped", "last_awake"]:
 			assert_ne(texts.t(key), key)
 
+
+
+func test_a_call_is_made_again_for_the_creature_that_comes_in_for_one_that_fell() -> void:
+	var water := LillomonMonster.new("cangrillo", 5)
+	var plant := LillomonMonster.new("parlotin", 40)
+	var foe := LillomonMonster.new("chispin", 40)
+	var battle := LillomonBattle.new([water, plant], [foe], false, 3)
+	battle.set_up("normal", true, 3)
+	water.hp = 0
+	battle.must_switch = true
+	battle.called = "nothing it could have called"
+	battle.turn(LillomonBattle.SWITCH + "1")
+	assert_true(foe.techniques().has(battle.called) or battle.called == LillomonTechniques.REST, "called again: %s" % battle.called)

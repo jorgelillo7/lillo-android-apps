@@ -1364,7 +1364,7 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	# A leader that has called a turn with no hit in it gives a rest for nothing.
 	if battle.calls and coming == 0 and not mine.primed and mine.aliento * 2 < mine.max_aliento():
 		return LillomonTechniques.REST
-	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty():
+	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty() and not battle.held_in():
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
 			return LillomonBattle.SWITCH + str(save.party.find(other))
@@ -1459,7 +1459,7 @@ func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 			if LillomonBattle.damage(mine, foe, t, 0.85, r) * boost >= foe.hp:
 				return LillomonBattle.at(t, r)
 	var other := _answer(battle, save, mine)
-	if other != null and not mine.primed and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
+	if other != null and not mine.primed and not battle.held_in() and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
 		return LillomonBattle.SWITCH + str(save.party.find(other))
 	if coming >= mine.hp:
 		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:

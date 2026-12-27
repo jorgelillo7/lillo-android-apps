@@ -512,8 +512,9 @@ func turn(choice: String) -> Array:
 			_offer(choice.trim_prefix(ITEM), events)
 		return events
 	if must_switch:
-		if choice.begins_with(SWITCH):
-			_switch(int(choice.trim_prefix(SWITCH)), events)
+		# The call was made against the one that fell: it is made again for who comes in.
+		if choice.begins_with(SWITCH) and _switch(int(choice.trim_prefix(SWITCH)), events) and calls:
+			called = _foe_plan()
 		return events
 	var other := _called_or_plan()
 	var foe_busy := other == FOE_SWITCH or other == FOE_ITEM

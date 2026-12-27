@@ -4310,3 +4310,41 @@ func test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means() -> 
 	view._open_team_or_say_why()
 	assert_string_contains(view._message.text, "acorralado", "a cornered creature's team button says why it stays")
 	assert_false(is_instance_valid(view._overlay) and view._overlay.visible, "and the team does not open")
+
+
+func test_a_fight_with_a_called_move_and_a_night_owl_up_late_fits_every_screen() -> void:
+	var owl := LillomonMonster.new("chispin", 15)
+	owl.temperament = "trasnochador"
+	var fallen := LillomonMonster.new("cangrillo", 15)
+	fallen.hp = 0
+	game.save.party = [owl, fallen]
+	var foe := LillomonMonster.new("sedalia", 23)
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	game.reparent(screen)
+	for shape: Vector2i in FOLDABLES + [Vector2i(827, 720), Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(540, 1170), Vector2i(720, 1280)]:
+		screen.size = shape
+		for m: LillomonMonster in [owl, foe]:
+			m.state = "acorralado"
+			m.state_turns = 3
+			m.stages = {"attack": 6, "defence": -6, "speed": 6}
+		owl.primed = true
+		var view: LillomonBattleView = game.battle_view
+		view.texts = game.texts
+		view.trainer = "lider"
+		var battle := LillomonBattle.new(game.save.party, [foe], false, 0, game.save.bag)
+		battle.set_up("normal", true, 3)
+		battle.called = "ultimavuelta"
+		view.start(battle, "")
+		view._message.text = game.texts.t("tip_called") + " " + game.texts.t("tip_reaction")
+		for frame in 4:
+			await get_tree().process_frame
+		assert_true(battle.last_awake(owl))
+		assert_not_null(view._sides["foe"].chips.find_child("Called", false, false), "the call is up on %s" % shape)
+		assert_lte(view._menu.get_global_rect().end.y, float(shape.y), "the buttons are whole on %s" % shape)
+		var boxes: Array = ["mine", "foe"].map(func(who: String) -> Rect2: return view._sides[who].box.get_global_rect())
+		if shape.x > shape.y:
+			assert_lte(boxes[0].end.x, boxes[1].position.x, "the status boxes do not cover each other on %s" % shape)
+		for box: Rect2 in boxes:
+			assert_lte(box.end.x, float(shape.x), "a status box is whole on %s" % shape)
+			assert_gte(box.position.x, 0.0, "a status box is whole on %s" % shape)
