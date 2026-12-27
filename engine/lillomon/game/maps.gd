@@ -141,9 +141,9 @@ const MAPS := {
 		"wild": ["liebarro", "cardillo", "latacol"], "night": [], "rare": "chivasco", "levels": [3, 5],
 	},
 	"humedal": {
-		"tune": "campo", "scene": "humedal", "town": "Coslada",
+		"tune": "campo", "scene": "pinar", "town": "Coslada",
 		"rows": [
-			"TaaTTTTTTTaaTTTTTTTTTT",
+			"TaaTTTTTTTaaTTT@@@@@TT",
 			"TaaT.o....aa..O.,,,,,T",
 			"TaaT,,,...aa....,,,,,T",
 			"TaaT,,,..aaa.C...,,,.T",
@@ -176,7 +176,7 @@ const MAPS := {
 		],
 		"finds": [{"id": "find_humedal", "at": [5, 11], "item": "cantimplora"}],
 		"signs": [{"at": [14, 12], "text": "sign_humedal"}], "pictures": {},
-		"over": [{"floor": [3, 5], "picture": "orilla_humedal"}],
+		"over": [{"floor": [3, 5], "picture": "orilla_humedal"}, {"foot": [15, 0], "picture": "naturalario"}], "lookout": 3,
 		"looks": {"A": "pino_carrasco", "T": "pino_carrasco_bajo", "C": "tamarisco", "M": "porteria_vieja"}, "dry": true, "gravel": true, "around": "pines",
 		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
 	},

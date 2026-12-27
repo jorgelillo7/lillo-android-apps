@@ -1775,6 +1775,8 @@ before SHALL open on the same map, on free ground it can walk out from.
 - **WHEN** the player wants no fight **THEN** the ten trainers added there can be walked past, nobody asks for them, and all are under the first leader's level
 - *Verifies:* `test_the_square_has_its_round_town_hall_and_its_own_paving`, `test_the_woman_looks_up_from_her_roundabout_west_of_the_library`,
   `test_the_humedal_lies_in_a_pine_wood_with_paths_of_pale_gravel`,
+  `test_the_humedal_alone_fights_before_its_pine_wood`,
+  `test_the_naturalario_stands_past_the_meadow_where_nobody_walks`,
   `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
   `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
   `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,

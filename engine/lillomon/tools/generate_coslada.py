@@ -416,8 +416,8 @@ def glass_station():
 
 
 def parish():
-    """The church by the station: a wide low brick gable with a tiled porch and, at its left, a tall
-    square brick tower with an open iron belfry."""
+    """The church by the station: a wide low brick gable with one small window and a tiled porch the whole
+    of its front, and at its left a tall plain brick tower with its bells in an open cage of iron."""
     w, h = 192, 180
     art, d = sheet(w, h)
     foot = h - 2
@@ -443,71 +443,50 @@ def parish():
             d.line((x, y, x, y + 1), fill=L(m) if side < 0 else B(m))
             if (x // 2) % 4 == 2:
                 d.line((x, y + 2, x, y + 5), fill=L(m))
-    # a plain round window, a cross of brick
-    ball(d, (mid - 12, 132 - LOW, mid + 12, 156 - LOW), STONE, False)
-    d.ellipse((mid - 13, 131 - LOW, mid + 13, 157 - LOW), outline=INK)
-    d.ellipse((mid - 9, 135 - LOW, mid + 9, 153 - LOW), fill=INK)
-    for a, c in enumerate(((236, 178, 80), (98, 160, 206), (206, 92, 80), (110, 180, 120), (236, 178, 80), (98, 160, 206), (206, 92, 80), (110, 180, 120))):
-        d.pieslice((mid - 8, 136 - LOW, mid + 8, 152 - LOW), a * 45 + 4, a * 45 + 41, fill=rgba(c))
-    d.ellipse((mid - 2, 142 - LOW, mid + 2, 146 - LOW), fill=L(CREAM))
-    # tall thin windows at each side
-    for x in (68, 154):
-        pane(d, (x, 164 - LOW, x + 8, 196 - LOW), DARK_GLASS, SANDSTONE, (x + 4,))
-        d.rectangle((x - 3, 199 - LOW, x + 11, 201 - LOW), fill=INK)
-        d.line((x - 2, 200 - LOW, x + 10, 200 - LOW), fill=L(SANDSTONE))
-    # porch over the double door, on two posts
-    d.rectangle((96, 186 - LOW, 127, foot), fill=INK)
-    for x in (98, 113):
-        block(d, (x, 188 - LOW, x + 12, foot - 1), WOOD)
-        for y in range(192 - LOW, foot - 4, 8):
-            d.line((x + 2, y, x + 10, y), fill=D(WOOD))
-    d.point((110, 208 - LOW), fill=rgba((250, 214, 90)))
-    d.point((113, 208 - LOW), fill=rgba((250, 214, 90)))
-    for x in (85, 134):
-        d.rectangle((x, 180 - LOW, x + 5, foot), fill=INK)
-        d.line((x + 1, 181 - LOW, x + 1, foot), fill=L(WOOD))
-        d.rectangle((x + 2, 181 - LOW, x + 4, foot), fill=B(WOOD))
-    d.polygon([(82, 170 - LOW), (141, 170 - LOW), (147, 184 - LOW), (76, 184 - LOW)], fill=INK)
-    d.polygon([(83, 171 - LOW), (140, 171 - LOW), (145, 183 - LOW), (78, 183 - LOW)], fill=B(BROWN_TILE))
-    for x in range(84, 144, 6):
-        lean = (x - 112) / 9
-        d.line((x, 171 - LOW, x + lean, 182 - LOW), fill=D(BROWN_TILE))
-        d.line((x + 1, 171 - LOW, x + 1 + lean, 182 - LOW), fill=L(BROWN_TILE))
+    # one small square window under the ridge
+    pane(d, (mid - 3, 133 - LOW, mid + 3, 139 - LOW), DARK_GLASS, WHITE)
+    # a wide door of boards in the shade of a tiled porch that runs the whole front, on thin dark posts
+    under_eave(art, (52, 184 - LOW, nx1 - 2, foot - 1), 0.72)
+    d.rectangle((90, 188 - LOW, 133, foot), fill=INK)
+    block(d, (91, 189 - LOW, 132, foot - 1), WOOD)
+    for x in range(95, 132, 5):
+        d.line((x, 190 - LOW, x, foot - 2), fill=D(WOOD))
+    d.line((112, 189 - LOW, 112, foot - 1), fill=INK)
+    for x in (110, 114):
+        d.line((x, 208 - LOW, x, 211 - LOW), fill=rgba((250, 214, 90)))
+    d.rectangle((50, 168 - LOW, w - 1, 185 - LOW), fill=INK)
+    d.rectangle((51, 169 - LOW, w - 2, 180 - LOW), fill=B(BROWN_TILE))
+    for x in range(53, w - 2, 5):
+        d.line((x, 169 - LOW, x, 180 - LOW), fill=D(BROWN_TILE))
+        d.line((x + 1, 169 - LOW, x + 1, 179 - LOW), fill=L(BROWN_TILE))
+    d.rectangle((51, 182 - LOW, w - 2, 184 - LOW), fill=B(WHITE))
+    for x in (70, 86, 137, 162, 186):
+        d.rectangle((x, 186 - LOW, x + 2, foot), fill=INK)
+        d.line((x + 1, 186 - LOW, x + 1, foot - 1), fill=B(IRON))
     # tower
     tx0, tx1, top = 4, 50, 46
     d.rectangle((tx0, top, tx1, foot), fill=INK)
     bricks(art, (tx0 + 1, top + 1, tx1 - 1, foot - 1), CHURCH, 9)
     shade_right(art, (tx0 + 1, top, tx1 - 1, foot - 1), 0.78, 6)
-    for y in (74, 122):
-        d.rectangle((tx0 - 2, y, tx1 + 2, y + 5), fill=INK)
-        block(d, (tx0 - 1, y + 1, tx1 + 1, y + 4), SANDSTONE)
-    for y in (86, 132):
-        pane(d, (24, y, 30, y + 24), DARK_GLASS, SANDSTONE)
-    # the open belfry: iron posts, a bell, a pyramid of iron with a plain cross
-    d.rectangle((tx0 - 3, top - 4, tx1 + 3, top + 2), fill=INK)
-    block(d, (tx0 - 2, top - 3, tx1 + 2, top + 1), SANDSTONE)
-    for x in (7, 20, 32, 45):
-        d.rectangle((x, 20, x + 3, top - 4), fill=INK)
-        d.line((x + 1, 20, x + 1, top - 5), fill=L(IRON))
-        d.line((x + 2, 20, x + 2, top - 5), fill=B(IRON))
-    d.rectangle((4, 16, 51, 20), fill=INK)
-    d.line((5, 18, 50, 18), fill=L(IRON))
-    d.polygon([(4, 16), (27, 2), (51, 16)], fill=INK)
-    d.polygon([(9, 15), (27, 4), (27, 15)], fill=L(IRON))
-    d.polygon([(28, 15), (28, 4), (46, 15)], fill=B(IRON))
+    for y in (66, 112):
+        d.rectangle((26, y, 28, y + 8), fill=INK)
+    # an open cage of iron bars of several heights, two bells in it, and a plain cross over all
     bell = ((250, 218, 120), (214, 164, 64), (150, 104, 44))
-    d.polygon([(24, 24), (31, 24), (34, 35), (37, 39), (18, 39), (21, 35)], fill=INK)
-    d.polygon([(25, 25), (30, 25), (33, 35), (35, 38), (20, 38), (22, 35)], fill=B(bell))
-    d.polygon([(25, 25), (26, 25), (24, 36), (22, 36)], fill=L(bell))
-    d.polygon([(30, 26), (33, 35), (34, 37), (31, 37)], fill=D(bell))
-    d.line((27, 20, 27, 24), fill=INK)
-    # plinth
-    d.rectangle((0, foot - 11, 84, foot + 1), fill=INK)
-    d.rectangle((140, foot - 11, w - 1, foot + 1), fill=INK)
-    for x0, x1 in ((1, 83), (141, w - 2)):
-        for x in range(x0, x1, 14):
-            block(d, (x, foot - 10, min(x + 12, x1), foot), STONE)
-    under_eave(art, (52, 158 - LOW, 58, foot - 12), 0.8)
+    for x, y in ((24, 26), (33, 34)):
+        d.polygon([(x - 2, y), (x + 2, y), (x + 5, y + 9), (x - 5, y + 9)], fill=INK)
+        d.polygon([(x - 1, y + 1), (x + 1, y + 1), (x + 3, y + 8), (x - 3, y + 8)], fill=B(bell))
+        d.line((x - 1, y + 1, x - 3, y + 8), fill=L(bell))
+    for x, y in ((13, 18), (18, 24), (28, 20), (37, 22), (41, 16)):
+        d.rectangle((x, y, x + 2, top), fill=INK)
+        d.line((x + 1, y + 1, x + 1, top - 1), fill=L(IRON))
+    for y in (24, 36):
+        d.rectangle((13, y, 43, y + 2), fill=INK)
+        d.line((14, y + 1, 42, y + 1), fill=B(IRON))
+    d.rectangle((26, 1, 28, 24), fill=INK)
+    d.rectangle((21, 6, 33, 8), fill=INK)
+    # a low step along the front
+    d.rectangle((0, foot - 4, w - 1, foot + 1), fill=INK)
+    block(d, (1, foot - 3, w - 2, foot), STONE)
     return art
 
 
@@ -1446,7 +1425,68 @@ def park_pine(high):
     return grounded(art, (22, high - 9, 60, high - 1))
 
 
+LETTERS = {"N": "110101101101101", "A": "010101111101101", "T": "111010010010010", "U": "101101101101111",
+           "R": "110101110101101", "L": "100100100100111", "I": "111010010010111", "O": "111101101101111"}
+
+
+def nature_centre():
+    """The nature centre of the park: one low storey of glass between white posts that lean in pairs, under
+    a thin flat roof that tilts a little and flies past its walls, and at its right end a plain cream wall
+    with its name over a glass door, 160 x 64."""
+    w, h = 160, 64
+    art, d = sheet(w, h)
+    foot = h - 3
+    wall = 108      # where the glass ends and the plain wall starts
+    top = lambda x: 15 + round(x * 5 / w)
+    # the glass, one pane between each two bars, the green floor seen through it
+    d.rectangle((6, 18, wall, foot), fill=INK)
+    for x in range(7, wall - 3, 9):
+        d.rectangle((x, 19, x + 7, foot - 4), fill=B(GREEN_GLASS))
+        d.rectangle((x, foot - 12, x + 7, foot - 4), fill=rgba((150, 178, 104)))
+        d.line((x, foot - 13, x + 7, foot - 13), fill=D(GREEN_GLASS))
+        for y in range(20, foot - 5):
+            for k in range(8):
+                if (x + k + y) % 31 in (4, 5, 6, 9):
+                    d.point((x + k, y), fill=L(GREEN_GLASS))
+    d.rectangle((7, foot - 3, wall - 1, foot - 1), fill=B(STONE))
+    d.line((7, foot - 3, wall - 1, foot - 3), fill=L(STONE))
+    # the plain end wall, its door and its name
+    d.rectangle((wall, 18, w - 5, foot), fill=INK)
+    block(d, (wall + 1, 19, w - 6, foot - 1), CREAM)
+    for y in range(31, foot - 1):
+        d.line((w - 9, y, w - 6, y), fill=D(CREAM))
+    pane(d, (124, foot - 23, 142, foot - 1), GREEN_GLASS, STEEL, (133,))
+    for i, letter in enumerate("NATURALARIO"):
+        for k, on in enumerate(LETTERS[letter]):
+            if on == "1":
+                d.point((wall + 2 + i * 4 + k % 3, 28 + k // 3), fill=D(STEEL))
+    # the white posts, in leaning pairs
+    for x in range(10, wall - 8, 24):
+        for x0, x1 in ((x + 9, x), (x + 11, x + 20)):
+            d.line((x0 - 1, foot, x1 - 1, 18), fill=INK, width=5)
+            d.line((x0 - 1, foot - 1, x1 - 1, 18), fill=B(WHITE), width=3)
+            d.line((x0 - 2, foot - 1, x1 - 2, 18), fill=L(WHITE))
+    under_eave(art, (6, 18, w - 5, 24), 0.74)
+    # the roof
+    for x in range(w):
+        y = top(x)
+        d.line((x, y - 7, x, y + 3), fill=INK)
+        if 0 < x < w - 1:
+            d.line((x, y - 6, x, y - 3), fill=L(CANOPY) if x % 20 else B(CANOPY))
+            d.line((x, y - 2, x, y + 1), fill=B(CANOPY))
+            d.point((x, y + 2), fill=D(CANOPY))
+    # dry grass at its foot
+    rng = random.Random(4)
+    for x in list(range(2, 118, 3)) + [147, 150, 153, 156]:
+        high = rng.randint(3, 8)
+        colour = rng.choice(((206, 184, 112), (176, 160, 88), (142, 142, 76)))
+        d.line((x, foot + 1, x + rng.choice((-1, 0, 1)), foot + 1 - high), fill=rgba(colour))
+        d.point((x + 1, foot), fill=rgba((112, 118, 66)))
+    return art
+
+
 PICTURES = {
+    "naturalario": (BUILDINGS, nature_centre),
     "roca_hospital": (BUILDINGS, hospital_rock),
     "mujer_coslada": (BUILDINGS, bronze_woman),
     "rotonda_mujer": (BUILDINGS, small_roundabout),
