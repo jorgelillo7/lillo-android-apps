@@ -28,6 +28,11 @@ const RECORD_CREATURE := 64.0
 ## band of who, the place of how long, the first ring's corner, the step between rings and a ring's side.
 const LILLOSTELA := Vector2(360, 480)
 const LILLOSTELA_TITLE := Rect2(48, 39, 264, 39)
+## The hero's height in metres, the ruler of the bestiary's height row; the row's height and the
+## most its two silhouettes may take across.
+const HERO_METRES := 1.35
+const HEIGHT_ROW := 96.0
+const HEIGHT_WIDEST := 260.0
 const LILLOSTELA_NAME := Rect2(48, 92, 264, 28)
 const LILLOSTELA_TIME := Rect2(48, 412, 220, 30)
 ## Where the mention of the three legendaries goes, under who.
@@ -1783,6 +1788,57 @@ func show_bestiary(save: LillomonSave) -> void:
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
+## The metres of a creature a player has had: the hero and the creature as flat ink silhouettes
+## standing on one line, to one scale so the larger fills the row, and the figure beside them.
+func _height_row(id: String, hero: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "Height"
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var sheet: Texture2D = load("res://assets/actors/%s.png" % LillomonWorld.hero_sheet(hero, false))
+	var figure := Rect2i(LillomonWorld.figure_of(sheet))
+	var art: Texture2D = load("res://assets/creatures/%s.png" % id)
+	var drawn := art.get_image().get_used_rect()
+	var across: String = LillomonBestiary.SPECIES[id].get("across", "height")
+	var metres: float = LillomonBestiary.SPECIES[id].m
+	var measured := float(drawn.size.x if across != "height" else drawn.size.y)
+	var hero_scale := 1.0 / figure.size.y * HERO_METRES
+	var creature_scale := metres / measured
+	var tallest := maxf(figure.size.y * hero_scale, drawn.size.y * creature_scale)
+	var widest := maxf(figure.size.x * hero_scale, drawn.size.x * creature_scale)
+	var unit := minf(HEIGHT_ROW / tallest, HEIGHT_WIDEST / widest)
+	row.custom_minimum_size.y = HEIGHT_ROW
+	for who: Array in [[sheet, figure, hero_scale], [art, drawn, creature_scale]]:
+		var shape := TextureRect.new()
+		var cut := AtlasTexture.new()
+		cut.atlas = who[0]
+		cut.region = Rect2(who[1])
+		shape.texture = cut
+		shape.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shape.stretch_mode = TextureRect.STRETCH_SCALE
+		shape.custom_minimum_size = Vector2(who[1].size) * who[2] * unit
+		shape.size_flags_vertical = Control.SIZE_SHRINK_END
+		shape.material = _silhouette()
+		row.add_child(shape)
+	var line := LillomonWidgets.text(LillomonSizes.measure_words(id, texts), 22, LillomonPalette.INK)
+	line.name = "Words"
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(line)
+	return row
+
+
+func _silhouette() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = "shader_type canvas_item;\nuniform vec4 ink : source_color;\nvoid fragment() { COLOR = vec4(ink.rgb, texture(TEXTURE, UV).a); }"
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("ink", LillomonPalette.INK)
+	return material
+
+
 ## One page of the bestiary: the whole of it for a species the player has had, its shape, its element
 ## and where it lives for one only met.
 func show_entry(save: LillomonSave, id: String, number: int) -> void:
@@ -1814,6 +1870,8 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	top.add_child(name)
 	for element: String in LillomonBestiary.elements(id):
 		top.add_child(LillomonWidgets.element_chip(element, texts))
+	if owned:
+		words.add_child(_height_row(id, save.hero))
 	var about := LillomonWidgets.text(texts.t("page_" + id) if owned else texts.t("only_seen"), 24)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(about)

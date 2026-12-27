@@ -1041,12 +1041,12 @@ func test_a_fight_is_laid_out_again_when_the_phone_turns() -> void:
 	window.size = Vector2i(1440, 720)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_true(game.battle_view._built_wide, "the fight is built for the new shape")
+	assert_true(game.battle_view._built_staged, "the fight is built for the new shape")
 	await _assert_buttons_fit("turned")
 	window.size = Vector2i(720, 1440)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_false(game.battle_view._built_wide, "and again when it turns back")
+	assert_false(game.battle_view._built_staged, "and again when it turns back")
 	await _assert_buttons_fit("turned back")
 	window.size = size
 	await get_tree().process_frame
@@ -2392,7 +2392,8 @@ func test_the_trainer_never_covers_the_foe_s_box() -> void:
 				await get_tree().process_frame
 			var side: Dictionary = view._sides.foe
 			var figure: TextureRect = side.spot.get_children().filter(func(c: Node) -> bool: return c is TextureRect and c.size == view._trainer_size())[0]
-			assert_gte(figure.global_position.y, side.box.get_global_rect().end.y, "%s, chips %s: under the box" % [shape, full])
+			assert_false(figure.get_global_rect().intersects(side.box.get_global_rect()), "%s, chips %s: clear of the foe's plate" % [shape, full])
+			assert_gte(figure.global_position.y, 0.0, "%s, chips %s: whole on the screen" % [shape, full])
 			assert_lte(figure.get_global_rect().end.y, view._message.global_position.y, "%s, chips %s: over the words" % [shape, full])
 	game.battle_view.visible = false
 

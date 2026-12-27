@@ -108,7 +108,7 @@ gives way to the trainer's, or to none, without an error.
 - **WHEN** a person with a picture speaks **THEN** their face is sharp: at least two pixels for each unit of the box, drawn smooth
 - **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
 - **WHEN** the screen is on its side, near-square ones included **THEN** the trainer is whole on it and no status box covers their face
-- **WHEN** the screen is upright, a foldable's short outer one included, and the foe's box holds every chip **THEN** the trainer stands under the box and over the words
+- **WHEN** the screen is upright, a foldable's short outer one included, and the foe's box holds every chip **THEN** the trainer stands whole on the screen, clear of the foe's plate and over the words
 - **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
 - **WHEN** anybody who fights is met **THEN** they go by a first name and have a walking figure, a figure for the fight and a face
 - *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
@@ -1453,12 +1453,12 @@ their own shown once one of them has been met.
 - *Verifies:* `test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them`
 
 #### Scenario: as large as a Wayfarer
-- **WHEN** one of the six comes out upright **THEN** it fills the frame of a Wayfarer, none of it past the edge of the screen, and its three poses keep the pixel of its picture at rest; its picture is 64 or 96 pixels a side, and one of 96 is of a creature drawn too large for 64, each of its pixels the size of the backdrop's
+- **WHEN** one of the six comes out upright **THEN** it stands nearly as large as a Wayfarer, less what the plate beside it takes, each of its pixels a whole number of the screen's, none of it past the edge of the screen, and its three poses keep the pixel of its picture at rest; its picture is 64 or 96 pixels a side, and one of 96 is of a creature drawn too large for 64, each of its pixels the size of the backdrop's
 - **WHEN** the six cross the square in the ending **THEN** each is as large as the others, at a whole number of its own pixels, whatever the grid of its picture
 - **WHEN** the screen is laid out again under it, as when the words change **THEN** it stays the size it was
 - **WHEN** a Wayfarer attacks or is hurt **THEN** its pixels are those of its picture at rest and its feet stay on the ground
-- **WHEN** the screen is sideways **THEN** only one that fills the height of its picture is drawn a little less, whatever the grid of its picture
-- *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`, `test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less`, `test_in_the_ending_the_six_cross_the_square_in_their_own_pictures`
+- **WHEN** the screen is sideways **THEN** each stands whole on the screen and no plate is over it, whatever the grid of its picture
+- *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`, `test_sideways_an_old_one_stands_whole_on_the_screen_and_clear_of_the_plates`, `test_in_the_ending_the_six_cross_the_square_in_their_own_pictures`
 
 #### Scenario: before the Last Stage
 - **WHEN** he is fought at home with the Last Stage not won **THEN** he brings the team he always had and the six are not beaten

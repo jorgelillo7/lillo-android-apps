@@ -4,7 +4,7 @@ extends "res://main.gd"
 ## the package (the exclude_filter of export_presets.cfg).
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 
@@ -99,6 +99,10 @@ func _ask_for_the_picture() -> void:
 
 func _play_for_the_picture(choice: String) -> void:
 	await get_tree().create_timer(1.5).timeout
+	# A fight takes no choice while its opening words are being said.
+	while battle_view._busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(float(LilloArgs.value("--play-after", "0", OS.get_cmdline_user_args()))).timeout
 	if LilloArgs.has("--foe-hp", OS.get_cmdline_user_args()):
 		battle_view.battle.foe_bocatas = 0
 	battle_view._choose(choice)
@@ -155,6 +159,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 		if LilloArgs.has("--breath", args):
 			for m: LillomonMonster in save.party:
 				m.aliento = int(LilloArgs.value("--breath", "0", args))
+		if LilloArgs.has("--hp", args):
+			save.party[0].hp = mini(save.party[0].hp, int(LilloArgs.value("--hp", "1", args)))
+		if LilloArgs.has("--pad", args):
+			get_tree().create_timer(1.0).timeout.connect(func() -> void: keys.active = true)
 		if LilloArgs.has("--face", args):
 			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
 			_people()
