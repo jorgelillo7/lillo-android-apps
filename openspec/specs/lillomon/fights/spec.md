@@ -190,8 +190,8 @@ above the fight's base.
 
 ### Requirement: Things explained when they first show
 
-A fight SHALL explain breath, resting, the arrow on a technique, the choice of strength and a creature
-in its hour the first time each shows, in one line, and never again in the same saved game. Each such line is
+A fight SHALL explain breath, resting, the arrow on a technique, the choice of strength, a creature
+in its hour, the spark of a reaction and a leader's called move the first time each shows, in one line, and never again in the same saved game. Each such line is
 something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
 beside a temperament means: up, it hits this foe a little harder; down, a little softer.
 A technique's button SHALL attack wherever it is tapped; held down, it SHALL open that
@@ -294,6 +294,70 @@ the other lines of those elements theirs at 14.
 - **WHEN** that creature has a state, or has been marked already in this fight **THEN** the foe does not use it
 - **WHEN** a mark would spook a creature of one strength **THEN** it is not worth using
 - *Verifies:* `test_a_foe_with_its_head_opens_with_a_mark_when_it_pays`
+
+### Requirement: A state reacts with the element that beats its own
+
+Every state but marked SHALL belong to an element, whose colour its chip wears: burnt to fire, soaked
+to water, tangled to plant, stunned to lightning, winded to earth, dazzled to light, spooked to
+darkness, ruffled to wind, cornered to rock and dented to metal. A hit of an element that beats the
+state's own SHALL land half as hard again and end the state. While a technique would react, its
+button shows a spark; the turn's line says the state is gone.
+
+#### Scenario: lightning on a soaked creature
+- **WHEN** a lightning hit lands on a soaked creature **THEN** it does half as much again and the creature is no longer soaked
+- **WHEN** fire or metal hits a tangled one **THEN** it reacts; water on a soaked one does not, and nothing reacts with a mark
+- **WHEN** a technique of the creature that is out would react for the first time **THEN** the turn's tip says what the spark means
+- *Verifies:* `test_a_hit_that_beats_the_element_of_a_state_reacts`, `test_a_reaction_ends_the_state_and_the_turn_says_which`,
+  `test_every_state_but_the_mark_belongs_to_an_element_and_wears_its_colour`, `test_the_first_technique_that_would_react_brings_its_tip`
+
+### Requirement: Marks of wind, rock, lightning and metal
+
+Four more support techniques SHALL leave a sure state, each learnt at level 14 by the lines of its
+element and used only when picked: Despeine / Bad Hair Day (wind) leaves its target ruffled for three
+turns, its don and its temperament's gift doing nothing; Corral / Rock Pen (rock) leaves it cornered
+for three turns, unable to be changed for another unless it falls; Abollón / Big Dent (metal) leaves
+it dented for three turns, hit as if it neither rested nor had raised its defence; Calambrazo / Buzzer
+(lightning) leaves it stunned, and is not worth using on one that cannot be stunned.
+
+#### Scenario: the three new states
+- **WHEN** a ruffled creature's don is asked for **THEN** it has none until it gets over it
+- **WHEN** the player asks to change a cornered creature **THEN** the change is refused, no turn passes and a line says why; one that has fallen is replaced as ever, and a cornered leader's creature stays out
+- **WHEN** a dented creature with raised defence is hit **THEN** the raise does not count
+- **WHEN** one of the three lands for the first time in a saved game **THEN** its line says what it does, and never again
+- **WHEN** the team is asked for while the creature out is cornered **THEN** a line says why it stays and the team does not open
+- *Verifies:* `test_wind_rock_lightning_and_metal_each_have_a_mark_their_lines_learn`, `test_no_creature_left_to_itself_uses_a_new_mark`,
+  `test_a_ruffled_creature_s_gift_does_nothing_until_it_gets_over_it`, `test_a_cornered_creature_cannot_be_changed_for_another`,
+  `test_a_dented_creature_takes_hits_through_its_rest_and_its_raised_defence`, `test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned`,
+  `test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means`
+
+### Requirement: A leader calls its move
+
+In a leader's fight on gentle and normal, what the foe's creature does SHALL be settled a turn ahead and shown on its side
+as a chip: a technique by name, a rest, a change or a snack. The creature does what it called; a
+technique it can no longer pay for becomes a rest, and a change is not made by a creature cornered
+since. No other foe calls its moves, and on tough no leader does: knowing the play is worth
+most where the foe plays best.
+
+#### Scenario: called, then done
+- **WHEN** a leader's creature has called a technique and can pay for it **THEN** it uses that technique on the next turn
+- **WHEN** it called a change and has been cornered since **THEN** it does not change
+- **WHEN** a trainer who is no leader fights, or a leader on tough **THEN** nothing is called
+- *Verifies:* `test_a_leader_s_creature_does_what_it_called_the_turn_before`, `test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first`,
+  `test_a_change_called_by_a_creature_cornered_since_is_not_made`, `test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means`
+
+### Requirement: A gift by temperament
+
+Beside its line's don a creature SHALL have the gift of its temperament: an early bird acts first on
+a fight's first turn (two early birds go by speed, and a rest still goes before); a napper's first
+rest of a fight gives back 15 % of its health; a night owl left alone of a team of two or more hits
+15 % harder. A ruffled creature has none. The creature's page says it beside its hour.
+
+#### Scenario: the three gifts
+- **WHEN** a slower early bird meets a faster napper **THEN** it acts first on the first turn, the turn says so, and from the second turn speed decides
+- **WHEN** a napper rests for the first time in a fight **THEN** it gets health back, and not on its second rest
+- **WHEN** a night owl's teammates have all fallen **THEN** it is marked as up late; one that came alone is not
+- *Verifies:* `test_an_early_bird_acts_first_on_the_first_turn_and_only_then`, `test_a_napper_s_first_rest_of_a_fight_gives_health_back`,
+  `test_a_night_owl_left_alone_of_its_team_hits_harder`
 
 ### Requirement: A turn is told as it happened
 

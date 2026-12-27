@@ -1827,7 +1827,10 @@ says so. A creature sent in later SHALL not carry it, and a fight with a lent te
 - **WHEN** the creature that opens the fight lands its first hit **THEN** the foe loses a quarter of its whole breath, at least four, once
 - **WHEN** another creature of the team hits, or the game has no mask **THEN** nothing is taken
 - **WHEN** a trial of the board is fought by a game that keeps the mask **THEN** the fight has none
+- **WHEN** that first hit knocks the first foe out **THEN** the mask is spent and the next foe keeps its breath
+- **WHEN** the foe hit has no breath **THEN** the mask is spent and a line says it found none
 - *Verifies:* `test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_the_fight_and_no_other`,
+  `test_the_mask_is_spent_by_the_hit_that_knocks_the_first_foe_out`, `test_the_mask_says_so_when_the_foe_has_no_breath_to_take`,
   `test_a_trial_won_gives_its_prize_once_and_changes_nothing_else`
 
 ### Requirement: Where to heal, said before the first stamp

@@ -7,6 +7,12 @@ signal finished(won: bool, ran: bool)
 
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
+## The states a fight says the meaning of the first time a saved game sees each, and the start of
+## the flag that says it has.
+const NEW_STATES := ["despeinado", "acorralado", "abollado"]
+const TOLD_STATE := "told_state_"
+## The side of the spark on a technique that reacts with the foe's state.
+const SPARK := 26.0
 ## The size a technique's name is written at on its button, and the width it has there at its
 ## narrowest: three buttons side by side, between the breath it costs and the mark at the other end.
 const TECHNIQUE_FONT := 28
@@ -576,6 +582,12 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	if battle.last_awake(m):
+		chips.add_child(LillomonWidgets.chip(texts.t("last_awake"), LillomonPalette.STATE.asustado))
+	if who == "foe" and battle.calls and battle.called != "" and m == battle.foe and not m.fainted():
+		var call_chip := LillomonWidgets.chip(texts.t("calls") % called_label(), LillomonPalette.INK)
+		call_chip.name = "Called"
+		chips.add_child(call_chip)
 	if who == "foe" and battle.rush:
 		chips.add_child(LillomonWidgets.chip(texts.t("trastienda_subidon"), LillomonPalette.GOLD))
 	_place_chips(who)
@@ -866,6 +878,12 @@ func _fill_menu() -> void:
 				hint.position.x -= 34
 				hint.position.y -= 14
 				b.add_child(hint)
+			if LillomonTechniques.reacts(LillomonTechniques.element(t), battle.foe.state):
+				var spark := LillomonEffects.spark_mark(SPARK, LillomonPalette.XP)
+				spark.name = "Spark"
+				spark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+				spark.position += Vector2(-SPARK - 4.0, 2.0)
+				b.add_child(spark)
 		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
 		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
@@ -883,7 +901,7 @@ func _fill_menu() -> void:
 	if ranks.get_child_count() > 0 and ranks.get_parent() == null:
 		row.add_child(ranks)
 	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
-		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],
+		[texts.t("team"), _open_team_or_say_why, battle.party.size() > 1],
 		[texts.t("bag"), _open_bag, not _carried().is_empty()],
 		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
@@ -971,10 +989,24 @@ func _carried() -> Array:
 	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0 and not LillomonItems.for_the_road(item))
 
 
+## What the leader's creature has called for the next turn, in words.
+func called_label() -> String:
+	match battle.called:
+		LillomonTechniques.REST:
+			return texts.t("calls_rest")
+		LillomonBattle.FOE_SWITCH:
+			return texts.t("calls_switch")
+		LillomonBattle.FOE_ITEM:
+			return texts.t("calls_item")
+	return LillomonTechniques.label(battle.called, maxi(0, LillomonBattle.best_rank(battle.foe, battle.called)), texts.language)
+
+
 func _set_enabled(on: bool) -> void:
 	_busy = not on
 	_menu.modulate.a = 1.0 if on else 0.45
 	if on:
+		if battle.calls and not battle.over() and _monster("foe") == battle.foe:
+			_show_chips("foe")
 		_fill_menu()
 	else:
 		for b in _menu.find_children("*", "BaseButton", true, false):
@@ -1063,6 +1095,16 @@ func _open_list(title: String, forced: bool) -> GridContainer:
 	if not forced:
 		list.add_child(LillomonWidgets.button(texts.t("back"), _close_overlay, 24, 60))
 	return rows
+
+
+## The party, unless the creature that is out is cornered: then a line says why it stays.
+func _open_team_or_say_why() -> void:
+	if _busy:
+		return
+	if battle.held_in():
+		_message.text = texts.t("held_in") % battle.mine.name()
+		return
+	_open_team(false)
 
 
 ## The party, to send another creature in. `forced` after one has fallen: there is no way back.
@@ -1211,11 +1253,21 @@ func _finish() -> void:
 		_end(false, false)
 
 
+func _on_early(e: Dictionary) -> void:
+	await _say(texts.t("early") % _monster(e.who).name())
+
+
 func _on_rest(e: Dictionary) -> void:
 	LillomonSound.play("rest")
 	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
 	_show_aliento()
 	_show_chips(e.who)
+	if int(e.get("napped", 0)) > 0:
+		LillomonEffects.burst(self, "luz", _centre(e.who), 20)
+		create_tween().tween_property(_sides[e.who].bar, "value", _monster(e.who).hp, 0.3)
+		_colour_bar(_sides[e.who].bar)
+		await _say(texts.t("napped") % _monster(e.who).name())
+		return
 	await _say(texts.t("rests") % _monster(e.who).name())
 
 
@@ -1228,7 +1280,11 @@ func _on_blocked(e: Dictionary) -> void:
 func _on_state(e: Dictionary) -> void:
 	LillomonSound.play("down")
 	_show_chips(e.who)
-	await _say(texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+	var line: String = texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)]
+	if NEW_STATES.has(e.state) and not told.get(TOLD_STATE + e.state, false):
+		told[TOLD_STATE + e.state] = true
+		line += " " + texts.t("state_means") % texts.t("state_does_" + e.state)
+	await _say(line)
 
 
 func _on_rush_over(e: Dictionary) -> void:
@@ -1279,6 +1335,9 @@ func _on_item(e: Dictionary) -> void:
 
 
 func _on_drain(e: Dictionary) -> void:
+	if int(e.get("amount", 1)) <= 0:
+		await _say(texts.t("mask_nothing") % _monster(e.who).name())
+		return
 	_show_aliento()
 	LillomonSound.play("down")
 	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)
@@ -1421,6 +1480,10 @@ func _on_technique(e: Dictionary) -> void:
 		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
 	if reads != 0:
 		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
+	if e.has("reacted"):
+		_message.text += " " + texts.t("reacted") % texts.t("state_" + e.reacted)
+		LillomonEffects.burst(self, element, _centre(other), 30)
+		_show_chips(other)
 	await _wait()
 	if e.fainted:
 		await _fall(other)

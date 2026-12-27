@@ -187,7 +187,7 @@ static func element_chip(element: String, texts: LillomonTexts) -> Label:
 
 
 ## The whole chart: each element with the ones it hits hard and the ones that hit it hard, `columns`
-## abreast, then what each temperament does to the next.
+## abreast, then what each temperament does to the next and what a reaction is.
 static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
 	var chart := VBoxContainer.new()
 	chart.name = "ElementChart"
@@ -238,6 +238,17 @@ static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
 		tempers.add_child(temper_chip(temperament, texts, i == LillomonElements.TEMPERAMENTS.size()))
 		temperament = LillomonElements.TEMPERAMENTS[temperament]
 	chart.add_child(tempers)
+	var reaction := HBoxContainer.new()
+	reaction.name = "Reaction"
+	reaction.add_theme_constant_override("separation", 8)
+	var spark := LillomonEffects.spark_mark(24.0, LillomonPalette.XP)
+	spark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reaction.add_child(spark)
+	var rule := text(texts.t("state_of"), 20, LillomonPalette.MUTED)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reaction.add_child(rule)
+	chart.add_child(reaction)
 	return chart
 
 

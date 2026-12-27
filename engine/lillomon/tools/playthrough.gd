@@ -1235,12 +1235,23 @@ func _with_support(m: LillomonMonster) -> void:
 	if not m.chosen.is_empty() or marks.is_empty() or m.techniques().any(LillomonTechniques.is_support):
 		return
 	var mains: Array = m.techniques().filter(LillomonMonster._main_hit)
-	var kit: Array = [marks[-1]]
-	if LillomonTechniques.FAMILIES[marks[-1]].state == "fichado":
+	# The one that doubles a hit, else the mark one of its own hits reacts with, else the newest.
+	var carried: String = marks[-1]
+	for mark: String in marks:
+		if mains.any(func(t: String) -> bool: return LillomonTechniques.reacts(LillomonTechniques.element(t), LillomonTechniques.FAMILIES[mark].state)):
+			carried = mark
+	if marks.has("fichar"):
+		carried = "fichar"
+	var kit: Array = [carried]
+	if LillomonTechniques.FAMILIES[carried].state == "fichado":
 		kit += mains.slice(0, LillomonTechniques.KNOWN - 1)
 	else:
 		var own: Array = mains.filter(func(t: String) -> bool: return m.elements().has(LillomonTechniques.element(t)))
-		kit.append(own[-1] if not own.is_empty() else mains[-1])
+		for t: String in mains:
+			if kit.size() < 2 and LillomonTechniques.reacts(LillomonTechniques.element(t), LillomonTechniques.FAMILIES[carried].state):
+				kit.append(t)
+		if not kit.has(own[-1] if not own.is_empty() else mains[-1]):
+			kit.append(own[-1] if not own.is_empty() else mains[-1])
 		for t: String in m.techniques().filter(func(t: String) -> bool: return not LillomonTechniques.hits(t)) + mains:
 			if kit.size() < LillomonTechniques.KNOWN and not kit.has(t):
 				kit.append(t)
@@ -1340,6 +1351,14 @@ func _lowers(mine: LillomonMonster, foe: LillomonMonster) -> String:
 	return ""
 
 
+## What the bot takes the foe to be about to do: what a leader has called (a rest when it is no
+## technique), else its hardest hit.
+func _their_move(battle: LillomonBattle) -> String:
+	if battle.calls and battle.called != "":
+		return battle.called if LillomonTechniques.FAMILIES.has(battle.called) and LillomonBattle.can_use(battle.foe, battle.called) else LillomonTechniques.REST
+	return LillomonBattle.best_choice(battle.foe, battle.mine)
+
+
 func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
@@ -1360,7 +1379,7 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		return thought
 	if policy == "cheese":
 		return _cheese(battle, save)
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	# The cheapest strength that finishes the foe, when one does.
 	for t: String in mine.techniques():
@@ -1372,7 +1391,10 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mark := _sure_mark(battle, coming)
 	if policy == "rester" and not mine.primed:
 		return LillomonTechniques.REST
-	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty():
+	# A leader that has called a turn with no hit in it gives a rest for nothing.
+	if battle.calls and coming == 0 and not mine.primed and mine.aliento * 2 < mine.max_aliento():
+		return LillomonTechniques.REST
+	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty() and not battle.held_in():
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
 			return LillomonBattle.SWITCH + str(save.party.find(other))
@@ -1431,8 +1453,20 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 				pays = turns >= 2 and theirs != LillomonTechniques.REST and LillomonBattle.best_rank(foe, theirs) == foe.rank()
 			"deslumbrado":
 				pays = turns >= 2 and LillomonBattle._danger(foe, mine) > 0
+			"despeinado":
+				pays = turns >= 3 and ["fuelle", "caparazon", "caracter"].has(foe.don())
+			"acorralado":
+				pays = turns >= 2 and battle.smart and LillomonBattle._danger(mine, foe) > 0 and battle.foes.filter(func(m: LillomonMonster) -> bool: return not m.fainted()).size() > 1
+			"abollado":
+				pays = turns >= 2 and (int(foe.stages.get("defence", 0)) > 0 or theirs == LillomonTechniques.REST)
+			"aturdido":
+				pays = turns >= 2 and coming * foe.max_hp() > blow * mine.max_hp()
 			"fichado":
 				pays = blow > 0 and turns >= 2 and mine.aliento >= LillomonBattle.cost(mine, t, 0) + LillomonBattle.cost(mine, hit, 0)
+		# Any mark pays when the hit that follows it reacts with the state it leaves.
+		var state: String = LillomonTechniques.FAMILIES[t].state
+		if turns >= 3 and hit != LillomonTechniques.REST and LillomonTechniques.reacts(LillomonTechniques.element(hit), state):
+			pays = true
 		if pays:
 			return t
 	return ""
@@ -1445,7 +1479,7 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	var boost := LillomonTechniques.REST_BOOST if mine.primed else 1.0
 	for t: String in mine.techniques():
@@ -1455,7 +1489,7 @@ func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 			if LillomonBattle.damage(mine, foe, t, 0.85, r) * boost >= foe.hp:
 				return LillomonBattle.at(t, r)
 	var other := _answer(battle, save, mine)
-	if other != null and not mine.primed and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
+	if other != null and not mine.primed and not battle.held_in() and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
 		return LillomonBattle.SWITCH + str(save.party.find(other))
 	if coming >= mine.hp:
 		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:

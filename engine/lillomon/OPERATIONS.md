@@ -156,6 +156,18 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   (`LillomonTechniques.RANK_LEVELS`): the second is in hand before the first leader, whose team
   stands at 11.
 
+- **What the bots do with the fight's later rules.** Every bot picks by `LillomonBattle.damage`,
+  which holds a reaction, so it ends a state when that is its hardest hit. `builder` carries
+  Fichar when it knows it (else the mark one of its own hits reacts with, else the newest) and uses it when
+  the hit after it reacts or the state pays for the turn (`_sure_mark`). Against a leader that
+  calls its moves, the bots that think read the call where they used to guess, and rest for
+  nothing on a turn with no hit in it. The gift of a temperament acts by itself, but the tool's
+  teams and every trainer's creatures are early birds: only wild creatures, the back room's and
+  the three born with theirs bring the other two, so `duel` and `trials` say little about them.
+  A change to any of these is judged against the same mode run on `master` with the same counts:
+  the tool is seeded, so an unchanged rule gives the same figures, and a cell of 40 fights still
+  moves 15 points when anything reshuffles its dice.
+
 Run both after changing a team, a reward, a price or a rule of the fight.
 
 The champion (Luisín, map `luisin`, npc field `champion`) is outside all of this: six final forms
