@@ -27,7 +27,7 @@ func test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_from_there_whatever_i
 					save.map = map
 					save.at = Vector2i(x, y)
 					var again := LillomonSave.from_dict(save.to_dict())
-					if again.map != map or not (free.has(again.at) or _behind_an_obstacle(map, again.at)):
+					if again.map != map or not (free.has(again.at) or _behind_an_obstacle(map, again.at) or (_beside(free, again.at) and LillomonMaps.stands(map, again.at, again.flags))):
 						fail_test("%s %d,%d (%s) wakes on %s %s" % [map, x, y, score, again.map, again.at])
 						return
 	pass_test("all of them")

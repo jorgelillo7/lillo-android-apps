@@ -1,6 +1,5 @@
-"""The pictures of the Casa de los Sellos, the last stage, drawn by code: the stately office block with
-the rubber stamp on its pediment and its clock stopped at five to twelve, the shut counter hut on the
-square, and the things of the square, the waiting room, the three departments, the President's office
+"""The pictures of the Casa de los Sellos, the last stage, drawn by code (its front is in
+generate_madrid.py): the shut counter hut on the square, and the things of the square, the waiting room, the three departments, the President's office
 and the clock room.
 
   .venv/bin/python engine/lillomon/tools/generate_casa.py [name ...]   (no names: all; from anywhere)
@@ -125,14 +124,6 @@ def window(d, x0, y0, x1, y1, blind=0.0, lit=False, frame=SANDSTONE, arch=False)
     d.line((x0 - 3, y1 + 3, x1 + 3, y1 + 3), fill=INK)
 
 
-def pediment_cap(d, x0, x1, y):
-    """A small triangular stone cap over a window, its base at `y`."""
-    cx = (x0 + x1) / 2
-    d.polygon([(x0 - 4, y), (x1 + 4, y), (cx, y - 5)], fill=INK)
-    d.polygon([(x0 - 3, y - 1), (x1 + 3, y - 1), (cx, y - 4)], fill=B(SANDSTONE))
-    d.line((x0 - 3, y - 1, cx, y - 4), fill=L(SANDSTONE))
-
-
 def rustication(d, box, m=RUSTIC, course=6):
     """A ground floor of smooth stone blocks: deep joints between the courses, staggered upright joints."""
     x0, y0, x1, y1 = box
@@ -170,147 +161,6 @@ def deck_stone(d, x0, x1, y0, y1):
 
 
 # ---------------------------------------------------------------- buildings
-
-
-def casa_sellos():
-    """The Casa de los Sellos: a stately three-storey office block in pale pistachio stucco over a stone
-    ground floor, slate mansards on its wings; the middle bay rises to a clock stopped at five to twelve and
-    a pediment carrying a big rubber stamp in relief; blinds down at every height, papers escaping one
-    window, the door on the fifth tile of nine, 288 x 216."""
-    art, d = sheet(288, 200)
-    # the mansards of the wings, with round dormers
-    for x0, x1 in ((6, 101), (186, 281)):
-        d.polygon([(x0, 66), (x0 + 6, 50), (x1 - 6, 50), (x1, 66)], fill=B(SLATE))
-        for y in range(52, 66, 3):
-            d.line((x0 + 2, y, x1 - 2, y), fill=D(SLATE))
-        for x in range(x0 + 6, x1 - 4, 5):
-            d.point([(x, y) for y in range(51, 66, 6)], fill=L(SLATE))
-        d.line((x0 + 6, 50, x1 - 6, 50), fill=L(SLATE))
-        d.rectangle((x0 + 6, 48, x1 - 6, 49), fill=D(IRON))
-    for cx in (37, 69, 218, 250):
-        d.ellipse((cx - 6, 51, cx + 6, 63), fill=B(SANDSTONE))
-        d.ellipse((cx - 4, 53, cx + 4, 61), fill=GLASS)
-        d.point((cx - 2, 55), fill=GLASS_LIGHT)
-        d.line((cx, 53, cx, 61), fill=B(SANDSTONE))
-    # the walls: stucco upper floors over a rusticated ground floor
-    stucco_wall(art, (6, 67, 281, 141), "casa-stucco")
-    rustication(d, (6, 142, 281, 191))
-    cornice(d, 6, 101, 66)
-    cornice(d, 186, 281, 66)
-    for y in (102, 139):
-        d.rectangle((6, y, 281, y + 2), fill=B(SANDSTONE))
-        d.line((6, y, 281, y), fill=L(SANDSTONE))
-        d.line((6, y + 3, 281, y + 3), fill=D(STUCCO))
-    # corner quoins up the wings
-    for x0 in (6, 274):
-        for i, y in enumerate(range(70, 139, 7)):
-            w = 8 if i % 2 == 0 else 5
-            xx = x0 if x0 < 100 else 281 - w + 1
-            block(d, (xx, y, xx + w - 1, y + 5), SANDSTONE)
-    # the windows of the wings, blinds at every height
-    rng = random.Random("casa-blinds")
-    for cx in (24, 56, 86, 201, 231, 263):
-        for y0, y1, cap in ((76, 96, False), (112, 134, True)):
-            share = rng.choice((0.0, 0.25, 0.45, 0.7, 0.9))
-            window(d, cx - 6, y0, cx + 6, y1, share)
-            if cap:
-                pediment_cap(d, cx - 6, cx + 6, y0 - 3)
-        window(d, cx - 6, 160, cx + 6, 184, rng.choice((0.3, 0.6, 0.85)), arch=True)
-    # the middle bay stands forward: pilasters, a balcony and the lit window over the door
-    d.rectangle((102, 67, 185, 191), fill=INK)
-    stucco_wall(art, (103, 68, 184, 141), "casa-bay")
-    rustication(d, (103, 142, 184, 191))
-    d.rectangle((103, 102, 184, 104), fill=B(SANDSTONE))
-    d.line((103, 102, 184, 102), fill=L(SANDSTONE))
-    d.rectangle((103, 139, 184, 141), fill=B(SANDSTONE))
-    d.line((103, 139, 184, 139), fill=L(SANDSTONE))
-    for x0 in (104, 177):
-        column(d, x0, x0 + 6, 68, 139)
-    for cx in (124, 163):
-        window(d, cx - 5, 78, cx + 5, 96, 0.5)
-    window(d, 137, 76, 150, 96, 0.2, lit=True)
-    window(d, 133, 108, 154, 132, 0.15, arch=True)
-    d.rectangle((129, 132, 158, 138), fill=INK)
-    d.rectangle((130, 133, 157, 137), fill=D(IRON))
-    for x in range(131, 157, 3):
-        d.line((x, 134, x, 136), fill=B(IRON))
-    d.line((130, 133, 157, 133), fill=L(IRON))
-    # the door, on the fifth tile: a tall arched opening with columns, double teal doors and a fanlight
-    for x0 in (116, 166):
-        column(d, x0, x0 + 5, 144, 191)
-    d.rectangle((128, 156, 159, 191), fill=INK)
-    d.pieslice((128, 141, 159, 172), 180, 360, fill=INK)
-    d.rectangle((129, 156, 158, 191), fill=B(SANDSTONE))
-    d.pieslice((129, 142, 158, 171), 180, 360, fill=L(SANDSTONE))
-    d.rectangle((132, 157, 155, 191), fill=D(DOOR))
-    d.pieslice((132, 145, 155, 168), 180, 360, fill=GLASS)
-    for a in (210, 240, 270, 300, 330):
-        t = math.radians(a)
-        d.line((143.5, 156, 143.5 + 11 * math.cos(t), 156 + 11 * math.sin(t)), fill=B(SANDSTONE))
-    d.line((132, 156, 155, 156), fill=B(SANDSTONE))
-    for x0 in (133, 144):
-        block(d, (x0, 158, x0 + 10, 190), DOOR)
-        d.rectangle((x0 + 2, 161, x0 + 8, 172), fill=D(DOOR))
-        d.rectangle((x0 + 2, 176, x0 + 8, 187), fill=D(DOOR))
-        d.line((x0 + 2, 161, x0 + 8, 161), fill=INK)
-        d.line((x0 + 2, 176, x0 + 8, 176), fill=INK)
-    d.line((143, 158, 143, 190), fill=INK)
-    d.point([(141, 174), (146, 174)], fill=L(BRASS))
-    # the keystone over the door: a little stamp mark in relief
-    block(d, (140, 141, 147, 147), SANDSTONE)
-    d.ellipse((141, 142, 146, 146), outline=D(PURPLE))
-    # the attic of the middle bay with the clock, scrolls down to the wings
-    d.rectangle((110, 44, 177, 67), fill=INK)
-    stucco_wall(art, (111, 45, 176, 66), "casa-attic")
-    for x0, x1, sx in ((98, 111, 1), (176, 189, -1)):
-        d.polygon([(x0, 66), (x1, 66), (x1, 48)] if sx > 0 else [(x0, 66), (x1, 66), (x0, 48)], fill=B(SANDSTONE))
-        cx = x0 + 3 if sx > 0 else x1 - 3
-        d.ellipse((cx - 3, 59, cx + 3, 65), fill=L(SANDSTONE))
-        d.ellipse((cx - 1, 61, cx + 1, 63), fill=D(SANDSTONE))
-    cornice(d, 101, 186, 66)
-    stuck_clock(d, 143, 54, 11)
-    # the body is drawn 16 px down on the final canvas, leaving the sky above for the big pediment
-    body = art
-    art, d = sheet(288, 216)
-    art.alpha_composite(body, (0, 16))
-    # the pediment: a wide triangle of stone over the attic, the big stamp in relief in its field
-    d.polygon([(84, 63), (203, 63), (143.5, 8)], fill=INK)
-    d.polygon([(87, 61), (200, 61), (143.5, 11)], fill=B(SANDSTONE))
-    d.line((87, 61, 143.5, 11), fill=L(SANDSTONE))
-    d.line((143.5, 11, 200, 61), fill=D(SANDSTONE))
-    d.polygon([(96, 58), (191, 58), (143.5, 17)], fill=B(MINT))
-    d.line((96, 58, 143.5, 17), fill=D(MINT))
-    d.line((143.5, 17, 191, 58), fill=L(MINT))
-    d.rectangle((84, 59, 203, 62), fill=B(SANDSTONE))
-    d.line((84, 59, 203, 59), fill=L(SANDSTONE))
-    d.line((84, 62, 203, 62), fill=INK)
-    # the clock breaks through the pediment's base band
-    stuck_clock(d, 143, 70, 11)
-    # rays of importance round the stamp
-    for sx in (-1, 1):
-        for dy, length in ((-6, 6), (0, 8), (6, 6)):
-            x = 144 + sx * 17
-            d.line((x, 42 + dy, x + sx * length, 42 + dy + dy // 3), fill=L(MINT), width=2)
-    bottom = rubber_stamp(d, 144, 20, 2)
-    d.rectangle((128, bottom + 1, 159, bottom + 2), fill=D(PURPLE))
-    # papers escaping a ground-floor window of the right wing, fanned over its sill
-    for i, (x, y, tilt) in enumerate(((254, 200, -2), (260, 195, 1), (266, 199, 3), (270, 192, -1), (276, 196, 2))):
-        sheet_pts = [(x, y), (x + 7, y + tilt // 2), (x + 7 - tilt // 2, y + 6), (x - tilt // 2, y + 6 - tilt // 2)]
-        d.polygon(sheet_pts, fill=INK)
-        inner = [(px + (1 if k in (0, 3) else -1), py + (1 if k in (0, 1) else -1)) for k, (px, py) in enumerate(sheet_pts)]
-        d.polygon(inner, fill=L(PAPER) if i % 2 else B(PAPER))
-        d.line((x + 2, y + 2, x + 5, y + 2), fill=D(PAPER))
-        d.line((x + 2, y + 4, x + 4, y + 4), fill=D(PAPER))
-    art = outlined(art)
-    d = ImageDraw.Draw(art)
-    deck_stone(d, 0, 287, 207, 215)
-    # three steps up to the door
-    for i, (x0, x1) in enumerate(((122, 165), (125, 162), (128, 159))):
-        y = 213 - i * 3
-        d.rectangle((x0, y - 2, x1, y), fill=INK)
-        d.rectangle((x0 + 1, y - 1, x1 - 1, y), fill=B(SANDSTONE))
-        d.line((x0 + 1, y - 1, x1 - 1, y - 1), fill=L(SANDSTONE))
-    return art
 
 
 def ticket_dispenser(d, cx, top):
@@ -1257,7 +1107,6 @@ def gilt_ball():
     return standing(art)
 
 PICTURES = {
-    "buildings/casa_sellos_9.png": casa_sellos,
     "buildings/ventanilla_5.png": ventanilla,
     "objects/pozo_obra.png": pit_tile,
     "objects/andamio_pozo.png": pit_scaffold,
