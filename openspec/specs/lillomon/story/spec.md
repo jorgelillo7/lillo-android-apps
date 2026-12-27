@@ -448,8 +448,9 @@ same day they say so and heal nobody.
 South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
 which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
 the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
-are never crossed, so the way from the north jetty to the south one is the water. Its three
-trainers stand on landings and are come to from the boat, a wall of reeds that opens to metal or
+are never crossed, so the way from the north jetty to the south one is the water. Two of
+its trainers sit in kayaks on the water and fight from there, nobody rows over them, and a third
+fishes from an islet; a game saved where one of them is now goes on beside them. A wall of reeds that opens to metal or
 plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
 game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
 fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
@@ -463,9 +464,15 @@ Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands o
 lines are said, it goes, and nothing else of the game changes; it is never seen again.
 
 #### Scenario: down the river
-- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
+- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, each of its trainers has water beside them that the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
 - **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: trainers in their kayaks
+- **WHEN** the player rows up to a kayaker and presses the action **THEN** the fight begins there, and the boat does not go onto their tile
+- **WHEN** a game kept on the water where a kayaker is now, or on the landings where they stood, is opened **THEN** it goes on one tile beside them, or where it was
+- *Verifies:* `test_a_kayaker_fights_from_the_water_and_the_boat_goes_round_them`,
+  `test_a_game_kept_where_a_kayak_is_now_goes_on_beside_it`
 
 #### Scenario: the boat and the heron
 - **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out

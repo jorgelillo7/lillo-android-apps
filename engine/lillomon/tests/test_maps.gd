@@ -1054,7 +1054,7 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	assert_true(by_boat.has(south), "by boat the south landing is reached with nothing opened")
 	for id: String in ["piraguista_sur", "remera", "pescadora_sur"]:
 		var who := LillomonMaps.npc("riosur", id)
-		assert_ne(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])), "w", "%s stands on a landing" % id)
+		assert_eq(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])) == "w", id != "pescadora_sur", "%s: two are out on the water and one fishes from the bank" % id)
 		var faced := false
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			faced = faced or by_boat.has(Vector2i(who.at[0], who.at[1]) + side)

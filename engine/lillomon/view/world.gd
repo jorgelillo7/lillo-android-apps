@@ -454,6 +454,19 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 	standing.add_child(sprite)
 	_place(sprite, at, look, 0)
 	people[id] = {"sprite": sprite, "at": at}
+	if LillomonMaps.tile(map, at) == LillomonMaps.WATER:
+		_seat_afloat(sprite)
+
+
+## Seats a person who is on the water in a kayak that hides their legs.
+func _seat_afloat(sprite: Sprite2D) -> void:
+	sprite.offset.y += KAYAK_SEAT
+	var kayak := Sprite2D.new()
+	kayak.name = "Kayak"
+	kayak.texture = _picture("res://assets/objects/piragua.png")
+	kayak.centered = false
+	kayak.position = Vector2((TILE - kayak.texture.get_width()) / 2.0, KAYAK_LOW - kayak.texture.get_height())
+	sprite.add_child(kayak)
 
 
 ## The path of the drawn picture of an obstacle of `kind`; those with none there are in OBSTACLES.
@@ -510,6 +523,9 @@ func remove_person(id: String) -> void:
 		beats.erase(id)
 
 
+## How far under its tile's foot somebody in a kayak sits, and the kayak lies, in art pixels.
+const KAYAK_SEAT := 9.0
+const KAYAK_LOW := 9.0
 ## How solid a fight mark is drawn while the hero stands behind it.
 const MARK_OVER_HERO := 0.3
 

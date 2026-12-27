@@ -1505,8 +1505,8 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 0], "to": "mejorada", "land": [19, 18]}, {"at": [12, 0], "to": "mejorada", "land": [20, 18]}, {"at": [11, 23], "to": "rivas", "land": [14, 1]}, {"at": [12, 23], "to": "rivas", "land": [15, 1]}],
 		"npcs": [
-			{"id": "piraguista_sur", "at": [12, 10], "actor": "piraguista", "facing": "down", "team": [["gravilla", 34], ["libelin", 34]], "gives": "cantimplora"},
-			{"id": "remera", "at": [3, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
+			{"id": "piraguista_sur", "at": [17, 6], "actor": "piraguista", "facing": "left", "team": [["gravilla", 34], ["libelin", 34]], "gives": "cantimplora"},
+			{"id": "remera", "at": [7, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
 			{"id": "pescadora_sur", "at": [19, 10], "actor": "pescador", "facing": "left", "team": [["gravilla", 35], ["acequion", 35]], "gives": "tortilla"},
 		],
 		"finds": [{"id": "find_remanso", "at": [18, 16], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 1}, "text": "found_remanso"}, {"id": "find_isla_sur", "at": [13, 11], "item": "cantimplora"}],
@@ -2550,13 +2550,26 @@ static func scout_request(day: int, stamps: int, around: Dictionary) -> Dictiona
 static func stands(map: String, at: Vector2i, flags: Dictionary) -> bool:
 	if not MAPS.has(map):
 		return false
+	var away := _absent(map, flags)
 	if tile(map, at) == WATER and sailed(map) and flags.get("has_barca", false):
-		return true
-	var away: Array = []
-	for who: Dictionary in MAPS[map].get("npcs", []):
-		if not present(who, flags):
-			away.append(who.id)
+		return npc_at(map, at, away).is_empty()
 	return walkable(map, at, away)
+
+
+## The ids of those `map` has a place for and who, by `flags`, are not there.
+static func _absent(map: String, flags: Dictionary) -> Array:
+	return MAPS[map].get("npcs", []).filter(func(who: Dictionary) -> bool: return not present(who, flags)).map(func(who: Dictionary) -> String: return who.id)
+
+
+## Where a game saved on `at` goes on when somebody stands there now: the first tile beside them that
+## can be stood on. `at` itself when nobody is in the way.
+static func beside(map: String, at: Vector2i, flags: Dictionary) -> Vector2i:
+	if not MAPS.has(map) or npc_at(map, at, _absent(map, flags)).is_empty():
+		return at
+	for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
+		if stands(map, at + way, flags) and exit_at(map, at + way).is_empty():
+			return at + way
+	return at
 
 
 ## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).

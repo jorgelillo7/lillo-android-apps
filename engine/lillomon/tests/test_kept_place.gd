@@ -49,6 +49,57 @@ func test_a_game_kept_in_the_boat_reloads_on_the_water() -> void:
 		assert_eq(again.at, at)
 
 
+func test_a_game_kept_where_a_kayak_is_now_goes_on_beside_it() -> void:
+	for id: String in ["piraguista_sur", "remera"]:
+		var who := LillomonMaps.npc("riosur", id)
+		var at := Vector2i(who.at[0], who.at[1])
+		var old := LillomonSave.new()
+		old.party = [LillomonMonster.new("ciguin", 30)]
+		old.flags = {"rival": true, "has_barca": true}
+		old.map = "riosur"
+		old.at = at
+		old.store()
+		var again := LillomonSave.load_from()
+		assert_eq(again.map, "riosur", "%s: still on the river" % id)
+		assert_eq((again.at - at).length(), 1.0, "one tile off")
+		assert_true(LillomonMaps.stands("riosur", again.at, again.flags))
+	var landing := LillomonSave.new()
+	landing.party = [LillomonMonster.new("ciguin", 30)]
+	landing.flags = {"rival": true, "has_barca": true}
+	for at: Vector2i in [Vector2i(12, 10), Vector2i(3, 16), Vector2i(12, 11), Vector2i(4, 16)]:
+		landing.map = "riosur"
+		landing.at = at
+		landing.store()
+		assert_eq(LillomonSave.load_from().at, at, "the landings are as they were")
+
+
+func test_a_kayaker_fights_from_the_water_and_the_boat_goes_round_them() -> void:
+	game.save.party = [LillomonMonster.new("acequion", 60)]
+	game.save.flags["rival"] = true
+	game.save.flags["has_barca"] = true
+	game.save.map = "riosur"
+	var who := LillomonMaps.npc("riosur", "piraguista_sur")
+	var at := Vector2i(who.at[0], who.at[1])
+	game.save.at = at + Vector2i.LEFT
+	game._enter_world()
+	var figure: Sprite2D = game.world.people["piraguista_sur"].sprite
+	assert_not_null(figure.get_node_or_null("Kayak"), "she is drawn in her kayak")
+	assert_null(game.world.people["pescadora_sur"].sprite.get_node_or_null("Kayak"), "and nobody on the bank is")
+	assert_true(game.world.marked("piraguista_sur"), "with the mark of a fight")
+	game.world._try_step(Vector2i.RIGHT)
+	assert_false(game.world.moving, "one does not row over her")
+	game.world.interact()
+	for i in 600:
+		await get_tree().process_frame
+		if game.battle_view.visible:
+			break
+		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+			game.dialog.answer(0)
+		elif game.dialog.visible:
+			game.dialog.advance()
+	assert_true(game.battle_view.visible, "and the fight begins on the water")
+
+
 func test_a_fight_begun_from_the_boat_holds_the_place() -> void:
 	var at := _water_tile("riosur")
 	game.save.party = [LillomonMonster.new("ciguin", 30)]

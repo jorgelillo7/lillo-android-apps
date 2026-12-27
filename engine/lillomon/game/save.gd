@@ -567,6 +567,7 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 		s.rest_at = Vector2i(int(rest[1]), int(rest[2]))
 	var where := str(d.get("map", LillomonMaps.START_MAP))
 	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	spot = LillomonMaps.beside(where, spot, s.flags)
 	if LillomonMaps.stands(where, spot, s.flags):
 		s.map = where
 		s.at = spot
