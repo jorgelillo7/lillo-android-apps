@@ -89,6 +89,26 @@ func test_the_screen_climbs_to_the_view_only_at_the_railing() -> void:
 	assert_eq(LillomonWorld.lookout("cerros", 2.0, 19.0), 0.0)
 
 
+func test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground() -> void:
+	var tiles: Image = load("res://assets/tiles/ground.png").get_image()
+	var faces: Image = load("res://assets/objects/carcava.png").get_image()
+	var lays: Array = []
+	for terrain: String in LillomonWorld.GYPSUM:
+		lays.append([terrain, LillomonWorld.GYPSUM[terrain]])
+	for terrain: String in LillomonWorld.GOLD:
+		lays.append([terrain, LillomonWorld.GOLD[terrain]])
+		lays.append([terrain, LillomonWorld.STRAW_RAISED if terrain == "risco" else LillomonWorld.STRAW])
+	for lay: Array in lays:
+		var art := faces if lay[0] == "talud" else tiles
+		var top := 0 if lay[0] == "talud" else LillomonTiles.TERRAINS.find(lay[0]) * LillomonTiles.SIZE
+		var burnt := 0
+		for y in LillomonTiles.SIZE:
+			for x in LillomonTiles.SIZE:
+				var seen: Color = art.get_pixel(x, top + y) * lay[1]
+				burnt += int(seen.r > 1.0 and seen.g > 1.0)
+		assert_lt(burnt, 10, "%s is burnt white by %s" % lay)
+
+
 ## The tiles of `map` a player reaches from its exits, everybody in their place and every obstacle open.
 func _walked(map: String) -> Dictionary:
 	var seen := {}

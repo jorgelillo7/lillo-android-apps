@@ -471,7 +471,7 @@ creatures within its levels, never above the level under the player's strongest;
 nothing is written brings nothing. Nobody worn out casts.
 
 #### Scenario: up to the village and down to the river
-- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as white faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
 - **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
 - **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
@@ -487,6 +487,7 @@ nothing is written brings nothing. Nobody worn out casts.
   `test_a_face_of_the_badlands_joins_its_neighbours_and_shows_the_ground_at_its_foot`,
   `test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages`,
   `test_the_screen_climbs_to_the_view_only_at_the_railing`,
+  `test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground`,
   `test_a_game_saved_on_any_tile_goes_on_where_the_player_can_leave`
 
 ### Requirement: The seventh stamp, in Meco

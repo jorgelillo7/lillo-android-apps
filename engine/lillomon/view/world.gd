@@ -7,9 +7,9 @@ signal interacted(kind: String, id: String)
 ## The player walked into `at` and could not go on.
 signal bumped(at: Vector2i)
 
-## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
-const GYPSUM := Color(1.14, 1.17, 1.26)
-const GYPSUM_TERRAINS := ["sand", "talud"]
+## What gypsum does to the ground of a "pale" map: a floor of pale ochre, and faces whiter than it. No colour of
+## the ground reaches full white, or its grain is lost.
+const GYPSUM := {"sand": Color(0.96, 0.955, 0.88), "talud": Color(1.03, 1.07, 1.18)}
 ## What turns the grass of a "dry" map to a meadow in summer.
 const STRAW := Color(1.3, 0.94, 0.86)
 const STRAW_TERRAINS := ["grass", "tall", "risco"]
@@ -861,7 +861,7 @@ func _draw_face(at: Vector2i) -> void:
 	var art := _picture("res://assets/objects/%s.png" % LillomonMaps.look(map, LillomonTiles.FACE, ""))
 	var high := art.get_height() / 4
 	draw_texture_rect_region(art, Rect2(at.x * TILE, (at.y + 1) * TILE - high, TILE, high),
-		Rect2(Vector2(LillomonTiles.face_piece(map, at) * Vector2i(TILE, high)), Vector2(TILE, high)), GYPSUM if LillomonMaps.pale(map) else Color.WHITE)
+		Rect2(Vector2(LillomonTiles.face_piece(map, at) * Vector2i(TILE, high)), Vector2(TILE, high)), GYPSUM.talud if LillomonMaps.pale(map) else Color.WHITE)
 
 
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
@@ -893,7 +893,7 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain \
 			or (terrain == "risco" and LillomonTiles.ground(map, to) == "talud" and _faced())
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
-	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
+	var shade: Color = GYPSUM[terrain] if GYPSUM.has(terrain) and LillomonMaps.pale(map) else _straw(terrain)
 	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
 	if terrain == "plaza" and paving != "":
 		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),
