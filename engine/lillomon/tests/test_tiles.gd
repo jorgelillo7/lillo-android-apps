@@ -42,7 +42,7 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 		for row in LillomonMaps.rows(map):
 			for tile in str(row):
 				assert_true(LillomonTiles.GROUND.has(tile) or LillomonTiles.FLAT.has(tile) or LillomonTiles.TALL.has(tile)
-					or tile in LillomonTiles.BUILDING or tile == "f", "%s: tile %s has no picture" % [map, tile])
+					or tile in LillomonTiles.BUILDING or tile in ["f", "@"], "%s: tile %s has no picture" % [map, tile])
 	assert_eq(LillomonTiles.buildings("granja").size(), 1)
 	assert_eq(LillomonTiles.buildings("estacion").size(), 2, "the sign on the wall is part of its building")
 
@@ -244,7 +244,7 @@ func test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture() -> vo
 	for name in LillomonTiles.FLAT.values() + LillomonTiles.TALL.values():
 		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % name), "a picture for %s" % name)
 	for letter in LillomonTiles.ON_NEIGHBOUR:
-		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter), "'%s' is a thing" % letter)
+		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter) or letter == "@", "'%s' is a thing, or the foot of one" % letter)
 
 
 func test_every_building_covers_the_tiles_it_stands_on() -> void:

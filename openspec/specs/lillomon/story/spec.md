@@ -297,14 +297,26 @@ too weak, and for opening it.
 
 The road north out of the lagoons SHALL open to whoever holds the Scrap Stamp and turn back
 whoever does not, with its own notice. It SHALL cross the Henares by the iron bridge, a route with
-tall grass and two trainers where the rival waits on the boards with a third team (two creatures
+tall grass and four trainers where the rival waits between its two walls of lattice, tied over the
+walkers' heads, with a third team (two creatures
 of his own and, last, the one he chose against the player's starter), and reach Torrejón de
-Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard by the
-road north. East of it Parque Europa SHALL hold the leader, among his models, behind
+Ardoz: a town with a vet, a shop, people to talk to, four trainers, the town hall and the church on
+its square, the railway station on the line the south road crosses, and a guard by the
+road north. Of its two roads east the northern SHALL lead to Alcalá and the southern to the park.
+Parque Europa SHALL hold the leader at the foot of its tower, at the end of an avenue behind
 a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
 keepers, leads a team with rock in half of it whose strongest stands eight levels over the first leader's, fights
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
+
+The park's monuments SHALL stand over whoever walks among them, each on the side of the park where it
+really is: the tower and the atom are walked under, the gates of Alcalá and of Berlin walked through,
+the lake crossed at the feet of the bridge of two towers. A monument, like anything of `over` with a
+foot, is drawn before or behind the walkers by where its foot is, blocks only where it touches the
+ground, and SHALL thin out while its solid part hides the player.
+
+A game saved in any of the three places when they had another shape SHALL go on in the same place, on
+ground the player can leave.
 
 An obstacle MAY name the techniques that open it. Nine do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
@@ -318,7 +330,19 @@ its hint names the creatures that could.
 - **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked but on the road north, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
 - **WHEN** a game takes the second stamp **THEN** its goal points over the bridge, and in Torrejón turns to the park's stamp
 - *Verifies:* `test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park`,
-  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`,
+  `test_alcala_is_the_northern_road_east_and_the_park_the_southern`
+
+#### Scenario: among the monuments
+- **WHEN** the pigeons are still there **THEN** the two keepers, the kiosk and the dealers are met and the leader is not
+- **WHEN** they are gone **THEN** the player walks under the tower to him
+- **WHEN** a monument's solid part hides the player **THEN** it is seen through; in front of it, beside it or in one of its openings it is whole
+- **WHEN** a game is loaded that was saved on any tile of the three places as they were **THEN** it opens there on ground that leads out
+- *Verifies:* `test_the_pigeons_are_the_only_way_to_the_leader`, `test_the_way_through_every_monument_is_open`,
+  `test_a_tall_piece_stands_among_the_people_with_its_foot_on_its_tile`,
+  `test_it_thins_out_only_while_it_hides_the_player`,
+  `test_it_stays_whole_while_the_player_shows_through_its_openings`,
+  `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`
 
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
@@ -1560,8 +1584,8 @@ rematch with one of them SHALL bring the six once they have come back.
 
 ### Requirement: The train between halts already walked
 
-Six places are halts of the train, offered in the order the line meets them: the lake, Villa de
-Vallecas, Coslada's old town, the station quarter, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Seven places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.

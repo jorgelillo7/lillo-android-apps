@@ -84,7 +84,7 @@ const DEAL_TABLE := "sign_negocios"
 
 ## Where their table stands, and what it looks like once it is a lemonade stall.
 const DEAL_MAP := "parque"
-const DEAL_TABLE_AT := Vector2i(13, 17)
+const DEAL_TABLE_AT := Vector2i(38, 21)
 const DEAL_STALL := "mesa_limonada"
 const DEAL_REFUNDS := {"vecina_meco": 40, "jugadora_padel": 40, "jubilado_meco": 0}
 const DEAL_BRINGS := "huchin"

@@ -31,7 +31,7 @@ const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3),
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
-	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
+	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [5, 30]],
 	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
 	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []],
 	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_hogaza": ["tahona", [5, 2]], "goal_rivas": ["rivas", []], "goal_carrizo": ["observatorio", [5, 2]], "goal_vallecas": ["villa", []], "goal_barrio": ["bar", [1, 2]], "goal_feria": ["lago", []], "goal_noria": ["noria", [11, 5]], "goal_sol": ["sol", []], "goal_etapa": ["sol", [14, 4]], "goal_casa_luisin": ["luisin", []], 

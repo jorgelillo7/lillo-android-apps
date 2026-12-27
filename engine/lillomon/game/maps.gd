@@ -6,6 +6,7 @@
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 ##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   @ the foot of something of `over`: in the way, on the ground to its left
 ##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
@@ -85,6 +86,10 @@ const INSIDE_WALLS := "NZ"
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
+##        over (optional): pictures of assets/buildings/ over the heads of the walkers, seen through while they
+##               hide the player. [{at (its top left tile), picture, tiles (how many it covers, repeating)}] hangs
+##               over everybody, like a bridge; [{foot (its bottom left tile), picture, centred (true: on that
+##               tile)}] stands among them, like a gate: its openings are walked, `@` is where it is in the way,
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max],
 ##        lair (optional: the ground creatures come out of, tall grass when absent),
@@ -661,16 +666,16 @@ const MAPS := {
 			"T.A..,,,..aa...A....AT",
 			"T...,,,,..aa..,,,,...T",
 			"T.A.,,,...aa..,,,,.A.T",
-			"T.........aa...,,....T",
+			"T.....s...aa...,,....T",
 			"T..b..aaaaaa......o..T",
-			"T.A...aa..aa..A..A..AT",
-			"TjjjjjjjjjkkjjjjjjjjjT",
-			"TwwwwwwwwwkkwwwwwwwwwT",
-			"TwwwwwwwwwkkwwwwwwwwwT",
-			"TwwwwwwwwwkkwwwwwwwwwT",
-			"TjjjjjjjjjkkjjjjjjjjjT",
-			"T.A.......aa......A..T",
-			"T...,,,...aa.o.......T",
+			"T.A...aa.OaaO.A..A..AT",
+			"Tjjjjjj..wzzw.jjjjjjjT",
+			"TwwwwwwwwwzzwwwwwwwwwT",
+			"TwwwwwwwwwzzwwwwwwwwwT",
+			"TwwwwwwwwwzzwwwwwwwwwT",
+			"Tjjjjjj..wzzw.jjjjjjjT",
+			"T.A......OaaO.....A..T",
+			"T...,,,...aa.s.......T",
 			"T..,,,,,..aaaaaaaa...T",
 			"T..,,,,...aa.....a.b.T",
 			"T.A.......aa..UUUaUUUT",
@@ -679,16 +684,21 @@ const MAPS := {
 			"TTTTTTTTTTaaTTTTTTTTTT",
 		],
 		"exits": [{"at": [10, 19], "to": "lagunas", "land": [20, 1]}, {"at": [11, 19], "to": "lagunas", "land": [21, 1]},
-			{"at": [10, 0], "to": "torrejon", "land": [15, 16]}, {"at": [11, 0], "to": "torrejon", "land": [16, 16]}],
+			{"at": [10, 0], "to": "torrejon", "land": [15, 23]}, {"at": [11, 0], "to": "torrejon", "land": [16, 23]}],
 		"npcs": [
-			{"id": "izan_puente", "at": [10, 9], "actor": "rival", "facing": "down", "name": "rival", "team": [["nocturcio", 15], ["vencejin", 15]], "rival": 16},
-			{"id": "ciclista_puente", "at": [13, 14], "actor": "ciclista", "facing": "left", "team": [["patuco", 14], ["aceitun", 15], ["chivasco", 15]], "gives": "bocata"},
+			{"id": "izan_puente", "at": [10, 10], "actor": "rival", "facing": "down", "name": "rival", "team": [["nocturcio", 15], ["vencejin", 15]], "rival": 16},
+			{"id": "ciclista_puente", "at": [15, 14], "actor": "ciclista", "facing": "left", "team": [["patuco", 14], ["aceitun", 15], ["chivasco", 15]], "gives": "bocata"},
 			{"id": "exploradora_puente", "at": [8, 4], "actor": "exploradora", "facing": "right", "team": [["torrejin", 15], ["liebarro", 15], ["cigona", 16]], "gives": "tortilla"},
+			{"id": "pescador_puente", "at": [7, 12], "actor": "pescador", "facing": "up", "team": [["barbillo", 15], ["patuco", 15]], "gives": "pipas"},
+			{"id": "pintora_puente", "at": [8, 7], "actor": "soldadora", "facing": "right", "team": [["latacol", 15], ["lagarroca", 15]], "gives": "palomitas"},
 		],
 		"finds": [{"id": "find_puente", "at": [18, 17], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 2}, "text": "found_puente"},
 			{"id": "find_puente_2", "at": [2, 5], "item": "palomitas"}],
 		"obstacles": [{"id": "terraplen_puente", "at": [17, 16], "kind": "terraplen", "elements": ["roca"], "techniques": ["derrumbe", "almenazo"], "rank": 2}],
-		"signs": [{"at": [13, 13], "text": "sign_puente"}], "pictures": {},
+		"signs": [{"at": [13, 13], "text": "sign_puente"}, {"at": [6, 4], "text": "sign_aldovea"}], "pictures": {},
+		"over": [
+			{"foot": [9, 11], "picture": "puente_hierro"},
+		],
 		"wild": ["vencejin", "patuco", "barbillo", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "lucerna", "levels": [14, 16],
 	},
 	"avalon": {
@@ -870,7 +880,7 @@ const MAPS := {
 			"T..,,,,,,,,..O.,,,,,,,..o.,,,,,,,..T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 5], "to": "torrejon", "land": [28, 15]}, {"at": [35, 5], "to": "alcala", "land": [1, 8]}, {"at": [0, 6], "to": "torrejon", "land": [28, 15]}, {"at": [35, 6], "to": "alcala", "land": [1, 9]}, {"at": [0, 7], "to": "torrejon", "land": [28, 15]}, {"at": [35, 7], "to": "alcala", "land": [1, 10]}, {"at": [0, 8], "to": "torrejon", "land": [28, 15]}, {"at": [35, 8], "to": "alcala", "land": [1, 11]}],
+		"exits": [{"at": [0, 5], "to": "torrejon", "land": [30, 8]}, {"at": [35, 5], "to": "alcala", "land": [1, 8]}, {"at": [0, 6], "to": "torrejon", "land": [30, 8]}, {"at": [35, 6], "to": "alcala", "land": [1, 9]}, {"at": [0, 7], "to": "torrejon", "land": [30, 9]}, {"at": [35, 7], "to": "alcala", "land": [1, 10]}, {"at": [0, 8], "to": "torrejon", "land": [30, 9]}, {"at": [35, 8], "to": "alcala", "land": [1, 11]}],
 		"npcs": [
 			{"id": "ciclista_garena_1", "at": [8, 6], "actor": "ciclista", "facing": "left", "team": [["almendrin", 22], ["legionin", 22]], "gives": "cantimplora"},
 			{"id": "viajero_garena", "at": [16, 4], "actor": "viajero", "facing": "down", "team": [["maletin", 23], ["farolera", 23], ["almendrin", 22]], "gives": "bocata"},
@@ -2173,89 +2183,142 @@ const MAPS := {
 	"torrejon": {
 		"tune": "barrio", "scene": "barrio",
 		"rows": [
-			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTT",
-			"T.RRRRRR..RRRR.aa.RRRR.RRRR..T",
-			"T.RRRRRR..RRRR.aa.RRRR.RRRR.oT",
-			"T.BWWDWB..BWDB.aa.BWDB.BWDB..T",
-			"T....a......aX.aa...aX...a.o.T",
-			"T.o..a......a..aas..a....a...T",
-			"T....aaaaaaaaaaaaaaaaaaaaaaaaa",
-			"T.v..aaaaaaaaaaaaaaaaaaaaaaaaa",
-			"T......xxxxxxxxxxxx..aa...v..T",
-			"T.b...lxxxxxFxxxxxxl.aa.U....T",
-			"T......xxxxxxxxxxxx..aa.U.b..T",
-			"T.o...bxxxxxxxxxxxxb.aa......T",
-			"T.RRRR..aaaaaaaaaaaaaaa.RRRR.T",
-			"T.RRRR..a......aa.....a.RRRR.T",
-			"T.BWDB..a.o....aa.v...a.BWDB.T",
-			"T...aaaaa......aa.....aaaaaaaa",
-			"T.v.......o....aa..v.........T",
-			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
+			"T..............aa.........RRRR.T",
+			"T...RRRRRRRR...aa.RRRRRRR.RRRR.T",
+			"T...RRRRRRRR...aa.RRRRRRR.BDWB.T",
+			"TAo.BWBBDBWB.o.aaABWBDBWB.aaaaaa",
+			"T..lxxxxxxxxxxxxxxxxxxxxxlaaaaaa",
+			"T..xxxxxxxxxxxxxxsxUUxxUUx..o..T",
+			"T..xxxxxxxxxFxxxxxxxxxxxxxAo.P.T",
+			"Tv.xxxbxxbxxxxxxxxxxbxxbxx.ov..T",
+			"T..lxxxxxxxxxxxxxxxxxxxxxl..bo.T",
+			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T..............aa..............T",
+			"T.RRRR.RRRR..v.aa.RRRRRRR.RRRR.T",
+			"T.RRRR.RRRR.o..aalRRRRRRR.RRRR.T",
+			"T.BWDB.BWDB.b..aa.BWBDBWB.BWDB.T",
+			"TaaaaaXaaaaXaaaaaaaaaaaaasaaaaaT",
+			"TppppppppppppppaappppppppppppppT",
+			"TttttttttttttttaattttttttttttttT",
+			"TffffffffffffffaaffffffffffffffT",
+			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [15, 17], "to": "puente", "land": [10, 1]}, {"at": [16, 17], "to": "puente", "land": [11, 1]},
-			{"at": [29, 15], "to": "garena", "land": [1, 6], "stamp": "cantil", "notice": "road_needs_bici"},
+		"exits": [{"at": [15, 24], "to": "puente", "land": [10, 1]}, {"at": [16, 24], "to": "puente", "land": [11, 1]},
+			{"at": [31, 8], "to": "garena", "land": [1, 5], "stamp": "cantil", "notice": "road_needs_bici"}, {"at": [31, 9], "to": "garena", "land": [1, 6], "stamp": "cantil", "notice": "road_needs_bici"},
 			{"at": [15, 0], "to": "avalon", "land": [12, 16], "stamp": "maqueta", "notice": "road_needs_maqueta"}, {"at": [16, 0], "to": "avalon", "land": [13, 16], "stamp": "maqueta", "notice": "road_needs_maqueta"},
-			{"at": [29, 6], "to": "parque", "land": [1, 6]}, {"at": [29, 7], "to": "parque", "land": [1, 7]}],
+			{"at": [31, 14], "to": "parque", "land": [1, 6]}, {"at": [31, 15], "to": "parque", "land": [1, 7]}],
 		"npcs": [
-			{"id": "vet_torrejon", "at": [20, 4], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
-			{"id": "tendero_torrejon", "at": [12, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
-			{"id": "concejal", "at": [5, 4], "actor": "funcionario", "facing": "down"},
-			{"id": "jubilado_torrejon", "at": [3, 9], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_torrejon"},
-			{"id": "nino_torrejon", "at": [13, 10], "actor": "nino", "facing": "up", "name": "nino", "says": "nino_torrejon"},
-			{"id": "vecina_torrejon", "at": [26, 9], "actor": "vecina", "facing": "left", "name": "vecina", "says": "vecina_torrejon"},
-			{"id": "turista_torrejon", "at": [9, 8], "actor": "viajero", "facing": "down", "name": "turista", "says": "turista_torrejon"},
-			{"id": "patinadora_torrejon", "at": [16, 11], "actor": "patinadora", "facing": "left", "team": [["antenillo", 15], ["callejin", 15], ["cigona", 16]], "gives": "cantimplora"},
-			{"id": "guardia_alcala", "at": [14, 2], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_alcala"},
+			{"id": "vet_torrejon", "at": [4, 20], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "tendero_torrejon", "at": [9, 20], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "concejal", "at": [8, 9], "actor": "funcionario", "facing": "down"},
+			{"id": "jubilado_torrejon", "at": [5, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_torrejon"},
+			{"id": "nino_torrejon", "at": [13, 12], "actor": "nino", "facing": "up", "name": "nino", "says": "nino_torrejon"},
+			{"id": "vecina_torrejon", "at": [22, 20], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_torrejon"},
+			{"id": "turista_torrejon", "at": [10, 10], "actor": "viajero", "facing": "down", "name": "turista", "says": "turista_torrejon"},
+			{"id": "patinadora_torrejon", "at": [18, 13], "actor": "patinadora", "facing": "left", "team": [["antenillo", 15], ["callejin", 15], ["cigona", 16]], "gives": "cantimplora"},
+			{"id": "guardia_alcala", "at": [14, 5], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_alcala"},
+			{"id": "campanero_torrejon", "at": [21, 9], "actor": "sereno", "facing": "down", "team": [["cigona", 16], ["nocturcio", 15]], "gives": "bocata"},
+			{"id": "cartero_torrejon", "at": [27, 14], "actor": "revisor", "facing": "left", "team": [["latacol", 15], ["callejin", 15], ["antenillo", 15]], "gives": "pipas"},
+			{"id": "hostelero_torrejon", "at": [24, 11], "actor": "aprendiz", "facing": "left", "team": [["tortillin", 16], ["chivasco", 15]], "gives": "tortilla"},
 		],
-		"finds": [{"id": "find_torrejon", "at": [27, 10], "item": "chupete"}],
-		"signs": [{"at": [17, 5], "text": "sign_torrejon"}],
-		"pictures": {"2,1": "ayuntamiento_6", "10,1": "shop_4", "18,1": "vet_4", "23,1": "casa_4", "2,12": "casa_4", "24,12": "brick_4"},
+		"finds": [{"id": "find_torrejon", "at": [26, 12], "item": "chupete"}],
+		"signs": [{"at": [17, 10], "text": "sign_torrejon"}, {"at": [25, 20], "text": "sign_estacion_torrejon"}],
+		"pictures": {"4,6": "ayuntamiento_torrejon_8", "18,6": "iglesia_torrejon_7", "26,5": "casa_4", "2,17": "vet_4", "7,17": "shop_4", "18,17": "estacion_torrejon_7", "26,17": "block_4"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"parque": {
 		"tune": "campo", "scene": "campo", "town": "Torrejón de Ardoz",
 		"rows": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T.,,,,.A...UUUUUUUUUU...A..o...T",
-			"T,,,,,,....U..M..S..U..........T",
-			"T.,,,,.....U........U...UUUUU..T",
-			"T..........UUUUaUUUUU...U...U..T",
-			"T.A..o.........a........UUaUU..T",
-			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa..T",
-			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa.AT",
-			"T..s....aa...jwwwwwwj...aa.....T",
-			"T.A.....aa..jwwwwwwwwj..aa..P..T",
-			"T.......aa..jwwwwwwwwj..aa.....T",
-			"T..b....aa...jwwwwwwj...aa..b..T",
-			"T.......aaaaaaaaaaaaaaaaaa.....T",
-			"T.UUUUU.aa..o....A...o..aa.,,,.T",
-			"T.U...U.aa.......b......aa,,,,,T",
-			"T.U...a.aa...M.......S..aa,,,,.T",
-			"T.UUUUU....o........o......,,,.T",
-			"T.A......A...9...A.......A.....T",
-			"T...o.........o.........o......T",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"T,,,,,,,,,C.....,,,,TTTTTTTTwwTTTTTTTTTTTTTT",
+			"T,,,,,,,o,......,,,,TTTTTTTTwwTTTTTTTTTTTTTT",
+			"T@@@@....P.UUUUU,,,,A.....OAwwTTTTTTTTTTTTTT",
+			"T...RRRR...U...U.@@@...,,,,.wwTTTTTTTTTTTTTT",
+			"T.bsWBDW.b.UUaUU.@@@...,,,,.wwTTTTTTTTTTTTTT",
+			"aaaaaaaaaaaaaaaaaaaa....,,,.wwTTTTTTTTTTTTTT",
+			"aaaaaaaaaaaaaaaaaaaa....,,,.wwTTUUUUUUUUUUUT",
+			"T..l.o....A.o..o.baa.......OwwUU@x@x@x@x@x@T",
+			"T,,,,,,,,..UUUUUU.aao@@so@o@ww@@@x@x@x@x@x@T",
+			"TUUUUUU,,,.TTTTTT.aaaaaaaaakkkkaaaaaaaaaaaaT",
+			"TUo.o.U,,,.TTTTTT.aaaaaaaaakkkkaaaaaaaaaaaaT",
+			"TU....aaa,ATTTTTT@aa.jwwwwwwwww.saaUUUUUUUUT",
+			"TUUUUUUUUUUTTTTTT.aa.wwwwwwwwwwwwaaTTTTTTTTT",
+			"TTTTTTTTTTjwwwwwwjaa.wwwwwwwwwwwwaaTTTTTTTTT",
+			"TTTTTTTTTTwwwwwwwwaabwwwwwwwwwwwwaaTTTTTTTTT",
+			"TTTTTTTTTTw@@@@@@waa.wwwwwwwwwwwwaaTTTTTTTTT",
+			"TTTTTTTTTTw@@@@@@waa.wwwwwwwwwwwwaa@@@@@@@@T",
+			"TTTTTTTTTTjwwwwwwjaaswwwwwwwwwwwwaa@@@@@@@@T",
+			"TTTTTTTTT....a...baakkkkkkkkkkkkkkalxxxxxxlT",
+			"TTTTTTTTTb...a...baakkkkkkkkkkkkkkaxxxxxxxxT",
+			"TTTTTTTTT.oooaooo.aa.wwwwwwwwwwwwaaxxx9xxxxT",
+			"TTTTTTTTT....a....aalwwwwwwwwwwwwaaxbxxxxxxT",
+			"TTTTTTTTT@@x@x@x@@aa.wwwwwwwwwwwwaa.ob.....T",
+			"TTTTTTTTT@@x@x@x@@aa.jwwwwwwwwwwjaa...o@@@@T",
+			"TTTTTTTTTUUxxxxxxsaas...o.....@s.aajwww@@@jT",
+			"TTTTTTTTTUUA.....vxxxxxxxxxxxlxxxaawwwwwwwwT",
+			"TTTTTTTTTUUU@@@@@.xxxxxxxxxxxx@@xaawwwwwwwwT",
+			"TU@@aaa@@UUU@@@@@.xxxx@x@x@xxx@@xaawwwwwwwwT",
+			"TU@@aaa@@UUvxxxxxvxx@@xx@xx@@lxxxaawwwwwwwwT",
+			"ToaaaaaaasUaaaaaaaaaaaaaaaaaaaaaaaawwwwwwwwT",
+			"TSaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajwwwwwwjT",
+			"T.A.........A.......................A......T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 6], "to": "torrejon", "land": [28, 6]}, {"at": [0, 7], "to": "torrejon", "land": [28, 7]}],
+		"exits": [{"at": [0, 6], "to": "torrejon", "land": [30, 14]}, {"at": [0, 7], "to": "torrejon", "land": [30, 15]}],
 		"npcs": [
-			{"id": "maximo", "at": [15, 2], "actor": "maquetista", "facing": "down", "team": [["vencejin", 16], ["lagarroca", 17], ["callejin", 17], ["torrejin", 19]], "stamp": "maqueta", "scene": "maqueta", "needs": ["jardinera", "guarda_parque"]},
-			{"id": "jardinera", "at": [9, 10], "actor": "hortelana", "facing": "left", "team": [["aceitun", 16], ["erizal", 16], ["torrejin", 17]], "gives": "bocata"},
-			{"id": "guarda_parque", "at": [24, 9], "actor": "revisor", "facing": "right", "team": [["callejin", 16], ["latacol", 17], ["torrejin", 17]], "gives": "tortilla"},
-			{"id": "turista_parque", "at": [19, 13], "actor": "abuela", "facing": "up", "name": "abuela_tortilla", "says": "turista_parque"},
-			{"id": "nino_parque", "at": [27, 10], "actor": "nino", "facing": "right", "name": "nino", "says": "nino_parque"},
-			{"id": "negociante", "at": [12, 17], "actor": "diego", "facing": "down", "deal": "dealer", "until": "deal_held", "back": "deal_freed"},
-			{"id": "socio_1", "at": [11, 17], "actor": "joven", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_1"}},
-			{"id": "socio_2", "at": [14, 17], "actor": "chaval", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_2"}},
+			{"id": "maximo", "at": [5, 30], "actor": "maquetista", "facing": "down", "team": [["vencejin", 16], ["lagarroca", 17], ["callejin", 17], ["torrejin", 19]], "stamp": "maqueta", "scene": "maqueta", "needs": ["jardinera", "guarda_parque"]},
+			{"id": "jardinera", "at": [18, 23], "actor": "hortelana", "facing": "left", "team": [["aceitun", 16], ["erizal", 16], ["torrejin", 17]], "gives": "bocata"},
+			{"id": "guarda_parque", "at": [34, 20], "actor": "revisor", "facing": "left", "team": [["callejin", 16], ["latacol", 17], ["torrejin", 17]], "gives": "tortilla"},
+			{"id": "turista_parque", "at": [33, 13], "actor": "abuela", "facing": "left", "name": "abuela_tortilla", "says": "turista_parque"},
+			{"id": "nino_parque", "at": [24, 10], "actor": "nino", "facing": "up", "name": "nino", "says": "nino_parque"},
+			{"id": "negociante", "at": [37, 21], "actor": "diego", "facing": "down", "deal": "dealer", "until": "deal_held", "back": "deal_freed"},
+			{"id": "socio_1", "at": [36, 21], "actor": "joven", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_1"}},
+			{"id": "socio_2", "at": [39, 21], "actor": "chaval", "facing": "down", "name": "socio", "until": "deal_held", "back": "deal_freed", "with": {"flag": "deal_freed", "says": "socio_puesto_2"}},
+			{"id": "quiosquera", "at": [5, 6], "actor": "tendera", "facing": "down", "shop": ["pipas", "palomitas", "bocata", "cantimplora"]},
+			{"id": "patinadora_parque", "at": [9, 8], "actor": "patinadora", "facing": "up", "team": [["callejin", 15], ["antenillo", 15]], "gives": "pipas"},
+			{"id": "remero_parque", "at": [20, 17], "actor": "remero", "facing": "left", "team": [["patuco", 16], ["barbillo", 16]], "gives": "bocata"},
+			{"id": "corredor_parque", "at": [33, 28], "actor": "corredor", "facing": "up", "team": [["cigona", 16], ["vencejin", 16], ["callejin", 16]], "gives": "cantimplora"},
+			{"id": "guia_parque", "at": [30, 29], "actor": "exploradora", "facing": "down", "team": [["lagarroca", 16], ["cardillo", 16]], "gives": "palomitas"},
+			{"id": "fotografo_parque", "at": [15, 30], "actor": "viajero", "facing": "up", "team": [["lucerna", 17], ["vencejin", 16]], "gives": "tortilla"},
 		],
-		"finds": [{"id": "find_parque", "at": [26, 13], "item": "palomitas"},
-			{"id": "find_parque_parra", "at": [3, 14], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 2}, "text": "found_parque_parra"},
-			{"id": "find_parque_caseta", "at": [26, 4], "item": "cantimplora", "gives": {"cantimplora": 3, "bocata": 2}, "text": "found_parque_caseta"}],
+		"finds": [{"id": "find_parque", "at": [8, 9], "item": "palomitas"}, {"id": "find_parque_hierba", "at": [18, 2], "item": "chupete"},
+			{"id": "find_parque_parra", "at": [3, 12], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 2}, "text": "found_parque_parra"},
+			{"id": "find_parque_caseta", "at": [13, 4], "item": "cantimplora", "gives": {"cantimplora": 3, "bocata": 2}, "text": "found_parque_caseta"}],
 		"obstacles": [
-			{"id": "palomas_parque", "at": [15, 4], "kind": "palomas", "elements": ["neutral"], "rank": 0},
-			{"id": "parra_parque", "at": [6, 15], "kind": "parra", "elements": ["agua"], "techniques": ["riada", "chapoteo"], "rank": 2},
-			{"id": "caseta_parque", "at": [26, 5], "kind": "caseta", "elements": ["rayo", "luz"], "techniques": ["verbenazo", "farolazo"], "rank": 2}],
-		"looks": {"M": "mini_torre", "S": "mini_arco", "P": "mini_molino", "9": "mesa_negocios"},
-		"signs": [{"at": [3, 8], "text": "sign_parque"}, {"at": [13, 17], "text": "sign_negocios"}], "pictures": {},
+			{"id": "palomas_parque", "at": [10, 31], "kind": "palomas", "elements": ["neutral"], "rank": 0},
+			{"id": "parra_parque", "at": [6, 12], "kind": "parra", "elements": ["agua"], "techniques": ["riada", "chapoteo"], "rank": 2},
+			{"id": "caseta_parque", "at": [13, 5], "kind": "caseta", "elements": ["rayo", "luz"], "techniques": ["verbenazo", "farolazo"], "rank": 2}],
+		"looks": {"9": "mesa_negocios", "S": "copa_piedra"},
+		"signs": [{"at": [3, 5], "text": "sign_parque"}, {"at": [38, 21], "text": "sign_negocios"}, {"at": [9, 30], "text": "sign_torre"}, {"at": [20, 25], "text": "sign_atomium"}, {"at": [20, 18], "text": "sign_puente_torre"}, {"at": [32, 12], "text": "sign_muro"}, {"at": [17, 25], "text": "sign_puerta_alcala"}, {"at": [31, 25], "text": "sign_sirenita"}, {"at": [23, 9], "text": "sign_molinos"}],
+		"pictures": {"4,4": "quiosco_4"},
+		"over": [
+			{"foot": [2, 29], "picture": "eiffel"},
+			{"foot": [20, 29], "picture": "atomium"},
+			{"foot": [22, 18], "picture": "puente_torre"},
+			{"foot": [20, 21], "picture": "puente_torre_baranda"},
+			{"foot": [32, 9], "picture": "brandeburgo"},
+			{"foot": [11, 17], "picture": "belem"},
+			{"foot": [9, 24], "picture": "puerta_alcala"},
+			{"foot": [20, 9], "picture": "molino"},
+			{"foot": [24, 9], "picture": "molino_chico"},
+			{"foot": [35, 18], "picture": "puerta_sol"},
+			{"foot": [12, 28], "picture": "trevi"},
+			{"foot": [37, 29], "picture": "barco_vikingo"},
+			{"foot": [27, 9], "picture": "puente_van_gogh"},
+			{"foot": [31, 9], "picture": "muro", "centred": true},
+			{"foot": [30, 25], "picture": "sirenita", "centred": true},
+			{"foot": [17, 12], "picture": "tres_gracias", "centred": true},
+			{"foot": [1, 3], "picture": "teatro_griego"},
+			{"foot": [17, 5], "picture": "giganta"},
+			{"foot": [39, 25], "picture": "cascada"},
+			{"foot": [30, 28], "picture": "fuente_europa"},
+		],
 		"wild": ["torrejin", "vencejin", "aceitun", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "castasca", "levels": [15, 17],
 	},
 	"casa": {
@@ -2426,6 +2489,7 @@ const STATIONS := {
 	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
 	"casco": {"sign": "sign_central", "at": [12, 18], "look": "up"},
 	"estacion": {"sign": "sign_estacion", "at": [15, 8], "look": "up"},
+	"torrejon": {"sign": "sign_estacion_torrejon", "at": [25, 21], "look": "up"},
 	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
 	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
 }
@@ -2572,15 +2636,72 @@ static func _absent(map: String, flags: Dictionary) -> Array:
 	return MAPS[map].get("npcs", []).filter(func(who: Dictionary) -> bool: return not present(who, flags)).map(func(who: Dictionary) -> String: return who.id)
 
 
-## Where a game saved on `at` goes on when somebody stands there now: the first tile beside them that
-## can be stood on. `at` itself when nobody is in the way.
-static func beside(map: String, at: Vector2i, flags: Dictionary) -> Vector2i:
-	if not MAPS.has(map) or npc_at(map, at, _absent(map, flags)).is_empty():
-		return at
-	for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
-		if stands(map, at + way, flags) and exit_at(map, at + way).is_empty():
-			return at + way
-	return at
+## The tile nearest to `at` on `map` where a player holding `stamps` and `flags` can stand and walk out
+## from, with whatever still lies or blocks the way there left alone: where a game kept on ground that
+## is no longer ground goes on. (-1, -1) when there is none.
+static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictionary) -> Vector2i:
+	var shut := {}
+	for o: Dictionary in obstacles(map):
+		if not flags.get(OPENED + o.id, false):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	for f: Dictionary in finds(map):
+		if not flags.get(FOUND + f.id, false):
+			shut[Vector2i(f.at[0], f.at[1])] = true
+	var away := _absent(map, flags)
+	var afloat: bool = flags.get("has_barca", false)
+	var seen := {}
+	var queue: Array = []
+	for exit: Dictionary in MAPS[map].exits:
+		if exit_open(exit, stamps, flags):
+			var way := Vector2i(exit.at[0], exit.at[1])
+			seen[way] = true
+			queue.append(way)
+	var ways := seen.duplicate()
+	var best := -Vector2i.ONE
+	var least := INF
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		if not ways.has(here) and Vector2(here).distance_squared_to(at) < least:
+			best = here
+			least = Vector2(here).distance_squared_to(at)
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not can_step(map, here, here + side, afloat, away):
+				continue
+			var there := landing(map, here + side)
+			if not seen.has(there) and not shut.has(there):
+				seen[there] = true
+				queue.append(there)
+	return best
+
+
+## True when a player on `at` of `map` has no way out but through what still blocks it: no game walks in
+## there, so one kept there comes from before the map took its shape.
+static func shut_in(map: String, at: Vector2i, flags: Dictionary) -> bool:
+	if sailed(map) or MAPS[map].get("closed", false):
+		return false
+	var shut := {}
+	for o: Dictionary in obstacles(map):
+		if not flags.get(OPENED + o.id, false):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	if shut.has(at):
+		return true
+	var away: Array = MAPS[map].npcs.map(func(who: Dictionary) -> String: return who.id)
+	var seen := {at: true}
+	var queue: Array = [at]
+	var stopped := false
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		if not exit_at(map, here).is_empty():
+			return false
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if shut.has(here + side):
+				stopped = true
+			elif can_step(map, here, here + side, false, away):
+				var there := landing(map, here + side)
+				if not seen.has(there):
+					seen[there] = true
+					queue.append(there)
+	return stopped
 
 
 ## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).

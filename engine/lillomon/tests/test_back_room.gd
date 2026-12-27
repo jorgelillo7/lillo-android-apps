@@ -821,7 +821,7 @@ func test_one_kept_is_spoken_of_as_one_and_three_as_three() -> void:
 
 
 func test_the_stall_stands_with_its_sign_once_the_three_are_free() -> void:
-	game.world.show_map("parque", Vector2i(13, 18), "up")
+	game.world.show_map("parque", Vector2i(38, 22), "up")
 	game.save.map = "parque"
 	game._announce()
 	assert_eq(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "res://assets/objects/%s.png" % game.DEAL_STALL)
