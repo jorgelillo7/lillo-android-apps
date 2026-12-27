@@ -325,6 +325,8 @@ func _back(by := "system") -> void:
 	_backed_by = by
 	if padel.visible:
 		padel.skip()
+	elif darts.visible:
+		darts.skip()
 	elif dialog.at_question():
 		if by != "button" or dialog.answers_ready():
 			dialog.refuse()

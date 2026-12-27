@@ -56,8 +56,8 @@ static func spot(map: String) -> Vector2i:
 
 
 ## The maps walked through from `from` to `to`, both among them; empty when no way joins them.
-## With `stamps` given, only through the exits those stamps open.
-static func way(from: String, to: String, stamps: Variant = null) -> Array:
+## With `stamps` given, only through the exits those stamps and `flags` open.
+static func way(from: String, to: String, stamps: Variant = null, flags: Dictionary = {}) -> Array:
 	var came := {from: ""}
 	var queue: Array = [from]
 	while not queue.is_empty():
@@ -69,7 +69,7 @@ static func way(from: String, to: String, stamps: Variant = null) -> Array:
 				here = came[here]
 			return path
 		for exit: Dictionary in LillomonMaps.MAPS[here].exits:
-			if not came.has(exit.to) and (stamps == null or LillomonMaps.exit_open(exit, stamps)):
+			if not came.has(exit.to) and (stamps == null or LillomonMaps.exit_open(exit, stamps, flags)):
 				came[exit.to] = here
 				queue.append(exit.to)
 	return []
@@ -92,18 +92,32 @@ static func known(save: LillomonSave) -> Dictionary:
 		seen[save.map] = true
 	for map: String in reached:
 		if LillomonMaps.MAPS.has(map):
-			for passed: String in way(LillomonMaps.START_MAP, map, save.stamps):
+			for passed: String in way(LillomonMaps.START_MAP, map, save.stamps, save.flags):
 				seen[passed] = true
 	if save.started():
 		seen[LillomonMaps.START_MAP] = true
 	return seen
 
 
+## The goal inside the rooms of the Last Stage: whoever still waits in `map`, or the last room.
+static func _next_of_the_stage(save: LillomonSave, map: String) -> Array:
+	for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+		if npc.has("team") and not save.flags.get("beat_" + npc.id, false):
+			return [map, npc.at]
+	for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+		if exit.has("after"):
+			return [exit.to, []]
+	return []
+
+
 ## Where the goal of `save` lies for somebody on `map`: {map (the goal's place, "" for none),
 ## at (its tile on `map`, or (-1, -1)), exits (the tiles of `map` that lead toward it)}.
 static func heading(save: LillomonSave, map: String) -> Dictionary:
 	var out := {"map": "", "at": -Vector2i.ONE, "exits": []}
-	var goal: Array = GOALS.get(save.goal()[0], [])
+	var aim: String = save.goal()[0]
+	var goal: Array = GOALS.get(aim, [])
+	if aim == "goal_etapa" and map != goal[0] and outdoors(map) == goal[0]:
+		goal = _next_of_the_stage(save, map)
 	if goal.is_empty() or not LillomonMaps.MAPS.has(map):
 		return out
 	out.map = goal[0]
@@ -111,7 +125,7 @@ static func heading(save: LillomonSave, map: String) -> Dictionary:
 		if not goal[1].is_empty():
 			out.at = Vector2i(goal[1][0], goal[1][1])
 		return out
-	var path := way(map, goal[0], save.stamps)
+	var path := way(map, goal[0], save.stamps, save.flags)
 	if path.size() < 2:
 		return out
 	for exit: Dictionary in LillomonMaps.MAPS[map].exits:

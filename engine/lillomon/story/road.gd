@@ -104,6 +104,9 @@ func _play_darts() -> void:
 	_cover_world()
 	darts.start(texts.t("name_" + rival))
 	var mine: Array = await darts.finished
+	if mine.is_empty():
+		_uncover_world(save.started())
+		return
 	var theirs: Array = []
 	for i in LillomonDarts.THROWS:
 		theirs.append(LillomonDarts.rival_points(rival, rng.randf()))

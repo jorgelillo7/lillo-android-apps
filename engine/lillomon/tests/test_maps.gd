@@ -1435,3 +1435,22 @@ func test_the_names_of_the_atlas_fit_their_room() -> void:
 			var name := LillomonTexts.for_language(language).t("short_" + map)
 			var letters := LillomonAtlasSheet.name_size(name, 72.0)
 			assert_lte(LillomonFonts.title().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x, 72.0, name)
+
+
+func test_the_mark_leads_from_the_wheel_to_the_last_room() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("chispin", 60)]
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	save.flags = {"rival": true, "seen_lago": true, "beat_sereno": true}
+	assert_eq(LillomonAtlas.heading(save, "noria").exits, [Vector2i(12, 4)], "with the watchman beaten, to the cable car")
+	save.flags["seen_sol"] = true
+	assert_eq(LillomonAtlas.heading(save, "sol").at, Vector2i(14, 4), "in the square, to the usher")
+	var rooms := ["sala_1", "sala_2", "sala_3", "sala_4", "despacho", "reloj"]
+	for i in rooms.size():
+		var waits: Dictionary = LillomonMaps.MAPS[rooms[i]].npcs[0]
+		assert_eq(LillomonAtlas.heading(save, rooms[i]).at, Vector2i(waits.at[0], waits.at[1]), "%s: to who waits there" % rooms[i])
+		save.flags["beat_" + waits.id] = true
+		if i < rooms.size() - 1:
+			var on: Array = LillomonAtlas.heading(save, rooms[i]).exits
+			assert_eq(on.size(), 1)
+			assert_eq(LillomonMaps.exit_at(rooms[i], on[0]).to, rooms[i + 1], "%s: and then onward, never back" % rooms[i])
