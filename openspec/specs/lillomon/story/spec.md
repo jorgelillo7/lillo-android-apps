@@ -686,6 +686,46 @@ usual coins and experience and hand one thing over.
 - **WHEN** a dart's place is scored **THEN** the middle is worth most, each ring out less and off the board nothing, the mark passes through the middle again and again and beyond the edge, and the two rivals' hands are worth the same on average with different spreads
 - *Verifies:* `test_three_darts_are_thrown_at_the_board_with_the_action_button`, `test_back_leaves_the_dartboard_without_a_game_played`, `test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand`
 
+### Requirement: Coslada and Vallecas are joined on foot
+
+Between the Humedal of Coslada and the plots of Valdecarros SHALL lie three places: the flooded quarry of Ambroz, the
+old village of Vicálvaro and the bare hill of Almodóvar. Both outer ends SHALL open with the Neighbourhood Stamp and,
+without it, only a notice is read, so that no game walks to Vallecas before its road does. The guard of the Humedal
+says why it is shut and, with nine stamps, that it is open. No part of the road needs the three.
+
+Each SHALL be known without its sign: orange faces striped with white over a blue lagoon, with a hopper and a line of
+pylons; a brick church with a square tower, a long barracks before a sandy pitch, a shop, a vet and the train; a
+terraced hill climbed from side to side by one path, with a survey pillar on its flat top and, past it, the city, which
+the screen climbs to show. Nine trainers there fight only whoever speaks to them, pay a tenth and hand one thing over;
+the lagoon can be fished. The village, its halt included, is on the line between Villa de Vallecas and Coslada.
+
+Once the way is open the goal's mark SHALL follow it whenever it is the shorter one, and the goal's words SHALL not
+name only another way of going.
+
+#### Scenario: the way on foot
+- **WHEN** a game with eight stamps steps on either end **THEN** the notice is read and it is sent back; with nine it passes, both ways, by the lagoons, the village and the hill
+- **WHEN** the player leaves any of the three **THEN** the neighbour is entered on open ground and leads back
+- **WHEN** a game kept where the guard stood, or on the ground that is road now, is opened **THEN** it goes on in the Humedal on open ground
+- *Verifies:* `test_the_way_on_foot_from_coslada_to_vallecas_opens_with_the_ninth_stamp`,
+  `test_the_ways_in_and_out_land_on_open_ground_and_lead_back`,
+  `test_the_guard_of_the_wetland_lets_nine_stamps_through`
+
+#### Scenario: the map of the Corredor and the goal
+- **WHEN** a game from before places were kept has nine stamps and stands in Vallecas **THEN** its map shows the way by San Fernando, Mejorada and Rivas and none of the three
+- **WHEN** a game has nine stamps **THEN** from every place each of its goals is marked by a way that is open, and the champion's invitation says it can be reached by train or on foot
+- *Verifies:* `test_a_game_from_before_places_were_kept_is_not_given_the_way_it_never_walked`,
+  `test_every_goal_after_the_ninth_stamp_is_pointed_at_from_everywhere_by_an_open_way`,
+  `test_the_invitation_of_the_champion_says_both_ways_to_go`
+
+#### Scenario: the three places seen
+- **WHEN** each is looked at **THEN** what it is known by stands there, and everybody, every sign and every find is reached and hidden by no building
+- **WHEN** the hill is climbed **THEN** it is by its path and by nowhere else
+- **WHEN** the player walks past any of the nine **THEN** no fight begins, and the leaders fight without them beaten
+- *Verifies:* `test_each_place_has_what_it_is_known_by`, `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_the_top_of_the_hill_is_climbed_by_its_path`, `test_nobody_is_ever_shut_in`,
+  `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_everything_said_there_is_written_in_both_languages`
+
 ### Requirement: Trainers of a leader's grade
 
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
@@ -760,7 +800,7 @@ tap on it, or "Map" on the pass, SHALL open the map of the Corredor: every place
 a box on a sheet, joined to its neighbours, with the player's place ringed and the goal's in
 gold; a place the game has not been to is a blank box with no name. A game keeps the places it
 has been to; one saved before they were kept SHALL show every place on the way from the farm to
-where it stands. Every place SHALL have a spot of its own on its sheet and a short name in both
+where it stands, by the road there was then and never by a way that opened late. Every place SHALL have a spot of its own on its sheet and a short name in both
 languages. The Corredor SHALL be drawn on more than one sheet, each with a name: the one opened is
 the player's, a way that runs on to another sheet ends in an arrow on the side of the place it leaves by, and another sheet
 is offered once the game has been to a place on it or is sent to one.
@@ -1780,8 +1820,8 @@ rematch with one of them SHALL bring the six once they have come back.
 
 ### Requirement: The train between halts already walked
 
-Seven places are halts of the train, offered in the order the line meets them: the lake, Villa de
-Vallecas, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Eight places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.

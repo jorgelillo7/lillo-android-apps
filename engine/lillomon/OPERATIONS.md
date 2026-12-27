@@ -255,7 +255,8 @@ Sun ability name, and names must also read clearly to any player.
   goes on to the horizon.
 - What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
   start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
-  `tools/generate_street.py` draws what several places share, `tools/generate_vallecas_places.py` the five of Vallecas.
+  `tools/generate_street.py` draws what several places share, `tools/generate_vallecas_places.py` the five of Vallecas,
+  `tools/generate_vicalvaro.py` the three between Coslada and them.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -279,7 +280,7 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `granja` | invented farm | north of the Humedal in the game only | `humedal` |
-| `humedal` | Parque del Humedal: a dry meadow, a pine plantation in rows and a pool that comes and goes | the south-west | `puerto` (north-west) |
+| `humedal` | Parque del Humedal: a dry meadow, a pine plantation in rows and a pool that comes and goes | the south-west | `puerto` (north-west), `ambroz` (west) |
 | `puerto` | Barrio del Puerto; south of its street the Parque del Olivo, with its lake and the old olive, and the velodrome | north-west of the Humedal, west of the station | `casco` (east) |
 | `casco` | Plaza Mayor, bare, with the round town hall and its arcades; south of it the church of San Pedro y San Pablo (really west of the square) and Coslada Central | the centre-west | `valleaguado` (east) |
 | `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
@@ -369,13 +370,23 @@ The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photog
 
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
-| `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west) |
+| `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west), `almodovar` (north) |
 | `villa` | Paseo de Federico García Lorca and the church of San Pedro Ad Víncula, stone and brick with a slate spire; the air tree of the Ensanche's boulevard brought beside the square. The mural is our own drawing | the old village, with its station north-west of the church and the line north of both. The air tree is really south-west of it | `albufera` (west) |
 | `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
 | `palomeras` | the brick estates of Palomeras with their tall arches, and a pond as in its park. The water fight has no name or date | south of the avenue; the park is also south | `albufera` |
 | `tiopio` | Parque del Cerro del Tío Pío: seven grass hills and the terrace over the city. From it Madrid lies to the west; the map looks north to it | north of the avenue | `albufera` |
 
 The skyline is an arrangement of the city's tall outlines, not a survey of what is seen from the railing.
+
+The way on foot from Coslada to Vallecas, by the same sources and the city's walk of the district's heritage. Its
+two outer ends open with the ninth stamp and are marked `late` in `game/maps.gd`, so that a game from before places
+were kept is not told it came that way:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `ambroz` | Lagunas de Ambroz: groundwater in the open pits of a clay mine that closed in 2007, under its stepped orange faces, with the pylons on the skyline. The hopper, the digger and the jetty are invented | west of Coslada, north-east of the old village | `humedal` (east), `vicalvaro` (west) |
+| `vicalvaro` | the old village: Santa María la Antigua, brick and rubble with its square tower; the long brick range that was a cloth mill, a barracks and is a university today, unnamed in the game, with a sandy pitch before it. The square in front of the church is larger than the real one | annexed to Madrid in 1951; its halt is south of the village, on the line to Coslada | `ambroz` (east), `almodovar` (south, over the track) |
+| `almodovar` | Cerro Almodóvar: a bare table hill, 726 m, with the survey pillar and a pale track up its side; giant tortoises were found in the clay by its foot. Its flat top is a map's width here, and the view puts Vicálvaro in front and Madrid to its left | between Vicálvaro and the plots of Valdecarros | `vicalvaro` (north), `valdecarros` (south) |
 
 The last stretch, by OpenStreetMap, the city's own pages and photographs on Wikimedia Commons:
 
