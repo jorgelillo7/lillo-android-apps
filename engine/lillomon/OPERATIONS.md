@@ -110,6 +110,7 @@ says; a change to that setting changes the page too.
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- hard naive 20 # one difficulty, one bot, so many games a starter
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- second few normal hard 60   # the route to Sole and how often she is beaten; "few" walks past whoever stands off that road
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- partidazo     # the Big Match, as a team arrives and at 38 to 44
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- andariegos    # the three legendaries against a team as the story leaves it
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
@@ -220,6 +221,18 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
 | `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
 | `realsitio` | Plaza de España (the front of the Royal Cloth Factory, today the town hall, cedars, olive trees, the round steps) to the west; Calle de la Libertad with the weavers' houses of brick and flint; Plaza de Fernando VI with the king among cedars; the ring road, the irrigation channel, the Paseo de los Chopos between its plane trees, the Huerta Grande and the Jarama | the east | |
+
+The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN's topographic map and photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `vega` | the Vega del Jarama where the Henares joins it, with the footbridge and the high-speed viaduct. The river is crossed above the meeting in truth and below it here | between San Fernando (west bank) and Mejorada (east bank) | `lagunas` (east) |
+| `lagunas` | Lagunas de la Presa del Henares and the picnic ground beside them: weir, bird hide | north of the town, by the Henares | `mejorada` (south), `puente` (north) |
+| `mejorada` | Plaza de España with the old town hall, the parish church and the yellow fountain; the scrap cathedral at the top of its red steps, some 330 m south of the square | the town | `olivar` (east), `catedral` (its door), `riosur` (south-west, the jetty) |
+| `olivar` | the Olivar Grande. Its tool shed and the ditch are invented | about 1.2 km east-south-east of the square | `mejorada` |
+
+`catedral` is entered from the town; its inside, the crypt and the workshop are invented. The game never names
+who built the real one.
 
 The third stretch, south to north and then east, by OpenStreetMap, the park's own plan (drawn with north on
 the left) and photographs on Wikimedia Commons:

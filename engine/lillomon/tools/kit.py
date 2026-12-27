@@ -38,6 +38,7 @@ BRASS = ((252, 224, 130), (224, 178, 72), (160, 118, 48))
 WARM_GLASS = (255, 226, 150, 255)
 WARM_GLASS_LIGHT = (255, 244, 200, 255)
 # The order a 4 x 4 square of pixels is filled in to go from one tone to another by dots.
+DEEP = (40, 34, 48, 255)
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 TEAL = ((110, 206, 196), (60, 160, 156), (36, 112, 116))
 
@@ -185,3 +186,58 @@ def arch_opening(d, x0, y0, x1, y1, fill, frame=SANDSTONE):
 def grown(im):
     """A picture drawn on the 16-pixel unit, at the world's 32."""
     return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+
+
+def mix(a, b, share):
+    """The colour a `share` of the way from `a` to `b`."""
+    return tuple(round(p + (q - p) * share) for p, q in zip(a, b))
+
+
+def ashlar(art, box, m, seed, course=8):
+    """Fills `box` with courses of cut stone: blocks of uneven length, a few paler or darker, worn at the edges."""
+    d = ImageDraw.Draw(art)
+    x0, y0, x1, y1 = box
+    rng = random.Random(seed)
+    joint = mix(m[1], m[2], 0.55)
+    d.rectangle(box, fill=B(m))
+    for y in range(y0, y1 + 1, course):
+        x = x0 - rng.randrange(0, 10)
+        foot = min(y + course - 1, y1)
+        while x <= x1:
+            wide = rng.randrange(11, 20)
+            left, right = max(x, x0), min(x + wide - 1, x1)
+            if right >= left:
+                face = rng.choice((m[1], m[1], m[1], mix(m[1], m[0], 0.5), mix(m[1], m[2], 0.25)))
+                d.rectangle((left, y, right, foot), fill=rgba(face))
+                d.line((left, y, right, y), fill=rgba(mix(face, m[0], 0.6)))
+                d.line((left, foot, right, foot), fill=rgba(joint))
+                d.line((right, y, right, foot), fill=rgba(joint))
+            x += wide
+    speckle(art, box, [m[0], mix(m[1], m[2], 0.4)], 0.035, seed)
+
+
+def spun(art, cx, profile, m, course=4):
+    """A slate roof turned round `cx`: `profile` is [(y, half width)] from the top down, lit from the left."""
+    px = art.load()
+    for (ya, wa), (yb, wb) in zip(profile, profile[1:]):
+        for y in range(ya, yb + 1):
+            half = round(wa + (wb - wa) * (y - ya) / max(1, yb - ya))
+            for x in range(cx - half, cx + half + 1):
+                across = (x - cx) / max(1, half)
+                tone = m[0] if across < -0.45 else m[1] if across < 0.4 else m[2]
+                if y % course == course - 1 or (x + (y // course % 2) * 3) % 6 == 0:
+                    tone = mix(tone, m[2], 0.55) if tone != m[2] else mix(m[2], INK[:3], 0.35)
+                px[x, y] = rgba(tone)
+            px[cx - half - 1, y] = INK
+            px[cx + half + 1, y] = INK
+
+
+def vane(d, cx, top, foot, r=3):
+    """A ball on a rod with an arrow and a cross over it."""
+    d.line((cx, top, cx, foot), fill=INK)
+    d.line((cx - 2, top + 3, cx + 2, top + 3), fill=INK)
+    d.line((cx - 6, top + 9, cx + 6, top + 9), fill=INK)
+    d.point([(cx - 5, top + 8), (cx - 5, top + 10), (cx + 5, top + 8), (cx + 5, top + 10)], fill=INK)
+    d.ellipse((cx - r, foot - 2 * r, cx + r, foot), fill=INK)
+    d.ellipse((cx - r + 1, foot - 2 * r + 1, cx + r - 1, foot - 1), fill=B(IRON))
+    d.point((cx - 1, foot - 2 * r + 2), fill=(196, 200, 214, 255))

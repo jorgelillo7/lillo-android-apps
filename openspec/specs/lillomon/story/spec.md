@@ -265,22 +265,23 @@ talk until the first leader is beaten.
 ### Requirement: The road toward Mejorada
 
 The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
-whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, three
+whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, five
 trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
 a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. A raised bank
 SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
-earth wall stands under it. At its end a
-cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
+earth wall stands under it. The Henares joins the Jarama on it, a footbridge SHALL cross below the
+meeting, and a viaduct hangs over its south end. The far bank SHALL lead on, with no guard and no
+stamp asked, past the Lagunas de la Presa to Mejorada del Campo. In the town, at the top of a flight
+of red steps, a cathedral of scrap SHALL be one room, with creatures on any of its floor,
 less often than in grass, a plaque and a thing to find; nobody stands in it, and stairs at the
-back of its nave go down to the crypt. The route's far end SHALL lead on, with no guard and no
-stamp asked, through the Olivar Grande to Mejorada del Campo.
+back of its nave go down to the crypt.
 
 #### Scenario: past the first stamp
 - **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
 - **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
 - **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its ways out are the way in and the stairs down
-- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the olive grove
+- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the lagoons
 - **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
   `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
@@ -290,13 +291,15 @@ stamp asked, through the Olivar Grande to Mejorada del Campo.
 
 ### Requirement: The second stamp, under the cathedral
 
-Past the Vega the road SHALL go on south through the Olivar Grande, a route with tall grass, two
-trainers and a ditch with something behind it, to Mejorada del Campo: a town with a vet, a shop,
-a bench, people to talk to and a trainer in its square, a guard on the road that leaves the game
-to the south and, to the east, the Lagunas de la Presa, with two trainers, a gate on its jetty
-with something behind it, and a guard at the iron bridge. None of those roads asks for a stamp
-beyond the first. A game kept by an earlier version with the first stamp SHALL walk on from where
-it stood.
+Past the Vega the road SHALL go by the Lagunas de la Presa, with four trainers, a gate on its jetty
+with something behind it, and a guard at the iron bridge, and south to Mejorada del Campo: a town
+with a vet, a shop, a bench, people to talk to, five trainers, its town hall, its church, the cathedral
+of scrap and, to the south-west, the road to the jetty. East of the town and leading nowhere else, the
+Olivar Grande SHALL be a route with tall grass, three trainers and a ditch with something behind it.
+Every trainer between the first stamp and the cathedral can be walked past. None of those roads asks for a stamp
+beyond the first. A game kept by an earlier version on any tile of the four maps, at any point of the
+story, SHALL open on the same map, on that tile or on free ground from which its goal can be walked to,
+with its stamps, its team, its bag and what it had opened as they were.
 
 The stamp of Mejorada SHALL be won in a workshop under the cathedral of scrap, reached by its
 crypt. The leader there SHALL fight only whoever has beaten her two helpers, lead a team of
@@ -313,6 +316,17 @@ too weak, and for opening it.
 - **WHEN** a game saved by 0.15 on the Vega with the first stamp is opened **THEN** its goal points to Mejorada, nobody stands in its way, and walking into the town turns the goal to its stamp
 - *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
   `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+
+#### Scenario: a game kept before the road moved
+- **WHEN** a game of 0.20 or 0.21 was closed on any tile of the four maps, before or after the crypt and with one, two or seven stamps **THEN** it opens on that map, nothing it had is lost, and the way toward its goal can be walked
+- **WHEN** its team last rested on a tile of Mejorada that is now a building **THEN** it wakes in the town, on free ground
+- *Verifies:* `test_a_game_kept_on_any_tile_of_the_old_road_goes_on_from_the_same_place`,
+  `test_the_goal_is_a_walk_away_from_every_place_of_the_road`,
+  `test_a_game_that_rested_in_the_old_town_wakes_in_the_new_one`
+
+#### Scenario: under the viaduct
+- **WHEN** the player walks under the viaduct of the Vega **THEN** it is over them and is seen through, and it is whole again once they are past
+- *Verifies:* `test_the_viaduct_hangs_over_the_player_and_is_seen_through`
 
 #### Scenario: any starter gets there
 - **WHEN** a game holds only its starter, whichever it is **THEN** every obstacle between it and each leader opens with a technique that starter has learnt, and its breath covers all it can open in a closed room in one visit
@@ -1384,10 +1398,10 @@ stick or a thumb that was on the pad walks the player, and no step or talk under
 
 A game SHALL reopen where the player stood whenever the game itself let them stand there: on the water
 of a sailed map once they have the boat, and on ground that somebody who has left the map used to hold.
-The copy kept while a fight lasts holds the same place. Ground that a newer version of the map has
-filled SHALL open on the nearest free tile of that map from which the player can walk out, and so does
-the place where the team last rested. A place that is no longer good at all SHALL wake the
-player where the team last rested, or at home, with the team and the coins as they were.
+The copy kept while a fight lasts holds the same place. A place that is no longer ground
+SHALL open on the nearest tile of the same map the player can stand on and walk out from, and so SHALL
+the place the team rested at; water without the boat, or a map with no such tile, SHALL wake the player
+where the team last rested, or at home, with the team and the coins as they were.
 
 #### Scenario: closed in the boat or where somebody stood
 - **WHEN** the game is closed on the water of the river or of the lake, in the boat **THEN** it opens there
