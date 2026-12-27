@@ -132,6 +132,14 @@ shipped are in `openspec/specs/lillomon/fights/spec.md`; this keeps the reasons.
   its best nine turns in ten and works on its figures: there she keeps the play to herself, as
   Luisín does.
 
+Measured against the rules before, with `tools/playthrough.gd` and the same seeds. Leaders (`duel`,
+112 cells): 1.4 fights of 100 fewer, one cell 8 away. The rival's rematch and the first Stampkeeper
+on the three difficulties (`audit`): no cell more than 8 away, the gentle ones included. The
+champion and the Old Ones: under a point. The Big Match: 0.3, and one cell 16 up (rock, the bot
+that thinks, a team at 40 on normal: it reads the call). The gifts were measured apart, on teams
+given the three temperaments in turn against trainers who are all early birds, with the gifts on
+and off: 0.9 fewer, one cell 8 away. No team was changed.
+
 ## Dropped
 
 Two against two for the two Stampkeepers of Vallecas: not built. A fight is one creature a side all

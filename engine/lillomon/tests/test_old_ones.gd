@@ -186,7 +186,7 @@ func test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal() 
 
 func test_the_cup_can_be_won_by_a_team_at_the_level_a_player_reaches() -> void:
 	var won := 0
-	var visits := 40
+	var visits := 160
 	for visit in visits:
 		var party: Array = ["murallon", "cardonal", "travesierpe", "mayriton", "cantanoche"].map(func(id: String) -> LillomonMonster:
 			var m := LillomonMonster.new(id, LillomonMonster.MAX_LEVEL)
