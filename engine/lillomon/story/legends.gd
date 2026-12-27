@@ -159,6 +159,8 @@ func _legend_scene(legend: Dictionary) -> Array:
 			world.locked = false
 	if legend.has("body"):
 		left.append(world.lay(legend.body.picture, Vector2i(legend.body.at[0], legend.body.at[1]), int(legend.get("grown", 1))))
+	if at.y > world.player_at.y + 1:
+		world.face("down")
 	left.append(world.show_creature(legend.species, at, int(legend.get("grown", 1)), legend.get("turned", false), legend.get("rises", "")))
 	for line: String in lines.slice(1 if not legend.has("embers") else 2):
 		await _tell(line)

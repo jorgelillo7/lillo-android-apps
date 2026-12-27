@@ -11,7 +11,7 @@ const GRAIN := SIZE / 16
 const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto", "wheat"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
-	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto", "$": "wheat", "#": "road"}
+	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto", "$": "wheat", "#": "dirt"}
 ## Things that stand on whatever ground is to their left; beside a field of wheat, on the grass at its edge.
 const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOX@"
 ## Reeds grow on a bank: never on the bridge to their left.

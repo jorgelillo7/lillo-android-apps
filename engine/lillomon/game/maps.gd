@@ -6,6 +6,7 @@
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 ##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   $ ripe wheat, a field nobody walks into   # the bank a bridge stands on   @ the foot of a piece of `over`, in the way
 ##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
@@ -85,7 +86,9 @@ const INSIDE_WALLS := "NZ"
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
-##        wild [species], night [species that only come out at night], rare (species, "" for none),
+##        over (optional) [{at, picture, tiles (optional)}]: a picture hung over the walkers, from its top left tile, which
+##               may lie past the edge, repeated to cover `tiles`; with `foot` in place of `at` it stands among them,
+##        ild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max],
 ##        lair (optional: the ground creatures come out of, tall grass when absent),
 ##        one_in (optional: one step in this many on that ground meets one, ENCOUNTER_ONE_IN when absent)}
@@ -1295,7 +1298,7 @@ const MAPS := {
 	},
 	"llanos": {
 		"rows": [
-			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####$$$$$$$$$$$$$",
 			"$...,,,,,,....,,,,,,,.$$$$$$$$$$RRRR,,,,,,,####,,,,,,,.$$$$$",
 			"$OOO,,,,,,..v.,,,,,,,.$$$$$$$$$$RRRR,,,,,,,####,,,,,,,.$$$$$",
 			"$...,,,,,,....,,,,o,,.$$$$$$$$$$BWDB,,,,,,,####,,,,,,,.$$$$$",
@@ -1306,7 +1309,7 @@ const MAPS := {
 			"$.RRRRRR,,,,,,,..aaaOaaaajb...,,,,,,.....O.####...,,,,,,...$",
 			"$.RRRRRR,,,,,,,..aaaaaaaaj....,,,,,,.h.h..A####...,,,,,,...$",
 			"$.BBBBBB,,,,,,,..jaaaaaaj.....,,,,,,.......####.P.,,,,,,.v.$",
-			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####$$$$$$$$$$$$$",
 		],
 		"exits": [{"at": [59, 5], "to": "apeadero", "land": [1, 4]}, {"at": [59, 6], "to": "apeadero", "land": [1, 5]}, {"at": [0, 5], "to": "meco", "land": [28, 8]}, {"at": [0, 6], "to": "meco", "land": [28, 9]}],
 		"npcs": [

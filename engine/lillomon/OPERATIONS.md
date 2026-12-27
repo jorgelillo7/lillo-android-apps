@@ -183,7 +183,7 @@ Sun ability name, and names must also read clearly to any player.
   roads get lines and crossings by themselves; a country map ends in woods, or in ripe wheat (`$`) that
   goes on to the horizon.
 - What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
-  start past the map's edge and blocks nothing. `#` is the solid road under a bridge.
+  start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
   `tools/generate_street.py` draws what several places share.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside

@@ -995,8 +995,8 @@ func lay(picture: String, at: Vector2i, grown := 1) -> Sprite2D:
 func dim() -> ColorRect:
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.03, 0.09, 0.0)
-	shade.position = Vector2(-4, -4) * TILE
-	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(8, 8)) * TILE
+	shade.position = Vector2(-BORDER, -BORDER) * TILE
+	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(BORDER, BORDER) * 2) * TILE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.z_index = OVER_THE_DARK - 1
 	standing.add_child(shade)
