@@ -22,6 +22,8 @@ capture_locale() {
   shot 04-fight --screen=rematch --party=pinzarro,chivasco,ciguin --level=9
   shot 05-wild --screen=wild --foe=chivasco --party=lagarroca,ciguin --level=6
   shot 06-bestiary --screen=bestiary --party=ciguin,cigona,cangrillo,pinzarro,chivasco,cardillo,erizal,parlotin,madejo,liebarro,chispin,lagarroca,nocturcio,latacol --level=8
+  shot 07-park --at=parque,18,14
+  shot 08-alcala --at=alcala,14,12
 }
 
 capture_foldables() {

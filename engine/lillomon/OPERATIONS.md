@@ -86,8 +86,7 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | Privacy policy | `https://jorgelillo7.github.io/privacy/lillomon/` |
 | App access | All functionality is available without special access |
 | Ads | No |
-| Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol, tobacco or gambling; no purchases; users can't interact, chat or exchange content in the game; no location shared. Expected: PEGI 3 or 7 / ESRB Everyone |
-| Content rating, before the back room goes to open testing | The stall's back room (`game/back_room.gd`) has the player put up creatures on the result of a fight: the IARC questionnaire must be answered again before a version with it goes past internal testing, and the answer above on gambling reviewed |
+| Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol or tobacco. Themes of gambling: **yes**, not prominent (the stall's back room, `game/back_room.gd`: creatures put up on the result of a fight against its owner, with no money, no chance to buy in and no betting words); no purchases; users can't interact, chat or exchange content in the game; no location shared. Result: PEGI 3, ESRB Everyone, USK 6, Brazil L, Gmedia 16, IGRS 18. Answer it again when a version adds something the answers do not cover |
 | Target audience | 13+ (13–15, 16–17, 18+), as the other games: under-13s bring in the Families policy |
 | Data safety | **No data collected, no data shared.** No internet permission and no other permission. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
 | Advertising ID | No |
@@ -261,7 +260,8 @@ Sun ability name, and names must also read clearly to any player.
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
   makes them again with no new image (a new one's `.import` takes `compress/mode=1` at 0.9). `buildings.py` also draws the few standing things too rich
-  for code (the sculpture, the playground), into `assets/objects/`. `poses.py` draws each creature's
+  for code (the sculpture, the playground), into `assets/objects/`. `by_code.py` makes the changes code adds to a few creatures; run it after
+  drawing any of them again. `poses.py` draws each creature's
   fighting poses from its own picture, one sheet of four frames a creature, kept in
   `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
   same from behind, for the player's side of a fight (`assets/creatures/back/`): the creatures a

@@ -1,5 +1,8 @@
-Beta 0.21.0
-- The lemonade stall has a back room: one fight a day, one against one, for a rare lillomon. Theirs comes with a sugar rush, so choose well who fights
-- If you lose, yours stay there until you come and win them back
-- New button on the title screen to look for updates
-- Javi plays the Big Match against you on his own
+Beta 0.22.0
+- Coslada, Alcalá, Vallecas, Rivas, Sol… every town redrawn so you know it at a glance
+- Some 90 new trainers along the way
+- Reactions in a fight: when the spark shows, that hit lands harder
+- Stampkeepers call their move; some are tougher
+- The lemonade stall has a back room: one fight a day for a rare lillomon
+- The padel match against Luisín is played
+- A button on the title screen to look for updates
