@@ -1,6 +1,7 @@
 """The pictures of Rivas, stamp 8, drawn by code: the boat, the reeds and the broken cliff top that bar the
-way, the visitors' centre and the bird hide, the hide's furniture, the heron glimpsed in the mist and the
-works fence.
+way, the visitors' centre with its elephants, the gypsum cliffs, the convent, the church, the two bridges and
+the steam train, the birds and goats, the bird hide and its furniture, the heron glimpsed in the mist and
+the works fence.
 
   .venv/bin/python engine/lillomon/tools/generate_rivas.py [name ...]   (no names: all; from anywhere)
 
@@ -334,59 +335,6 @@ def acantilado():
         x = r.randint(10, 405)
         shrub(art, x, r.randint(crest(x) + 50, toe(x) - 3), r.choice((3, 4, 5)), r)
     return under(outlined(art, rgba(mix(YESO[0], INK[:3], 0.6))), lambda s: s.rectangle((2, 156, 415, 167), fill=SHADOW))
-
-
-def visitors_centre():
-    """A low modern visitors' centre: wood cladding and big glass panes under a flat green roof with grass on it,
-    a glass door on the third tile and a blank information panel beside it, 160 x 96."""
-    art, d = sheet(160, 96)
-    # the green roof: a slab with a lip and tufts of grass growing on it
-    d.rectangle((2, 18, 157, 30), fill=INK)
-    d.rectangle((3, 19, 156, 26), fill=B(LEAF))
-    d.rectangle((3, 27, 156, 29), fill=(110, 104, 96, 255))
-    d.line((3, 27, 156, 27), fill=(150, 146, 136, 255))
-    rng = random.Random("centro-roof")
-    for x in range(4, 156, 3):
-        h = rng.randint(1, 4)
-        d.line((x, 19, x, 19 - h), fill=rgba(rng.choice(LEAF)))
-    speckle(art, (3, 19, 156, 26), [LEAF[0], LEAF[2], (220, 210, 120)], 0.15, "centro-grass")
-    # the walls: warm vertical cladding
-    d.rectangle((6, 30, 153, 86), fill=INK)
-    for x in range(7, 153):
-        d.line((x, 30, x, 85), fill=(L(PALE_WOOD), B(PALE_WOOD), B(PALE_WOOD), D(PALE_WOOD))[(x - 7) % 4])
-    # big glass panes either side of the door
-    for x0, x1 in ((14, 58), (104, 146)):
-        d.rectangle((x0 - 1, 37, x1 + 1, 80), fill=INK)
-        d.rectangle((x0, 38, x1, 79), fill=(120, 168, 192, 255))
-        d.polygon([(x0, 38), (x0 + 14, 38), (x0, 56)], fill=(176, 212, 228, 255))
-        d.line((x0 + 20, 38, x0, 66), fill=(160, 200, 220, 255))
-        for x in range(x0 + (x1 - x0) // 3, x1, (x1 - x0) // 3):
-            d.line((x, 38, x, 79), fill=(60, 66, 80, 255))
-        d.line((x0, 58, x1, 58), fill=(60, 66, 80, 255))
-    # the glass door on the third tile, under a small canopy
-    d.rectangle((68, 46, 91, 86), fill=INK)
-    d.rectangle((69, 47, 90, 86), fill=(120, 168, 192, 255))
-    d.line((79, 47, 79, 86), fill=(60, 66, 80, 255))
-    d.line((80, 47, 80, 86), fill=INK)
-    d.polygon([(69, 47), (76, 47), (69, 60)], fill=(176, 212, 228, 255))
-    d.point([(77, 66), (82, 66)], fill=B(IRON))
-    d.rectangle((64, 40, 95, 43), fill=INK)
-    d.rectangle((65, 41, 94, 42), fill=B(WOOD))
-    # a blank information panel on two posts beside the door
-    d.rectangle((99, 64, 101, 92), fill=INK)
-    d.rectangle((114, 64, 116, 92), fill=INK)
-    d.rectangle((96, 60, 119, 78), fill=INK)
-    d.rectangle((97, 61, 118, 77), fill=B(WOOD))
-    d.rectangle((99, 63, 116, 75), fill=(236, 230, 210, 255))
-    d.rectangle((99, 63, 116, 66), fill=(100, 150, 110, 255))
-    # the base and a path of boards to the door
-    d.rectangle((0, 86, 159, 95), fill=INK)
-    d.rectangle((1, 87, 158, 94), fill=B(STONE))
-    d.line((1, 87, 158, 87), fill=L(STONE))
-    d.rectangle((66, 87, 93, 95), fill=B(WOOD))
-    for x in range(68, 93, 5):
-        d.line((x, 87, x, 94), fill=D(WOOD))
-    return art
 
 
 def thatch(d, x0, x1, y0, y1, seed):
@@ -769,7 +717,7 @@ def elephants():
     return under(whole, lambda s: (s.ellipse((0, 96, 95, 114), fill=SHADOW), s.ellipse((2, 98, 93, 112), fill=rgba((196, 176, 128)))))
 
 
-def visitors_centre_campillo():
+def visitors_centre():
     """The visitors' centre on the south shore: a long low box of grey concrete with one ribbon of glass, a square
     tower of rusted steel with a louvred top left of the door, and a wooden pergola over the way in, 224 x 172."""
     art, d = sheet(224, 172)
@@ -1268,7 +1216,6 @@ PICTURES = {
     "objects/piragua.png": kayak,
     "objects/carrizo.png": reeds,
     "objects/cortado.png": cliff_gap,
-    "buildings/centro_5.png": visitors_centre,
     "buildings/observatorio_5.png": hide,
     "objects/ventanuco.png": slit,
     "objects/lamina_aves.png": bird_chart,
@@ -1286,7 +1233,7 @@ PICTURES = {
     "objects/aguja_yeso.png": needle,
     "buildings/acantilado_13.png": acantilado,
     "buildings/convento_rivas_8.png": convent,
-    "buildings/centro_campillo_7.png": visitors_centre_campillo,
+    "buildings/centro_campillo_7.png": visitors_centre,
     "buildings/elefantes_3.png": elephants,
     "buildings/iglesia_rivas_5.png": rivas_church,
     "buildings/puente_poveda.png": poveda_bridge,
