@@ -18,7 +18,7 @@ const STRAW_RAISED := Color(1.42, 1.03, 0.92)
 ## The same on a slope burnt "gold".
 const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68), "risco": Color(1.62, 1.02, 0.88)}
 ## What turns the sand of a map with "gravel" to pale gravel.
-const GRAVEL := Color(0.95, 1.0, 1.16)
+const GRAVEL := Color(0.96, 1.0, 1.1)
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
