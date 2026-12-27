@@ -676,7 +676,7 @@ func test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillo
 
 
 func test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it() -> void:
-	var line := ["lago", "villa", "vicalvaro", "casco", "estacion", "torrejon", "alcala", "apeadero"]
+	var line := ["lago", "villa", "vicalvaro", "casco", "estacion", "torrejon", "alcala", "apeadero", "azuqueca"]
 	assert_eq(LillomonMaps.STATIONS.keys(), line.filter(func(map: String) -> bool: return LillomonMaps.STATIONS.has(map)), "from Madrid to Meco, as the line runs")
 	for town: String in ["casco", "estacion", "alcala", "apeadero", "villa", "vicalvaro", "lago"]:
 		assert_true(LillomonMaps.STATIONS.has(town), town)

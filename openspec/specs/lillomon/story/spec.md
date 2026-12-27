@@ -1947,7 +1947,7 @@ Past them there SHALL be Azuqueca de Henares and, south of it, its bird ponds. A
 first sight: the church with its tower, its porch of five arches and the palm before it; the town hall
 south-west of it; the church that was moved stone by stone on the west side, with the stone ball of
 its roundabout; the hermitage in its park beside the lane from Alovera; the three pencils of the park;
-the bandstand; the station, where Lejanías stops, on the town's side of a railway that crosses the
+the bandstand; in the park of the north, north of the church and a little west, a wooden play ship eight tiles long on its sand, with a lookout at its foot who has seen the wheat move and does not say what moves it; the station, where Lejanías stops, on the town's side of a railway that crosses the
 whole map and is walked over only on the boards of a level crossing with a raised barrier on each
 side; and the glassworks with its four chimneys beyond the tracks. None of these pictures is cut by an
 edge of the map. The ponds are two large and two small with straight banks, round islets and birds of
@@ -1996,7 +1996,9 @@ for them.
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds and the ponds only back, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, nobody walks past the nest on the river path, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
 - **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and no new creature exists
-- *Verifies:* `test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge`,
+- **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
+- *Verifies:* `test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move`,
+  `test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge`,
   `test_the_ways_on_from_azuqueca_are_shut_by_something_of_the_place_with_somebody_to_say_why`,
   `test_the_ponds_have_straight_banks_round_islets_the_plant_to_the_west_and_the_river_east_and_south`,
   `test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line_in_a_logbook`

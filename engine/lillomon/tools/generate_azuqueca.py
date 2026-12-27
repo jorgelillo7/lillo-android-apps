@@ -1,6 +1,6 @@
 """The pictures of Azuqueca de Henares and its bird ponds, drawn by code: the church with its porch of five arches
 and its palm, the town hall, the church that was moved stone by stone and the stone ball before it, the hermitage,
-the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant, the islets and birds of the ponds, the level crossing and the wake in the wheat.
+the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant, the islets and birds of the ponds, the level crossing, the play ship of the park of the north and the wake in the wheat.
 
   python3 engine/lillomon/tools/generate_azuqueca.py [name ...]   (no names: all)
 
@@ -497,11 +497,90 @@ def swamphen():
     return under(outlined(art), lambda sh: sh.ellipse((4, 26, 22, 31), fill=SHADOW))
 
 
+def play_ship():
+    """The wooden play ship of the park of the north, seen from its side on the sand: bow to the left with a
+    slatted rail and a figurehead, a low waist with a climbing net, a wheelhouse with a funnel and a flag towards
+    the stern, portholes in a hull blue below and cream above, and three slides down to the sand, 256 x 136."""
+    art, d = sheet(256, 136)
+    blue, blue_dark, cream, cream_dark = (44, 84, 190), (30, 58, 140), (250, 240, 214), (206, 190, 156)
+    red, red_dark = (236, 96, 52), (176, 60, 40)
+    # the wheelhouse, its funnel and flag, behind the hull
+    d.rectangle((168, 26, 222, 70), fill=rgba(red), outline=rgba(INK[:3]))
+    d.rectangle((164, 22, 226, 28), fill=rgba(red_dark), outline=rgba(INK[:3]))
+    for x in (174, 190, 206):
+        d.rectangle((x, 36, x + 10, 50), fill=rgba((70, 86, 112)), outline=rgba(cream))
+        d.line((x + 1, 37, x + 4, 37), fill=rgba((160, 190, 214)))
+    d.rectangle((186, 4, 198, 22), fill=rgba((46, 46, 58)), outline=rgba(INK[:3]))
+    d.rectangle((186, 8, 198, 11), fill=rgba(red))
+    d.line((214, 22, 214, 4), fill=rgba(INK[:3]))
+    d.polygon([(215, 4), (228, 8), (215, 12)], fill=rgba((250, 206, 84)), outline=rgba(INK[:3]))
+    # the hull: raised bow and stern, a low waist between
+    top = [(8, 58), (20, 54), (72, 54), (72, 70), (150, 70), (150, 60), (240, 60), (248, 64)]
+    hull = top + [(244, 118), (30, 118), (14, 96)]
+    d.polygon(hull, fill=rgba(cream), outline=rgba(INK[:3]))
+    d.polygon([(11, 90), (246, 90), (244, 118), (30, 118), (14, 96)], fill=rgba(blue))
+    d.line((11, 90, 246, 90), fill=rgba(blue_dark))
+    for y in range(96, 118, 7):
+        d.line((30 if y > 108 else 22, y, 242, y), fill=rgba(blue_dark))
+    for y in (76, 83):
+        d.line((12, y, 246, y), fill=rgba(cream_dark))
+    d.polygon(hull, outline=rgba(INK[:3]))
+    for x in (88, 118, 146, 208):
+        d.ellipse((x - 9, 94, x + 9, 112), fill=rgba(cream), outline=rgba(INK[:3]))
+        d.ellipse((x - 5, 98, x + 5, 108), fill=rgba((40, 46, 70)))
+        d.point((x - 2, 100), fill=rgba((160, 190, 214)))
+    for x in (40, 116, 196, 232):
+        d.ellipse((x - 4, 74, x + 4, 82), outline=rgba(blue), width=2)
+    # the rail of the bow, its figurehead and the painted anchor
+    for x in range(12, 72, 6):
+        d.rectangle((x, 40, x + 2, 56), fill=rgba(cream), outline=rgba(cream_dark))
+    d.rectangle((8, 38, 74, 41), fill=rgba(cream), outline=rgba(INK[:3]))
+    d.polygon([(2, 44), (14, 30), (20, 40), (12, 54)], fill=rgba(red), outline=rgba(INK[:3]))
+    d.line((28, 62, 28, 74), fill=rgba(red), width=2)
+    d.arc((22, 66, 34, 78), 0, 180, fill=rgba(red), width=2)
+    d.line((24, 65, 32, 65), fill=rgba(red), width=2)
+    # the climbing net of the waist
+    for x in range(78, 148, 8):
+        d.line((x, 70, x, 90), fill=rgba((150, 112, 78)))
+    for y in range(74, 90, 6):
+        d.line((76, y, 148, y), fill=rgba((150, 112, 78)))
+    # the three slides, down to the sand on the near side
+    for x0, y0, x1, wide in ((60, 72, 34, 12), (182, 72, 160, 12), (236, 92, 222, 10)):
+        d.polygon([(x0, y0), (x0 + wide, y0), (x1 + wide, 128), (x1, 128)], fill=rgba(red), outline=rgba(INK[:3]))
+        d.line((x0 + 3, y0 + 3, x1 + 3, 125), fill=rgba((255, 160, 110)))
+        d.line((x0 + wide - 2, y0 + 2, x1 + wide - 2, 126), fill=rgba(red_dark))
+    return under(outlined(art), lambda sh: sh.ellipse((16, 112, 250, 134), fill=SHADOW))
+
+
+def pickets():
+    """A low fence of coloured pickets, 32 x 30."""
+    art, d = sheet(32, 30)
+    for i, x in enumerate(range(1, 31, 6)):
+        tone = ((226, 70, 60), (250, 206, 84), (92, 150, 210), (122, 168, 84), (236, 130, 60))[i % 5]
+        d.polygon([(x, 12), (x + 2, 8), (x + 4, 12), (x + 4, 27), (x, 27)], fill=rgba(tone), outline=rgba(INK[:3]))
+    d.line((0, 17, 31, 17), fill=rgba((236, 228, 210)))
+    d.line((0, 23, 31, 23), fill=rgba((236, 228, 210)))
+    return art
+
+
+def picnic_table():
+    """A wooden picnic table with its two benches, 40 x 32."""
+    art, d = sheet(40, 32)
+    d.rectangle((4, 10, 36, 16), fill=rgba(PLANK[2]), outline=rgba(INK[:3]))
+    d.line((5, 13, 35, 13), fill=rgba(PLANK[1]))
+    for x in (9, 30):
+        d.line((x, 16, x - 3, 28), fill=rgba(PLANK[0]), width=2)
+        d.line((x, 16, x + 3, 28), fill=rgba(PLANK[0]), width=2)
+    d.rectangle((1, 20, 39, 23), fill=rgba(PLANK[1]), outline=rgba(INK[:3]))
+    return under(art, lambda sh: sh.ellipse((2, 24, 38, 31), fill=SHADOW))
+
+
 PICTURES = {
     "iglesia_azuqueca_7": (BUILDINGS, church), "ayto_azuqueca_7": (BUILDINGS, town_hall), "santa_teresa_5": (BUILDINGS, moved_church),
     "ermita_soledad_3": (BUILDINGS, hermitage), "estacion_azuqueca_6": (BUILDINGS, station), "vidriera_12": (BUILDINGS, glassworks),
     "bola_piedra": (BUILDINGS, stone_ball), "tanque_redondo": (BUILDINGS, round_tank),
-    "carroza_2": (BUILDINGS, parade_float), "estela_trigo": (BUILDINGS, wake),
+    "carroza_2": (BUILDINGS, parade_float), "barco_juegos_8": (BUILDINGS, play_ship),
+    "valla_colores": (OBJECTS, pickets), "mesa_picnic": (OBJECTS, picnic_table), "estela_trigo": (BUILDINGS, wake),
     "paso_nivel": (OBJECTS, level_crossing), "fochas": (OBJECTS, coots), "garza_real": (OBJECTS, heron), "calamon": (OBJECTS, swamphen),
     "palmera": (OBJECTS, palm), "lapices": (OBJECTS, pencils), "islote": (OBJECTS, islet),
 }

@@ -384,3 +384,28 @@ func test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line
 		for species: String in LillomonMaps.MAPS[map].wild + LillomonMaps.MAPS[map].get("night", []):
 			assert_ne(species, "ballenares")
 	assert_false(LillomonBestiary.SPECIES.has("ballenares"), "and no new creature comes with it")
+
+
+func test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move() -> void:
+	var ship := _picture_of("azuqueca", "barco_juegos_8")
+	var church := _picture_of("azuqueca", "iglesia_azuqueca_7")
+	assert_false(ship.is_empty())
+	assert_eq(ship.size.x, 8, "eight tiles long")
+	assert_true(ship.at.y < church.at.y and ship.at.x < church.at.x, "north of the church and a little west, as the park is")
+	var art: Texture2D = load(ship.picture)
+	assert_lte(art.get_height(), (ship.at.y + ship.size.y) * 32, "whole under the top of the map")
+	assert_true(LillomonTown.OPEN_GROUND.has("barco_juegos_8"), "a thing to play on, not a wall: it throws no wall's shade")
+	var reached := _reached("azuqueca")
+	var lookout := LillomonMaps.npc("azuqueca", "vigia_barco")
+	for x in range(ship.at.x - 1, ship.at.x + ship.size.x + 1):
+		assert_true(reached.has(Vector2i(x, ship.at.y + ship.size.y)) or x == lookout.at[0], "sand to walk on before it: %d" % x)
+		assert_eq(LillomonMaps.tile("azuqueca", Vector2i(x, ship.at.y + ship.size.y)), "a")
+	assert_eq(lookout.at[1], ship.at.y + ship.size.y, "the lookout plays at its foot")
+	assert_false(lookout.has("team"))
+	assert_true(LillomonMaps.MAPS.azuqueca.signs.any(func(s: Dictionary) -> bool: return s.text == "sign_barco_parque"))
+	assert_true(str(LillomonTexts.WORDS.es.vigia_barco).contains("¡Trigo a la vista!") and str(LillomonTexts.WORDS.en.vigia_barco).contains("Wheat ahoy!"))
+	for language: String in ["es", "en"]:
+		for key: String in ["vigia_barco", "vigia_barco_2", "sign_barco_parque"]:
+			var words := str(LillomonTexts.WORDS[language][key]).to_lower()
+			for said: String in ["ballena", "whale", "ballenares"]:
+				assert_false(words.contains(said), "%s does not say what it is (%s)" % [key, language])
