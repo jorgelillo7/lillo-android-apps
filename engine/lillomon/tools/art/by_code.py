@@ -111,15 +111,56 @@ def cardillo():
         im.save(OUT / folder / "cardillo.png")
 
 
+SKIN = (195, 147, 129, 255)
+BONE = ((245, 235, 222, 255), (214, 199, 176, 255), (160, 150, 136, 255))
+
+
+def bone_head(im, cells=1):
+    """Turns the bare skin of Cortadón's head and neck bone white in each of the picture's `cells`: the highest patch of
+    its skin colour and what touches it, as far as the ruff."""
+    p = im.load(); wide = im.width // cells
+    skin = lambda c: c[3] and c[0] > c[2] + 20 and c[0] - c[1] < 70 and not (c[1] > c[2] + 60 and c[0] > 190 and c[2] < 100)
+    for k in range(cells):
+        left = {(x, y) for y in range(im.height) for x in range(k * wide, (k + 1) * wide) if p[x, y] == SKIN}
+        patches = []
+        while left:
+            patch, todo = set(), [left.pop()]
+            while todo:
+                x, y = todo.pop(); patch.add((x, y))
+                for q in [q for q in left if abs(q[0] - x) <= 2 and abs(q[1] - y) <= 2]:
+                    left.discard(q); todo.append(q)
+            patches.append(patch)
+        seeds = min([q for q in patches if len(q) >= 6], key=lambda q: sum(y for _, y in q) / len(q), default=set())
+        if not seeds:
+            # No patch of that colour: the head is what stands highest.
+            cell = range(k * wide, (k + 1) * wide)
+            top = next(y for y in range(im.height) if any(p[x, y][3] for x in cell))
+            seeds = {(x, y) for y in range(top, top + 9) for x in cell if skin(p[x, y]) and sum(p[x, y][:3]) > 330}
+        seen, todo = set(seeds), list(seeds)
+        while todo:
+            x, y = todo.pop()
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                near = any(abs(q[0] - sx) + abs(q[1] - sy) <= 4 for sx, sy in seeds)
+                if q not in seen and k * wide <= q[0] < (k + 1) * wide and 0 <= q[1] < im.height and near and skin(p[q]) and sum(p[q][:3]) > 330:
+                    seen.add(q); todo.append(q)
+        for x, y in seen:
+            light = sum(p[x, y][:3])
+            p[x, y] = BONE[0] if light > 600 else BONE[1] if light > 440 else BONE[2]
+
+
 def cortadon():
-    """Nest holes down its front instead of one pair on its chest."""
+    """Nest holes down its front instead of one pair on its chest, and the bone-white head of a vulture."""
     im = Image.open(DRAWN / "cortadon.png").convert("RGBA"); p = im.load()
     ink = p[49, 38]
     p[31, 38] = p[32, 38]
     for x, y in ((38, 47), (57, 51), (45, 58), (33, 55), (61, 62)):
         for i in (0, 1):
             for j in (0, 1): p[x + i, y + j] = ink
+    bone_head(im)
     im.save(OUT / "cortadon.png")
+    poses = Image.open(DRAWN / "poses" / "cortadon.png").convert("RGBA")
+    bone_head(poses, 3)
+    poses.save(OUT / "poses" / "cortadon.png")
 
 
 if __name__ == "__main__":

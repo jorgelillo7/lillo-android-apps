@@ -347,6 +347,8 @@ func _side(who: String) -> Control:
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sprite.z_index = 1
 	side.add_child(sprite)
+	# A container gives its children back their plain size each time it lays them out.
+	side.sort_children.connect(func() -> void: sprite.scale = _full(who))
 	var pose := TextureRect.new()
 	pose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pose.stretch_mode = TextureRect.STRETCH_SCALE

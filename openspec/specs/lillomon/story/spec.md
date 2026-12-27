@@ -1452,6 +1452,7 @@ their own shown once one of them has been met.
 
 #### Scenario: as large as a Wayfarer
 - **WHEN** one of the six comes out upright **THEN** its picture is 96 pixels a side, each of them the size of the backdrop's, none of it past the edge of the screen, and its three poses keep that pixel
+- **WHEN** the screen is laid out again under it, as when the words change **THEN** it stays the size it was
 - **WHEN** a Wayfarer attacks or is hurt **THEN** its pixels are those of its picture at rest and its feet stay on the ground
 - *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`
 

@@ -314,7 +314,9 @@ func test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_pose
 		while not is_equal_approx(came, sprite.global_position.x):
 			came = sprite.global_position.x
 			await get_tree().process_frame
-		sprite.scale = view._full("foe")
+		sprite.get_parent().queue_sort()
+		await get_tree().process_frame
+		assert_eq(sprite.scale, view._full("foe"), "%s keeps its size when the screen is laid out again" % id)
 		assert_almost_eq(still * view._full("foe").x, float(view.PIXEL), 0.001, "%s: one of its pixels is one of the backdrop's" % id)
 		assert_lte(sprite.get_global_transform().origin.x + sprite.size.x * sprite.scale.x, view.size.x, "%s is whole on the screen" % id)
 		for frame: int in [view.WINDUP, view.STRIKE, view.HURT]:
