@@ -634,29 +634,42 @@ is offered once the game has been to a place on it or is sent to one.
   `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
-On entering a place its name SHALL be written for a moment across the top of the screen, in the
-middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
-neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
-top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
-name is off a room, and keep its place at the top otherwise, the name under however many lines it takes. When all its lines do not fit under the name,
-as two do not at home on a near-square screen, it goes back to the top. Under the name of a place with grass it
-SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
-night and the rare one, naming none.
+On entering a place, house and room included, a card with its name SHALL slide in at the top of the
+screen: the name large; under it, small, the town it is in when the name does not say it; and, in a
+place with grass, how many of the lillomon that live there have been met and how many there are, by
+day, by night and the rare one, naming none. A map gives its town as `town`; a building without one
+takes that of the place it stands in, and a map with neither says its name alone.
 
-#### Scenario: the name of a room with the phone on its side
-- **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
-- **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
-- **WHEN** the band is too thin for it **THEN** its name is under the room
-- **WHEN** neither the band nor what is left under the room fits it **THEN** its name is at the top, in the middle
-- **WHEN** the cathedral is entered at 2340x1080, 1280x720, 4:3, 827x720 or upright, in either language **THEN** the name with its count and the goal's line do not touch
-- **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
-- **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
-- **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
-- *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
-  `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
-  `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
-  `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
+The card SHALL wait for the change of place, a talk, a fight or a sheet to end, stay about two and a
+half seconds without stopping the player or taking a touch, and go at once when any of those comes
+up, without coming back. It SHALL never lie over the player, the small map, the pad, the buttons or a
+cutout: it goes beside or under what is in the way, and leaves when the player walks under it. The
+goal's line steps aside while it is up. A place left less than fifteen seconds before SHALL not say
+its name again: coming back out of a house, or waking where the fight was lost.
+
+#### Scenario: the card with the name
+- **WHEN** any place is entered, upright or sideways, on long, short, 4:3 and near-square screens, in either language **THEN** the card is whole on the screen with no word cut, off the player, the small map, the pad and the buttons
+- **WHEN** the wetland is entered with two of its five met **THEN** the card says its name, Coslada, and 2 of 5
+- **WHEN** a talk or a fight starts **THEN** the card is gone in that frame; one that was up when the place was entered is let finish first
+- **WHEN** the player comes straight back out of a house **THEN** the street does not say its name again
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_every_place_says_its_name_and_the_town_only_when_the_name_does_not`,
+  `test_the_card_stays_a_moment_while_the_player_walks_and_goes`,
+  `test_the_card_waits_for_the_change_of_place_and_goes_at_once_with_a_talk_or_a_fight`,
+  `test_coming_back_out_or_waking_where_the_fight_was_lost_does_not_repeat_the_name`,
+  `test_the_card_gives_way_to_the_player_who_walks_under_it`, `test_the_card_keeps_off_the_notch`,
+  `test_a_place_says_how_many_of_its_lillomon_have_been_met`
+
+### Requirement: The goal's line keeps off a room
+The goal's line SHALL be at the top of the screen. A room does not fill a screen on its side: where
+the room reaches up under the line, the line SHALL be written in the band beside the room, or under
+the room when that band is too thin; where neither has height for it above the controls, it stays at
+the top.
+
+#### Scenario: the goal in a room with the phone on its side
+- **WHEN** home is entered with two lines of goal, sideways, upright or near-square **THEN** every line is whole, off the small map and the controls
+- *Verifies:* `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 
 ### Requirement: The world is drawn on whole pixels
 The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
@@ -685,7 +698,7 @@ A panel whose contents are taller than the screen SHALL scroll, with its last ro
 list, and never be made smaller to fit its height. The team screen SHALL say the game saves
 itself and have its way back across the whole width. A creature's page SHALL show its breath as
 it stands out of its top, and mark the one that goes first without a button that does nothing.
-The goal line and a place's name SHALL stand on a dark backing of their own.
+The goal line SHALL stand on a dark backing of its own, and a place's name on a card.
 
 #### Scenario: nine techniques
 - **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen

@@ -31,16 +31,8 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	ui.add_child(pad)
-	place = LillomonWidgets.text("", 30, Color.WHITE, true)
-	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Deferred: the world has to lay the map on the new screen first.
-	get_viewport().size_changed.connect(_seat_place, CONNECT_DEFERRED)
-	place.add_theme_constant_override("outline_size", 10)
-	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
-	place.modulate.a = 0.0
-	LillomonWidgets.backed(place)
-	ui.add_child(place)
+	get_viewport().size_changed.connect(_seat_goal, CONNECT_DEFERRED)
 	var top := MarginContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,6 +73,11 @@ func _ready() -> void:
 	minimap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	minimap.pressed.connect(_open_atlas)
 	corner.add_child(minimap)
+	banner.blocked = _screen_taken
+	banner.player = _player_rect
+	banner.kept_clear = _controls
+	banner.free_screen = func() -> Rect2: return Rect2(Vector2.ZERO, corner.size).grow_individual(-corner.get_theme_constant("margin_left"), -corner.get_theme_constant("margin_top"), -corner.get_theme_constant("margin_right"), -corner.get_theme_constant("margin_bottom"))
+	ui.add_child(banner)
 	screens.texts = texts
 	battle_view.texts = texts
 	ui.add_child(battle_view)
@@ -236,19 +233,20 @@ func _show_minimap() -> void:
 	var room := minimap.size.x + MINIMAP_GAP if minimap.visible else 0.0
 	if _minimap_room.custom_minimum_size.x != room:
 		_minimap_room.custom_minimum_size.x = room
-		_seat_place.call_deferred()
+		_seat_goal.call_deferred()
 	if minimap.visible and (minimap.map != world.map or minimap.player != world.player_at or _minimap_goal != goal.text):
 		_minimap_goal = goal.text
 		var turned := minimap.map != world.map
 		minimap.show_place(world.map, world.player_at, LillomonAtlas.heading(save, world.map))
 		if turned:
-			_seat_place.call_deferred()
+			_seat_goal.call_deferred()
 
 
 func _process(delta: float) -> void:
 	if in_world:
 		save.played += minf(delta, PLAYED_FRAME_MOST)
 	_show_minimap()
+	goal.modulate.a = 0.0 if banner.visible else 1.0
 	if not in_world:
 		world.held = Vector2i.ZERO
 	elif pad.direction == Vector2i.ZERO:

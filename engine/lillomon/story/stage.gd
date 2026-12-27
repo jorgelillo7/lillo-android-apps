@@ -115,15 +115,15 @@ const ENDING_CROSSING := 9.0
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
 const CHAMPION_INSISTS := 3
-## The place's name: how far down the screen it is written, the least room a band beside a room
-## must give it, and the gap kept to that band's sides.
-const PLACE_TOP := 128.0
+## The least room a band beside a room must give the goal's line, the gap kept to that band's sides,
+## and the one to the room and the controls.
 const PLACE_BAND := 180.0
 const PLACE_MARGIN := 24.0
-## Between the name and the goal's line when both are seated beside a room.
 const PLACE_GAP := 12.0
-## Between the minimap in its corner and the goal's line or the place's name beside it.
+## Between the minimap in its corner and the goal's line beside it.
 const MINIMAP_GAP := 12.0
+## A place entered again within this many milliseconds of leaving it does not say its name again.
+const BACK_SOON := 15000
 ## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
@@ -151,7 +151,9 @@ var battle_view := LillomonBattleView.new()
 var darts := LillomonDartsView.new()
 var padel := LillomonPadelView.new()
 var transition := LillomonTransition.new()
-var place: Label
+var banner := LillomonPlaceBanner.new()
+## map -> when the player left it, in the engine's milliseconds.
+var _left_at := {}
 var team_button: Button
 var minimap := LillomonMinimap.new()
 var _pad_gave_way := false
@@ -216,6 +218,7 @@ func _enter_world() -> void:
 	world.afloat = save.flags.get("has_barca", false)
 	world.hour = clock.call()
 	save.flags[LillomonAtlas.SEEN + save.map] = true
+	_left_at.clear()
 	world.show_map(save.map, save.at)
 	_announce()
 
@@ -252,7 +255,7 @@ func _show_goal() -> void:
 	var said := goal.text
 	goal.text = "▸ " + screens.goal_line(save)
 	if goal.text != said:
-		_seat_place()
+		_seat_goal()
 	goal.visible = in_world and not battle_view.visible and not screens.visible and not _staged
 
 
@@ -263,58 +266,32 @@ func _announce() -> void:
 	_casts = 0
 	_show_goal()
 	LillomonSound.music(LillomonMaps.tune(world.map))
-	place.text = texts.t("map_" + world.map)
-	var met := save.met_in(world.map)
-	if met[1] > 0:
-		place.text += "\n" + texts.t("place_met") % met
-	_seat_place()
-	place.modulate.a = 1.0
-	var tween := create_tween()
-	tween.tween_interval(1.6)
-	tween.tween_property(place, "modulate:a", 0.0, 0.6)
+	_seat_goal()
+	_name_place()
 
 
-func _seat_place() -> void:
+func _seat_goal() -> void:
 	if world.map == "":
 		return
 	var room := Rect2()
 	if LillomonTiles.ground(world.map, -Vector2i.ONE) in LillomonTiles.WALLS:
 		room = Rect2(world.position, Vector2(LillomonMaps.size(world.map)) * LillomonWorld.TILE * world.zoom)
 	var view := get_viewport().get_visible_rect().size
+	var margins: MarginContainer = goal.get_parent().get_parent()
+	var from := Vector2(margins.get_theme_constant("margin_left"), margins.get_theme_constant("margin_top"))
+	var wide := view.x - from.x - margins.get_theme_constant("margin_right") - _minimap_room.custom_minimum_size.x
+	var said := _written(goal, wide)
+	var line := Rect2(from + Vector2((wide - said.x) / 2.0, 0), said)
 	# Nothing is written over the pad or the buttons: what lies under their top has no room.
 	var free := team_button.global_position.y - PLACE_GAP if team_button.visible else view.y
-	var seat := place_seat(view, room, _written(place, -1.0), free)
-	place.position = seat.position
-	place.size = Vector2(seat.size.x, 0)
-	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
-	# With no height left for all its lines under the name, the goal goes back to the top.
-	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > free:
-		under = Rect2()
-	# Out of its container's hands while it is seated with the name.
-	goal.top_level = under.has_area()
+	var seat := goal_seat(view, room, line, free, func(across: float) -> float: return _written(goal, across).y)
+	# Out of its container's hands while it is seated off a room.
+	goal.top_level = seat.has_area()
 	if goal.top_level:
-		goal.position = under.position
-		goal.size = Vector2(under.size.x, 0)
+		goal.position = seat.position
+		goal.size = Vector2(seat.size.x, 0)
 	else:
-		goal.get_parent().get_parent().queue_sort()
-		# The goal's lines are at the top, two of them on the day of a rematch: the name goes under them.
-		var margins: MarginContainer = goal.get_parent().get_parent()
-		var wide := view.x - margins.get_theme_constant("margin_left") - margins.get_theme_constant("margin_right") - _minimap_room.custom_minimum_size.x
-		place.position.y = maxf(place.position.y, margins.get_theme_constant("margin_top") + _written(goal, wide).y + PLACE_GAP * 2.0)
-
-
-	_clear_of_minimap()
-
-
-## The place's name is never written over the minimap: it goes under it when the two would meet.
-func _clear_of_minimap() -> void:
-	if not minimap.visible:
-		return
-	var corner := Rect2(minimap.global_position, minimap.size).grow(MINIMAP_GAP)
-	var said := _written(place, place.size.x)
-	var name := Rect2(place.position + Vector2((place.size.x - said.x) / 2.0 - 20.0, -5.0), said + Vector2(40, 10))
-	if name.intersects(corner):
-		place.position.y = corner.end.y
+		margins.queue_sort()
 
 
 ## The size of a label's words in its face, on one line or wrapped to `wide`.
@@ -322,32 +299,56 @@ func _written(label: Label, wide: float) -> Vector2:
 	return LillomonWidgets.written(label, wide) + Vector2(label.get_theme_constant("outline_size"), 0)
 
 
-## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
-## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
-## the name goes in the band beside the room, which is as wide as what comes back; under the room
-## when that band is too thin, and at the top, over it, when there is no height left under it either
-## above `free`, where the controls start (the foot of the screen when not given).
-static func place_seat(view: Vector2, room: Rect2, name: Vector2, free := -1.0) -> Rect2:
-	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
-	if not room.has_area() or not room.intersects(top):
-		return top
+## Where the goal's line goes on a screen `view` when it is written at `line` by itself. No area: it
+## stays there. When the room `room` reaches up under it, it goes in the band beside the room, under
+## the room when that band is too thin, and stays when there is no height for it above `free`, where
+## the controls start. `high` gives its height at a width.
+static func goal_seat(view: Vector2, room: Rect2, line: Rect2, free: float, high: Callable) -> Rect2:
+	if not room.has_area() or not room.intersects(line.grow(PLACE_GAP)):
+		return Rect2()
 	var band := room.position.x - PLACE_MARGIN * 2.0
-	if band >= PLACE_BAND:
-		return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
-	if room.end.y + name.y <= (free if free >= 0.0 else view.y):
-		return Rect2(top.position.x, room.end.y, name.x, name.y)
-	return top
+	if band >= PLACE_BAND and line.position.y + high.call(band) + PLACE_GAP <= free:
+		return Rect2(PLACE_MARGIN, line.position.y, band, high.call(band))
+	var under := Rect2(PLACE_MARGIN, room.end.y + PLACE_GAP, view.x - PLACE_MARGIN * 2.0, high.call(view.x - PLACE_MARGIN * 2.0))
+	return under if under.end.y + PLACE_GAP <= free else Rect2()
 
 
-## Where the goal's line is written once the place's name, `high` tall, has been seated at `seat`
-## off a room: under the name, as wide as its band, or right across the screen when the name is
-## under the room. No area when the name is at the top in the middle: the goal keeps its own place.
-static func goal_seat(view: Vector2, seat: Rect2, high: float) -> Rect2:
-	if seat.position.y != PLACE_TOP:
-		return Rect2(0, seat.position.y + high, view.x, view.y - seat.position.y - high)
-	if seat.position.x == PLACE_MARGIN and seat.get_center().x < view.x / 2.0 - 1.0:
-		return Rect2(seat.position.x, PLACE_TOP + high + PLACE_GAP, seat.size.x, view.y)
-	return Rect2()
+## The card with the name of the place just entered. One left a moment ago does not say it again:
+## coming out of a house, or waking where the fight was lost.
+func _name_place() -> void:
+	banner.drop()
+	if Time.get_ticks_msec() - int(_left_at.get(world.map, -BACK_SOON)) < BACK_SOON:
+		return
+	var name := texts.t("map_" + world.map)
+	var met := save.met_in(world.map)
+	var town := LillomonMaps.town(world.map, name, texts.t("map_" + LillomonAtlas.outdoors(world.map)))
+	banner.say(name, town, texts.t("place_met") % met if met[1] > 0 else "")
+
+
+## True while something else has the screen, so the place's name waits or goes.
+func _screen_taken() -> bool:
+	return not in_world or _staged or dialog.visible or battle_view.visible or screens.visible or darts.visible or padel.visible \
+		or transition.fade > 0.0 or transition.flash > 0.0 or transition.closed > 0.0
+
+
+## The player's figure on the screen, head to feet.
+func _player_rect() -> Rect2:
+	var tile := LillomonWorld.TILE * world.zoom
+	return Rect2(world.player_on_screen() - Vector2(tile * 0.5, tile * 1.5), Vector2(tile, tile * 2.0))
+
+
+## What the place's name keeps clear of: the small map, the pad and the buttons.
+func _controls() -> Array:
+	var out: Array = []
+	if minimap.visible:
+		out.append(minimap.get_global_rect())
+	if pad.visible:
+		out.append(Rect2(pad.pad_centre(), Vector2.ZERO).grow(LillomonPad.RADIUS))
+		out.append(Rect2(pad.action_centre(), Vector2.ZERO).grow(LillomonPad.ACTION_RADIUS))
+		out.append(Rect2(pad.run_centre(), Vector2.ZERO).grow(LillomonPad.RUN_RADIUS))
+	if team_button.visible:
+		out.append(team_button.get_global_rect())
+	return out
 
 
 ## A person speaks `key`'s lines; the player cannot move until they end.
@@ -483,6 +484,7 @@ func _open_atlas() -> void:
 ## Moves to another map through a short fade.
 func _travel(map: String, at: Vector2i, look: String) -> void:
 	_insisted = 0
+	_left_at[world.map] = Time.get_ticks_msec()
 	world.hour = clock.call()
 	var put_back := LillomonField.left(save, save.map, map)
 	save.map = map
