@@ -1735,6 +1735,44 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 - **WHEN** it keeps none **THEN** they are where a plain screen has them
 - *Verifies:* `test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side`
 
+### Requirement: Every way between places holds at every stage
+
+Each place SHALL be named in the stage of the story that opens it, and at each stage a game SHALL walk
+to every place opened so far and to none of a later one, with its obstacles open or shut, and from
+wherever it walks it SHALL be able to walk home. At the end every tile that can be stood on SHALL be
+walked to, but twelve of grass in El Cerro.
+
+A way out SHALL land on free ground that is no other way out, no more than two tiles from the way
+back, and the press that crossed it, held, SHALL NOT cross back. A way that is shut SHALL put the
+player back on the tile they came from. A train SHALL leave the player on free ground before the
+panel. There SHALL be ground beside whoever heals, and the mark of a map SHALL point only at ways that
+are open and walked to. No rim tile that can be walked SHALL be a way out nobody can step on.
+
+A game kept on a tile that is now a wall or a doorway SHALL wake on ground beside it, and never on a
+way out, open or shut; one kept on the rim of a street stays where it is.
+
+#### Scenario: the ways, stage by stage
+- **WHEN** the story is walked from home at each of its stages **THEN** every place is in one stage, each stage reaches what it opens and nothing later, home is walked back to from everywhere, and at the end no tile is left unwalked but the twelve of El Cerro
+- *Verifies:* `test_every_place_is_named_in_the_stage_that_opens_it`,
+  `test_each_stage_reaches_what_it_opens_and_nothing_of_a_later_one`,
+  `test_whoever_walks_somewhere_can_walk_home_at_every_stage`,
+  `test_at_the_end_every_tile_that_can_be_stood_on_is_walked_to`
+
+#### Scenario: crossing a way
+- **WHEN** every way out is read **THEN** it lands on free ground beside the way back, and the tile after it in the direction it was entered by is not a way back
+- **WHEN** a way that a stamp, a flag or the rival shuts is read **THEN** it is stepped on from the map, and nothing puts the player back to a fixed side of it
+- **WHEN** the halts, the healers and the marks are read at every stage **THEN** a train leaves the player looking at the panel, there is ground beside whoever heals and where the story stands the player, and a mark shows only open ways that are walked to
+- *Verifies:* `test_a_way_out_lands_on_free_ground_beside_the_way_back`,
+  `test_the_press_that_crosses_a_way_does_not_cross_back`,
+  `test_a_shut_way_sends_the_player_back_onto_the_map`,
+  `test_a_train_leaves_the_player_on_free_ground_before_the_panel`,
+  `test_beside_whoever_heals_there_is_ground_at_every_stage`,
+  `test_the_mark_points_only_at_ways_that_are_open_and_walked_to`
+
+#### Scenario: a game kept on a door or a wall
+- **WHEN** a game kept on a tile of the avenue that is now a wall or on a door of Paracuellos or Rivas is opened, with no stamp and with nine **THEN** it wakes in the same place, on ground, and on no way out
+- *Verifies:* `test_a_game_kept_on_a_tile_that_is_now_a_door_or_a_wall_wakes_beside_it`
+
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
@@ -1899,7 +1937,7 @@ landmark is a hump of the track's own earth, ten tiles long and from verge to ve
 car resting on its crest and Alberto, whose car it is, standing under it; the way round is one tile
 wide along its foot. Villanueva has its church, its town hall, a
 roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
-the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by an avenue to the north; the road east, which is
+the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by the east, north of the square, and comes into Alovera by its west; the road east, which is
 Azuqueca's, is fenced with a sign and leads nowhere. Alovera is where the road ends for now: the lane
 south is behind a combine stopped across it, the fenced works of a beach lie beside that lane with a bather already saving a place at the fence, somebody beside
 each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
@@ -1926,7 +1964,7 @@ for them.
 - *Verifies:* `test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them`
 
 #### Scenario: every way of the road and where it ends
-- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its north rim and nothing on its east rim leads anywhere, with a sign that says so
+- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its east rim, north of the square, and nothing else on that rim leads anywhere, with a sign that says so
 - **WHEN** Alovera is walked from its ways in **THEN** it leads only back to Villanueva, nobody can stand on the sand of the works or on the lane beyond the combine, no rim tile without a way out is reached in any of the three, and the worker, the farmer and their two signs can be reached
 - *Verifies:* `test_every_way_of_the_road_lands_on_open_ground_and_leads_back`,
   `test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on`

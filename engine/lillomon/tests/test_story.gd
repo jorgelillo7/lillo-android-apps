@@ -1464,7 +1464,7 @@ func test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads
 	game._stepped(way)
 	await _play(func() -> bool: return game.world.map == "tractores" and _free())
 	assert_eq(game.world.map, "tractores", "and the way leads on")
-	for hop: Array in [["tractores", Vector2i(23, 0), "villanueva"], ["villanueva", Vector2i(26, 0), "alovera"]]:
+	for hop: Array in [["tractores", Vector2i(23, 0), "villanueva"], ["villanueva", Vector2i(33, 9), "alovera"]]:
 		var door := LillomonMaps.exit_at(hop[0], hop[1])
 		game.world.show_map(hop[0], hop[1] + (Vector2i.DOWN if hop[1].y == 0 else Vector2i.LEFT), "up" if hop[1].y == 0 else "right")
 		game._stepped(hop[1])

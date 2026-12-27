@@ -486,63 +486,67 @@ def santos_church():
     return under(outlined(art), lambda s: s.rectangle((2, 240, 223, 249), fill=SHADOW))
 
 
-def portico_church():
-    """Villalbilla's church: a square tower of stone with a plastered belfry, a long roof in two steps, and before it a
-    portico of five arches of pale stone, 224 x 230."""
+SLATE = ((150, 160, 176), (104, 114, 134), (70, 78, 98))
+
+
+def gable_church():
+    """Villalbilla's church: one plain gable front of pale rubble stone with a single arched door under a small
+    pediment and a round window over it, a low wing under slate to its left and, set back behind the wing, a square
+    belfry with two openings; stone steps before the door, 224 x 230."""
     art, _ = sheet(224, 230)
-    ashlar(art, (64, 106, 210, 222), PALE_STONE, "nave", 0.66, 7, 13, 0.14)
-    tiles(art, [(76, 72), (196, 72), (218, 104), (62, 104)], 3)
+    # the belfry, behind
+    ashlar(art, (16, 58, 58, 222), PALE_STONE, "belfry", 0.6, 6, 11, 0.12)
+    ashlar(art, (59, 58, 68, 150), PALE_STONE, "belfry side", 0.36, 6, 9)
+    for x in (22, 40):
+        arch(art, x, x + 11, 70, 98, PALE_STONE)
+        bell(ImageDraw.Draw(art), x + 5, 80)
     d = ImageDraw.Draw(art)
-    d.line((76, 71, 196, 71), fill=rgba((248, 190, 148)))
-    eaves(art, 62, 216, 104, PALE_STONE)
-    for x in (92, 124, 156, 188):
-        window(d, x, 113, 6, 10, PALE_STONE, "round")
-    # the second step of the roof, over the aisle
-    tiles(art, [(66, 128), (204, 128), (220, 152), (58, 152)], 1)
+    band(d, 14, 70, 104, PALE_STONE, 4)
+    tiles(art, [(36, 38), (40, 38), (64, 58), (10, 58)], 2)
     d = ImageDraw.Draw(art)
-    d.line((66, 127, 204, 127), fill=rgba((248, 190, 148)))
-    # the tower
-    ashlar(art, (12, 88, 56, 222), PALE_STONE, "tower", 0.74, 7, 12, 0.08)
-    ashlar(art, (57, 88, 70, 152), PALE_STONE, "tower side", 0.4, 7, 9)
+    d.polygon([(40, 38), (74, 58), (64, 58)], fill=rgba((158, 84, 66)))
+    band(d, 10, 73, 57, PALE_STONE, 3)
+    finial(d, 38, 38)
+    # the low wing under slate
+    ashlar(art, (4, 164, 76, 222), PALE_STONE, "wing", 0.7, 6, 12, 0.14)
     d = ImageDraw.Draw(art)
-    d.rectangle((12, 42, 56, 87), fill=rgba(PLASTER[3]))
-    d.rectangle((57, 42, 70, 87), fill=rgba(PLASTER[1]))
-    speckle(art, (12, 42, 56, 87), [PLASTER[2], PLASTER[4]], 0.07, "plaster")
-    speckle(art, (57, 42, 70, 87), [PLASTER[0], PLASTER[2]], 0.07, "plaster side")
-    bricks(art, (12, 44, 16, 87), WARM_BRICK, "corner a", 4, 5)
-    bricks(art, (52, 44, 56, 87), WARM_BRICK, "corner b", 4, 5)
-    for x in (20, 37):
-        arch(art, x, x + 10, 51, 78, [WARM_BRICK[2], WARM_BRICK[2], WARM_BRICK[1], WARM_BRICK[1], WARM_BRICK[0]])
-        bell(ImageDraw.Draw(art), x + 5, 60)
+    d.polygon([(18, 140), (70, 140), (80, 164), (2, 164)], fill=rgba(SLATE[1]))
+    d.polygon([(18, 140), (44, 140), (30, 164), (2, 164)], fill=rgba(SLATE[0]))
+    for y in range(144, 164, 5):
+        d.line((4 + (164 - y) // 2, y, 78 - (164 - y) // 3, y), fill=rgba(SLATE[2]))
+    eaves(art, 2, 80, 164, PALE_STONE)
+    window(ImageDraw.Draw(art), 34, 184, 7, 12, PALE_STONE, "round")
+    # the gable front
+    ashlar(art, (72, 60, 218, 222), PALE_STONE, "front", 0.8, 7, 13, 0.16)
+    px = art.load()
+    for x in range(72, 219):
+        edge = 100 - round((1 - abs(x - 145) / 73) * 40)
+        for y in range(56, edge):
+            px[x, y] = CLEAR
+        for y in range(edge, edge + 3):
+            px[x, y] = rgba(PALE_STONE[4] if y == edge else PALE_STONE[1 if y == edge + 2 else 3])
     d = ImageDraw.Draw(art)
-    d.rectangle((61, 56, 65, 76), fill=rgba(DARK))
-    band(d, 10, 72, 86, PALE_STONE, 5)
-    window(d, 31, 112, 6, 14, PALE_STONE, "round")
-    tiles(art, [(38, 12), (41, 12), (60, 40), (7, 40)], 2)
+    d.line((72, 100, 72, 222), fill=rgba(PALE_STONE[4]))
+    d.rectangle((214, 100, 218, 222), fill=rgba(PALE_STONE[1]))
+    # the round window
+    d.ellipse((146, 96, 166, 116), fill=rgba(PALE_STONE[4]), outline=rgba(PALE_STONE[0]))
+    d.ellipse((150, 100, 162, 112), fill=rgba(DARK))
+    d.line((156, 100, 156, 112), fill=rgba(PALE_STONE[2]))
+    d.line((150, 106, 162, 106), fill=rgba(PALE_STONE[2]))
+    # the door in its frame
+    d.rectangle((126, 168, 132, 221), fill=rgba(PALE_STONE[4]))
+    d.rectangle((162, 168, 168, 221), fill=rgba(PALE_STONE[3]))
+    d.rectangle((124, 162, 170, 168), fill=rgba(PALE_STONE[4]))
+    d.line((124, 168, 170, 168), fill=rgba(PALE_STONE[1]))
+    d.polygon([(124, 162), (147, 148), (170, 162)], fill=rgba(PALE_STONE[3]), outline=rgba(PALE_STONE[0]))
+    d.rectangle((144, 154, 150, 160), fill=rgba(PALE_STONE[1]))
+    arch(art, 135, 159, 176, 221, PALE_STONE, (52, 42, 52), PLANK)
+    ashlar(art, (2, 218, 220, 226), PALE_STONE, "footing", 0.6, 5, 16, 0.15)
     d = ImageDraw.Draw(art)
-    d.polygon([(41, 12), (76, 40), (60, 40)], fill=rgba((158, 84, 66)))
-    for i in range(3, 28, 5):
-        d.line((42 + round(i * 0.7), 12 + i, 41 + round(i * 1.24), 12 + i), fill=rgba((124, 64, 56)))
-    band(d, 8, 75, 39, PALE_STONE, 4)
-    finial(d, 40, 12)
-    # the portico
-    ashlar(art, (8, 176, 216, 222), PALE_STONE, "portico", 0.86, 7, 14, 0.1)
-    tiles(art, [(22, 152), (206, 152), (222, 177), (2, 177)], 5)
-    ImageDraw.Draw(art).line((22, 151, 206, 151), fill=rgba((248, 190, 148)))
-    eaves(art, 4, 220, 176, PALE_STONE)
-    for i, x in enumerate((24, 63, 101, 139, 178)):
-        arch(art, x, x + 22, 186, 221, PALE_STONE, (52, 42, 52), PLANK if i == 2 else None)
-        if i != 2:
-            d = ImageDraw.Draw(art)
-            d.rectangle((x + 4, 200, x + 22, 214), fill=rgba((82, 68, 70)))
-            d.rectangle((x, 212, x + 22, 221), fill=rgba(PALE_STONE[2]))
-            d.line((x, 212, x + 22, 212), fill=rgba(PALE_STONE[4]))
-    ashlar(art, (5, 218, 219, 226), PALE_STONE, "footing", 0.6, 5, 16, 0.15)
-    d = ImageDraw.Draw(art)
-    d.rectangle((94, 219, 130, 228), fill=rgba(PALE_STONE[4]))
-    d.line((94, 223, 130, 223), fill=rgba(PALE_STONE[1]))
-    d.line((94, 228, 130, 228), fill=rgba(PALE_STONE[1]))
-    return under(outlined(art), lambda s: s.rectangle((4, 221, 223, 229), fill=SHADOW))
+    for k, (a, b) in enumerate(((120, 174), (114, 180), (108, 186))):
+        d.rectangle((a, 219 + k * 3, b, 221 + k * 3), fill=rgba(PALE_STONE[4 - k]))
+        d.line((a, 222 + k * 3 - 1, b, 222 + k * 3 - 1), fill=rgba(PALE_STONE[1]))
+    return under(outlined(art), lambda sh: sh.rectangle((2, 221, 223, 229), fill=SHADOW))
 
 
 def humosa_hermitage():
@@ -987,7 +991,7 @@ DRAWN = {
     "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "cerro_rojo_8": (BUILDINGS, red_pyramid),
     "esparto": (OBJECTS, esparto), "vertice": (OBJECTS, vertice), "encina": (OBJECTS, encina),
     "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
-    "iglesia_portico_7": (BUILDINGS, portico_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),
+    "iglesia_hastial_7": (BUILDINGS, gable_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),
 }
 
 

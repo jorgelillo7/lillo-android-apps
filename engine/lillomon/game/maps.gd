@@ -456,7 +456,7 @@ const MAPS := {
 			"=UUUUUUUUUUaUUUUUUUUUUUUUUUUUU=--=TTTTTTTTTTTTTTTT",
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"},
-			{"at": [8, 13], "to": "subterranea", "land": [2, 2], "stamp": "pano", "notice": "subterranea_needs_stamp"}],
+			{"at": [8, 13], "to": "subterranea", "land": [2, 3], "stamp": "pano", "notice": "subterranea_needs_stamp"}],
 		"npcs": [
 			{"id": "amaya", "at": [24, 8], "actor": "amaya", "facing": "down", "grade": true, "spares": 1, "brings": "regalin", "team": [["callejin", 9, ["susto", "mordisco", "amago"]], ["regalin", 10, ["destello", "guardia", "embestida"]], ["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "picotazo"]]]},
 			{"id": "ruben", "at": [18, 5], "actor": "ruben", "facing": "down", "grade": true, "spares": 1, "gives": "bocata", "team": [["tortillin", 12, ["lodazo", "ascua", "guardia"]], ["castasca", 12, ["ascua", "embestida", "guardia"]], ["lucerna", 12], ["chivasco", 12, ["ascua", "amago", "pedrada"]]]},
@@ -493,7 +493,7 @@ const MAPS := {
 			"N=============N",
 			"NNNNNNN=NNNNNNN",
 		],
-		"exits": [{"at": [1, 2], "to": "realsitio", "land": [9, 13]}, {"at": [7, 8], "to": "subterranea_fondo", "land": [2, 2]}],
+		"exits": [{"at": [1, 2], "to": "realsitio", "land": [7, 13]}, {"at": [7, 8], "to": "subterranea_fondo", "land": [2, 2]}],
 		"npcs": [
 			{"id": "alicatador", "at": [5, 2], "actor": "obrero", "facing": "down", "says": "alicatador"},
 			{"id": "vecina_subterranea", "at": [11, 3], "actor": "vecina", "facing": "left", "says": "vecina_subterranea"},
@@ -1083,7 +1083,7 @@ const MAPS := {
 			"=RRRR=UUUU=RRRRRRRRRRRRRRRR==RRRRRRRR==x.v...P..C=",
 			"UBWDB=oCUU=RRRRRRRRRRRRRRRR==RRRRRRRR==x.........=",
 			"======UUUU=BWWWWWWBBWWWWWWB==BWWWWWWB==xUUUUUUUUU=",
-			"======ooUUxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.........=",
+			"U=====ooUUxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.........=",
 			"URRRRRRRRRx@x@xx@x@@x@xx@x@xx@x@xx@x@xxxRRRRRRRRR=",
 			"=RRRRRRRRRxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxRRRRRRRRR=",
 			"=RRRRRRRRRxxxxxxxxxxxxxxxxxsxxGGxxxGGxxxRRRRRRRRR=",
@@ -1103,7 +1103,7 @@ const MAPS := {
 			"Crolaa....=BWDBoBWDBoBWWDWB=lxxxxxxUUUUCBWDBUBWDB=",
 			"UUUUaaUUUU========================================",
 		],
-		"exits": [{"at": [44, 21], "to": "claustro", "land": [6, 9]}, {"at": [0, 8], "to": "garena", "land": [34, 5]}, {"at": [0, 9], "to": "garena", "land": [34, 6]}, {"at": [0, 10], "to": "garena", "land": [34, 7]}, {"at": [0, 11], "to": "garena", "land": [34, 8]}, {"at": [0, 16], "to": "palacio", "land": [30, 10]}, {"at": [0, 17], "to": "palacio", "land": [30, 11]}, {"at": [4, 35], "to": "complutum", "land": [14, 1]}, {"at": [5, 35], "to": "complutum", "land": [15, 1]}, {"at": [49, 29], "to": "isla", "land": [1, 2]}, {"at": [49, 30], "to": "isla", "land": [1, 3]}],
+		"exits": [{"at": [44, 21], "to": "claustro", "land": [6, 9]}, {"at": [0, 8], "to": "garena", "land": [34, 5]}, {"at": [0, 9], "to": "garena", "land": [34, 6]}, {"at": [0, 10], "to": "garena", "land": [34, 7]}, {"at": [0, 11], "to": "garena", "land": [34, 8]}, {"at": [0, 16], "to": "palacio", "land": [30, 10]}, {"at": [4, 35], "to": "complutum", "land": [14, 1]}, {"at": [5, 35], "to": "complutum", "land": [15, 1]}, {"at": [49, 29], "to": "isla", "land": [1, 2]}, {"at": [49, 30], "to": "isla", "land": [1, 3]}],
 		"npcs": [
 			{"id": "taquillera_alcala", "at": [10, 6], "actor": "tendera", "facing": "down", "name": "taquillera", "says": "taquillera_alcala", "with": {"stamp": "yeso", "says": "taquillera_alcala_tren"}, "grows": "lost"},
 			{"id": "bibliotecaria", "at": [42, 22], "actor": "jubilada", "facing": "down", "says": "bound_hint", "grows": "bound"},
@@ -1266,7 +1266,7 @@ const MAPS := {
 			"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
 			"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
 		],
-		"exits": [{"at": [2, 2], "to": "complutum", "land": [14, 14]}, {"at": [27, 19], "to": "cerros", "land": [3, 2]}],
+		"exits": [{"at": [2, 2], "to": "complutum", "land": [14, 14]}, {"at": [27, 19], "to": "cerros", "land": [4, 2]}],
 		"npcs": [
 			{"id": "espeleologo", "at": [8, 2], "actor": "corredor", "facing": "down", "team": [["birretin", 23], ["legionin", 23]], "gives": "cantimplora"},
 			{"id": "becaria_galerias", "at": [20, 12], "actor": "aprendiza", "facing": "right", "team": [["farolera", 24], ["centuron", 24]], "gives": "palomitas"},
@@ -1819,7 +1819,7 @@ const MAPS := {
 	"villanueva": {
 		"tune": "barrio", "scene": "plaza", "town": "Villanueva de la Torre",
 		"rows": [
-			"$$$$$$$$$$$$$$$$$$$$$$$$$$=$$$$$$$",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
 			"$.RRRR.......RRRRRR.......=URRRRU$",
 			"$.RRRR..o.o..RRRRRR.......=URRRRU$",
 			"$.BWDB.s.....BDWWWB......s=UBWDBU$",
@@ -1828,7 +1828,7 @@ const MAPS := {
 			"$===================RRRRRR=RRRRRR$",
 			"$.........RRRRRRR..=RRRRRR=RRRRRR$",
 			"$o.o.....CRRRRRRRC.=BDWWWB=BDWWWB$",
-			"$.........BWWWDWBs.======X=======$",
+			"$.........BWWWDWBs.======X========",
 			"$.lxxxxxxxxxxxxxxxl==============$",
 			"$.xxxxxxxxxxxxxxxxx=RRRRRR=RRRRRR$",
 			"$.xxbxxFxxxxxxxxbxx=RRRRRR=RRRRRR$",
@@ -1850,7 +1850,7 @@ const MAPS := {
 			"$$$.~~~.$$$$$$$$$$$$$$$$$$$$$$$$$$",
 			"$$$$~~~$$$$$$$$$$$$$$$$$$$$$$$$$$$",
 		],
-		"exits": [{"at": [4, 29], "to": "tractores", "land": [22, 1]}, {"at": [5, 29], "to": "tractores", "land": [23, 1]}, {"at": [6, 29], "to": "tractores", "land": [24, 1]}, {"at": [26, 0], "to": "alovera", "land": [1, 19]}],
+		"exits": [{"at": [4, 29], "to": "tractores", "land": [22, 1]}, {"at": [5, 29], "to": "tractores", "land": [23, 1]}, {"at": [6, 29], "to": "tractores", "land": [24, 1]}, {"at": [33, 9], "to": "alovera", "land": [1, 19]}],
 		"npcs": [
 			{"id": "pablo", "at": [31, 4], "actor": "pablo", "facing": "down"},
 			{"id": "tendero_villanueva", "at": [11, 24], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
@@ -1908,7 +1908,7 @@ const MAPS := {
 			"$$####.jwwj$$$$$$$$$$uu$$$$$$$$$$$$$",
 			"$$####$jwwj$$$$$$$$$$$$$$$$$$$$$$$$$",
 		],
-		"exits": [{"at": [0, 19], "to": "villanueva", "land": [26, 1]}, {"at": [0, 20], "to": "villanueva", "land": [26, 1]}],
+		"exits": [{"at": [0, 19], "to": "villanueva", "land": [32, 9]}, {"at": [0, 20], "to": "villanueva", "land": [32, 9]}],
 		"npcs": [
 			{"id": "tendero_alovera", "at": [14, 25], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_alovera", "at": [19, 25], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
@@ -2285,7 +2285,7 @@ const MAPS := {
 			"f.....=--=RRRRRR.,,,,=--=.,,,,,f",
 			"f....f=--=BWWWWB.,,,,=--=.,,,,,f",
 			"ffffff=--=..y....@...=--=.s....f",
-			"=====f=--=============--======l=",
+			"=====f=--=============--======lf",
 			"-----f--------------------------",
 			"--------------------------------",
 			"=.S..fs--=============--========",
@@ -2297,7 +2297,7 @@ const MAPS := {
 			"f.m.of=--=.m..b...H..=--=u.H.o.f",
 			"ffffffffffffffffffffffffffffffff",
 		],
-		"exits": [{"at": [31, 7], "to": "cantiles", "land": [1, 9]}, {"at": [31, 8], "to": "cantiles", "land": [1, 9]}, {"at": [31, 9], "to": "cantiles", "land": [1, 10]}, {"at": [31, 10], "to": "cantiles", "land": [1, 10]}, {"at": [0, 7], "to": "villa", "land": [34, 9]}, {"at": [0, 8], "to": "villa", "land": [34, 10]}, {"at": [0, 9], "to": "villa", "land": [34, 11]}, {"at": [0, 10], "to": "villa", "land": [34, 12]},
+		"exits": [{"at": [31, 8], "to": "cantiles", "land": [1, 9]}, {"at": [31, 9], "to": "cantiles", "land": [1, 10]}, {"at": [31, 10], "to": "cantiles", "land": [1, 10]}, {"at": [0, 7], "to": "villa", "land": [34, 9]}, {"at": [0, 8], "to": "villa", "land": [34, 10]}, {"at": [0, 9], "to": "villa", "land": [34, 11]}, {"at": [0, 10], "to": "villa", "land": [34, 12]},
 			{"at": [22, 0], "to": "almodovar", "land": [22, 27], "stamp": "barrio", "notice": "road_needs_ring", "late": true}, {"at": [23, 0], "to": "almodovar", "land": [23, 27], "stamp": "barrio", "notice": "road_needs_ring", "late": true}],
 		"npcs": [
 			{"id": "aparejador", "at": [20, 7], "actor": "revisor", "facing": "down", "team": [["somierana", 37], ["torreon", 37]], "gives": "bocata"},
@@ -2389,7 +2389,7 @@ const MAPS := {
 			"=@==o==l===--===l===b====o==bU",
 			"UUUUUUUUUUU--UUUUUUUUUUUUUUUUU",
 		],
-		"exits": [{"at": [29, 6], "to": "villa", "land": [1, 9]}, {"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [29, 9], "to": "villa", "land": [1, 12]}, {"at": [14, 0], "to": "tiopio", "land": [14, 25]}, {"at": [15, 0], "to": "tiopio", "land": [15, 25]}, {"at": [11, 17], "to": "palomeras", "land": [12, 1]}, {"at": [12, 17], "to": "palomeras", "land": [13, 1]}, {"at": [11, 5], "to": "bar", "land": [6, 7]}, {"at": [3, 6], "to": "lago", "land": [8, 20], "stamp": "barrio", "notice": "road_needs_metro"}],
+		"exits": [{"at": [29, 6], "to": "villa", "land": [1, 9]}, {"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [29, 9], "to": "villa", "land": [1, 12]}, {"at": [14, 0], "to": "tiopio", "land": [14, 25]}, {"at": [15, 0], "to": "tiopio", "land": [15, 25]}, {"at": [11, 17], "to": "palomeras", "land": [12, 1]}, {"at": [12, 17], "to": "palomeras", "land": [13, 1]}, {"at": [11, 5], "to": "bar", "land": [6, 7]}, {"at": [3, 6], "to": "lago", "land": [7, 19], "stamp": "barrio", "notice": "road_needs_metro"}],
 		"npcs": [
 			{"id": "patinadora_albufera", "at": [8, 8], "actor": "patinadora", "facing": "right", "team": [["altavocin", 37], ["tejagato", 38]], "gives": "palomitas"},
 			{"id": "senora_carro", "at": [21, 9], "actor": "hortelana", "facing": "up", "team": [["incunablo", 38], ["castanazo", 38], ["olivarro", 38]], "gives": "tortilla"},
@@ -2556,7 +2556,7 @@ const MAPS := {
 			"tttttttttttttttttttttttttt",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [8, 19], "to": "albufera", "land": [3, 7]}, {"at": [0, 16], "to": "feria", "land": [32, 10], "stamp": "barrio", "notice": "road_needs_pulsera"}, {"at": [0, 17], "to": "feria", "land": [32, 11], "stamp": "barrio", "notice": "road_needs_pulsera"}],
+		"exits": [{"at": [8, 19], "to": "albufera", "land": [4, 7]}, {"at": [0, 16], "to": "feria", "land": [32, 10], "stamp": "barrio", "notice": "road_needs_pulsera"}, {"at": [0, 17], "to": "feria", "land": [32, 11], "stamp": "barrio", "notice": "road_needs_pulsera"}],
 		"npcs": [
 			{"id": "taquillero_lago", "at": [7, 20], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago", "with": {"flag": "league_champion", "says": "taquillero_tren"}},
 			{"id": "quiosquera", "at": [7, 15], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
@@ -2709,7 +2709,7 @@ const MAPS := {
 			"TxxxxxxxxxxxxxxxxxxxxxxT",
 			"TTTTTTTTTTTxxTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 4], "to": "sol", "land": [5, 5], "after": "sereno", "notice": "road_needs_sereno"}],
+		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 4], "to": "sol", "land": [4, 5], "after": "sereno", "notice": "road_needs_sereno"}],
 		"npcs": [
 			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "with": {"flag": "league_champion", "says": "sereno_campeon"}, "team": [["trasnochon", 38], ["farolera", 39], ["tejagato", 39], ["grafiton", 40], ["porrazo", 40], ["tiovivon", 43]], "scene": "barrio", "boss": true},
 			{"id": "feriante_tombola", "at": [18, 12], "actor": "pescador", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
@@ -2752,7 +2752,7 @@ const MAPS := {
 			"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
 			"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
 		],
-		"exits": [{"at": [5, 4], "to": "noria", "land": [12, 5]}, {"at": [15, 3], "to": "sala_1", "land": [5, 7], "stamp": "barrio", "notice": "road_needs_nine"}],
+		"exits": [{"at": [5, 4], "to": "noria", "land": [13, 5]}, {"at": [15, 3], "to": "sala_1", "land": [5, 7], "stamp": "barrio", "notice": "road_needs_nine"}],
 		"npcs": [
 			{"id": "segismundo_sol", "at": [8, 13], "actor": "presidente", "facing": "down", "name": "presidente", "from": "league_champion", "until": "ending_owed"},
 			{"id": "ujier", "at": [14, 4], "actor": "funcionario", "facing": "down", "name": "ujier", "says": "ujier", "with": {"flag": "league_champion", "says": "ujier_campeon"}},
@@ -3379,7 +3379,7 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 static var _open := {"key": [], "ground": []}
 
 
-## Every tile of `map` but its ways out that can be walked to from one of them, in the order they are reached.
+## Every tile of `map` but its ways out, open or shut, that can be walked to from an open one, in the order they are reached.
 static func _open_ground(map: String, stamps: Array, flags: Dictionary) -> Array:
 	var key := [map, stamps.hash(), flags.hash()]
 	if _open.key == key:
@@ -3400,11 +3400,10 @@ static func _open_ground(map: String, stamps: Array, flags: Dictionary) -> Array
 			var way := Vector2i(exit.at[0], exit.at[1])
 			seen[way] = true
 			queue.append(way)
-	var ways := seen.duplicate()
 	var ground: Array = []
 	while not queue.is_empty():
 		var here: Vector2i = queue.pop_front()
-		if not ways.has(here):
+		if exit_at(map, here).is_empty():
 			ground.append(here)
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if not can_step(map, here, here + side, afloat, away):

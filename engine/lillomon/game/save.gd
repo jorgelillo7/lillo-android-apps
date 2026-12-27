@@ -579,10 +579,10 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	return s
 
 
-## `spot` when the player can stand there, else the nearest tile of `where` that is good; (-1, -1) on
+## `spot` when the player can stand there and it is no doorway, else the nearest tile of `where` that is good; (-1, -1) on
 ## water sailed without the boat, and where nothing is.
 func _good(where: String, spot: Vector2i) -> Vector2i:
-	if LillomonMaps.stands(where, spot, flags) and not LillomonMaps.shut_in(where, spot, flags):
+	if LillomonMaps.stands(where, spot, flags) and LillomonMaps.tile(where, spot) != "D" and not LillomonMaps.shut_in(where, spot, flags):
 		return spot
 	if LillomonMaps.sailed(where) and LillomonMaps.tile(where, spot) == LillomonMaps.WATER and not flags.get("has_barca", false):
 		return -Vector2i.ONE
