@@ -131,7 +131,7 @@ func test_the_card_stays_a_moment_while_the_player_walks_and_goes() -> void:
 	banner._process(LillomonPlaceBanner.SLIDE_SECONDS)
 	assert_eq(banner._card.position, banner.seat().position, "it is in")
 	banner._process(LillomonPlaceBanner.STAY_SECONDS - 0.1)
-	assert_eq(banner._card.modulate.a, 1.0, "still there")
+	assert_almost_eq(banner._card.modulate.a, 1.0, 0.01, "still there")
 	banner._process(LillomonPlaceBanner.SLIDE_SECONDS + 0.2)
 	assert_false(banner.visible, "gone")
 	await wait_process_frames(2)

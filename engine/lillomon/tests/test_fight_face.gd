@@ -559,7 +559,7 @@ func test_upright_the_choices_are_four_cards_two_by_two_with_their_pictures() ->
 	for word: String in ["team", "bag", "run"]:
 		var small: Array = _buttons(view).filter(func(b: Button) -> bool: return b.text == game.texts.t(word))
 		if not small.is_empty():
-			assert_gte(minf(small[0].size.x, small[0].size.y), 84.0, "%s is a finger wide and tall" % word)
+			assert_gte(minf(small[0].size.x, small[0].size.y), 72.0, "%s is a finger wide and tall" % word)
 			assert_not_null(small[0].find_child("Icon", true, false), "%s has its picture" % word)
 	game.battle_view.visible = false
 

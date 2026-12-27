@@ -25,6 +25,13 @@ const ROW_WIDE := 72
 const ROW_STAGED := 72
 const SIGN_STAGED := 64
 const HELP_STAGED := 48
+## Upright, a sign is this wide: three strengths and the four signs fit the screen's width in either language.
+const SIGN_UPRIGHT := 72
+const HELP_UPRIGHT := 60
+## The share of a figure's width that is clear air at each side of its picture.
+const FIGURE_AIR := 0.1
+## Room a level takes on a plate's first line, at its widest.
+const SEALS_LEVEL := 70.0
 ## Seconds a press is kept on a technique before its card opens.
 const HOLD := 0.45
 ## A technique's button with a second line under its name: how tall it is upright and sideways, and
@@ -159,6 +166,7 @@ var _nudge: Tween
 var _rest := Vector2.ZERO
 ## A change of size moves the layout, which is looked at again: this many times at most.
 var _passes := 0
+var _grids := {}
 var _deep := 0.0
 var _deep_tries := 0
 var _between: Control
@@ -308,7 +316,7 @@ func _build(words: String) -> void:
 	add_child(margin)
 	LilloSafeArea.attach(margin)
 	_seats = wide_seats(get_viewport().get_visible_rect().size.x, margin.get_theme_constant("margin_left"),
-		margin.get_theme_constant("margin_right"), _trainer_size().x) if _rows() else {}
+		margin.get_theme_constant("margin_right"), _trainer_size().x if _figure_shown() else 0.0) if _rows() else {}
 	var staged := _staged()
 	var column: BoxContainer = HBoxContainer.new() if staged else VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6 if _rows() else 10)
@@ -414,11 +422,13 @@ func _side(who: String) -> Control:
 	inside.add_child(top)
 	var name := LillomonWidgets.text("", 28, LillomonPalette.INK if who == "mine" else Color.WHITE, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name.clip_text = true
 	top.add_child(name)
+	# The seals of the team have a slim row of their own over the name, so the name is always whole.
 	var count := HBoxContainer.new()
 	count.add_theme_constant_override("separation", -2)
-	top.add_child(count)
+	count.alignment = BoxContainer.ALIGNMENT_END
+	inside.add_child(count)
+	inside.move_child(count, 0)
 	if who == "foe":
 		_team_count = count
 	else:
@@ -435,13 +445,8 @@ func _side(who: String) -> Control:
 	if _rows():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		box.custom_minimum_size.x = _seats[who]
-		top.add_child(chips)
-		top.move_child(chips, 1)
-		top.add_theme_constant_override("separation", 8)
 		name.size_flags_horizontal = Control.SIZE_FILL
-		name.clip_text = false
-	else:
-		inside.add_child(chips)
+	inside.add_child(chips)
 	var stages := HFlowContainer.new()
 	stages.add_theme_constant_override("h_separation", 6)
 	stages.add_theme_constant_override("v_separation", 4)
@@ -507,7 +512,7 @@ func _side(who: String) -> Control:
 	shadow.position.y = -shadow.size.y * 0.55
 	spot.add_child(shadow)
 	side.add_child(spot)
-	if who == "foe" and trainer != "":
+	if who == "foe" and _figure_shown():
 		var figure := _trainer_figure(tall)
 		spot.add_child(figure)
 	if who == "foe" and not _rows():
@@ -698,6 +703,32 @@ func _trainer_figure(tall: float) -> TextureRect:
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
+## A figure that would pass the right edge or the top of the screen steps back in.
+func _keep_figure_in() -> void:
+	if not _sides.has("foe"):
+		return
+	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
+	if figure == null:
+		return
+	if _staged():
+		# A pair is wider than the room behind their creature: their faces keep clear of its plate.
+		var under: float = _sides.foe.box.get_global_rect().end.x - figure.size.x * FIGURE_AIR - figure.global_position.x
+		if under > 0.5:
+			figure.position.x += under
+	var over := figure.get_global_rect().end.x - (global_position.x + size.x - EDGE_CLEAR)
+	if over > 0.5:
+		figure.position.x -= over
+	var above := global_position.y + EDGE_CLEAR - figure.global_position.y
+	if above > 0.5:
+		figure.position.y += above
+
+
+## False for a wild creature, and on a sideways screen too narrow for a figure beside two plates:
+## there the plates have the width, and the seals alone say a trainer brings the foes.
+func _figure_shown() -> bool:
+	return trainer != "" and not (_rows() and _cramped())
+
+
 func _trainer_size() -> Vector2:
 	if trainer == "":
 		return Vector2.ZERO
@@ -756,6 +787,31 @@ func _count_teams() -> void:
 			if m.fainted():
 				token.set_meta(FALLEN, true)
 			count.add_child(token)
+		_seat_seals("mine" if own else "foe", count)
+
+
+## On a rows screen the seals share the name's line while name, seals and level fit the plate;
+## past that, and on every other screen, they have the row over the name.
+func _seat_seals(who: String, count: HBoxContainer) -> void:
+	if not _sides.has(who) or not _rows():
+		return
+	var top: HBoxContainer = _sides[who].top
+	var inside: VBoxContainer = _sides[who].inside
+	if count.get_parent() != null:
+		count.get_parent().remove_child(count)
+	# The widest name and level a team can show here, whoever is out when the seals are seated.
+	var name: Label = _sides[who].name
+	var written := 0.0
+	for m: LillomonMonster in (battle.party if who == "mine" else battle.foes):
+		written = maxf(written, name.get_theme_font("font").get_string_size(m.name(), HORIZONTAL_ALIGNMENT_LEFT, -1, name.get_theme_font_size("font_size")).x)
+	var needed: float = written + SEALS_LEVEL + count.get_combined_minimum_size().x + 16.0
+	if needed + 2.0 * CARD_PAD <= _seats[who]:
+		top.add_child(count)
+		top.move_child(count, _sides[who].name.get_index() + 1)
+	else:
+		inside.add_child(count)
+		inside.move_child(count, 0)
+	_place_chips(who)
 
 
 ## The picture of `species` on `who`'s side, or its strip of poses (`folder` "poses/"): the
@@ -793,7 +849,7 @@ func _full(who: String) -> Vector2:
 ## them given up. A picture on a larger grid is told by its own width.
 func _ladder(who: String, less: int) -> float:
 	var species: String = _monster(who).species
-	var grid := _picture(species).get_width()
+	var grid := _grid(species)
 	var wanted := maxi(2, LillomonSizes.pixels(species, who == "mine", grid) - less)
 	return LillomonSizes.grain(wanted, _unit()) * grid / LillomonSizes.GRID
 
@@ -801,6 +857,13 @@ func _ladder(who: String, less: int) -> float:
 ## Screen pixels a unit of the game takes on this screen.
 func _unit() -> float:
 	return maxf(0.5, get_viewport().get_final_transform().get_scale().x)
+
+
+## The side of `species`' picture: asked for every frame a creature breathes, so kept.
+func _grid(species: String) -> int:
+	if not _grids.has(species):
+		_grids[species] = _picture(species).get_width()
+	return _grids[species]
 
 
 func _picture(species: String) -> Texture2D:
@@ -881,6 +944,7 @@ func _fit_now() -> void:
 	if _settle_depth():
 		_fit_creatures()
 		return
+	_keep_figure_in()
 	var wide := get_viewport().get_visible_rect().size.x
 	var frame := float(SPRITE * PIXEL)
 	var changed := false
@@ -1065,7 +1129,7 @@ func _place_chips(who: String) -> void:
 	else:
 		chips.size_flags_horizontal = Control.SIZE_FILL
 		inside.add_child(chips)
-		inside.move_child(chips, 1)
+		inside.move_child(chips, top.get_index() + 1)
 
 
 ## Keeps `who`'s creature gently swelling and settling on its feet, the two out of step.
@@ -1388,12 +1452,56 @@ func _fill_menu() -> void:
 			if a[3] == "rest":
 				_dress_rest(b)
 		row.add_child(b)
+	if not get_tree().process_frame.is_connected(_wire_focus):
+		get_tree().process_frame.connect(_wire_focus, CONNECT_ONE_SHOT)
+
+
+## Once the choices are laid out, says by hand where the focus goes from each: along its own row to
+## the next one, and up or down to the nearest of the row beside. Left to itself the search jumps
+## rows where the gaps along one are wider than those between two.
+func _wire_focus() -> void:
+	if not is_instance_valid(_menu) or battle == null:
+		return
+	var rows: Array = []
+	for b: Button in _menu.find_children("*", "Button", true, false):
+		if b.is_queued_for_deletion() or not b.is_visible_in_tree() or b.focus_mode == Control.FOCUS_NONE:
+			continue
+		var at := b.get_global_rect()
+		var found := false
+		for row: Array in rows:
+			var first: Rect2 = (row[0] as Button).get_global_rect()
+			if at.position.y < first.end.y - 4.0 and at.end.y > first.position.y + 4.0:
+				row.append(b)
+				found = true
+				break
+		if not found:
+			rows.append([b])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0].global_position.y < b[0].global_position.y)
+	for i in rows.size():
+		var row: Array = rows[i]
+		row.sort_custom(func(a: Button, b: Button) -> bool: return a.global_position.x < b.global_position.x)
+		for j in row.size():
+			var b: Button = row[j]
+			b.focus_neighbor_left = b.get_path_to(row[maxi(0, j - 1)])
+			b.focus_neighbor_right = b.get_path_to(row[mini(row.size() - 1, j + 1)])
+			# Past the first and the last row the search is left alone: a list open over the fight is there.
+			b.focus_neighbor_top = b.get_path_to(_nearest(rows[i - 1], b)) if i > 0 else NodePath("")
+			b.focus_neighbor_bottom = b.get_path_to(_nearest(rows[i + 1], b)) if i < rows.size() - 1 else NodePath("")
+
+
+func _nearest(row: Array, to: Button) -> Button:
+	var x := to.get_global_rect().get_center().x
+	var best: Button = row[0]
+	for b: Button in row:
+		if absf(b.get_global_rect().get_center().x - x) < absf(best.get_global_rect().get_center().x - x):
+			best = b
+	return best
 
 
 ## Upright, one of the small buttons beside the strengths: a sign of the road in its colour, with
 ## its picture over its word.
 func _sign(b: Button, what: String) -> void:
-	b.custom_minimum_size.x = (HELP_STAGED if _staged() else 64) if what == "help" else (SIGN_STAGED if _staged() else 84)
+	b.custom_minimum_size.x = (HELP_STAGED if _staged() else HELP_UPRIGHT) if what == "help" else (SIGN_STAGED if _staged() else SIGN_UPRIGHT)
 	_sign_colour(b, what, 4, 40 if what != "help" else -1)
 	if what == "help":
 		b.add_theme_font_size_override("font_size", roundi(30 * LillomonFonts.BUTTON_SCALE))
@@ -1758,7 +1866,11 @@ func _set_enabled(on: bool) -> void:
 func _say(words: String) -> void:
 	if _stale:
 		_stale = false
+		var resting := _busy
 		_build(words)
+		if resting:
+			# Laid out again in mid turn, the choices wait as they did.
+			_set_enabled(false)
 		_ground()
 		for who: String in ["mine", "foe"]:
 			if _monster(who).fainted():

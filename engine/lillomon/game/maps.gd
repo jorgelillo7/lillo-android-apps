@@ -1848,7 +1848,7 @@ const MAPS := {
 		"signs": [{"at": [1, 8], "text": "sign_raso"}, {"at": [16, 13], "text": "sign_velilla"}, {"at": [2, 16], "text": "sign_observatorio_raso"}],
 		"pictures": {"17,3": "iglesia_velilla_7", "1,12": "observatorio_5", "16,15": "chalet_4", "21,15": "casa_4"},
 		"looks": {"M": "patos_laguna", "H": "penasco_blanco", "C": "tamarisco"},
-		"fish": {"wild": ["cubillo", "barbazo"], "rare": "charquin", "levels": [31, 34]},
+		"fish": {"wild": ["cubillo", "barbazo"], "rare": "charquin", "levels": [25, 27]},
 		"wild": ["juncalin", "anadon", "libelin"], "night": ["trasnochon"], "rare": "alcionin", "levels": [31, 34],
 	},
 	"rivas": {
@@ -2109,7 +2109,7 @@ const MAPS := {
 		"signs": [{"at": [16, 3], "text": "sign_almodovar"}, {"at": [20, 22], "text": "sign_almodovar_subida"}, {"at": [11, 22], "text": "sign_tortuga"}, {"at": [27, 20], "text": "sign_canaveral"}], "pictures": {},
 		"looks": {"T": "retama", "r": "retama_seca", "S": "vertice", "v": "encina", "H": "silex"}, "dry": true, "around": "scrub",
 		"over": [{"floor": [1, 0], "picture": "cerro_almodovar"}, {"foot": [15, 0], "picture": "vista_vicalvaro", "centred": true}, {"foot": [9, 22], "picture": "tortuga_piedra"}, {"foot": [4, 3], "picture": "antena_almodovar", "centred": true}, {"at": [16.8, 2], "picture": "planeador"}], "lookout": 5,
-		"wild": ["planeon", "lagarrisco", "raposal", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [37, 40],
+		"wild": ["planeon", "barrizal", "raposal", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [37, 40],
 	},
 	"valdecarros": {
 		"tune": "campo", "scene": "campo", "town": "Madrid",
@@ -3447,7 +3447,8 @@ static func residents(map: String) -> Array:
 	return LillomonBestiary.each_once(MAPS[map].wild + MAPS[map].night + ([MAPS[map].rare] if MAPS[map].rare != "" else []))
 
 
-## Where `species` lives: [{map, when: "" (at any hour), "night" or "rare"}], in the maps' order.
+## Where `species` lives: [{map, when: "" (at any hour), "night" or "rare"}], in the maps' order. One that
+## lives in no grass is looked for in the waters: "fish".
 static func homes(species: String) -> Array:
 	var out: Array = []
 	for map: String in MAPS:
@@ -3455,6 +3456,11 @@ static func homes(species: String) -> Array:
 			if LillomonBestiary.each_once(kind[1]).has(species):
 				out.append({"map": map, "when": kind[0]})
 				break
+	if out.is_empty():
+		for map: String in MAPS:
+			var water: Dictionary = MAPS[map].get("fish", {})
+			if not water.is_empty() and (water.wild + [water.rare]).has(species):
+				out.append({"map": map, "when": "fish"})
 	return out
 
 

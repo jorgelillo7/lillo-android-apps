@@ -1,8 +1,7 @@
-Beta 0.22.0
-- Coslada, Alcalá, Vallecas, Rivas, Sol… every town redrawn so you know it at a glance
-- Some 90 new trainers along the way
-- Reactions in a fight: when the spark shows, that hit lands harder
-- Stampkeepers call their move; some are tougher
-- The lemonade stall has a back room: one fight a day for a rare lillomon
-- The padel match against Luisín is played
-- A button on the title screen to look for updates
+Beta 0.23.0
+- New fight screen: your lillomon up close, the rival further back and clearer attacks
+- Every lillomon at its own size: giants look like giants
+- 10 new lillomon: sheep, mastiff, eagle owl, little bustard and bee-eater, with their evolutions
+- With nine stamps, a way on foot from Coslada to Vallecas through Vicálvaro
+- New: El Cerro, Velilla and the palace of Alcalá, with its storks
+- San Fernando in its right place, and towns easier to recognise

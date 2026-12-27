@@ -1,8 +1,7 @@
-Beta 0.22.0
-- Coslada, Alcalá, Vallecas, Rivas, Sol… todos los pueblos rehechos para que los reconozcas de un vistazo
-- Unos 90 entrenadores nuevos por el camino
-- Reacciones en combate: si sale la chispa, ese golpe pega más
-- Los guardasellos cantan su jugada; varios son más duros
-- El puesto de limonada tiene trastienda: un combate al día por un lillomon raro
-- El pádel contra Luisín se juega
-- Botón en la portada para buscar actualizaciones
+Beta 0.23.0
+- Pantalla de combate nueva: tu lillomon de cerca, el rival al fondo y ataques más claros
+- Cada lillomon con su tamaño: los gigantes imponen
+- 10 lillomon nuevos: oveja, mastín, búho real, sisón y abejaruco, con sus evoluciones
+- Con los nueve sellos, camino a pie de Coslada a Vallecas por Vicálvaro
+- Nuevos: El Cerro, Velilla y el palacio de Alcalá, con sus cigüeñas
+- San Fernando, en su sitio, y pueblos aún más reconocibles

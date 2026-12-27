@@ -259,20 +259,28 @@ numbers, or anything about a species not met.
 Each bar of a status box SHALL have its mark in front, a heart for health and a gust for breath, so
 that no bar is told by its colour alone. The player's own health and breath are written in numbers
 beside their bars and follow them; the foe's bars have none. A team of more than one SHALL be counted
-beside its creature's level, the player's as well as a trainer's, in seals with a paw: whole for one
+in a slim row over its creature's name, the player's as well as a trainer's, so the name is whole with a team of six (on a screen laid out in rows they share the name's line while they fit), in seals with a paw: whole for one
 standing, grey and split for one fallen, a ring round the one that is out. The player's own seals
 also tell one under half its health, with a bite out of it, and one with a state, with a dot in the
 state's colour; a foe's tell only standing, out and fallen. A hit's number is larger with an arrow up when it read as
 strong, and smaller with an arrow down when weak.
 
 #### Scenario: marks, numbers and seals
+- **WHEN** teams of one, two, four and six with the longest names, a state and every figure moved meet, wild and with a trainer, in either language, on three upright screens, three wide sideways ones, a 16:10 tablet and a fold **THEN** each name is whole, no plate is over the other, over a creature's face or the trainer's, and every choice keeps the margins at both sides and at the foot; on a sideways screen under 1000 wide the trainer's figure is not drawn, and the plates have its room
+- **WHEN** a pair of trainers, or one drawn from the walking sheet, brings six against six on a tablet, a wide sideways screen and upright **THEN** the figure is whole on the screen and no plate is over a face
+- **WHEN** a controller is used on a fold, a tablet, a wide sideways screen and upright **THEN** every choice is reached by the neighbours set for it, and right of the last strength is the next choice of its row
+- **WHEN** the screen is laid out again while a turn is told **THEN** the choices stay resting
 - **WHEN** a trainer's fight is shown upright or sideways **THEN** both health bars and both breath bars have their marks, the player's box says its health and breath in numbers and the foe's says none
-- **WHEN** the player brings three creatures, one of them fallen **THEN** three seals stand beside the level, one grey and split; a creature alone, and a wild one, are not counted
+- **WHEN** the player brings three creatures, one of them fallen **THEN** three seals stand on the plate, one grey and split; a creature alone, and a wild one, are not counted
 - **WHEN** both teams hold one hurt, one with a state and one fallen **THEN** the player's seals show all four shapes and the foe's only standing and fallen
 - **WHEN** the player's health bar goes down **THEN** its number goes down with it
 - **WHEN** a hit reads as strong, weak or plain **THEN** its number has an arrow up, an arrow down or none
 - *Verifies:* `test_the_boxes_count_both_teams_and_number_only_the_player_s_own_bars`,
   `test_the_teams_are_counted_in_seals_and_only_the_player_s_tell_who_is_hurt`,
+  `test_full_teams_fit_every_screen_in_spanish`, `test_full_teams_fit_every_screen_in_english`,
+  `test_a_controller_walks_to_every_choice_by_the_neighbours_set`,
+  `test_laid_out_again_in_mid_turn_the_choices_stay_resting`,
+  `test_a_pair_and_a_trainer_from_the_walking_sheet_stand_whole_with_full_teams`,
   `test_a_strong_hit_s_number_carries_a_mark_and_a_plain_one_none`
 
 ### Requirement: A fight is staged near and far

@@ -4341,3 +4341,11 @@ func test_an_optional_trainer_met_on_the_road_pays_the_share_written_for_them() 
 		assert_eq(foe.pays, 0.1)
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_eq(game.save.money - held, int(game.PRIZE_PER_LEVEL * 25 * 0.1))
+
+
+func test_one_that_only_bites_is_sent_to_its_water() -> void:
+	assert_eq(LillomonMaps.homes("cubillo"), [{"map": "velilla", "when": "fish"}])
+	for language: String in LillomonTexts.WORDS:
+		var texts := LillomonTexts.new()
+		texts.language = language
+		assert_string_contains(texts.home_line("cubillo"), texts.t("lives_fish") % texts.t("map_velilla"))

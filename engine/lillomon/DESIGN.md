@@ -41,7 +41,7 @@ button, its chip and a creature's chips all wear it.
   teenager and stooped. Each sheet is a stand and two steps for each way faced, with a soft
   shadow under the feet; the hero is the style reference of the rest. Who speaks often or fights
   has a portrait in the anime line of the heroes', and who fights a whole figure in pixels behind
-  their creature. Portraits are drawn smooth, not in the world's grain: 440 pixels a side for the
+  their creature. On a sideways screen under 1000 wide (a fold) the figure is not drawn in a fight: the two plates need its room, and the seals say a trainer brings the foes. Portraits are drawn smooth, not in the world's grain: 440 pixels a side for the
   dialogue box, 640 for those shown big (the heroes' where the player picks one, Aunt Tere's in her
   introduction; `SIDE` and `BIG` in `tools/art/portraits.py`). They import as lossy WebP, to
   keep the download small.
@@ -102,7 +102,7 @@ A status box is a plate on a post, as a sign by the road: the foe's in sign blue
 white edge and white words, the player's on paper with an ink edge. A leader's call is a yellow
 warning sign on the foe's plate (`WARNING`, ink words and edge). Every bar has its mark in front
 (`LillomonWidgets.health_mark`, `breath_mark`), the player's own bars their numbers after, and a team
-its seals beside the level (`team_token`): a gold seal with a paw standing, bitten when under half its
+its seals in a slim row over the name (`team_token`; on a rows screen beside the name while they fit), so the name is never cut: a gold seal with a paw standing, bitten when under half its
 health, with a dot in the state's colour when ailing, grey and split when fallen, ringed when out. A
 foe's seals tell only standing, out and fallen, and its bars carry no numbers.
 

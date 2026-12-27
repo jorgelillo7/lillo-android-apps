@@ -213,9 +213,10 @@ and nothing names it. The box SHALL also open straight from a capture with the t
 #### Scenario: whole and kept
 - **WHEN** any species is read **THEN** it has every field, a page in Spanish and English and a don
 - **WHEN** the page of a creature of wind and light is open **THEN** it beats earth and darkness and loses to rock and darkness
-- **WHEN** the page of a creature met but never had is open **THEN** it says its places, "by night" or "rarely" where so; one that lives in no grass says that
+- **WHEN** the page of a creature met but never had is open **THEN** it says its places, "by night" or "rarely" where so; one that only bites says its waters ("fishing"); one that lives in neither says that
 - **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
 - *Verifies:* `test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met`,
+  `test_one_that_only_bites_is_sent_to_its_water`,
   `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
   `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,
   `test_a_page_reads_both_elements_of_a_creature_together`,
