@@ -565,3 +565,20 @@ static func hit_flash(sprite: CanvasItem) -> void:
 	var tween := sprite.create_tween()
 	tween.tween_interval(0.06)
 	tween.tween_method(func(by: float) -> void: sprite.material.set_shader_parameter("flash", by), 1.0, 0.0, 0.18)
+
+
+## A four-pointed spark `side` wide, in `colour` over ink: the mark of a hit that reacts.
+static func spark_mark(side: float, colour: Color) -> Control:
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(side, side)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for layer in [[LillomonPalette.INK, 1.0], [colour, 0.72]]:
+		var shape := Polygon2D.new()
+		var points := PackedVector2Array()
+		for i in 8:
+			var reach: float = side / 2.0 * float(layer[1]) * (1.0 if i % 2 == 0 else 0.38)
+			points.append(Vector2(side / 2.0, side / 2.0) + Vector2.UP.rotated(i * PI / 4.0) * reach)
+		shape.polygon = points
+		shape.color = layer[0]
+		box.add_child(shape)
+	return box

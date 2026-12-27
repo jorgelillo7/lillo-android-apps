@@ -7,6 +7,8 @@ signal finished(won: bool, ran: bool)
 
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
+## The side of the spark on a technique that reacts with the foe's state.
+const SPARK := 26.0
 ## The size a technique's name is written at on its button, and the width it has there at its
 ## narrowest: three buttons side by side, between the breath it costs and the mark at the other end.
 const TECHNIQUE_FONT := 28
@@ -866,6 +868,12 @@ func _fill_menu() -> void:
 				hint.position.x -= 34
 				hint.position.y -= 14
 				b.add_child(hint)
+			if LillomonTechniques.reacts(LillomonTechniques.element(t), battle.foe.state):
+				var spark := LillomonEffects.spark_mark(SPARK, LillomonPalette.XP)
+				spark.name = "Spark"
+				spark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+				spark.position += Vector2(-SPARK - 4.0, 2.0)
+				b.add_child(spark)
 		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
 		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
@@ -1424,6 +1432,10 @@ func _on_technique(e: Dictionary) -> void:
 		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
 	if reads != 0:
 		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
+	if e.has("reacted"):
+		_message.text += " " + texts.t("reacted") % texts.t("state_" + e.reacted)
+		LillomonEffects.burst(self, element, _centre(other), 30)
+		_show_chips(other)
 	await _wait()
 	if e.fainted:
 		await _fall(other)

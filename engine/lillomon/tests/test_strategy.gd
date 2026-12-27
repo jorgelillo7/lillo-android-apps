@@ -83,3 +83,57 @@ func test_a_creature_saved_before_places_were_kept_uses_its_usual_order() -> voi
 	picked.reverse()
 	m.choose(picked)
 	assert_eq(m.techniques(), picked, "what the player picks stands in the order picked")
+
+
+func test_every_state_but_the_mark_belongs_to_an_element_and_wears_its_colour() -> void:
+	for state: String in LillomonTechniques.STATES:
+		var of: String = LillomonTechniques.STATES[state].of
+		if state == "fichado":
+			assert_eq(of, "")
+			continue
+		assert_true(LillomonElements.BEATS.has(of), state)
+		assert_almost_eq(LillomonPalette.STATE[state].h, LillomonPalette.ELEMENT[of].h, 0.06, "%s reads as %s" % [state, of])
+
+
+func test_a_hit_that_beats_the_element_of_a_state_reacts() -> void:
+	assert_true(LillomonTechniques.reacts("rayo", "empapado"), "lightning on a soaked creature")
+	assert_true(LillomonTechniques.reacts("fuego", "enredado"), "fire on a tangle")
+	assert_true(LillomonTechniques.reacts("metal", "enredado"))
+	assert_false(LillomonTechniques.reacts("agua", "empapado"))
+	assert_false(LillomonTechniques.reacts("fuego", ""))
+	assert_false(LillomonTechniques.reacts("fuego", "fichado"), "a mark is nobody's")
+	var mine := LillomonMonster.new("chispin", 30)
+	var foe := LillomonMonster.new("latacol", 30)
+	var plain := LillomonBattle.damage(mine, foe, "calambre", 1.0, 1)
+	foe.state = "empapado"
+	foe.state_turns = 3
+	assert_almost_eq(float(LillomonBattle.damage(mine, foe, "calambre", 1.0, 1)), plain * LillomonTechniques.REACTION, 1.0)
+	foe.state = "quemado"
+	assert_eq(LillomonBattle.damage(mine, foe, "calambre", 1.0, 1), plain, "lightning does not beat fire")
+
+
+func test_a_reaction_ends_the_state_and_the_turn_says_which() -> void:
+	var mine := LillomonMonster.new("chispin", 30)
+	mine.choose(["calambre"])
+	var foe := LillomonMonster.new("latacol", 60)
+	foe.state = "empapado"
+	foe.state_turns = 3
+	var battle := LillomonBattle.new([mine], foe, false, 5)
+	var hit: Array = battle.turn("calambre").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")
+	assert_eq(hit[0].get("reacted", ""), "empapado")
+	assert_ne(foe.state, "empapado", "the reaction ended it")
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		assert_string_contains(texts.t("reacted"), "%s")
+		assert_true(texts.t("tip_reaction").begins_with("Tía Tere siempre dice" if language == "es" else "Aunt Tere always says"))
+
+
+func test_the_first_technique_that_would_react_brings_its_tip() -> void:
+	var mine := LillomonMonster.new("chispin", 30)
+	mine.choose(["calambre"])
+	var foe := LillomonMonster.new("latacol", 60)
+	var battle := LillomonBattle.new([mine], foe, false, 5)
+	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true, "tip_hour": true}
+	assert_ne(LillomonTips.next(battle, {}, told), "tip_reaction")
+	foe.state = "empapado"
+	assert_eq(LillomonTips.next(battle, {}, told), "tip_reaction")

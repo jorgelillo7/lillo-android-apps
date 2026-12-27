@@ -310,6 +310,8 @@ static func damage(attacker: LillomonMonster, target: LillomonMonster, technique
 	raw *= temper(attacker, target)
 	if target.state != "":
 		raw *= family.get("pounce", 1.0)
+	if LillomonTechniques.reacts(kind, target.state):
+		raw *= LillomonTechniques.REACTION
 	return maxi(1, int(raw * roll))
 
 
@@ -462,7 +464,8 @@ func treats() -> Array:
 
 ## Plays one turn. `choice` is a technique (its highest rank that can be paid for, or one from
 ## `at`), LillomonTechniques.REST, SWITCH + a party index, or ITEM + an item's id. Returns what happened, in order: dictionaries with a `type` of
-## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted, and user_left +
+## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted, reacted (the state
+## the hit ended by reacting with it, when it did), and user_left +
 ## user_fainted when the user's own health moved}, "rest" {who},
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by (what it moved), limit (it can go no further now)}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
@@ -635,6 +638,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			if target.don() == "caparazon":
 				cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER
 			dealt = maxi(1, int(dealt * cover))
+		var burst := target.state if LillomonTechniques.reacts(LillomonTechniques.element(technique), target.state) else ""
 		var marked := target.state == "fichado"
 		if marked:
 			dealt = int(dealt * LillomonTechniques.MARKED)
@@ -647,6 +651,10 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			target.state = ""
 			target.state_turns = 0
 			events.append({"type": "recovered", "who": other, "state": "fichado"})
+		if burst != "":
+			target.state = ""
+			target.state_turns = 0
+			event.reacted = burst
 		dealt = mini(dealt, target.hp)
 		target.hp -= dealt
 		event.damage = dealt
