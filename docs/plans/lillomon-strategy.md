@@ -92,7 +92,59 @@ Relampardal, which won it most, now loses it most.
 The den's mask on a visit to the six Old Ones (`visit 100 … mask`, a team of five at 60 led by
 Acequión): 97 visits won of 100 without it and 98 with it on normal, 85 and 94 on hard.
 
+## What the fight has since 0.21
+
+Five rules, each shown by the screen that plays it, with nothing to learn by heart. Rules that
+shipped are in `openspec/specs/lillomon/fights/spec.md`; this keeps the reasons.
+
+- **Reactions come from the chart the player already knows.** A state belongs to the element whose
+  colour its chip wears, and a hit of an element that beats it lands half as hard again and ends the
+  state. There is no second table: lightning on a soaked creature and fire on a tangle are the wheel
+  read once more. The button shows a spark while it would react. Ending the state is the price: a
+  burn that would have ticked twice more is gone.
+- **Every element has a mark.** Wind's leaves its target ruffled (its don and its temperament's gift
+  do nothing), rock's cornered (it cannot be changed for another), metal's dented (hit through its
+  rest and its raised defence), and lightning's stunned. Three new states, each on something no
+  other state touched: the gifts, the change of creature and the cover of a rest. Lightning got no
+  state of its own: it had one, and a sure stun is a soft hit paid for a turn of the foe's, not a
+  free turn.
+- **A Stampkeeper calls the play.** What a leader's creature does is settled a turn ahead and shown
+  as a chip on its side. It gives the player something to answer (rest through the big hit, change
+  before it lands, hit while it rests) where there was a guess.
+- **A gift by temperament, in place of a second don to choose.** An early bird acts first on a
+  fight's first turn, a napper's first rest gives health back, a night owl left alone of its team
+  hits harder. The plan's second don was picked on the team screen from seven more names; this one
+  is read off a word the creature already wears, and the choice is which creature to bring.
+  A leader calls on gentle and normal only. Read by the bot that thinks, the call was worth 7
+  fights of 100 against the first Stampkeeper on normal and 19 to 25 on tough, where the foe plays
+  its best nine turns in ten and works on its figures: there she keeps the play to herself, as
+  Luisín does.
+
 ## Dropped
+
+Two against two for the two Stampkeepers of Vallecas: not built. A fight is one creature a side all
+the way down: `game/battle.gd` names `mine` and `foe` in 111 lines, `view/battle_view.gd` in 124 and
+lays out two status boxes that already fill a near-square screen with every chip up, and the bots
+that hold the balance in 101. Two a side asks each turn for two choices and a target for each, four
+taps where there is one, a second box a side, the order of four, a fall that empties one place and
+not the other, and a foe that picks targets: a second fight engine, its own view and its own bots,
+for one fight of the game. Their team taking turns already tells that there are two of them.
+
+A second don chosen on the team screen: see above.
+
+The Jaleo, in either shape. As an eleventh element its one job, going through a rest, already
+belongs to four techniques, and it wanted creatures, a row of the chart and powers on the map. As a
+rule of the fight (every hit of both sides a tenth harder for each turn from the seventh, up to
+double) it was built and measured, and taken out. It ended the long fights by taking away what
+thinking is worth: against the first Stampkeeper on normal the bot that thinks fell from 67 fights
+won of 100 to 44 and the one that only hits hardest stayed where it was, the trials with a turn
+limit stopped being one (Candela in 18 turns, from 8 and 20 of 100 to 62 and 82), and a team that
+hits hardest and eats nothing won all 40 visits to the Old Ones where it won 37. Made late and
+gentle (a twentieth a turn from the fifteenth, up to half as much again) it left the first
+Stampkeeper alone and still moved the two longest fights, Reme's thirty turns and the Last Stage's
+last room (85 of 100 to 45 for one team on normal), for a rule most fights would never reach and
+every player would still have to be told. Hilaria's long fight stays an open question.
+
 
 House spirits (an equipped second don that can be unleashed): one more system on
 top of breath, rest, rank, elements, temperament, states, don, bag and switch,
@@ -121,26 +173,14 @@ and too close to Golden Sun's Djinn once combined with field powers.
   a drum and scrap by the cathedral, a dark room to add inside it.
 - **The first closed room**: breath does not come back by walking and there are
   no fights, so breath is a budget and the puzzle is real.
-- **A second don to choose**: each line gets two; the player picks one on the
-  team screen. Candidates: Rematador (+25 % against a foe with a state), Liante
-  (its states last a turn longer), Sin prisa (its hit after a rest always marks),
-  Apurado (×1.25 under a third of its breath), Aguafiestas (clears the foe's
-  raises on entry), Racha (a knock-out makes its next technique free), Telonero
-  (whoever comes in for it takes less of the entry hit and gets +1 speed).
 - **Time of day** (morning, after lunch, night), finally giving temperaments
   weight; Campanero sets it for three turns.
-- **Reactions** between a state and an element (lightning on a soaked foe, wind
-  on a burning one); Chispero keeps the state when it reacts.
-- **Foes with a plan**: leaders that telegraph their move; a trainer carrying a
-  support mark (none in the demo has the level to know one).
 
 ## Stamp 3
 
 - Last forms use their signature technique on the map for the big obstacles:
   Murallón brings down a bank, Acequión waters a dry plant, Chulapal lights a dark
   place (also in `PENDING.md`).
-- Optionally one element of our own, **Jaleo** (noise and fiesta), whose hits go
-  through a rest.
 
 ## Open questions
 

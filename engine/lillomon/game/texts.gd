@@ -2231,8 +2231,6 @@ const WORDS := {
 		"early": "¡%s madruga y se adelanta!",
 		"napped": "%s se echa una siesta: recupera aliento y algo de vida.",
 		"last_awake": "Trasnocha",
-		"jaleo_starts": "¡Se arma el jaleo! Desde ahora los golpes de los dos pegan más cada turno.",
-		"jaleo": "Jaleo +%d %%",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4456,8 +4454,6 @@ const WORDS := {
 		"early": "%s is up early and gets in first!",
 		"napped": "%s takes a nap: breath back, and some health.",
 		"last_awake": "Up late",
-		"jaleo_starts": "The Jaleo kicks off! From now on both sides hit harder every turn.",
-		"jaleo": "Jaleo +%d%%",
 	},
 }
 

@@ -13,14 +13,14 @@ extends RefCounted
 ## who plays with their head), `tactics` how often such a foe raises its own figures or lowers the
 ## player's when it pays, `switches` how many times it changes creature, `all_smart` whether every
 ## trainer plays so and not only leaders, `counter` whether a trainer leads with the creature best
-## matched against the player's.
+## matched against the player's, `calls` whether a leader calls its moves a turn ahead.
 const DIFFICULTY := {
 	"easy": {"foe_best": 0.6, "foe_hits": 0.85, "leader": -1, "bocatas": 0,
-		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
+		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false, "calls": true},
 	"normal": {"foe_best": 0.65, "foe_hits": 1.0, "leader": 0, "bocatas": 1,
-		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false},
+		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false, "calls": true},
 	"hard": {"foe_best": 0.9, "foe_hits": 1.0, "leader": 0, "bocatas": 2,
-		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
+		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true, "calls": false},
 }
 const NORMAL := "normal"
 ## What a creature earns, as a share of the reward, when it watched the fight or fell in it.
@@ -58,11 +58,6 @@ const CARACTER_TIMES := [2.0, 3.0]
 const FUELLE_BREATH := [1, 2]
 ## The breath a creature gets back each turn beside the rest when the fight is in its hour.
 const HOUR_BREATH := 1
-## The Jaleo: from the turn JALEO_FROM on, every hit lands JALEO_STEP harder for each turn played
-## since, and never more than JALEO_MOST times as hard. A long fight ends.
-const JALEO_FROM := 6
-const JALEO_STEP := 0.1
-const JALEO_MOST := 2.0
 ## The gift of each temperament, beside its line's don: an early bird acts first on a fight's first
 ## turn; a napper's first rest of a fight gives back NAP_HEALS of its health; a night owl left alone
 ## of a team of two or more hits LAST_AWAKE times as hard.
@@ -133,7 +128,7 @@ var in_hour := ""
 ## works on the figures.
 var smart := false
 var foe_bocatas := 0
-## True in a leader's fight: what its creature does is settled a turn ahead and shown, `called`
+## True in a leader's fight on a difficulty where leaders call: what its creature does is settled a turn ahead and shown, `called`
 ## (a technique, LillomonTechniques.REST, FOE_SWITCH or FOE_ITEM; "" before the fight is set up).
 var calls := false
 var called := ""
@@ -192,16 +187,6 @@ static func mask_takes(target: LillomonMonster) -> int:
 	return maxi(MASK_DRAIN, int(target.max_aliento() * MASK_SHARE))
 
 
-## What the Jaleo multiplies this turn's hits by: 1 until it starts.
-func jaleo() -> float:
-	return minf(JALEO_MOST, 1.0 + JALEO_STEP * maxi(0, turns - JALEO_FROM + 1))
-
-
-## What `technique` from `attacker` does to `target` this turn: its damage with the Jaleo in it.
-func hit(attacker: LillomonMonster, target: LillomonMonster, technique: String, roll := 1.0, at_rank := -1) -> int:
-	return int(damage(attacker, target, technique, roll, at_rank) * jaleo())
-
-
 ## The temperament whose gift `m` has now: its own, and none while it is ruffled.
 static func gift(m: LillomonMonster) -> String:
 	return "" if m.state == "despeinado" else m.temperament
@@ -241,7 +226,7 @@ func set_up(difficulty: String, leader := false, stamps := 1) -> void:
 	foe_bocatas = maxi(0, carried) if smart else 0
 	if smart and bool(rules.counter):
 		foe = _best_against(mine, null)
-	calls = leader
+	calls = leader and bool(rules.get("calls", false))
 	if calls:
 		called = _foe_plan()
 
@@ -423,7 +408,7 @@ func _foe_tactic() -> String:
 	if foe.hp < foe.max_hp() * FOE_FRESH:
 		return ""
 	var hit := best_choice(foe, mine)
-	if hit != LillomonTechniques.REST and self.hit(foe, mine, hit, 0.85, best_rank(foe, hit)) >= mine.hp:
+	if hit != LillomonTechniques.REST and damage(foe, mine, hit, 0.85, best_rank(foe, hit)) >= mine.hp:
 		return ""
 	var worth: Array = []
 	for t: String in foe.techniques():
@@ -513,7 +498,7 @@ func treats() -> Array:
 ## that could go no further), "tick" {who, state,
 ## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount (0 when the mask found none), mask (true when the mask took it)} (aliento lost), "capture"
 ## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
-## "left" {}, "next" {who: "foe"}, "jaleo" {} (it starts with the next turn). `who` is "mine" or "foe": for a state, a stage or a tick, the
+## "left" {}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
 func turn(choice: String) -> Array:
 	var events := []
@@ -699,7 +684,6 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.primed = true
 		if last_awake(actor):
 			dealt = int(dealt * LAST_AWAKE)
-		dealt = int(dealt * jaleo())
 		if _resting[other] and not family.get("pierce", false) and target.state != "abollado":
 			var cover := LillomonTechniques.REST_COVER
 			if target.don() == "caparazon":
@@ -846,8 +830,6 @@ func _end_of_turn(events: Array) -> void:
 		rush = false
 		events.append({"type": "rush_over", "who": "foe"})
 	turns += 1
-	if turns == JALEO_FROM and not over():
-		events.append({"type": "jaleo"})
 	if mine.fainted():
 		clean = false
 	if foe.fainted() and not _all_down(foes):

@@ -1,6 +1,6 @@
 extends GutTest
 ## What a fight is played with beyond hitting: the mask, techniques that keep their place, reactions,
-## marks, moves called out, the second gift and the Jaleo.
+## marks, moves called out and the gift of a temperament.
 
 
 func _sure_hit(m: LillomonMonster) -> String:
@@ -222,7 +222,7 @@ func test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned() -> vo
 	assert_false(LillomonBattle.marks(other.mine, "calambrazo", other.foe), "one just stunned")
 
 
-func _leader_fight(seed_value: int, difficulty := "hard") -> LillomonBattle:
+func _leader_fight(seed_value: int, difficulty := "normal") -> LillomonBattle:
 	var party := [LillomonMonster.new("cangrillo", 40), LillomonMonster.new("chispin", 40), LillomonMonster.new("lagarroca", 40)]
 	var foes := [LillomonMonster.new("chispin", 40), LillomonMonster.new("lagarroca", 40), LillomonMonster.new("murallon", 42)]
 	var battle := LillomonBattle.new(party, foes, false, seed_value)
@@ -264,9 +264,11 @@ func test_a_leader_s_creature_does_what_it_called_the_turn_before() -> void:
 
 func test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first() -> void:
 	var plain := LillomonBattle.new([LillomonMonster.new("cangrillo", 40)], [LillomonMonster.new("chispin", 40)], false, 3)
-	plain.set_up("hard", false, 3)
+	plain.set_up("normal", false, 3)
 	assert_false(plain.calls)
 	assert_eq(plain.called, "")
+	assert_true(_leader_fight(3, "easy").calls)
+	assert_false(_leader_fight(3, "hard").calls, "on tough a leader keeps the play to themselves")
 	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true, "tip_hour": true}
 	assert_ne(LillomonTips.next(plain, {}, told), "tip_called")
 	assert_eq(LillomonTips.next(_leader_fight(3), {}, told), "tip_called")
@@ -343,27 +345,3 @@ func test_a_night_owl_left_alone_of_its_team_hits_harder() -> void:
 		for key: String in ["early", "napped", "last_awake"]:
 			assert_ne(texts.t(key), key)
 
-
-func test_the_jaleo_starts_on_the_seventh_turn_and_grows_for_both() -> void:
-	var mine := LillomonMonster.new("cangrillo", 40)
-	var foe := LillomonMonster.new("murallon", 60)
-	var battle := LillomonBattle.new([mine], [foe], false, 3)
-	var plain := battle.hit(mine, foe, "pinza", 1.0, 1)
-	assert_eq(plain, LillomonBattle.damage(mine, foe, "pinza", 1.0, 1), "nothing before it starts")
-	var started: Array = []
-	for i in LillomonBattle.JALEO_FROM:
-		assert_eq(battle.jaleo(), 1.0, "turn %d" % i)
-		mine.hp = mine.max_hp()
-		started = battle.turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool: return e.type == "jaleo")
-	assert_eq(started.size(), 1, "the turn before it starts says so")
-	assert_almost_eq(battle.jaleo(), 1.0 + LillomonBattle.JALEO_STEP, 0.001)
-	battle.turns += 4
-	assert_almost_eq(battle.jaleo(), 1.0 + LillomonBattle.JALEO_STEP * 5, 0.001, "a step more each turn")
-	assert_gt(battle.hit(mine, foe, "pinza", 1.0, 1), LillomonBattle.damage(mine, foe, "pinza", 1.0, 1))
-	assert_gt(battle.hit(foe, mine, "pedrada", 1.0, 1), LillomonBattle.damage(foe, mine, "pedrada", 1.0, 1), "the foe's too")
-	battle.turns = 200
-	assert_eq(battle.jaleo(), LillomonBattle.JALEO_MOST, "and it has a top")
-	for language: String in ["es", "en"]:
-		var texts := LillomonTexts.for_language(language)
-		assert_ne(texts.t("jaleo_starts"), "jaleo_starts")
-		assert_string_contains(texts.t("jaleo") % 20, "20")

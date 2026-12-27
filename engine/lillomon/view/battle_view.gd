@@ -578,10 +578,6 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
-	if who == "mine" and battle.jaleo() > 1.0:
-		var noise := LillomonWidgets.chip(texts.t("jaleo") % int(round((battle.jaleo() - 1.0) * 100.0)), LillomonPalette.GOLD)
-		noise.name = "Jaleo"
-		chips.add_child(noise)
 	if battle.last_awake(m):
 		chips.add_child(LillomonWidgets.chip(texts.t("last_awake"), LillomonPalette.STATE.asustado))
 	if who == "foe" and battle.calls and battle.called != "" and m == battle.foe and not m.fainted():
@@ -1007,8 +1003,6 @@ func _set_enabled(on: bool) -> void:
 	if on:
 		if battle.calls and not battle.over() and _monster("foe") == battle.foe:
 			_show_chips("foe")
-		if battle.jaleo() > 1.0 and not battle.over() and _monster("mine") == battle.mine:
-			_show_chips("mine")
 		_fill_menu()
 	else:
 		for b in _menu.find_children("*", "BaseButton", true, false):
@@ -1253,13 +1247,6 @@ func _finish() -> void:
 		LillomonSound.play("defeat")
 		await _say(texts.t("trial_time") if battle.out_of_time() and not battle.mine.fainted() else texts.t("lost") % battle.mine.name())
 		_end(false, false)
-
-
-func _on_jaleo(_e: Dictionary) -> void:
-	LillomonSound.play("levelup")
-	LillomonEffects.shake(self)
-	_show_chips("mine")
-	await _say(texts.t("jaleo_starts"))
 
 
 func _on_early(e: Dictionary) -> void:

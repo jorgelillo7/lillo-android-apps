@@ -329,15 +329,16 @@ it dented for three turns, hit as if it neither rested nor had raised its defenc
 
 ### Requirement: A leader calls its move
 
-In a leader's fight, what the foe's creature does SHALL be settled a turn ahead and shown on its side
+In a leader's fight on gentle and normal, what the foe's creature does SHALL be settled a turn ahead and shown on its side
 as a chip: a technique by name, a rest, a change or a snack. The creature does what it called; a
 technique it can no longer pay for becomes a rest, and a change is not made by a creature cornered
-since. No other foe calls its moves.
+since. No other foe calls its moves, and on tough no leader does: knowing the play is worth
+most where the foe plays best.
 
 #### Scenario: called, then done
 - **WHEN** a leader's creature has called a technique and can pay for it **THEN** it uses that technique on the next turn
 - **WHEN** it called a change and has been cornered since **THEN** it does not change
-- **WHEN** a trainer who is no leader fights **THEN** nothing is called
+- **WHEN** a trainer who is no leader fights, or a leader on tough **THEN** nothing is called
 - *Verifies:* `test_a_leader_s_creature_does_what_it_called_the_turn_before`, `test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first`,
   `test_a_change_called_by_a_creature_cornered_since_is_not_made`
 
@@ -354,17 +355,6 @@ rest of a fight gives back 15 % of its health; a night owl left alone of a team 
 - **WHEN** a night owl's teammates have all fallen **THEN** it is marked as up late; one that came alone is not
 - *Verifies:* `test_an_early_bird_acts_first_on_the_first_turn_and_only_then`, `test_a_napper_s_first_rest_of_a_fight_gives_health_back`,
   `test_a_night_owl_left_alone_of_its_team_hits_harder`
-
-### Requirement: The Jaleo ends a long fight
-
-From a fight's seventh turn every hit of either side SHALL land 10 % harder for each turn played from
-the seventh on, up to double. The turn before says the Jaleo starts, and a chip on the player's side
-shows what it adds.
-
-#### Scenario: both sides, later and later
-- **WHEN** six turns have been played **THEN** the turn says the Jaleo starts and the next hits land 10 % harder, the foe's too
-- **WHEN** a fight goes on **THEN** the Jaleo never more than doubles a hit
-- *Verifies:* `test_the_jaleo_starts_on_the_seventh_turn_and_grows_for_both`
 
 ### Requirement: A turn is told as it happened
 
