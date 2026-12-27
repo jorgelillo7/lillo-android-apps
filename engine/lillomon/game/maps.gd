@@ -555,7 +555,7 @@ const MAPS := {
 		"signs": [{"at": [16, 1], "text": "sign_vega"}, {"at": [14, 14], "text": "sign_huertas"}], "pictures": {"13,15": "casa_4", "7,23": "pilar_1", "14,23": "pilar_1", "21,23": "pilar_1", "28,23": "pilar_1"},
 		"over": [{"at": [-17, 20.5], "picture": "viaducto", "tiles": [63, 3]}, {"at": [19, 13.5], "picture": "pasarela"}],
 		"rides": true,
-		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
+		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio", "mapillo"], "rare": "chatarraca", "levels": [9, 12],
 	},
 	"olivar": {
 		"tune": "campo", "scene": "campo", "town": "Mejorada del Campo",
@@ -1027,8 +1027,8 @@ const MAPS := {
 			"tttttttttttttttttttttttttttttttttttttttttttttttttt",
 			"pppppppppppppppppppppppppppppppppppppppppppppppppp",
 			"==================================================",
-			"=.ARRRRRRR===RRRR=RRRRooRRRRRo=RRRR==RRRRRR..RRRR=",
-			"=..RRRRRRR===RRRR=RRRRooRRRRRo=RRRR==RRRRRR.ARRRR=",
+			"=oARRRRRRR===RRRR=RRRRooRRRRRo=RRRR==RRRRRRooRRRR=",
+			"=ooRRRRRRR===RRRR=RRRRooRRRRRo=RRRR==RRRRRRoARRRR=",
 			"UooBWWDWWB=s=BWDB=BWDBoCBWDWBC=BWDB=sBBBBBBooBWDB=",
 			"==l===================l==========l==========l=====",
 			"------------------------------9-------------------",
@@ -1086,7 +1086,7 @@ const MAPS := {
 			{"foot": [32, 29], "picture": "quiosco_musica_3"}, {"foot": [36, 33], "picture": "torre_santamaria_2"},
 			{"floor": [11, 17], "picture": "sombra_soportal", "tiles": [16, 2]}, {"floor": [29, 17], "picture": "sombra_soportal", "tiles": [8, 2]}, {"floor": [11, 23], "picture": "sombra_soportal", "tiles": [16, 2]}],
 		"looks": {"A": "platano", "C": "cipres", "v": "cedro", "H": "terraza", "G": "rosal", "d": "farola_fernandina", "y": "naranjo", "E": "palomas", "I": "parada_bus", "9": "coche_rojo"}, "paving": "losas_alcala",
-		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+		"wild": ["cigona"], "night": [], "rare": "", "levels": [20, 22], "lair": ".", "one_in": 10,
 	},
 	"claustro": {
 		"tune": "barrio", "scene": "claustro",
@@ -1152,7 +1152,7 @@ const MAPS := {
 		"pictures": {"10,11": "paredon_4", "25,7": "brick_4", "25,11": "brick_4"},
 		"over": [{"floor": [6, 8], "picture": "mosaico_barca"}, {"floor": [15, 8], "picture": "casa_pintada"}, {"foot": [15, 10], "picture": "cubierta_5"}],
 		"looks": {"y": "columna_blanca", "H": "columna_rota", "d": "carretilla"}, "paving": "losas_foro",
-		"wild": ["legionin", "almendrin", "callejin", "lucerna"], "night": ["nocturcio"], "rare": "castasca", "levels": [20, 23],
+		"wild": ["legionin", "almendrin", "callejin"], "night": ["nocturcio", "lucerna"], "rare": "castasca", "levels": [20, 23],
 	},
 	"galerias": {
 		"tune": "barrio", "scene": "galeria",
@@ -1439,7 +1439,7 @@ const MAPS := {
 		"finds": [{"id": "find_ermita", "at": [2, 12], "item": "bocata"}],
 		"signs": [{"at": [10, 16], "text": "sign_ermita"}, {"at": [13, 7], "text": "sign_puente_humosa"}], "pictures": {"15,7": "ermita_humosa_7"},
 		"looks": {"T": "encina", "C": "encina"}, "dry": true, "around": "scrub",
-		"fish": {"wild": ["barbazo", "anadon"], "rare": "", "levels": [23, 25]},
+		"fish": {"wild": ["barbazo", "anadon"], "rare": "ninfilla", "levels": [23, 25]},
 		"wild": ["espartin", "anadon", "raposin", "sedalia"], "night": ["trasnochon"], "rare": "tortillin", "levels": [24, 27],
 	},
 	"galiana": {
@@ -1513,7 +1513,7 @@ const MAPS := {
 		"signs": [{"at": [12, 8], "text": "sign_apeadero"}, {"at": [20, 9], "text": "sign_cartel_meco"}, {"at": [19, 4], "text": "sign_naves"}, {"at": [25, 4], "text": "sign_camion"}, {"at": [15, 5], "text": "sign_glorieta"}, {"at": [22, 6], "text": "sign_parada"}], "legends": [{"species": "travesierpe", "sign": "sign_parada", "rite": "parada", "night": true, "shakes": true, "shown": [22, 10], "grown": 1, "rises": "travesierpe_alza", "body": {"picture": "via_viva", "at": [23, 10]}}], "pictures": {"7,6": "parada_4", "2,1": "nave_6", "19,1": "nave_6", "23,6": "quiosco_4"},
 		"over": [{"at": [15, 7.75], "picture": "marquesina_4"}, {"at": [3, 10.75], "picture": "marquesina_4"}],
 		"looks": {"M": "camion", "S": "glorieta_vacia", "y": "cartel_meco"},
-		"wild": ["chicharrin", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "", "levels": [28, 31],
+		"wild": ["chicharrin", "barrizal", "radiogrillo"], "night": ["retrasin", "farolera"], "rare": "", "levels": [28, 31],
 	},
 	"llanos": {
 		"tune": "campo", "scene": "campo", "town": "Meco",
@@ -1723,7 +1723,7 @@ const MAPS := {
 		"over": [{"at": [4, 19], "picture": "puente_poveda"}],
 		"boat": true,
 		"fish": {"wild": ["barbazo", "gravilla", "pinzarro"], "rare": "alcionin", "levels": [31, 34]},
-		"wild": ["juncalin", "libelin", "anadon", "gravilla"], "night": ["trasnochon"], "rare": "alcionin", "levels": [31, 34],
+		"wild": ["juncalin", "libelin", "anadon", "gravilla"], "night": ["trasnochon", "mapachorro"], "rare": "alcionin", "levels": [31, 34],
 	},
 	"rivas": {
 		"tune": "barrio", "scene": "humedal",
@@ -1840,7 +1840,7 @@ const MAPS := {
 		"looks": {"^": "cortado_yeso", "T": "retama", "S": "vertice", "m": "esparto", "M": "cabras", "C": "aguja_yeso"}, "dry": true, "around": "scrub",
 		"over": [{"at": [12, 4], "picture": "baranda_troncos", "tiles": [7, 1]}],
 		"fish": {"wild": ["barbazo", "gravilla"], "rare": "alcionin", "levels": [33, 35]},
-		"wild": ["gravilla", "vencejet", "raposal", "juncalin"], "night": ["trasnochon"], "rare": "miliarin", "levels": [32, 35],
+		"wild": ["gravilla", "vencejet", "raposal", "alpargaton"], "night": ["trasnochon"], "rare": "miliarin", "levels": [32, 35],
 	},
 	"ambroz": {
 		"tune": "campo", "scene": "carcavas", "town": "Madrid",
@@ -2184,7 +2184,7 @@ const MAPS := {
 		"obstacles": [{"id": "gato_palomeras", "at": [19, 14], "kind": "gato", "elements": ["oscuridad", "agua"], "rank": 2}],
 		"signs": [{"at": [14, 4], "text": "sign_palomeras"}, {"at": [17, 7], "text": "sign_fuente_barrio"}, {"at": [17, 16], "text": "sign_muro"}], "pictures": {"2,1": "bloque_arcos_6", "17,1": "bloque_arcos_6", "1,8": "bloque_ropa_5", "20,8": "bloque_5", "13,15": "muro_4", "15,20": "padel_6"},
 		"looks": {"A": "platano", "S": "cubo_agua", "M": "valla_obras", "H": "valla_obras"},
-		"wild": ["barrenon", "altavocin", "tejagato", "garabato"], "night": ["trasnochon"], "rare": "", "levels": [35, 38],
+		"wild": ["barrenon", "altavocin", "tejagato", "garabato"], "night": ["trasnochon", "mapachorro"], "rare": "", "levels": [35, 38],
 	},
 	"tiopio": {
 		"tune": "campo", "scene": "campo", "town": "Puente de Vallecas, Madrid",
@@ -2235,7 +2235,7 @@ const MAPS := {
 		"signs": [{"at": [16, 15], "text": "sign_tiopio"}, {"at": [12, 8], "text": "sign_escenario"}, {"at": [23, 12], "text": "sign_siete"}, {"at": [19, 3], "text": "sign_terraza"}], "pictures": {"20,1": "quiosco_4", "25,2": "loma_4", "1,17": "loma_6", "8,17": "loma_b_6", "17,17": "loma_c_6", "24,17": "loma_5", "1,22": "padel_6", "8,22": "loma_c_6", "17,22": "loma_b_6"},
 		"looks": {"H": "bafle"},
 		"over": [{"foot": [14, 0], "picture": "vista_madrid", "centred": true}], "lookout": 5,
-		"wild": ["altavocin", "garabato", "vencejet", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [36, 39],
+		"wild": ["altavocin", "garabato", "vencejet", "achicharron"], "night": ["trasnochon", "farolera"], "rare": "atardecin", "levels": [36, 39],
 	},
 	"lago": {
 		"tune": "campo", "scene": "humedal", "town": "Madrid",

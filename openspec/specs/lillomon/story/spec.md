@@ -443,7 +443,7 @@ strongest is of the light and stands sixteen levels over the first leader's, and
 Cloister Stamp, the fifth box of the pass, together with a lantern. The town SHALL be known by what is
 really there and where it is: the golden front of the college, a main street walked under the arcades of
 both its sides, the church with its storks, the gate walked through on the way to the ruins, the bandstand
-and the lone tower in the square. Mosaics and the paving of the court lie on the ground, under everybody.
+and the lone tower in the square. Its storks SHALL be met on its lawns, and nothing on its pavements. Mosaics and the paving of the court lie on the ground, under everybody.
 A game saved on any tile these places had in another shape SHALL go on where the player can leave.
 The trainers added off the way pay a tenth, and each has a second thing to say. South of the town lie the Roman ruins, a route, and under them the galleries: a place
 with no light, entered only by whoever holds the lantern, where only the round it lights is seen
@@ -464,13 +464,16 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
 
 #### Scenario: a town known at a glance
 - **WHEN** the map of Alcalá is walked **THEN** the college stands to the east, the church and its tower to the west, the station to the north and the gate opens on the road to the ruins; both arcades of the main street are walked from end to end, and every person, sign, find and way out is reached
+- **WHEN** the player walks the town **THEN** a stork may come out on any lawn, and nothing anywhere else
 - **WHEN** a game saved on any tile of the old lane, town, court, ruins or island loads **THEN** the player stands where they can leave
 - *Verifies:* `test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to_the_ruins`,
   `test_calle_mayor_is_walked_under_the_arcades_of_both_sides`,
   `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
   `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`,
   `test_a_floor_lies_under_whoever_walks_on_it`,
-  `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`
+  `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`,
+  `test_the_storks_of_the_old_town_are_met_on_its_lawns`
+
 ### Requirement: The sixth stamp, in Los Santos de la Humosa
 
 The galleries SHALL come out on the hills south of the river: a route, the village of Villalbilla

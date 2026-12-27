@@ -131,3 +131,18 @@ func _walked(map: String, from: Array = [], open := false) -> Dictionary:
 			if LillomonMaps.can_step(map, here, here + side, false, []) and not shut.has(here + side):
 				queue.append(LillomonMaps.landing(map, here + side))
 	return seen
+
+
+func test_the_storks_of_the_old_town_are_met_on_its_lawns() -> void:
+	var lawns := 0
+	for y in LillomonMaps.size("alcala").y:
+		for x in LillomonMaps.size("alcala").x:
+			var at := Vector2i(x, y)
+			var met := LillomonMaps.encounter("alcala", at, 0.0, 0.0)
+			if LillomonMaps.tile("alcala", at) == ".":
+				lawns += 1
+				assert_eq(met.get("species", ""), "cigona", "a stork on the lawn at %s" % at)
+			else:
+				assert_true(met.is_empty(), "nothing on %s" % at)
+	assert_gt(lawns, 50, "and there is lawn to walk on")
+	assert_eq(LillomonMaps.homes("cigona")[0].map, "alcala", "the bestiary sends the player there")
