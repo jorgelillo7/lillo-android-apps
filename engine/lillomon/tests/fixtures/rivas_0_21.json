@@ -1,0 +1,81 @@
+{
+	"riosur": {
+		"rows": [
+			"TTTTTTTTTTTaaTTTTTTTTTTT",
+			"T..........aa..........T",
+			"T.v........aa.......v..T",
+			"T.........saa..........T",
+			"TjwwwwwwwwwkkwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjjjjjjjjjjjjjjjwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"Tjwwwwwww,,O..wwww,,,.jT",
+			"Tjwwwwwww,,...wwww,,,.jT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwjjjjjjjjjjjjjjjT",
+			"TjwwwwwwwwwwwjjjjjjjjjjT",
+			"Tj,,,wwwwwwwwjwwwwwwwwjT",
+			"Tj,,,wwwwwwwwwwwww..wwjT",
+			"Tj,,,wwwwwwwwjwwwwwwwwjT",
+			"TjwwwwwwwwwwwjjjjjjjjjjT",
+			"TjwwwwwwwwwkkwwwwwwwwwjT",
+			"T..........aa..........T",
+			"T....o.....aas....v....T",
+			"T..........aa..........T",
+			"TTTTTTTTTTTaaTTTTTTTTTTT"
+		],
+		"people": [[12, 10], [3, 16], [19, 10]]
+	},
+	"rivas": {
+		"rows": [
+			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
+			"TU............aa.............T",
+			"TURRRR..RRRR..aa..RRRRR..RRRRT",
+			"TURRRR..RRRR..aa..RRRRR..RRRRT",
+			"TUBWDB..BWDB..aa..BWDWB..BWDBT",
+			"Ts.aa.....a...aas...a......a.T",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"T..........s.......a.........T",
+			"T.jjjjjjjkkjjjjjjj.a.......b.T",
+			"T.jwwwwwwwwwwwwwwj.a.RRRRR...T",
+			"T.jwwwwwwwwwwwwwwj.a.RRRRR...T",
+			"Tojwwwwwwwwwwwwwwj.a.BWDWB...T",
+			"T.jwwwwwwwwwwwwwwjha...a.....T",
+			"T.jwwwwwwwwwwwwwwj.a...as....T",
+			"T.jwwwwwwwwwwwwwwj.aaaaaaaaaaT",
+			"T.jwwwwwwwwwwwwwwj...o....o..T",
+			"T.jjjjjjjjjjjjjjjj..o........T",
+			"T............................T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+		],
+		"people": [[4, 5], [10, 5], [20, 5], [26, 8], [12, 8], [18, 10], [22, 16]]
+	},
+	"cantiles": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TiiiiiiiiOiiiiiiiiiiiiiiiiiT",
+			"TiiiiiiiiOiiii::::iiiiiiiiiT",
+			"Tiiiiiiiiiiiii::::iiiiiiiiiT",
+			"TiiiOiiiiOiiii::::iiiiiiiiiT",
+			"TiiiiiiiiOiiiiiiiiiiiiiiiiiT",
+			"T^^^^^^^^^^^^^^^^^^^Q^^^^^^T",
+			"T..........................T",
+			"T...s.o..............so....T",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T.............s............T",
+			"T.,,,,,,,,......,,,,,,,,.b.T",
+			"T.,,,,,,,,......,,,,,,,,...T",
+			"TjjjjjjjjjjjkkjjjjjjjjjjjjjT",
+			"TwwwwwwwwwwwwwwwwwwwwwwwwwwT",
+			"TwwwwwwwwwwwwwwwwwwwwwwwwwwT",
+			"TwwwwwwwwwwwwwwwwwwwwwwwwwwT",
+			"TwwwwwwwwwwwwwwwwwwwwwwwwwwT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+		],
+		"people": [[22, 3], [12, 8], [5, 11]]
+	}
+}
