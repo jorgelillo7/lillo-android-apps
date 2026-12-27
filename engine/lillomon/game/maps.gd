@@ -2701,6 +2701,24 @@ static func _absent(map: String, flags: Dictionary) -> Array:
 ## from, with whatever still lies or blocks the way there left alone: where a game kept on ground that
 ## is no longer ground goes on. (-1, -1) when there is none.
 static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictionary) -> Vector2i:
+	var best := -Vector2i.ONE
+	var least := INF
+	for here: Vector2i in _open_ground(map, stamps, flags):
+		if Vector2(here).distance_squared_to(at) < least:
+			best = here
+			least = Vector2(here).distance_squared_to(at)
+	return best
+
+
+## The last answer of _open_ground and the game it was for: a kept place asks twice for the same one.
+static var _open := {"key": [], "ground": []}
+
+
+## Every tile of `map` but its ways out that can be walked to from one of them, in the order they are reached.
+static func _open_ground(map: String, stamps: Array, flags: Dictionary) -> Array:
+	var key := [map, stamps.hash(), flags.hash()]
+	if _open.key == key:
+		return _open.ground
 	var shut := {}
 	for o: Dictionary in obstacles(map):
 		if not flags.get(OPENED + o.id, false):
@@ -2718,13 +2736,11 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 			seen[way] = true
 			queue.append(way)
 	var ways := seen.duplicate()
-	var best := -Vector2i.ONE
-	var least := INF
+	var ground: Array = []
 	while not queue.is_empty():
 		var here: Vector2i = queue.pop_front()
-		if not ways.has(here) and Vector2(here).distance_squared_to(at) < least:
-			best = here
-			least = Vector2(here).distance_squared_to(at)
+		if not ways.has(here):
+			ground.append(here)
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if not can_step(map, here, here + side, afloat, away):
 				continue
@@ -2732,7 +2748,12 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 			if not seen.has(there) and not shut.has(there):
 				seen[there] = true
 				queue.append(there)
-	return best
+	_open = {"key": key, "ground": ground}
+	return ground
+
+
+## The tiles shut_in has found a way out from, and the map and flags it was for: whoever reaches one gets out.
+static var _outs := {"key": [], "from": {}}
 
 
 ## True when a player on `at` of `map` has no way out but through what still blocks it: no game walks in
@@ -2746,13 +2767,17 @@ static func shut_in(map: String, at: Vector2i, flags: Dictionary) -> bool:
 			shut[Vector2i(o.at[0], o.at[1])] = true
 	if shut.has(at):
 		return true
+	var key := [map, flags.hash()]
+	if _outs.key != key:
+		_outs = {"key": key, "from": {}}
 	var away: Array = MAPS[map].npcs.map(func(who: Dictionary) -> String: return who.id)
 	var seen := {at: true}
 	var queue: Array = [at]
 	var stopped := false
 	while not queue.is_empty():
 		var here: Vector2i = queue.pop_front()
-		if not exit_at(map, here).is_empty():
+		if _outs.from.has(here) or not exit_at(map, here).is_empty():
+			_outs.from[at] = true
 			return false
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if shut.has(here + side):
