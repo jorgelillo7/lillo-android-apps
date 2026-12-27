@@ -821,18 +821,20 @@ func _talk_to(map: String, id: String) -> void:
 
 
 func test_the_road_to_san_fernando_waits_for_the_rematch() -> void:
-	game.save.party = _strong()
-	game.save.flags["rival"] = true
-	game.save.map = "estacion"
-	game.save.at = Vector2i(20, 10)
-	game._enter_world()
-	game._stepped(Vector2i(21, 10))
-	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
-	assert_eq(game.world.map, "estacion", "not yet")
-	game.save.flags["rematch"] = true
-	game._stepped(Vector2i(21, 10))
-	await _play(func() -> bool: return game.world.map == "canada" and not game.world.locked)
-	assert_eq(game.world.map, "canada")
+	for from: Array in [["estacion", Vector2i(21, 10)], ["valleaguado", Vector2i(31, 6)]]:
+		game.save.party = _strong()
+		game.save.flags["rival"] = true
+		game.save.flags.erase("rematch")
+		game.save.map = from[0]
+		game.save.at = from[1] + Vector2i.LEFT
+		game._enter_world()
+		game._stepped(from[1])
+		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+		assert_eq([game.world.map, game.world.player_at], [from[0], from[1] + Vector2i.LEFT], "not yet from %s" % from[0])
+		game.save.flags["rematch"] = true
+		game._stepped(from[1])
+		await _play(func() -> bool: return game.world.map == "canada" and not game.world.locked)
+		assert_eq(game.world.map, "canada")
 
 
 func test_the_vet_heals_at_once_and_is_where_the_player_wakes() -> void:

@@ -1725,7 +1725,9 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
-the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
+the old town; the Humedal SHALL NOT open on the old town. San Fernando SHALL lie east of Valleaguado, over
+La Cañada, and the station north of the drove road. Whoever comes to La Cañada without the rival's
+rematch won SHALL be stopped, from the station and from Valleaguado alike. A street drawn on past the rim of a map
 with no way out there SHALL stop the player at the rim and say that it leaves the demo.
 
 What stands higher than the walkers SHALL be drawn over them: a motorway bridge, a platform's canopy.
@@ -1762,12 +1764,27 @@ before SHALL open on the same map, on free ground it can walk out from.
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
 - *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
 
+#### Scenario: San Fernando, across the drove road
+- **WHEN** the player leaves Valleaguado by its east rim or the station by its own **THEN** the next map is La Cañada, San Fernando comes after it, and the sheet of the Corredor draws them so
+- **WHEN** the rematch is not won **THEN** the gold mark leads from Valleaguado to the station and neither way opens; once it is, the mark leads over La Cañada from both
+- *Verifies:* `test_san_fernando_lies_beside_valleaguado_and_the_station_north_of_the_drove_road`,
+  `test_the_mark_goes_to_the_station_for_the_rival_and_east_once_he_is_beaten`,
+  `test_the_road_to_san_fernando_waits_for_the_rematch`
+
+#### Scenario: a railway to walk under
+- **WHEN** the player walks into Valleaguado from the old town, along the cycle lane by the Torote or down the south road of the lagoons **THEN** the railway goes over them on its bridge and is seen through
+- *Verifies:* `test_the_railway_crosses_over_the_road_where_the_towns_change_side_of_it`
+
+#### Scenario: neighbours with no way on foot
+- **WHEN** the player reads the signpost by Alcalá's station, at the top of the gullies or by the iron bridge of Rivas **THEN** it points to Meco, Anchuelo and Arganda
+- *Verifies:* `test_a_signpost_tells_the_way_to_each_neighbour_that_has_no_map_or_no_road`
+
 #### Scenario: a street that joins two maps
 - **WHEN** the player walks out by any lane or pavement of a street that has a way out **THEN** they reach the next map on the same line
 - *Verifies:* `test_a_street_with_a_way_out_lets_the_player_out_by_its_whole_width`
 
 #### Scenario: a street that leaves the demo
-- **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
+- **WHEN** the player walks south along the drove road of La Cañada to the rim **THEN** they stop one tile short and are told why
 - *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`
 
 ### Requirement: A name on the Lillostela, picked and never typed

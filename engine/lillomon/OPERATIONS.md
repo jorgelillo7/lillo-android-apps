@@ -283,9 +283,9 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `humedal` | Parque del Humedal: a dry meadow, a pine plantation in rows and a pool that comes and goes | the south-west | `puerto` (north-west), `ambroz` (west) |
 | `puerto` | Barrio del Puerto; south of its street the Parque del Olivo, with its lake and the old olive, and the velodrome | north-west of the Humedal, west of the station | `casco` (east) |
 | `casco` | Plaza Mayor, bare, with the round town hall and its arcades; south of it the church of San Pedro y San Pablo (really west of the square) and Coslada Central | the centre-west | `valleaguado` (east) |
-| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
-| `estacion` | Barrio de la Estación: the station called San Fernando, which stands in Coslada, the old station house, the warehouses to the west | the far north-east | `canada` (east), `berrocales` over the Viveros bridge (north-east) |
-| `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
+| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre; the railway goes over the avenue at its west end | the centre and north-east | `estacion` (north), `canada` (east) |
+| `estacion` | Barrio de la Estación: the station called San Fernando, which stands in Coslada, the old station house, the warehouses to the west | the far north-east | `canada` (east, by the north end of the drove road), `berrocales` over the Viveros bridge (north-east) |
+| `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `valleaguado` (west), `estacion` (north), `realsitio` (east) |
 | `realsitio` | Plaza de España (the front of the Royal Cloth Factory, today the town hall, cedars, olive trees, the round steps) to the west; Calle de la Libertad with the weavers' houses of brick and flint; Plaza de Fernando VI with the king among cedars; the ring road, the irrigation channel, the Paseo de los Chopos between its plane trees, the Huerta Grande and the Jarama | the east | |
 
 The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN's topographic map and photographs:
@@ -293,7 +293,7 @@ The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `vega` | the Vega del Jarama where the Henares joins it, with the footbridge and the high-speed viaduct. The river is crossed above the meeting in truth and below it here | between San Fernando (west bank) and Mejorada (east bank) | `lagunas` (east) |
-| `lagunas` | Lagunas de la Presa del Henares and the picnic ground beside them: weir, bird hide | north of the town, by the Henares | `mejorada` (south), `puente` (north) |
+| `lagunas` | Lagunas de la Presa del Henares and the picnic ground beside them: weir, bird hide; the high-speed viaduct goes over its south road | north of the town, by the Henares | `mejorada` (south), `puente` (north) |
 | `mejorada` | Plaza de España with the old town hall, the parish church and the yellow fountain; the scrap cathedral at the top of its red steps, some 330 m south of the square | the town | `olivar` (east), `catedral` (its door), `riosur` (south-west, the jetty) |
 | `olivar` | the Olivar Grande. Its tool shed and the ditch are invented | about 1.2 km east-south-east of the square | `mejorada` |
 
@@ -325,7 +325,7 @@ Commons:
 
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
-| `garena` | the cycle lane beside the tracks, the Torote stream half way (where one town ends and the other begins), warehouses and the halt of La Garena. The stopped train is the game's joke, its colours invented | 10 km of road between the two towns | `torrejon` (west), `alcala` (east) |
+| `garena` | the cycle lane beside the tracks, the Torote stream half way (where one town ends and the other begins), the railway over the lane beside it (which side of the track the old road runs on is deduced from the two towns), warehouses and the halt of La Garena. The stopped train is the game's joke, its colours invented | 10 km of road between the two towns | `torrejon` (west), `alcala` (east) |
 | `alcala` | the station with the Laredo mansion beside it to the north; under it Calle Mayor between its two arcades, the Magistral with its tower and, south-west of it, the Puerta de Madrid; to the east Plaza de Cervantes (bandstand, the town hall on its west side, the tower left of Santa María at its south end) and the old college's front beyond. Shields and the writer's statue are left out | the whole old town, 1 km across, in 50 tiles | `complutum` (south-west, through the gate), `isla` (south-east), `claustro` (the college door) |
 | `claustro` | the main court of the college: three storeys of arches round a paved floor and its well. The rings of its floor are a guess | behind the front | `alcala` |
 | `complutum` | the Roman town: the forum's paving and columns, the Paredón del Milagro, the painted house under its roof, the mosaic of the fishermen (in life 600 m north-west of the forum), flats at its edge | south-west of the town | `alcala` (north), `galerias` |
@@ -363,7 +363,7 @@ The eighth stretch, down the Jarama and then west, by the region's green-route g
 |---|---|---|---|
 | `riosur` | the Jarama below Mejorada: the convent of the Cristo de Rivas on its cliff, on the west bank; the fields of El Piul; the green lattice railway bridge of La Poveda | between Mejorada and the lagoon, north to south | `rivas` |
 | `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
-| `cantiles` | the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
+| `cantiles` | Los Cortados, the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
 | `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |
 
 The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photographs:
