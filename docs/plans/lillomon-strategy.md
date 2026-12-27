@@ -65,18 +65,26 @@ bocatas in the bag where it is open; fights won of 100 by the bot that thinks, 4
 | Trial | Condition | Normal | Hard |
 |---|---|---|---|
 | Hilaria | the bag shut | 100, 100, 100 | 100, 100, 100 |
-| Sole | the first two | 45, 22, 100 | 80, 8, 22 |
+| Sole | the first two | 52, 25, 95 | 68, 5, 22 |
 | Máximo | first forms only | 100 with five at his level; 0 with five that grow by a deed at 60 | the same |
-| Amparo | roca stays at home | 100, 70, 100 | 82, 25, 35 |
-| Fulgencio | 18 turns | 85, 95, 45 | 78, 100, 22 |
-| Casimiro | the first two | 100, 90, 2 | 100, 48, 8 |
-| Candela | 18 turns | 85, 10, 60 | 95, 38, 90 |
-| Reme | 30 turns | 100, 22, 75 | 75, 12, 55 |
-| Rubén and Fabio | the first two | 100, 100, 22 | 65, 55, 15 |
-| The President | the first three | 88, 28, 98 | 22, 32, 50 |
-| Luisín | the first four | 90, 85, 78 | 78, 85, 80 |
-| The gang in a row | each their star, no rest | 95, 88, 98 | 92, 55, 98 |
-| The six Old Ones, beside them | | 100, 90, 80 | 72, 45, 38 |
+| Amparo | roca stays at home | 100, 68, 100 | 82, 28, 35 |
+| Fulgencio | 18 turns | 80, 100, 40 | 80, 98, 22 |
+| Casimiro | the first two | 100, 92, 5 | 92, 32, 5 |
+| Candela | 18 turns | 88, 20, 62 | 95, 38, 90 |
+| Reme | 30 turns | 95, 18, 80 | 72, 5, 45 |
+| Rubén and Fabio | the first two | 98, 100, 28 | 62, 55, 15 |
+| The President | the first three | 68, 15, 95 | 22, 25, 48 |
+| Luisín | the first four | 88, 85, 88 | 75, 85, 80 |
+| The gang in a row | each their star, no rest | 98, 90, 100 | 90, 62, 98 |
+| The six Old Ones, beside them | | 88, 92, 80 | 72, 45, 32 |
+
+These are the figures with reactions, the four marks, the called moves and the gifts in. Run on the
+rules before them, the same cells gave, in the order of the table: 100, 100, 100 and 100, 100, 100;
+45, 22, 100 and 80, 8, 22; (Máximo the same); 100, 70, 100 and 82, 25, 35; 85, 95, 45 and 78, 100,
+22; 100, 90, 2 and 100, 48, 8; 85, 10, 60 and 95, 38, 90; 100, 22, 75 and 75, 12, 55; 100, 100, 22
+and 65, 55, 15; 88, 28, 98 and 22, 32, 50; 90, 85, 78 and 78, 85, 80; 95, 88, 98 and 92, 55, 98;
+100, 90, 80 and 72, 45, 38. Over the 322 cells of the mode the mean move is -0.1 points; a cell of
+40 fights moves 15 when its dice are reshuffled, and none of the table moved twice that.
 
 What the figures say. A shut bag costs this bot nothing against anybody, Luisín included: it is the
 board's way in, not a test. Where only some of the team come, who stands first decides, which is the
@@ -108,6 +116,10 @@ shipped are in `openspec/specs/lillomon/fights/spec.md`; this keeps the reasons.
   other state touched: the gifts, the change of creature and the cover of a rest. Lightning got no
   state of its own: it had one, and a sure stun is a soft hit paid for a turn of the foe's, not a
   free turn.
+  Despeine is the narrowest of the four: a pick against one creature (a shell that rests, a napper
+  about to), not a habit. The bot that always carries its creature's mark won 5.8 fights of 100
+  fewer against the special trainers once the stork's line had one to carry in place of a hit; the
+  bot that never marks did not move.
 - **A Stampkeeper calls the play.** What a leader's creature does is settled a turn ahead and shown
   as a chip on its side. It gives the player something to answer (rest through the big hit, change
   before it lands, hit while it rests) where there was a guess.

@@ -1205,13 +1205,13 @@ func _with_support(m: LillomonMonster) -> void:
 	if not m.chosen.is_empty() or marks.is_empty() or m.techniques().any(LillomonTechniques.is_support):
 		return
 	var mains: Array = m.techniques().filter(LillomonMonster._main_hit)
-	# The mark one of its own hits reacts with, else the one that doubles a hit, else the newest.
+	# The one that doubles a hit, else the mark one of its own hits reacts with, else the newest.
 	var carried: String = marks[-1]
-	if marks.has("fichar"):
-		carried = "fichar"
 	for mark: String in marks:
 		if mains.any(func(t: String) -> bool: return LillomonTechniques.reacts(LillomonTechniques.element(t), LillomonTechniques.FAMILIES[mark].state)):
 			carried = mark
+	if marks.has("fichar"):
+		carried = "fichar"
 	var kit: Array = [carried]
 	if LillomonTechniques.FAMILIES[carried].state == "fichado":
 		kit += mains.slice(0, LillomonTechniques.KNOWN - 1)
@@ -1435,7 +1435,7 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 				pays = blow > 0 and turns >= 2 and mine.aliento >= LillomonBattle.cost(mine, t, 0) + LillomonBattle.cost(mine, hit, 0)
 		# Any mark pays when the hit that follows it reacts with the state it leaves.
 		var state: String = LillomonTechniques.FAMILIES[t].state
-		if turns >= 2 and hit != LillomonTechniques.REST and LillomonTechniques.reacts(LillomonTechniques.element(hit), state):
+		if turns >= 3 and hit != LillomonTechniques.REST and LillomonTechniques.reacts(LillomonTechniques.element(hit), state):
 			pays = true
 		if pays:
 			return t

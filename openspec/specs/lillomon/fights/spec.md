@@ -323,9 +323,12 @@ it dented for three turns, hit as if it neither rested nor had raised its defenc
 - **WHEN** a ruffled creature's don is asked for **THEN** it has none until it gets over it
 - **WHEN** the player asks to change a cornered creature **THEN** the change is refused, no turn passes and a line says why; one that has fallen is replaced as ever, and a cornered leader's creature stays out
 - **WHEN** a dented creature with raised defence is hit **THEN** the raise does not count
+- **WHEN** one of the three lands for the first time in a saved game **THEN** its line says what it does, and never again
+- **WHEN** the team is asked for while the creature out is cornered **THEN** a line says why it stays and the team does not open
 - *Verifies:* `test_wind_rock_lightning_and_metal_each_have_a_mark_their_lines_learn`, `test_no_creature_left_to_itself_uses_a_new_mark`,
   `test_a_ruffled_creature_s_gift_does_nothing_until_it_gets_over_it`, `test_a_cornered_creature_cannot_be_changed_for_another`,
-  `test_a_dented_creature_takes_hits_through_its_rest_and_its_raised_defence`, `test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned`
+  `test_a_dented_creature_takes_hits_through_its_rest_and_its_raised_defence`, `test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned`,
+  `test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means`
 
 ### Requirement: A leader calls its move
 
@@ -340,7 +343,7 @@ most where the foe plays best.
 - **WHEN** it called a change and has been cornered since **THEN** it does not change
 - **WHEN** a trainer who is no leader fights, or a leader on tough **THEN** nothing is called
 - *Verifies:* `test_a_leader_s_creature_does_what_it_called_the_turn_before`, `test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first`,
-  `test_a_change_called_by_a_creature_cornered_since_is_not_made`
+  `test_a_change_called_by_a_creature_cornered_since_is_not_made`, `test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means`
 
 ### Requirement: A gift by temperament
 

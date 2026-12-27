@@ -44,13 +44,18 @@ Fernando (Rubén means to beat Amaya; he has meant to since March).
 with the team a game has when it reaches the leader of the moment (lead at 10 with no stamp, at 14
 with one).
 
-| | No stamp (Hilaria 66) | One stamp (Sole 70) | Hard, one stamp (Sole 51) |
+| | No stamp (Hilaria 64) | One stamp (Sole 49) | Hard, one stamp (Sole 27) |
 |---|---|---|---|
-| Gabriel | 48 | 59 | 41 |
-| Bruno | 37 | 61 | 49 |
-| Emma | 26 | 58 | 20 |
-| Amaya | 15 | 52 | 32 |
-| Rubén | 31 | 49 | 54 |
+| Gabriel | 47 | 24 | 7 |
+| Bruno | 29 | 61 | 47 |
+| Emma | 19 | 56 | 20 |
+| Amaya | 17 | 52 | 35 |
+| Rubén | 32 | 43 | 57 |
+
+Measured with the fight's later rules in (reactions, the four marks, called moves, the gifts of a
+temperament). The same run on the rules before them gave Hilaria 62, Sole 48 and 29, and by column
+45, 40, 25, 12, 23; 17, 57, 55, 51, 51; 7, 50, 19, 35, 55: over the whole mode the bot that thinks
+moved 0.0 points and the one that only hits hardest -1.4.
 
 Amaya and Rubén leave the first of their four at home while the player holds no stamp (`spares`),
 which is what makes them hard and not hopeless that early. The bot that only hits hardest wins 2 to

@@ -2231,6 +2231,7 @@ const WORDS := {
 		"early": "¡%s madruga y se adelanta!",
 		"napped": "%s se echa una siesta: recupera aliento y algo de vida.",
 		"last_awake": "Trasnocha",
+		"state_means": "Así, %s.",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4454,6 +4455,7 @@ const WORDS := {
 		"early": "%s is up early and gets in first!",
 		"napped": "%s takes a nap: breath back, and some health.",
 		"last_awake": "Up late",
+		"state_means": "Like that, %s.",
 	},
 }
 

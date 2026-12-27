@@ -4278,3 +4278,35 @@ func test_the_mask_found_in_the_den_is_kept_for_good_and_shown_in_the_bag() -> v
 		for key: String in ["item_antifaz", "item_about_antifaz", "kept", "kept_note", "found_antifaz", "mask_took"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key, "%s in %s" % [key, language])
 
+
+
+func test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means() -> void:
+	var mine := LillomonMonster.new("chispin", 40)
+	mine.choose(["calambre", "embestida"])
+	game.save.party = [mine, LillomonMonster.new("cangrillo", 40)]
+	var foes := [LillomonMonster.new("latacol", 60), LillomonMonster.new("ciguin", 40)]
+	var battle := LillomonBattle.new(game.save.party, foes, false, 4, game.save.bag)
+	battle.set_up("normal", true, 3)
+	game.battle_view.texts = game.texts
+	game.battle_view.told = {}
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	var called: Node = view._sides["foe"].chips.find_child("Called", false, false)
+	assert_not_null(called, "the leader's call is a chip on its side")
+	assert_string_contains(called.text, view.called_label())
+	assert_null(view._menu.find_child("Spark", true, false), "no spark while nothing would react")
+	battle.foe.state = "empapado"
+	battle.foe.state_turns = 3
+	view._fill_menu()
+	await get_tree().process_frame
+	assert_not_null(view._menu.find_child("Spark", true, false), "lightning would react with a soaked foe")
+	battle.mine.state = "acorralado"
+	battle.mine.state_turns = 3
+	await view._on_state({"type": "state", "who": "mine", "state": "acorralado"})
+	assert_string_contains(view._message.text, game.texts.t("state_does_acorralado"), "the first time, what it means")
+	await view._on_state({"type": "state", "who": "mine", "state": "acorralado"})
+	assert_false(view._message.text.contains(game.texts.t("state_does_acorralado")), "and only the first")
+	view._open_team_or_say_why()
+	assert_string_contains(view._message.text, "acorralado", "a cornered creature's team button says why it stays")
+	assert_false(is_instance_valid(view._overlay) and view._overlay.visible, "and the team does not open")

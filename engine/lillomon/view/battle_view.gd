@@ -7,6 +7,10 @@ signal finished(won: bool, ran: bool)
 
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
+## The states a fight says the meaning of the first time a saved game sees each, and the start of
+## the flag that says it has.
+const NEW_STATES := ["despeinado", "acorralado", "abollado"]
+const TOLD_STATE := "told_state_"
 ## The side of the spark on a technique that reacts with the foe's state.
 const SPARK := 26.0
 ## The size a technique's name is written at on its button, and the width it has there at its
@@ -1276,7 +1280,11 @@ func _on_blocked(e: Dictionary) -> void:
 func _on_state(e: Dictionary) -> void:
 	LillomonSound.play("down")
 	_show_chips(e.who)
-	await _say(texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+	var line: String = texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)]
+	if NEW_STATES.has(e.state) and not told.get(TOLD_STATE + e.state, false):
+		told[TOLD_STATE + e.state] = true
+		line += " " + texts.t("state_means") % texts.t("state_does_" + e.state)
+	await _say(line)
 
 
 func _on_rush_over(e: Dictionary) -> void:

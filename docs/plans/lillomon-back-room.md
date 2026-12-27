@@ -99,15 +99,18 @@ and then playing as the careful one, and the same fights with no lowering. Fight
 
 | Level | Difficulty | First | Careful | Careful, better element (fights) | Back: first let in | Back: best let in | Lowering until the rush is gone | Lowering once | The same fights, no lowering (fights) | Creatures he has nothing for, of 100 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12 | easy | 31 | 55 | 53 (32) | 24 | 48 | 44 | 47 | 47 (240) | 0 |
-| 12 | normal | 21 | 42 | 47 (32) | 12 | 24 | 28 | 30 | 31 (240) | 0 |
-| 12 | hard | 8 | 31 | 3 (32) | 8 | 23 | 30 | 32 | 29 (240) | 0 |
-| 25 | easy | 39 | 51 | 53 (88) | 30 | 53 | 50 | 57 | 53 (224) | 9 |
-| 25 | normal | 25 | 29 | 26 (88) | 18 | 41 | 31 | 33 | 35 (224) | 9 |
-| 25 | hard | 17 | 28 | 28 (88) | 13 | 34 | 33 | 35 | 33 (224) | 9 |
-| 40 | easy | 29 | 50 | 62 (152) | 25 | 38 | 20 | 27 | 30 (232) | 4 |
-| 40 | normal | 18 | 30 | 40 (152) | 21 | 28 | 16 | 22 | 23 (232) | 4 |
-| 40 | hard | 17 | 31 | 39 (152) | 12 | 16 | 15 | 14 | 13 (232) | 4 |
+| 12 | easy | 38 | 60 | 53 (32) | 24 | 49 | 52 | 56 | 50 (240) | 0 |
+| 12 | normal | 27 | 41 | 47 (32) | 12 | 24 | 30 | 30 | 35 (240) | 0 |
+| 12 | hard | 15 | 33 | 9 (32) | 8 | 23 | 28 | 30 | 26 (240) | 0 |
+| 25 | easy | 43 | 54 | 56 (88) | 31 | 53 | 54 | 60 | 58 (224) | 9 |
+| 25 | normal | 27 | 29 | 26 (88) | 18 | 41 | 35 | 37 | 38 (224) | 9 |
+| 25 | hard | 19 | 28 | 30 (88) | 13 | 34 | 37 | 37 | 35 (224) | 9 |
+| 40 | easy | 30 | 48 | 59 (152) | 25 | 38 | 25 | 37 | 31 (232) | 4 |
+| 40 | normal | 20 | 33 | 41 (152) | 21 | 27 | 14 | 22 | 24 (232) | 4 |
+| 40 | hard | 19 | 31 | 36 (152) | 12 | 15 | 16 | 15 | 17 (232) | 4 |
+
+Measured with the fight's later rules in; on the rules before them no cell of the same run stood
+more than 10 points away (level 40 on easy, lowering once: 27 to 37), and most within 4.
 
 30 teams of five and 8 fights a pairing: 240 fights a cell for the first two columns. Single pairings still come out at 0 of 8 for a bot.
 
