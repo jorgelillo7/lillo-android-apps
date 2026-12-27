@@ -37,10 +37,10 @@ const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
-const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
+const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
 ## How many of TRAINERS are met before the rival's second fight.
-const REMATCH_AFTER := 5
+const REMATCH_AFTER := 15
 const POLICIES := ["naive", "thinker", "rester"]
 ## The bots that keep a support technique among their three and use it.
 const MARKERS := ["builder", "cheese"]
@@ -49,7 +49,8 @@ const MARKERS := ["builder", "cheese"]
 ## and, optionally, how many levels under the starter they are (one when absent).
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
-const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
+const MEETS := {"pescador": [5, ["liebarro"]], "pinera": [5, ["liebarro"]], "cometa": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "petanca": [6, WITH_TWO], "ciclista_puerto": [6, WITH_TWO],
+	"revisor": [6, WITH_TWO], "musico": [7, WITH_TWO], "repartidor_casco": [7, WITH_TWO], "patinadora": [7, WITH_THREE], "patos": [7, WITH_THREE], "cinefila": [8, WITH_THREE], "viajero": [8, WITH_THREE], "mozo_nave": [8, WITH_THREE], "jardinera_estacion": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
 	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "trashumante_novato": [9, WITH_THREE], "corredor_urgencias": [9, WITH_THREE],
 	"aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "hortelana_huerta": [12, WITH_THREE], "patinadora_libertad": [12, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
@@ -1157,11 +1158,16 @@ func _mark(save: LillomonSave, state: Dictionary) -> Dictionary:
 
 func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	var team: Array = []
+	var pays := 1.0
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
+				pays = person.get("pays", 1.0)
 				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
-	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
+	return team.map(func(member: Array) -> LillomonMonster:
+		var foe: LillomonMonster = Game.with_plan(_foe(member[0], member[1]), member[2])
+		foe.pays = pays
+		return foe)
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.

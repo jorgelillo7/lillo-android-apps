@@ -220,6 +220,18 @@ func test_a_fight_that_teaches_nothing_gives_no_experience() -> void:
 	assert_eq(battle.rewards(battle.foe), [])
 
 
+func test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience() -> void:
+	var foe := LillomonMonster.new("liebarro", 30)
+	var mine := LillomonMonster.new("murallon", 30)
+	var battle := LillomonBattle.new([mine], [foe], false, 7)
+	battle.foe.hp = 0
+	var whole: int = LillomonBattle.reward(foe)
+	var prize: int = preload("res://main.gd").prize_of([foe])
+	foe.pays = 0.25
+	assert_eq(battle.rewards(foe), [[mine, int(whole * 0.25)]])
+	assert_eq(preload("res://main.gd").prize_of([foe]), int(prize * 0.25))
+
+
 func test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written() -> void:
 	for t: Dictionary in LillomonTrials.TRIALS:
 		if t.foes.size() > 1:
@@ -683,7 +695,7 @@ func test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_alread
 	assert_eq(LillomonMaps.halts(game.save.flags, "alcala"), ["estacion", "apeadero"])
 	assert_eq(LillomonMaps.halts({"seen_estacion": true, "seen_villa": true, "seen_casco": true, "seen_apeadero": true}, "estacion"), ["villa", "casco", "apeadero"], "in the order the train meets them")
 	game.save.stamps = ["pano"]
-	game.world.show_map("estacion", Vector2i(15, 8), "up")
+	game.world.show_map("estacion", Vector2i(6, 8), "up")
 	game.save.map = "estacion"
 	game._interacted("sign", "sign_estacion")
 	await _answer(_idle)
@@ -701,7 +713,7 @@ func test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_c
 	game.save.flags["seen_lago"] = true
 	game.save.store()
 	var coins: int = game.save.money
-	game.world.show_map("estacion", Vector2i(15, 8), "up")
+	game.world.show_map("estacion", Vector2i(6, 8), "up")
 	game.save.map = "estacion"
 	game._interacted("sign", "sign_estacion")
 	await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
@@ -732,7 +744,7 @@ func test_the_station_of_the_old_town_sells_its_ticket_too() -> void:
 	game.save.flags["seen_estacion"] = true
 	game.save.store()
 	game.save.map = "casco"
-	game.save.at = Vector2i(12, 18)
+	game.save.at = Vector2i(16, 20)
 	game.screens.close()
 	game._enter_world()
 	game.world.face("up")
@@ -746,7 +758,7 @@ func test_the_station_of_the_old_town_sells_its_ticket_too() -> void:
 	(game.screens.find_child("Halt_casco", true, false) as Button).pressed.emit()
 	await _settled()
 	assert_eq(game.world.map, "casco")
-	assert_eq(game.world.player_at, Vector2i(12, 18), "and it brings the player back to it")
+	assert_eq(game.world.player_at, Vector2i(16, 20), "and it brings the player back to it")
 
 
 func test_every_row_of_the_board_holds_its_lines_whole_in_both_languages() -> void:
