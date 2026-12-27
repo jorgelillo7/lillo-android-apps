@@ -180,7 +180,11 @@ Sun ability name, and names must also read clearly to any player.
   the three).
   `generate_actors.py --sheet out.png` shows the whole cast side by side.
 - Town maps (`LillomonTown.MAPS`) end in a ring road and blocks of flats past their edge, and their
-  roads get lines and crossings by themselves; a country map ends in woods.
+  roads get lines and crossings by themselves; a country map ends in woods, or in ripe wheat (`$`) that
+  goes on to the horizon.
+- What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
+  start past the map's edge and blocks nothing. `#` is the solid road under a bridge.
+  `tools/generate_street.py` draws what several places share.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -222,6 +226,15 @@ the left) and photographs on Wikimedia Commons:
 
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
+
+The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base map and its aerial photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
+| `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
+| `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
+| `meco` | the church of the Asunción with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
 
 ## Controller
 

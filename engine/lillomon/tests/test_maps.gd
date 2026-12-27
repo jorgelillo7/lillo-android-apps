@@ -531,6 +531,14 @@ func test_every_place_has_a_spot_on_the_atlas_and_a_short_name() -> void:
 			assert_ne(LillomonTexts.for_language(language).t("atlas_sheet_%d" % sheet), "atlas_sheet_%d" % sheet, "sheet %d has a name in %s" % [sheet, language])
 
 
+func test_a_way_to_another_sheet_leaves_a_place_on_the_side_it_really_does() -> void:
+	for way: Array in [["ermita", "galiana", Vector2i.UP], ["galiana", "ermita", Vector2i.DOWN], ["albufera", "lago", Vector2i.LEFT], ["lago", "albufera", Vector2i.RIGHT]]:
+		assert_eq(LillomonAtlasSheet.side(way[0], way[1]), way[2], "%s to %s" % [way[0], way[1]])
+	for pair: Array in LillomonAtlasSheet.links():
+		if LillomonAtlas.sheet_of(pair[0]) != LillomonAtlas.sheet_of(pair[1]):
+			assert_eq(LillomonAtlasSheet.side(pair[0], pair[1]), -LillomonAtlasSheet.side(pair[1], pair[0]), "%s and %s point at each other" % pair)
+
+
 func test_the_minimap_draws_every_place_whole_in_its_corner() -> void:
 	var minimap := LillomonMinimap.new()
 	add_child_autofree(minimap)
