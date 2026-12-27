@@ -14,8 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_lossantos import (DARK, MORTAR, OLD_BRICK, PALE_STONE, PLANK, PLASTER, WARM_BRICK, arch, bell, eaves,  # noqa: E402
-                                finial, rubble)
+from generate_lossantos import DARK, OLD_BRICK, PALE_STONE, PLANK, WARM_BRICK, arch, bell, eaves, rubble  # noqa: E402
 from generate_torrejon import ashlar, band, mix, ramp5, tiles, under, window  # noqa: E402
 from kit import BUILDINGS, CLEAR, INK, OBJECTS, SHADOW, bricks, outlined, rgba, sheet, speckle  # noqa: E402
 
