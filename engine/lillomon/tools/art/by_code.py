@@ -1,6 +1,8 @@
 """What code changes in a creature's picture after it is drawn: Garabato's lines made about twice as thick with its
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
-Cangrillo and Pinzarro seen from behind, and the closed thistle bud on Cardillo's head.
+Cangrillo and Pinzarro seen from behind, the closed thistle bud on Cardillo's head, the lamb asleep on Carlancón's
+back, the first black band on Sisillo's neck, and one pose each of Granducón and Taludín put right. Sisillo's band
+goes before its sheets are drawn, which copy it.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -111,6 +113,55 @@ def cardillo():
         im.save(OUT / folder / "cardillo.png")
 
 
+LAMB = ["........####.###.....", "......##WWWW#WWW##...", "..##.#WWWWWWWWWWWW#..", ".#KK##WWSWWWWSWWWWW#.", ".#KKKKK#WWWSWWWWSWW#.", "#KKKKKKK#WWWWWWWWWS#.",
+    "#KeeKKKK#WWWSWWSWSS#.", "#KKKKKK#KWSSWWSSSS#..", ".#KKKK##KKSSSSKKS#...", "..####..#KK#.#KK#....", "........#KK#.#KK#....", ".........##...##....."]
+WOOL = {"#": (0, 0, 66, 255), "W": (255, 247, 231, 255), "S": (226, 211, 184, 255), "K": (67, 60, 62, 255), "e": (226, 211, 184, 255)}
+
+
+def carlancon():
+    """The lamb, with its black legs hanging, over the white lump each picture has on its back."""
+    white = lambda c: c[3] and c[0] > 200 and c[1] > 190 and c[2] > 165 and c[0] > c[2]
+    for folder, cells in (("", 1), ("back", 1), ("poses", 3), ("back/poses", 3)):
+        im = Image.open(DRAWN / folder / "carlancon.png").convert("RGBA"); p = im.load(); w = im.width // cells
+        for k in range(cells):
+            lump = max(blobs(im.crop((k * w, 0, (k + 1) * w, im.height)), {c for _, c in im.getcolors(1 << 16) if white(c)}), key=len)
+            xs, ys = [x for x, _ in lump], [y for _, y in lump]
+            for x in range(min(xs) - 1, max(xs) + 2):
+                for y in range(max(0, min(ys) - 3), max(ys) - 2):
+                    if x < w: p[k * w + x, y] = (0, 0, 0, 0)
+            left, top = k * w + min((min(xs) + max(xs)) // 2 - (10 if folder else 6), w - 21), max(0, max(ys) - 9)
+            for j, row in enumerate(LAMB):
+                for i, c in enumerate(row):
+                    if c != ".": p[left + i, top + j] = WOOL["K" if c == "e" and folder.startswith("back") else c]
+        im.save(OUT / folder / "carlancon.png")
+
+
+def sisillo():
+    im = Image.open(DRAWN / "sisillo.png").convert("RGBA"); p = im.load()
+    for y in range(34, 37):
+        for x in range(20, 32):
+            if p[x, y][3] and sum(p[x, y][:3]) > 150: p[x, y] = (47, 49, 72, 255)
+    im.save(OUT / "sisillo.png")
+
+
+def granducon():
+    """Hit and seen from behind it was drawn with its breast: the breast becomes the slate of its cape."""
+    im = Image.open(DRAWN / "back" / "poses" / "granducon.png").convert("RGBA"); p = im.load(); w = im.width // 3
+    left, top, right, bottom = im.crop((2 * w, 0, 3 * w, im.height)).getbbox()
+    for y in range(top + round((bottom - top) * 0.44), bottom):
+        for x in range(2 * w + left, 2 * w + right):
+            r, g, b, a = p[x, y]
+            if a and r > g + 25 and r > b + 25: p[x, y] = (74, 88, 108, 255) if r > 140 else (52, 58, 80, 255)
+    im.save(OUT / "back" / "poses" / "granducon.png")
+
+
+def taludin():
+    """Hit, it was drawn facing the other way."""
+    im = Image.open(DRAWN / "poses" / "taludin.png").convert("RGBA"); w = im.width // 3
+    im.paste(im.crop((2 * w, 0, 3 * w, im.height)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), (2 * w, 0))
+    im.save(OUT / "poses" / "taludin.png")
+
+
 if __name__ == "__main__":
-    garabato(); garabato_back(); porrazo(); pincers(); cardillo()
+    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin()
     print("done")
