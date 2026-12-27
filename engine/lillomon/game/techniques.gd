@@ -12,22 +12,29 @@ const ACCURACY := 100
 ## The most techniques a creature uses: the last ones it learnt.
 const KNOWN := 3
 
-## What a state does: `turns` it lasts, `tick` the share of full health lost at the end of each
+## What a state does: `of` the element it belongs to ("" for none), `turns` it lasts, `tick` the share of full health lost at the end of each
 ## turn, `slow` the share of speed kept, `skip` the chance in 100 of losing the turn. A state
 ## that always takes the turn ends when it has taken one. Four work on what a fight is made of:
 ## sofocado gets no breath back at the end of a turn and half of a rest's; asustado cannot reach
 ## its highest rank; deslumbrado's hits are never strong by element nor critical; fichado takes
-## its next hit double, which spends the state.
+## its next hit double, which spends the state; despeinado's gifts do nothing; acorralado cannot be
+## changed for another; abollado takes every hit as if it neither rested nor had raised its defence.
 const STATES := {
-	"quemado": {"turns": 3, "tick": 0.1, "slow": 1.0, "skip": 0},
-	"empapado": {"turns": 3, "tick": 0.0, "slow": 0.5, "skip": 0},
-	"enredado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 30},
-	"aturdido": {"turns": 1, "tick": 0.0, "slow": 1.0, "skip": 100},
-	"sofocado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
-	"asustado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
-	"deslumbrado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
-	"fichado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"quemado": {"of": "fuego", "turns": 3, "tick": 0.1, "slow": 1.0, "skip": 0},
+	"empapado": {"of": "agua", "turns": 3, "tick": 0.0, "slow": 0.5, "skip": 0},
+	"enredado": {"of": "planta", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 30},
+	"aturdido": {"of": "rayo", "turns": 1, "tick": 0.0, "slow": 1.0, "skip": 100},
+	"sofocado": {"of": "tierra", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"asustado": {"of": "oscuridad", "turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"deslumbrado": {"of": "luz", "turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"fichado": {"of": "", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"despeinado": {"of": "viento", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"acorralado": {"of": "roca", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"abollado": {"of": "metal", "turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
 }
+## What a hit is multiplied by when its element beats the one its target's state belongs to: the
+## state ends with that hit.
+const REACTION := 1.5
 ## What the hit that spends a mark is multiplied by.
 const MARKED := 2.0
 ## The share of a rest's breath a winded creature gets.
@@ -100,6 +107,10 @@ const FAMILIES := {
 	"secarral": {"es": "Secarral", "en": "Dry Waste", "support": true, "element": "tierra", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "sofocado", "chance": [100, 100, 100]},
 	"contraluz": {"es": "Contraluz", "en": "Backlight", "support": true, "element": "luz", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "deslumbrado", "chance": [100, 100, 100]},
 	"coco": {"es": "El Coco", "en": "Bogeyman", "support": true, "element": "oscuridad", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "asustado", "chance": [100, 100, 100]},
+	"despeine": {"es": "Despeine", "en": "Bad Hair Day", "support": true, "element": "viento", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "despeinado", "chance": [100, 100, 100]},
+	"corral": {"es": "Corral", "en": "Rock Pen", "support": true, "element": "roca", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "acorralado", "chance": [100, 100, 100]},
+	"calambrazo": {"es": "Calambrazo", "en": "Buzzer", "support": true, "element": "rayo", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "aturdido", "chance": [100, 100, 100]},
+	"abollon": {"es": "Abollón", "en": "Big Dent", "support": true, "element": "metal", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "abollado", "chance": [100, 100, 100]},
 	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [2, 2, 2], "state": "fichado", "chance": [100, 100, 100], "first": true},
 	"riada": {"es": "Crecida", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "empapado", "chance": [30, 40, 50]},
@@ -195,6 +206,11 @@ const FAMILIES := {
 	"espumillon": {"es": "Espumillón", "en": "Tinsel Whirl", "of": "navileon", "element": "luz", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [40, 50, 60]},
 }
+
+
+## True when a hit of element `kind` reacts with `state`: it beats the element the state belongs to.
+static func reacts(kind: String, state: String) -> bool:
+	return state != "" and LillomonElements.BEATS.get(kind, []).has(STATES[state].of)
 
 
 ## The highest rank (0 to 2) a creature of `level` has unlocked.

@@ -2,7 +2,7 @@ class_name LillomonTips
 extends RefCounted
 ## What a fight explains the first time it comes up: one line each, once per saved game.
 
-const ORDER := ["tip_breath", "tip_rest", "tip_arrow", "tip_rank", "tip_hour"]
+const ORDER := ["tip_breath", "tip_rest", "tip_arrow", "tip_rank", "tip_hour", "tip_reaction", "tip_called"]
 
 
 ## The tip the player's turn calls for and has not been `told`, or "" when there is none.
@@ -35,4 +35,11 @@ static func _applies(tip: String, battle: LillomonBattle, known: Dictionary) -> 
 			return mine.rank() > 0
 		"tip_hour":
 			return battle.in_hour != "" and mine.temperament == battle.in_hour
+		"tip_called":
+			return battle.calls and battle.called != ""
+		"tip_reaction":
+			for t: String in mine.techniques():
+				if LillomonTechniques.hits(t) and LillomonTechniques.reacts(LillomonTechniques.element(t), battle.foe.state):
+					return true
+			return false
 	return false

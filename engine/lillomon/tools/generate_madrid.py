@@ -1,6 +1,7 @@
-"""Draws what stands by the lake of the Casa de Campo and in the Puerta del Sol: the jet, the boats and the
-boathouse; the strings of bulbs of the fair; the Casa de los Sellos with its clock tower, the terraces round the square, the rider in his pool, the white statue on her column, the glass dome, the
-barriers of the works, the paving and the person who stands still for a living.
+"""Draws what stands by the lake of the Casa de Campo, at the fair and in the Puerta del Sol: the jet, the
+boats, the boathouse and the information hut; the strings of bulbs; the Casa de los Sellos with its clock
+tower, the terraces round the square, the rider in his pool, the white statue on her column, the glass
+dome, the barriers of the works, the paving and the person who stands still for a living.
 
     .venv/bin/python engine/lillomon/tools/generate_madrid.py [name ...]
 """
@@ -11,8 +12,8 @@ import sys
 from PIL import Image, ImageDraw
 
 from generate_casa import rubber_stamp
-from kit import (ASSETS, BUILDINGS, CHURCH_BRICK, CLEAR, INK, IRON, OBJECTS, SHADOW, YELLOW, B, D, L, ashlar, ball,
-                 block, bricks, grounded, mix, outlined, rgba, sheet, speckle)
+from kit import (ASSETS, BUILDINGS, CHURCH_BRICK, CLEAR, INK, IRON, LEAF, OBJECTS, PALE_WOOD, STONE,
+                 WOOD, YELLOW, B, D, L, ashlar, ball, block, bricks, grounded, mix, outlined, rgba, sheet, speckle)
 
 CREAM = ((250, 240, 216), (236, 222, 192), (204, 186, 152))
 TRIM = ((255, 252, 242), (244, 238, 222), (206, 198, 178))
@@ -774,6 +775,59 @@ def boathouse():
     return outlined(art)
 
 
+def information_hut():
+    """The information hut by the lake: wood cladding and big glass panes under a flat green roof with grass on it,
+    a glass door on the third tile and a blank information panel beside it, 160 x 96."""
+    art, d = sheet(160, 96)
+    # the green roof: a slab with a lip and tufts of grass growing on it
+    d.rectangle((2, 18, 157, 30), fill=INK)
+    d.rectangle((3, 19, 156, 26), fill=B(LEAF))
+    d.rectangle((3, 27, 156, 29), fill=(110, 104, 96, 255))
+    d.line((3, 27, 156, 27), fill=(150, 146, 136, 255))
+    rng = random.Random("hut-roof")
+    for x in range(4, 156, 3):
+        h = rng.randint(1, 4)
+        d.line((x, 19, x, 19 - h), fill=rgba(rng.choice(LEAF)))
+    speckle(art, (3, 19, 156, 26), [LEAF[0], LEAF[2], (220, 210, 120)], 0.15, "hut-grass")
+    # the walls: warm vertical cladding
+    d.rectangle((6, 30, 153, 86), fill=INK)
+    for x in range(7, 153):
+        d.line((x, 30, x, 85), fill=(L(PALE_WOOD), B(PALE_WOOD), B(PALE_WOOD), D(PALE_WOOD))[(x - 7) % 4])
+    # big glass panes either side of the door
+    for x0, x1 in ((14, 58), (104, 146)):
+        d.rectangle((x0 - 1, 37, x1 + 1, 80), fill=INK)
+        d.rectangle((x0, 38, x1, 79), fill=(120, 168, 192, 255))
+        d.polygon([(x0, 38), (x0 + 14, 38), (x0, 56)], fill=(176, 212, 228, 255))
+        d.line((x0 + 20, 38, x0, 66), fill=(160, 200, 220, 255))
+        for x in range(x0 + (x1 - x0) // 3, x1, (x1 - x0) // 3):
+            d.line((x, 38, x, 79), fill=(60, 66, 80, 255))
+        d.line((x0, 58, x1, 58), fill=(60, 66, 80, 255))
+    # the glass door on the third tile, under a small canopy
+    d.rectangle((68, 46, 91, 86), fill=INK)
+    d.rectangle((69, 47, 90, 86), fill=(120, 168, 192, 255))
+    d.line((79, 47, 79, 86), fill=(60, 66, 80, 255))
+    d.line((80, 47, 80, 86), fill=INK)
+    d.polygon([(69, 47), (76, 47), (69, 60)], fill=(176, 212, 228, 255))
+    d.point([(77, 66), (82, 66)], fill=B(IRON))
+    d.rectangle((64, 40, 95, 43), fill=INK)
+    d.rectangle((65, 41, 94, 42), fill=B(WOOD))
+    # a blank information panel on two posts beside the door
+    d.rectangle((99, 64, 101, 92), fill=INK)
+    d.rectangle((114, 64, 116, 92), fill=INK)
+    d.rectangle((96, 60, 119, 78), fill=INK)
+    d.rectangle((97, 61, 118, 77), fill=B(WOOD))
+    d.rectangle((99, 63, 116, 75), fill=(236, 230, 210, 255))
+    d.rectangle((99, 63, 116, 66), fill=(100, 150, 110, 255))
+    # the base and a path of boards to the door
+    d.rectangle((0, 86, 159, 95), fill=INK)
+    d.rectangle((1, 87, 158, 94), fill=B(STONE))
+    d.line((1, 87, 158, 87), fill=L(STONE))
+    d.rectangle((66, 87, 93, 95), fill=B(WOOD))
+    for x in range(68, 93, 5):
+        d.line((x, 87, x, 94), fill=D(WOOD))
+    return art
+
+
 def garland(tiles):
     """Coloured bulbs on a string that sags between two lamps `tiles` apart."""
     wide = tiles * 32
@@ -818,6 +872,7 @@ PICTURES = {
     "fachada_sol_6": (BUILDINGS, lambda: terrace(6)),
     "jinete_5": (BUILDINGS, rider),
     "cupula_cristal_5": (BUILDINGS, glass_dome),
+    "caseta_lago_5": (BUILDINGS, information_hut),
     "embarcadero_5": (BUILDINGS, boathouse),
     "guirnalda_7": (BUILDINGS, lambda: garland(7)),
     "guirnalda_9": (BUILDINGS, lambda: garland(9)),

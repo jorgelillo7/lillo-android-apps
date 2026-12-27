@@ -440,7 +440,12 @@ tall grass and trainers, to Alcalá de Henares: a town with a vet, a shop, peopl
 trainer, and the rival under its arcades with a fifth team. In the cloister of its Old College the
 leader, the beadle, fights only whoever has beaten his two students, leads four creatures whose
 strongest is of the light and stands sixteen levels over the first leader's, and gives the
-Cloister Stamp, the fifth box of the pass, together with a lantern. South of the town lie the Roman ruins, a route, and under them the galleries: a place
+Cloister Stamp, the fifth box of the pass, together with a lantern. The town SHALL be known by what is
+really there and where it is: the golden front of the college, a main street walked under the arcades of
+both its sides, the church with its storks, the gate walked through on the way to the ruins, the bandstand
+and the lone tower in the square. Mosaics and the paving of the court lie on the ground, under everybody.
+A game saved on any tile these places had in another shape SHALL go on where the player can leave.
+The trainers added off the way pay a tenth, and each has a second thing to say. South of the town lie the Roman ruins, a route, and under them the galleries: a place
 with no light, entered only by whoever holds the lantern, where only the round it lights is seen
 and creatures come out of the floor. The way through the galleries SHALL need no technique; their
 far way out leads to the hills. East of the town an island in the river is a side trip.
@@ -457,6 +462,15 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
   `test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_holder_down`,
   `test_the_goal_follows_the_story`
 
+#### Scenario: a town known at a glance
+- **WHEN** the map of Alcalá is walked **THEN** the college stands to the east, the church and its tower to the west, the station to the north and the gate opens on the road to the ruins; both arcades of the main street are walked from end to end, and every person, sign, find and way out is reached
+- **WHEN** a game saved on any tile of the old lane, town, court, ruins or island loads **THEN** the player stands where they can leave
+- *Verifies:* `test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to_the_ruins`,
+  `test_calle_mayor_is_walked_under_the_arcades_of_both_sides`,
+  `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
+  `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`,
+  `test_a_floor_lies_under_whoever_walks_on_it`,
+  `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`
 ### Requirement: The sixth stamp, in Los Santos de la Humosa
 
 The galleries SHALL come out on the hills south of the river: a route, the village of Villalbilla
@@ -626,11 +640,33 @@ off the board, and the rival's three are drawn from that rival's own hand, one w
 steady, worth the same on average. The first game won gives a prize once; a game lost or tied
 changes nothing.
 
+Each of the five places SHALL be known at a glance: a crane over a block still in concrete among
+empty plots; the church of the old village with its spire, two fountains and a round tree of air; the
+motorway's bridge across the end of the avenue; two brick estates with tall arches; and on the hill
+seven mounds of grass and a railing with Madrid beyond it, which the screen climbs to show. Each
+landmark of that skyline is there once, with nameless roofs between them. The four
+past the plots have streets past their edges, and only the avenue has stairs underground. Everybody,
+every sign and every find SHALL be reached on foot and hidden by no building. Eleven trainers more
+fight only whoever speaks to them, shut no way, are not asked for by the leaders, pay a tenth of the
+usual coins and experience and hand one thing over.
+
 #### Scenario: past the brush
 - **WHEN** the map is looked at **THEN** the way from Rivas to the bar runs by the cliffs, the unbuilt quarter, the village and the avenue and exists only with the Reed Stamp, the brush is opened by the shears and by no element, the five places are on the sixth sheet of the map, the two of the bar share one stamp, one team and one picture and take turns, and the technician on the hill gives no stamp
 - **WHEN** the helpers are counted **THEN** the first is always fought and the second may be replaced by the darts or by the errand
 - **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it to the fair
 - *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
+
+#### Scenario: Vallecas seen
+- **WHEN** each of the five places is looked at **THEN** what it is known by stands there, the hills are seven, and no other place than the avenue has the stairs
+- **WHEN** a building of any town has street on both sides **THEN** it stands on street, and with a lawn on either side it keeps its lawn
+- **WHEN** the player looks for anybody, any sign or any find of Vallecas **THEN** there is a way to it and no building stands over it
+- **WHEN** the player walks past any of the eleven **THEN** no fight begins, and the leaders fight without them beaten
+- *Verifies:* `test_each_place_has_what_it_is_known_by`,
+  `test_it_is_city_and_only_the_avenue_has_stairs_underground`,
+  `test_the_ways_in_and_out_agree_and_open_onto_ground`,
+  `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_a_building_stands_on_the_street_only_with_street_on_both_sides`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`
 
 #### Scenario: the brush
 - **WHEN** the brush is faced without the shears **THEN** only a hint is said, whoever is in the team, and it stays
@@ -1486,7 +1522,7 @@ where the team last rested, or at home, with the team and the coins as they were
   `test_a_game_moved_to_free_ground_can_walk_out_of_it`
 
 #### Scenario: the map has changed since
-- **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
+- **WHEN** a game kept on any tile that could be walked on in the older Cañada, the older San Fernando or any of the five older places of Vallecas is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
 - *Verifies:* `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`
 
 ### Requirement: A game closed half-way
@@ -1810,7 +1846,10 @@ says so. A creature sent in later SHALL not carry it, and a fight with a lent te
 - **WHEN** the creature that opens the fight lands its first hit **THEN** the foe loses a quarter of its whole breath, at least four, once
 - **WHEN** another creature of the team hits, or the game has no mask **THEN** nothing is taken
 - **WHEN** a trial of the board is fought by a game that keeps the mask **THEN** the fight has none
+- **WHEN** that first hit knocks the first foe out **THEN** the mask is spent and the next foe keeps its breath
+- **WHEN** the foe hit has no breath **THEN** the mask is spent and a line says it found none
 - *Verifies:* `test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_the_fight_and_no_other`,
+  `test_the_mask_is_spent_by_the_hit_that_knocks_the_first_foe_out`, `test_the_mask_says_so_when_the_foe_has_no_breath_to_take`,
   `test_a_trial_won_gives_its_prize_once_and_changes_nothing_else`
 
 ### Requirement: Where to heal, said before the first stamp

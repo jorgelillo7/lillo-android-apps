@@ -411,8 +411,11 @@ func _stand_things() -> void:
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 	overhead.clear()
 	raised.clear()
+	floors.clear()
 	for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
-		if piece.has("foot"):
+		if piece.has("floor"):
+			_lay(piece)
+		elif piece.has("foot"):
 			_raise(piece)
 		else:
 			_hang(piece)
@@ -422,6 +425,22 @@ func _stand_things() -> void:
 ## (how many it covers, its picture repeated to fill them; the picture's own size without it)}. It may
 ## start past the map's edge.
 func _hang(piece: Dictionary) -> void:
+	var sprite := _spread(piece, piece.at)
+	sprite.z_index = OVER_HEADS
+	add_child(sprite)
+	overhead.append(sprite)
+
+
+## Lays on the ground, under everybody and over the ground's own drawing, a piece of `over` that has a
+## `floor`, its top left tile; `tiles` as in `_hang`.
+func _lay(piece: Dictionary) -> void:
+	var sprite := _spread(piece, piece.floor)
+	add_child(sprite)
+	move_child(sprite, standing.get_index())
+	floors.append(sprite)
+
+
+func _spread(piece: Dictionary, at: Array) -> Sprite2D:
 	var art := _picture("res://assets/buildings/%s.png" % piece.picture)
 	var covers := Vector2(piece.tiles[0], piece.tiles[1]) * TILE if piece.has("tiles") else art.get_size()
 	var sprite := Sprite2D.new()
@@ -430,10 +449,8 @@ func _hang(piece: Dictionary) -> void:
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(Vector2.ZERO, covers)
 	sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	sprite.position = Vector2(piece.at[0], piece.at[1]) * TILE
-	sprite.z_index = OVER_HEADS
-	add_child(sprite)
-	overhead.append(sprite)
+	sprite.position = Vector2(at[0], at[1]) * TILE
+	return sprite
 
 
 ## Stands among the walkers a piece of `over` that has a `foot`, its bottom left tile (`centred`: the
@@ -594,6 +611,8 @@ const MARK_OVER_HERO := 0.3
 const OVER_HEADS := 5
 const OVER_HERO := 0.4
 var overhead: Array[Sprite2D] = []
+## The pieces laid on the ground.
+var floors: Array[Sprite2D] = []
 ## The pieces that stand among the people: [{sprite, pixels}].
 var raised: Array[Dictionary] = []
 ## The player's figure as it is looked for behind them: its height, a sample every few pixels, and the

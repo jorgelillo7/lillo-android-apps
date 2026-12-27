@@ -75,17 +75,19 @@ const ROAD := [
 		"trainers": ["hortelana_avalon", "ciclista_avalon", "spotter", "radarista", "deposito_paracuellos", "mirona", "patinadora_paracuellos", "becario", "senalera"],
 		"beside": ["hortelana_avalon", "radarista", "deposito_paracuellos", "patinadora_paracuellos"]},
 	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
-		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"],
-		"beside": ["parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales"]},
+		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ornitologo_torote", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "mozo_almacen", "corredora_laredo", "izan_alcala", "restauradora", "estudiante", "tuno", "opositor", "doctoranda"],
+		"beside": ["parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "ornitologo_torote", "mozo_almacen", "corredora_laredo", "restauradora", "tuno"]},
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
-		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "pajarera_cerros", "cabrero", "ciclista_cerros", "olivarero", "lavandera", "patinadora_villalbilla",
-			"geologo", "fosiles_carcavas", "ciclista_carcavas", "pintora_carcavas", "antenista", "chaval_santos", "actriz_santos", "parapente_santos", "peon", "enlucidora"]},
+		"trainers": ["estudiante_isla", "monitora_castillo", "restaurador_mosaico", "excavador", "guia", "vecina_ruinas", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "pajarera_cerros", "cabrero", "ciclista_cerros", "olivarero", "lavandera", "patinadora_villalbilla",
+			"geologo", "fosiles_carcavas", "ciclista_carcavas", "pintora_carcavas", "antenista", "chaval_santos", "actriz_santos", "parapente_santos", "peon", "enlucidora"],
+		"beside": ["estudiante_isla", "monitora_castillo", "restaurador_mosaico", "vecina_ruinas"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
 		"trainers": ["corredor_ermita", "pastora_ermita", "pescador_humosa", "pastor_galiana", "segadora", "tractorista", "trashumante", "colmenera", "ferroviario", "viajera_apeadero", "izan_apeadero", "carretillera", "corredor_llanos", "cosechadora", "ornitologa", "acampado", "ciclista_llanos", "alondrera", "repartidora", "silera", "jugador_padel", "pelotari", "amasador", "hornera"]},
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
 		"trainers": ["piraguista_sur", "pescadora_sur", "hortelana_piul", "remera", "trenero_puente", "maquinista_campillo", "pajarera_campillo", "fotografo", "ciclista_campillo", "pajarera_cantiles", "geologa_cantiles", "pastor_cantiles", "ciclista_cantiles", "escaladora", "anillador", "censista"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
-		"trainers": ["aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "repartidor_villa", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"]},
+		"trainers": ["gruista_valdecarros", "visitante_valdecarros", "aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "frutera_villa", "muralista_villa", "botanica_villa", "repartidor_villa", "mensajero_albufera", "quiosquero_albufera", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"],
+		"beside": ["gruista_valdecarros", "visitante_valdecarros", "frutera_villa", "muralista_villa", "botanica_villa", "mensajero_albufera", "quiosquero_albufera", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio"]},
 	{"gate": "fair", "grass": ["lago", "feria", "bruja"], "walk": 8, "leader": "sereno", "stamp": "",
 		"trainers": ["remero_lago", "pescador_lago", "piraguista_lago", "limpiadora", "feriante", "montador_feria", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
 ]
@@ -1237,12 +1239,23 @@ func _with_support(m: LillomonMonster) -> void:
 	if not m.chosen.is_empty() or marks.is_empty() or m.techniques().any(LillomonTechniques.is_support):
 		return
 	var mains: Array = m.techniques().filter(LillomonMonster._main_hit)
-	var kit: Array = [marks[-1]]
-	if LillomonTechniques.FAMILIES[marks[-1]].state == "fichado":
+	# The one that doubles a hit, else the mark one of its own hits reacts with, else the newest.
+	var carried: String = marks[-1]
+	for mark: String in marks:
+		if mains.any(func(t: String) -> bool: return LillomonTechniques.reacts(LillomonTechniques.element(t), LillomonTechniques.FAMILIES[mark].state)):
+			carried = mark
+	if marks.has("fichar"):
+		carried = "fichar"
+	var kit: Array = [carried]
+	if LillomonTechniques.FAMILIES[carried].state == "fichado":
 		kit += mains.slice(0, LillomonTechniques.KNOWN - 1)
 	else:
 		var own: Array = mains.filter(func(t: String) -> bool: return m.elements().has(LillomonTechniques.element(t)))
-		kit.append(own[-1] if not own.is_empty() else mains[-1])
+		for t: String in mains:
+			if kit.size() < 2 and LillomonTechniques.reacts(LillomonTechniques.element(t), LillomonTechniques.FAMILIES[carried].state):
+				kit.append(t)
+		if not kit.has(own[-1] if not own.is_empty() else mains[-1]):
+			kit.append(own[-1] if not own.is_empty() else mains[-1])
 		for t: String in m.techniques().filter(func(t: String) -> bool: return not LillomonTechniques.hits(t)) + mains:
 			if kit.size() < LillomonTechniques.KNOWN and not kit.has(t):
 				kit.append(t)
@@ -1342,6 +1355,14 @@ func _lowers(mine: LillomonMonster, foe: LillomonMonster) -> String:
 	return ""
 
 
+## What the bot takes the foe to be about to do: what a leader has called (a rest when it is no
+## technique), else its hardest hit.
+func _their_move(battle: LillomonBattle) -> String:
+	if battle.calls and battle.called != "":
+		return battle.called if LillomonTechniques.FAMILIES.has(battle.called) and LillomonBattle.can_use(battle.foe, battle.called) else LillomonTechniques.REST
+	return LillomonBattle.best_choice(battle.foe, battle.mine)
+
+
 func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
@@ -1362,7 +1383,7 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		return thought
 	if policy == "cheese":
 		return _cheese(battle, save)
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	# The cheapest strength that finishes the foe, when one does.
 	for t: String in mine.techniques():
@@ -1374,7 +1395,10 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mark := _sure_mark(battle, coming)
 	if policy == "rester" and not mine.primed:
 		return LillomonTechniques.REST
-	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty():
+	# A leader that has called a turn with no hit in it gives a rest for nothing.
+	if battle.calls and coming == 0 and not mine.primed and mine.aliento * 2 < mine.max_aliento():
+		return LillomonTechniques.REST
+	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty() and not battle.held_in():
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
 			return LillomonBattle.SWITCH + str(save.party.find(other))
@@ -1433,8 +1457,20 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 				pays = turns >= 2 and theirs != LillomonTechniques.REST and LillomonBattle.best_rank(foe, theirs) == foe.rank()
 			"deslumbrado":
 				pays = turns >= 2 and LillomonBattle._danger(foe, mine) > 0
+			"despeinado":
+				pays = turns >= 3 and ["fuelle", "caparazon", "caracter"].has(foe.don())
+			"acorralado":
+				pays = turns >= 2 and battle.smart and LillomonBattle._danger(mine, foe) > 0 and battle.foes.filter(func(m: LillomonMonster) -> bool: return not m.fainted()).size() > 1
+			"abollado":
+				pays = turns >= 2 and (int(foe.stages.get("defence", 0)) > 0 or theirs == LillomonTechniques.REST)
+			"aturdido":
+				pays = turns >= 2 and coming * foe.max_hp() > blow * mine.max_hp()
 			"fichado":
 				pays = blow > 0 and turns >= 2 and mine.aliento >= LillomonBattle.cost(mine, t, 0) + LillomonBattle.cost(mine, hit, 0)
+		# Any mark pays when the hit that follows it reacts with the state it leaves.
+		var state: String = LillomonTechniques.FAMILIES[t].state
+		if turns >= 3 and hit != LillomonTechniques.REST and LillomonTechniques.reacts(LillomonTechniques.element(hit), state):
+			pays = true
 		if pays:
 			return t
 	return ""
@@ -1447,7 +1483,7 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
-	var theirs := LillomonBattle.best_choice(foe, mine)
+	var theirs := _their_move(battle)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	var boost := LillomonTechniques.REST_BOOST if mine.primed else 1.0
 	for t: String in mine.techniques():
@@ -1457,7 +1493,7 @@ func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 			if LillomonBattle.damage(mine, foe, t, 0.85, r) * boost >= foe.hp:
 				return LillomonBattle.at(t, r)
 	var other := _answer(battle, save, mine)
-	if other != null and not mine.primed and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
+	if other != null and not mine.primed and not battle.held_in() and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
 		return LillomonBattle.SWITCH + str(save.party.find(other))
 	if coming >= mine.hp:
 		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:

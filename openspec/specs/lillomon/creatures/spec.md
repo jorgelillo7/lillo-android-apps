@@ -235,3 +235,15 @@ uses it.
 - *Verifies:* `test_mangazo_takes_the_foe_s_breath_and_keeps_it`,
   `test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den`
 
+### Requirement: A technique keeps its place
+
+The techniques a creature uses SHALL keep the place each had before it last grew, by level or by
+deed: one it still uses stays where it was and a new one takes the place left free. What the player
+picks stands in the order picked. The places are saved with the creature; one saved without them
+uses the order learnt.
+
+#### Scenario: growing
+- **WHEN** any creature rises a level, or grows into its next form, and one of its techniques gives way to a new one **THEN** the others stay where they were
+- **WHEN** a creature saved before places were kept is loaded **THEN** its techniques are in the order learnt
+- *Verifies:* `test_a_technique_keeps_its_place_when_a_creature_grows`, `test_a_technique_keeps_its_place_through_a_growth_by_deed_and_a_saved_game`,
+  `test_a_creature_saved_before_places_were_kept_uses_its_usual_order`

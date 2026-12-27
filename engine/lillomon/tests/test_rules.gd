@@ -1522,7 +1522,7 @@ func test_a_marked_creature_takes_one_critical_hit() -> void:
 
 func test_a_sure_mark_always_leaves_its_state() -> void:
 	var marks: Array = LillomonTechniques.FAMILIES.keys().filter(LillomonTechniques.is_support)
-	assert_eq(marks.size(), 7)
+	assert_eq(marks.size(), 11)
 	var given := {}
 	for id: String in marks:
 		var family: Dictionary = LillomonTechniques.FAMILIES[id]
@@ -1535,9 +1535,10 @@ func test_a_sure_mark_always_leaves_its_state() -> void:
 				return LillomonBestiary.SPECIES[species].techniques.any(func(t: Array) -> bool: return t[0] == id))
 			var mine := LillomonMonster.new(knows[0], 40)
 			assert_true(mine.choose([id]), id)
-			var battle := _plain(mine, LillomonMonster.new("murallon", 20), s)
-			battle.turn(id)
-			assert_eq(battle.foe.state, family.state, "%s, seed %d" % [id, s])
+			var battle := _plain(mine, LillomonMonster.new("latacol", 60) if family.state == "aturdido" else LillomonMonster.new("murallon", 20), s)
+			var left: Array = battle.turn(id).filter(func(e: Dictionary) -> bool: return e.type == "state" and e.who == "foe")
+			assert_eq(left.size(), 1, "%s, seed %d" % [id, s])
+			assert_eq(left[0].state, family.state, "%s, seed %d" % [id, s])
 	for state: String in ["sofocado", "asustado", "deslumbrado", "fichado"]:
 		assert_true(given.has(state), "something gives %s" % state)
 
@@ -1584,8 +1585,8 @@ func test_a_foe_with_its_head_opens_with_a_mark_when_it_pays() -> void:
 		assert_ne(battle.foe_choice(), "rociada", "never on a creature that has a state already")
 	assert_gt(opened, 10, "it opens with the mark often")
 	var again := _fight(LillomonMonster.new("murallon", 20), LillomonMonster.new("cangrillo", 12), false, 3)
-	again.set_up("hard", true)
 	assert_true(again.foe.choose(["rociada"]))
+	again.set_up("hard", true)
 	again.turn("guardia")
 	assert_eq(again.mine.state, "empapado")
 	again.mine.state = ""
@@ -2501,7 +2502,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 187)
+	assert_eq(ids.size(), 207)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):

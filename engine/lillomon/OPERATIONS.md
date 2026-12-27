@@ -156,6 +156,18 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   (`LillomonTechniques.RANK_LEVELS`): the second is in hand before the first leader, whose team
   stands at 11.
 
+- **What the bots do with the fight's later rules.** Every bot picks by `LillomonBattle.damage`,
+  which holds a reaction, so it ends a state when that is its hardest hit. `builder` carries
+  Fichar when it knows it (else the mark one of its own hits reacts with, else the newest) and uses it when
+  the hit after it reacts or the state pays for the turn (`_sure_mark`). Against a leader that
+  calls its moves, the bots that think read the call where they used to guess, and rest for
+  nothing on a turn with no hit in it. The gift of a temperament acts by itself, but the tool's
+  teams and every trainer's creatures are early birds: only wild creatures, the back room's and
+  the three born with theirs bring the other two, so `duel` and `trials` say little about them.
+  A change to any of these is judged against the same mode run on `master` with the same counts:
+  the tool is seeded, so an unchanged rule gives the same figures, and a cell of 40 fights still
+  moves 15 points when anything reshuffles its dice.
+
 Run both after changing a team, a reward, a price or a rule of the fight.
 
 The champion (Luisín, map `luisin`, npc field `champion`) is outside all of this: six final forms
@@ -202,7 +214,7 @@ Sun ability name, and names must also read clearly to any player.
   goes on to the horizon.
 - What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
   start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
-  `tools/generate_street.py` draws what several places share.
+  `tools/generate_street.py` draws what several places share, `tools/generate_vallecas_places.py` the five of Vallecas.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -265,6 +277,18 @@ photograph from the air, and photographs on Wikimedia Commons:
 | `cuesta` | the bare slope under the town and the hill of the castle of Malsobaco, its top cut flat | south-west of the town | `berrocales` (south) |
 | `berrocales` | Los Berrocales, an estate among pines, and the Viveros bridge: cut stone and round arches, rebuilt in 1569. Two arches are drawn; how many it has was not checked | east of the Jarama; the bridge is 3 km further south, north-east of the Barrio de la Estación | `estacion` (west, over the bridge) |
 
+The fifth stretch, along the railway to Alcalá, by OpenStreetMap, the railway map and photographs on Wikimedia
+Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `garena` | the cycle lane beside the tracks, the Torote stream half way (where one town ends and the other begins), warehouses and the halt of La Garena. The stopped train is the game's joke, its colours invented | 10 km of road between the two towns | `torrejon` (west), `alcala` (east) |
+| `alcala` | the station with the Laredo mansion beside it to the north; under it Calle Mayor between its two arcades, the Magistral with its tower and, south-west of it, the Puerta de Madrid; to the east Plaza de Cervantes (bandstand, the town hall on its west side, the tower left of Santa María at its south end) and the old college's front beyond. Shields and the writer's statue are left out | the whole old town, 1 km across, in 50 tiles | `complutum` (south-west, through the gate), `isla` (south-east), `claustro` (the college door) |
+| `claustro` | the main court of the college: three storeys of arches round a paved floor and its well. The rings of its floor are a guess | behind the front | `alcala` |
+| `complutum` | the Roman town: the forum's paving and columns, the Paredón del Milagro, the painted house under its roof, the mosaic of the fishermen (in life 600 m north-west of the forum), flats at its edge | south-west of the town | `alcala` (north), `galerias` |
+| `galerias` | invented, but for the vaults under the forum | under the ruins in the game only | `complutum`, `cerros` |
+| `isla` | Isla del Colegio: a bend of the Henares that points south, the mill channel with its sluice house, the wooden play castle, the bare clay cliffs over the far bank | south-east of the town | `alcala` (west) |
+
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
 
@@ -298,6 +322,18 @@ The eighth stretch, down the Jarama and then west, by the region's green-route g
 | `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
 | `cantiles` | the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
 | `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |
+
+The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west) |
+| `villa` | Paseo de Federico García Lorca and the church of San Pedro Ad Víncula, stone and brick with a slate spire; the air tree of the Ensanche's boulevard brought beside the square. The mural is our own drawing | the old village, with its station north-west of the church and the line north of both. The air tree is really south-west of it | `albufera` (west) |
+| `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
+| `palomeras` | the brick estates of Palomeras with their tall arches, and a pond as in its park. The water fight has no name or date | south of the avenue; the park is also south | `albufera` |
+| `tiopio` | Parque del Cerro del Tío Pío: seven grass hills and the terrace over the city. From it Madrid lies to the west; the map looks north to it | north of the avenue | `albufera` |
+
+The skyline is an arrangement of the city's tall outlines, not a survey of what is seen from the railing.
 
 The last stretch, by OpenStreetMap, the city's own pages and photographs on Wikimedia Commons:
 
