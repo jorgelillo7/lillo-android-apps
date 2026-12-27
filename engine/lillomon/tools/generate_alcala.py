@@ -1519,7 +1519,7 @@ def stone_bench():
 
 def play_castle():
     """A plain wooden play castle for children: two square towers joined by a wall, battlements of planks, small doors,
-    a net to climb and two slides, on sand, 104 x 104."""
+    a net to climb and two slides, on sand, 96 x 104."""
     art, d = sheet(104, 104)
     foot = 96
     straw = ((250, 218, 150), (226, 184, 108), (172, 128, 78))
@@ -1577,7 +1577,8 @@ def play_castle():
     d.polygon([(74, 70), (84, 70), (98, foot + 3), (85, foot + 3)], fill=B(steel))
     d.line((74, 70, 85, foot + 3), fill=L(steel), width=2)
     d.line((84, 70, 98, foot + 3), fill=D(steel), width=2)
-    return under(outlined(art), lambda s: s.rectangle((12, foot - 1, 101, foot + 5), fill=SHADOW))
+    whole = under(outlined(art), lambda s: s.rectangle((12, foot - 1, 101, foot + 5), fill=SHADOW))
+    return narrower(whole, [*range(39, 43), *range(62, 66)])
 
 
 def sluices():
