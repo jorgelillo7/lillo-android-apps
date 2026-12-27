@@ -13,7 +13,7 @@ const PLACES := {
 	"vega": {"at": [4, 2]}, "lagunas": {"at": [4, 3]}, "mejorada": {"at": [4, 4]}, "olivar": {"at": [5, 4]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},
 	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
-	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 0], "sheet": 1}, "complutum": {"at": [1, 1], "sheet": 1},
+	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 1], "sheet": 1}, "complutum": {"at": [0, 1], "sheet": 1},
 	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
 	"cerros": {"at": [0, 2], "sheet": 2}, "villalbilla": {"at": [1, 2], "sheet": 2}, "carcavas": {"at": [2, 2], "sheet": 2},
 	"lossantos": {"at": [2, 1], "sheet": 2}, "ermita": {"at": [2, 0], "sheet": 2}, "yeseria": {"in": "lossantos"},
