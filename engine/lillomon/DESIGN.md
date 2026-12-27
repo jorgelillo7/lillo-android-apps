@@ -41,7 +41,7 @@ button, its chip and a creature's chips all wear it.
   teenager and stooped. Each sheet is a stand and two steps for each way faced, with a soft
   shadow under the feet; the hero is the style reference of the rest. Who speaks often or fights
   has a portrait in the anime line of the heroes', and who fights a whole figure in pixels behind
-  their creature. Portraits are drawn smooth, not in the world's grain: 440 pixels a side for the
+  their creature. On a sideways screen under 1000 wide (a fold) the figure is not drawn in a fight: the two plates need its room, and the seals say a trainer brings the foes. Portraits are drawn smooth, not in the world's grain: 440 pixels a side for the
   dialogue box, 640 for those shown big (the heroes' where the player picks one, Aunt Tere's in her
   introduction; `SIDE` and `BIG` in `tools/art/portraits.py`). They import as lossy WebP, to
   keep the download small.
