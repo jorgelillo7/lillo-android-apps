@@ -54,7 +54,7 @@ staging.gd   sets a game up from the command line, for screenshots (staging.tscn
              its header lists the options after `--`
 main.gd      start, title and input
 assets/      sprites, portraits, backdrops, sounds, the font
-tools/       generators of the art and the sounds, the balance bots, store captures, smoke test
+tools/       generators of the art and the sounds, the balance bots, the bot that plays the game, store captures, smoke test
 tests/       GUT tests
 play/        the Google Play listing and the release notes
 ```

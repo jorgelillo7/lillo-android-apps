@@ -34,6 +34,7 @@ the script.
 
 | Script | What it does | Runs |
 |---|---|---|
+| `merge_checked.sh` | Squash-merges a PR only at the head GitHub checked and with every check green, the engine tests too when it touches `engine/` | hand |
 | `set-release-secrets.sh` | Puts what the Release workflow needs into GitHub, from this Mac | hand |
 | `new-upload-key.sh` | Creates an app's Play upload key outside the repo, and the git-ignored `keystore.properties` | hand |
 | `backup-upload-key.sh` | Backs up an app's upload key and its credentials to the Google Drive folder, and verifies the copy | hand |
