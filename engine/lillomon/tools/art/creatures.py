@@ -76,9 +76,9 @@ ANCIENT = ("A simplified cartoon creature, not a realistic animal: a few big sim
   "drawn as a giant with a small head for its huge body. No fangs, no claws shown, no flames, no lightning bolts. ")
 OLD_ONES = ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 SHAPE = {"estelilla": WISP, "cernillo": FALCON} | {name: ANCIENT for name in OLD_ONES}
-## Their briefs open with LONGLEGS, BIG, SLIM or WISP.
+## Their briefs open with LONGLEGS, BIG or SLIM.
 SHAPE |= {name: "" for name in ("pinzarro", "lagarrisco", "chisparron", "acequion", "murallon", "relampardal",
-  "trashumon", "carlancon", "granducon", "sisonazo", "abejarrayo", "nutriola", "molaron")}
+  "trashumon", "carlancon", "granducon", "sisonazo", "abejarrayo")}
 ## Drawn from a later form of their family, given in FAMILY: the second reference is their grown self.
 YOUNGER = {"cernillo"}
 ## Drawn with GROWN in place of CUTE.
@@ -218,8 +218,6 @@ CREATURES = {
   "sisonazo": (SLIM + "A male little bustard showing off in the wheat, one foot stamping: a plump partridge-shaped body with a sandy brown back and a clean white belly, short rounded wings half open with big white panels, two sturdy yellow legs, and a proud thick neck puffed up like a black velvet scarf with one bold white V across it and a white band under it. A small sandy head thrown back with smug half-shut yellow eyes and a short beak wide open blowing a raspberry with a pink tongue. A bunch of green wheat ears stands up behind it like a peacock's fan it made for itself. No crest, no crown, no long tail. Wind and plant elements. No text, no logo, no brand.", "magenta"),
   "taludin": ("A bee-eater chick that has never left home: it wears its burrow. A rounded lump of ochre sandy earth bank like a boot, with two layers of paler sand and one small stone in it, and out of the round dark hole in its front pokes the chick's round dusty turquoise head with a yellow chin, a black stripe through two big round red-brown eyes, and a very long thin black beak that curves downwards, much longer than its head, with one tiny yellow spark at its tip. Two little grey feet stick out under the lump of earth. No crest, no curl. Electric element. No text, no logo, no brand.", "magenta"),
   "abejarrayo": (SLIM + "A bee-eater, slim and sleek, perched upright on nothing, leaning forward like a racer, wings half open and pointed: a chestnut-red crown and back turning to gold on the shoulders, a bright lemon-yellow throat edged with a black line, a black mask through a bright red eye, a clear turquoise belly, and a very long thin black beak curving down, held up with a striped wasp in its tip. Its turquoise tail is long, with two needle-thin middle feathers far longer than the rest that end in small yellow zigzag sparks. Dusty ochre feet. Very pleased with its own colours. No crest, no flames. Electric and earth elements. No text, no logo, no brand.", "magenta"),
-  "nutriola": (SLIM + "A long river otter lying flat on its back like a guest in a hammock, the whole picture much wider than it is tall: a very long chocolate-brown body, a pale cream throat and belly turned up, two short front paws folded behind its head, one webbed back foot crossed over the other, a long thick tapering brown tail trailing out to the side. A broad flat head at the left with small round ears, cream cheeks, whiskers, a dark nose and one eye open, checking. It lies on a thin flat ripple of clear pale water with two green reed leaves, joined to its body. No shell, no blue fur, no collar, no float ring. Water element. No text, no logo, no brand.", "magenta"),
-  "molaron": (WISP + "A living table hill shaped like a molar tooth: a wide block with a perfectly flat top and steep straight sides, in three clear level bands, ochre earth, pale limestone and red clay, a thin green carpet of thyme on its flat top, standing on four stubby pale tooth roots as feet. In the middle band a long-suffering face: two big tired eyes, one of them squeezed by a puffed cheek, and a wavy mouth. Round it, from under the chin up over the flat top, a white handkerchief tied in a knot as if it had toothache. No arms, no round boulder shapes, not a tooth of plain white. Rock and wind elements. No text, no logo, no brand.", "magenta"),
   "mapillo": (BABY + "A small cheeky raccoon cub peeping out from behind a low heap of odds and ends, seen from the front: we see its round head, its two small front paws and the top of its chubby body. Soft grey fur, plain and unstriped, a pale cream muzzle and belly, the natural dark mask of a raccoon round its two big round shining eyes, two small round ears with pale rims, a little dark nose and a sly closed smile with no tongue. In its two small dark paws it holds up one shiny silver teaspoon, proudly, with a sparkle on it. Behind it just the tip of a short fluffy tail with two soft dark rings. No stripes or zigzags anywhere on its body, no spiky fur, no collar, no clothes, no tongue showing. The heap is three plain things only: a blank bottle top, a button and a nut. No text, no letters, no logo, no brand. Darkness element.", "magenta"),
   "mapachorro": (FINAL + "The reference raccoon cub grown up into a big burly raccoon, drawn large so that it fills the picture from top to bottom: a huge barrel chest, a broad round belly, thick heavy arms and a wide short neck, standing upright on two short sturdy back legs, chin up and proud, clearly a heavyweight and far bigger and stronger than the cub. The same soft plain grey fur, cream muzzle and belly, the same natural dark mask round its eyes and the same small round ears as the reference; a thick fluffy tail with soft dark rings held up behind; the cub's silver teaspoon tucked behind one ear. In front of it, pushed with both paws on the handle, a big wire shopping trolley that comes up to its chest and is nearly as wide as the raccoon, on four wheels, heaped well above its rim with exactly three large finds, each drawn big and clear: a table lamp with a cream shade standing tallest, one big brown boot, and one large square wall tile glazed in blue and white checks leaning at the front. A satisfied half-closed smile, no tongue. Its body is plain grey: no stripes, bands or zigzags across the body, no spiky or punk fur, no long tongue, no claws spread, no arms crossed, no collar, no clothes, no sack, no eye patch. No text, no letters, no numbers, no logo, no brand on anything. Darkness and earth element.", "magenta"),
 }
@@ -233,7 +231,7 @@ FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "u
   "mapachorro": "mapillo", "trashumon": "vellocin", "carlancon": "mastuelo", "granducon": "duquin", "sisonazo": "sisillo",
   "abejarrayo": "taludin"}
 ## Creatures the mascot's body would creep into: another finished one shows them the style.
-STYLE_FROM = {"alcionin": "chispin", "miliarin": "lagarroca", "duquin": "lagarroca", "sisillo": "lagarroca", "taludin": "lagarroca", "molaron": "lagarroca"}
+STYLE_FROM = {"alcionin": "chispin", "miliarin": "lagarroca", "duquin": "lagarroca", "sisillo": "lagarroca", "taludin": "lagarroca"}
 ## Read one pixel a cell of the grid they were drawn on, when the picture shows one: shrinking blurs
 ## their eye highlights and cheeks away.
 ON_GRID = {"cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
@@ -244,12 +242,12 @@ ON_GRID = {"cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "siet
   "garabato", "graveron",
   "cubitin", "galletin",
   "mapillo", "mapachorro", "alcionin", "miliarin", "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo",
-  "taludin", "abejarrayo", "nutriola", "molaron"}
+  "taludin", "abejarrayo"}
 
 ## Coiled creatures: the background shows through their loops.
 HOLLOW = {"bafleton"}
 ## Drawn with loose marks round them (sparks, notes): only the largest joined shape is kept.
-LOOSE = {"altavocin", "sisonazo", "molaron"}
+LOOSE = {"altavocin", "sisonazo"}
 INK = (0, 0, 66)
 
 def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False):

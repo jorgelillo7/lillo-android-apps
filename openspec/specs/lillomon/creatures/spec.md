@@ -194,7 +194,7 @@ from. The numbers SHALL be the same whether or not the Old Ones are shown, and a
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 112 and 113 the two of the bar, 114 to 119 the Old Ones and 120 to 122 the legendaries, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 122 and 123 the two of the bar, 124 to 129 the Old Ones and 130 to 132 the legendaries, each species once
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
 - *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
@@ -234,6 +234,27 @@ uses it.
 - **WHEN** the night lists of San Fernando and the Cañada are read **THEN** Mapillo is in them, and it is in the far end's pool at any hour
 - *Verifies:* `test_mangazo_takes_the_foe_s_breath_and_keeps_it`,
   `test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den`
+
+### Requirement: The lines of the drove road and the wheat
+
+Five lines SHALL live on the Way where their animals do. Vellocín (earth, Trashumón of earth and wind
+at 33), a sheep, on the drove road by Meco: its last form has more health than anything else of the grass. Duquín (darkness,
+Granducón of darkness and fire at 32), an eagle owl, only by night: Los Cerros, the gullies and the
+drove road, and grown on the gypsum cliffs. Sisillo (wind, Sisonazo of wind and plant at 28), a little
+bustard, in the wheat of El Avalón, and grown on the plains. Taludín (lightning, Abejarrayo of
+lightning and earth at 30), a bee-eater, on the slope of Paracuellos, and grown by the Jarama. Mastuelo
+(metal, Carlancón at 32), a mastiff, SHALL be met in no grass: the shepherd of the drove road
+hands it over once beaten.
+
+Their last forms' own techniques: Trashumancia takes breath from the foe, Carlancazo may leave it
+dented, Ojos de brasa may scare it, Pedorreta goes first and may ruffle it, Avispero heals its user.
+
+#### Scenario: homes, growth and techniques
+- **WHEN** the lines and the lists of those places are read **THEN** each creature is where it is said to be, grows at its level and has its own technique
+- **WHEN** the shepherd of the drove road is beaten **THEN** a Mastuelo joins, once
+- *Verifies:* `test_the_lines_of_the_drove_road_and_the_wheat_live_grow_and_hit_as_written`,
+  `test_a_creature_handed_over_is_the_one_its_giver_names`,
+  `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
 ### Requirement: A technique keeps its place
 

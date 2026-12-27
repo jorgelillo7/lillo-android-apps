@@ -33,7 +33,7 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "cuartillo", "incunablo", "espartin", "alpargaton", "chicharrin", "achicharron", "caniculon", "juncalin", "espadanon", "altavocin", "bafleton",
     "almendrin", "garrapinon", "legionin", "centuron", "pretorion", "birretin", "raposin", "raposal", "yesin", "cristalejo", "rosayeso", "miliarin", "retrasin", "adelanton", "paradon", "retrason", "charquin",
     "ninfilla", "libelin", "libelulon", "gravilla", "graveron", "alcionin", "cubillo", "barrenon", "bocarriega", "garabato", "grafiton", "atardecin", "churrin", "porrazo", "caballitin", "tiovivon", "escobruja", "avutarca", "cubitin", "galletin", "mapillo", "mapachorro",
-    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo", "nutriola", "molaron"]
+    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "

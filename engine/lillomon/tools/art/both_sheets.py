@@ -27,14 +27,7 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "right: standing at rest; winding up to attack, crouching back toward the viewer; attacking, lunging away toward the "
   "upper left; recoiling after being hit, flinching back toward the viewer.")
 ## What the model gets wrong about one creature, said to it.
-NOTES = {
-  "nutriola": (" It is a lazy otter and never stands up: in all eight frames it is lying flat on its back on its thin ripple of pale "
-    "water, much wider than tall, head at the left and long tail trailing at the right, exactly as big in every frame. At rest: paws behind "
-    "its head. Winding up: it curls a little, both paws drawn back. Attacking: still on its back, it flings both front paws "
-    "to the left in a big splash of its own ripple. Hit: eyes squeezed shut, all four feet in the air. In the bottom row we "
-    "look at the same lying otter from its other side: we see the plain brown crown and back of its round head at the left "
-    "with two small ears, the long brown side of its body and the tail at the right, and no face."),
-}
+NOTES = {}
 
 
 def split(sheet):
