@@ -102,7 +102,7 @@ func test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on() -> v
 	assert_eq([LillomonMaps.MAPS.alovera.looks.m, LillomonMaps.MAPS.alovera.looks.u], ["arena_obra", "camino_cortado"])
 	assert_false(_picture_of("alovera", "cosechadora_6").is_empty(), "a combine stands across the lane")
 	assert_eq(LillomonMaps.MAPS.alovera.looks.get("f", ""), "valla_playa")
-	for id: String in ["obrero_playa", "cosechero"]:
+	for id: String in ["obrero_playa", "banista_playa", "cosechero"]:
 		var who := LillomonMaps.npc("alovera", id)
 		assert_true(reached.keys().any(func(at: Vector2i) -> bool: return absi(at.x - who.at[0]) + absi(at.y - who.at[1]) == 1), "%s can be asked why" % id)
 	for sign: String in ["sign_playa_obras", "sign_cosechadora"]:

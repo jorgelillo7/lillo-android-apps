@@ -1906,6 +1906,7 @@ const MAPS := {
 			{"id": "nina_alovera", "at": [16, 22], "actor": "nina", "facing": "down", "name": "nina", "says": "nina_alovera"},
 			{"id": "pescador_canal", "at": [11, 10], "actor": "pescador", "facing": "left", "team": [["barrizal", 48], ["campanaria", 48], ["trashumon", 49]], "pays": 0.1, "gives": "tortilla"},
 			{"id": "exploradora_alovera", "at": [30, 17], "actor": "exploradora", "facing": "left", "team": [["abejarrayo", 48], ["sisonazo", 48], ["caniculon", 49]], "pays": 0.1, "gives": "bocata"},
+			{"id": "banista_playa", "at": [25, 21], "actor": "joven", "facing": "right", "name": "banista_playa", "says": "banista_playa"},
 		],
 		"finds": [{"id": "find_alovera", "at": [6, 27], "item": "cantimplora"}],
 		"signs": [{"at": [25, 23], "text": "sign_playa_obras"}, {"at": [20, 24], "text": "sign_cosechadora"}, {"at": [11, 12], "text": "sign_canal_henares"}, {"at": [1, 12], "text": "sign_autopista_peaje"}, {"at": [25, 7], "text": "sign_iglesia_alovera"}, {"at": [12, 20], "text": "sign_parque_alovera"}, {"at": [19, 10], "text": "sign_obelisco"}],

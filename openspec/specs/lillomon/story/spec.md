@@ -1901,7 +1901,7 @@ wide along its foot. Villanueva has its church, its town hall, a
 roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
 the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by an avenue to the north; the road east, which is
 Azuqueca's, is fenced with a sign and leads nowhere. Alovera is where the road ends for now: the lane
-south is behind a combine stopped across it, the fenced works of a beach lie beside that lane, somebody beside
+south is behind a combine stopped across it, the fenced works of a beach lie beside that lane with a bather already saving a place at the fence, somebody beside
 each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
 does not exist.
 
