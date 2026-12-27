@@ -1139,11 +1139,16 @@ func _mark(save: LillomonSave, state: Dictionary) -> Dictionary:
 
 func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	var team: Array = []
+	var pays := 1.0
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
+				pays = person.get("pays", 1.0)
 				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
-	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
+	return team.map(func(member: Array) -> LillomonMonster:
+		var foe: LillomonMonster = Game.with_plan(_foe(member[0], member[1]), member[2])
+		foe.pays = pays
+		return foe)
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.

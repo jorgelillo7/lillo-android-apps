@@ -801,7 +801,7 @@ func rewards(only: LillomonMonster = null) -> Array:
 			continue
 		var amount := 0.0
 		for f: LillomonMonster in beaten:
-			amount += reward(f) * gap(f.level, m.level)
+			amount += reward(f) * gap(f.level, m.level) * f.pays
 		if caught != null:
 			amount *= CAUGHT_SHARE
 		out.append([m, mini(int(amount * (1.0 if fought.has(m) and not m.fainted() else WATCHED)), room_to_grow(m))])

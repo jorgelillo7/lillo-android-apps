@@ -229,6 +229,7 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
 		foes.append(with_plan(_wild(member[0], member[1]), member[2]))
+		foes.back().pays = who.get("pays", 1.0)
 	var prize := 0 if save.flags.get(STAGE_PAID + id, false) else prize_of(foes)
 	var stamped: bool = leader and not save.stamps.has(who.stamp)
 	var settle := func(beaten: bool) -> void:

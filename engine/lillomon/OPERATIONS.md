@@ -122,7 +122,9 @@ uses its hardest hit; `thinker` changes creature on a bad matchup, spends only t
 knock-out needs, works on the figures and eats when hurt. The gap between them is what thinking is
 worth, and a change to a fight rule is judged by it. The route prints the level each trainer is met
 at; `MEETS` in the tool, the teams `duel` and `audit` use, is kept near those. A trainer added to a
-map goes into the tool's `TRAINERS`, in the order the map gives them.
+map goes into the tool's `TRAINERS` (or its stamp's list in `ROAD`), in the order the map gives them.
+One added to a road already in balance carries `"pays": 0.1`: a road with eight more of them at the
+whole prize lifts its leader's win rate by up to thirty points, and at a tenth by no more than six, so compare the route with and without them.
 
 - **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
   fights, coins and levels at each gate. On normal the naive bot reaches the stamp after about
