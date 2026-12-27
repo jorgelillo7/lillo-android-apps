@@ -1974,7 +1974,7 @@ the houses, the name of the fiestas (a child mentions that floats go through the
 | `galiana` | Cañada Real Galiana | 28×20 | route: a broad drove road; a fence with a flock of sheep in its gap (`rebano`: agua or planta, rank 2) or the way round through the pasture; a sown plot behind sparrows (`bandada`: oscuridad or viento, rank 2) with a find; 3 trainers | S `ermita`, N `apeadero` |
 | `apeadero` | the halt of Meco, the Alameda | 28×14 | Lejanías, a shelter, the fountain and its poplars, two patches of grass (the clock creature at night), 1 trainer, Izan on the platform | S `galiana`, W `llanos` |
 | `llanos` | the plain of El Listón | 60×11 | route, the widest map of the game: a straight road with five signs counting down, seven patches of grass, the dry bed of a lagoon, the glimpse of Avutarca crossing the road, an old bread oven only Hornada lights (side reward), 3 trainers | E `apeadero`, W `meco` |
-| `meco` | Casco: the church, Plaza de la Villa | 30×18 | town: church with a dome, shop, vet, the square, the bakery's door, 1 trainer, a guard on the road to Villanueva de la Torre (after the Last Stage) | E `llanos`, door `tahona` |
+| `meco` | Casco: the church, Plaza de la Constitución | 30×18 | town: church with a dome, shop, vet, the square, the bakery's door, 1 trainer, a guard on the road to Villanueva de la Torre (after the Last Stage) | E `llanos`, door `tahona` |
 | `tahona` | invented: a bakery | 11×9 | Candela after her two bakers; a folded boat in a corner | `meco` |
 
 ```gdscript
@@ -2961,8 +2961,7 @@ box cannot strike through, the line reads "Fin de obra: 2011, 2015, 2019, en bre
 - The jetty at Mejorada asks for the Loaf Stamp, with which the boat always comes, and says the
   boat's notice; no exit asks for an item (E2 is not built).
 - The boat (E6): `"boat": true` on `riosur`, `LillomonMaps.can_step(..., afloat)` and the world's
-  `afloat`. Trainers afloat (E19) are not built: the kayaker stands on the island and the rower on
-  the west meadow. The cool box of the backwater lies on an islet.
+  `afloat`. Trainers afloat (E19): the kayaker and the rower wait on the water, each in a kayak. The cool box of the backwater lies on an islet.
 - The glimpse (E9) is a map's `sightings` with a `picture`: a heron-shaped patch of mist drawn by
   code stands on the lagoon while its two lines are said, once. Martinebla itself is not drawn.
 - `cortado_cantiles` is written like the other technique-only obstacles.

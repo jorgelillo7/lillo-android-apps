@@ -5,21 +5,6 @@ extends "res://story/stage.gd"
 ## A beaten wild creature leaves a basket behind one time in this many.
 const BASKET_ONE_IN := 4
 
-## map -> the picture behind its fights.
-const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
-	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
-	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "plaza", "control": "control", "cuesta": "carcavas", "berrocales": "humedal",
-	"garena": "campo", "alcala": "plaza", "claustro": "claustro", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
-	"cerros": "carcavas", "villalbilla": "plaza", "carcavas": "carcavas", "lossantos": "plaza", "yeseria": "yeseria", "ermita": "humedal",
-	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "plaza", "tahona": "tahona", "chalet": "salon", "pan_era": "barrio",
-	"riosur": "humedal", "rivas": "humedal", "observatorio": "mirador", "cantiles": "carcavas",
-	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "bar", "palomeras": "barrio", "tiopio": "campo",
-	"lago": "humedal", "feria": "feria", "bruja": "galeria", "rusa": "feria", "noria": "feria",
-	"subterranea": "subterranea", "subterranea_fondo": "subterranea", "guarida": "subterranea",
-	"sol": "barrio", "sala_1": "etapa", "sala_2": "etapa", "sala_3": "etapa", "sala_4": "etapa", "despacho": "etapa", "reloj": "reloj"}
-
 ## The flag of a player whose mother has told them the way from home back to the farm.
 const WAY_TOLD := "way_told"
 ## The tunes of a fight, each list from the one wanted to the one that always exists.
@@ -110,12 +95,12 @@ func _wake() -> void:
 	_wake_says = ""
 
 
-## What the team `foes` pays when beaten: by the level of its strongest.
+## What the team `foes` pays when beaten: by the level of its strongest, and the share it `pays`.
 static func prize_of(foes: Array) -> int:
 	var top := 0
 	for foe: LillomonMonster in foes:
 		top = maxi(top, foe.level)
-	return PRIZE_PER_LEVEL * top
+	return PRIZE_PER_LEVEL * top if foes.is_empty() else int(PRIZE_PER_LEVEL * top * foes[0].pays)
 
 
 ## What a trial's fights are fought with in place of the player's own: `party`, `bag` and `turns`
@@ -201,7 +186,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	_show_goal()
 	if not hurried:
 		transition.fade = 1.0
-		LillomonSound.music(TUNES.get(world.map, "campo"))
+		LillomonSound.music(LillomonMaps.tune(world.map))
 		transition.lighten()
 	if cadged > 0:
 		await _tell(texts.t("cadged") % cadged)
@@ -255,13 +240,13 @@ func _wild(species: String, level: int) -> LillomonMonster:
 
 ## The picture behind a fight on `map`.
 static func fight_scene(map: String, leader: bool, hall := LEADER_SCENE) -> String:
-	return hall if leader else SCENES.get(map, "campo")
+	return hall if leader else LillomonMaps.scene(map)
 
 
 ## The picture behind the fight with `who`, met on `map`, when it is staged as a leader's: their own
 ## `scene`, the map's for one of a leader's grade, else the leaders' hall.
 static func hall_of(who: Dictionary, map: String) -> String:
-	return who.get("scene", SCENES.get(map, LEADER_SCENE) if who.get("grade", false) else LEADER_SCENE)
+	return who.get("scene", LillomonMaps.scene(map) if who.get("grade", false) else LEADER_SCENE)
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.

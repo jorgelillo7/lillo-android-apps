@@ -165,7 +165,7 @@ bookcase and the television SHALL each have something to say.
 
 ### Requirement: The champion's house
 
-The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
+The block at the west end of the Casco's square SHALL have a door into one room with walls on its sides,
 a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
@@ -178,7 +178,7 @@ Stamp is not his to give at home: the pass SHALL show it, apart from the leaders
 counted with them, once the Last Stage is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
-- **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
+- **WHEN** the player walks into the door of that block in the Casco **THEN** they stand on the mat of his room
 - **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
 - **WHEN** the room names a picture of its own for a piece of furniture **THEN** that picture is used once it is drawn, and the usual one until then
 - *Verifies:* `test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back`
@@ -237,25 +237,51 @@ other common ones; the sign at La Cañada SHALL name it and what its element bea
 - **WHEN** the player reads the sign of La Cañada **THEN** it names the Chivasco and what fire beats
 - *Verifies:* `test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so`
 
+### Requirement: La Cañada and San Fernando told at a glance
+
+La Cañada SHALL be the drove road it is named after: a sand road four tiles wide from the north edge
+to the south one, with its milestones, its trough and a flock, crossed by the street that joins
+Coslada and San Fernando. The Hospital del Henares SHALL stand south of that street, with its white
+canopy on tall columns. San Fernando SHALL run from west to east as the town does: the square with
+the long front of the Royal Factory, a street with the weavers' houses, the round garden with its king
+among cedars, the ring road, a channel, and the promenade between two rows of trees to the Jarama.
+Everybody who stands there, every sign and every find SHALL be reached on foot and hidden by no
+building. The way into La Subterránea keeps its place. Two trainers more on each map SHALL fight only
+whoever speaks to them, shut no way and are not asked for by the leader; San Fernando's two only
+talk until the first leader is beaten.
+
+#### Scenario: the walk from the station to the river
+- **WHEN** La Cañada is looked at **THEN** the drove road reaches both edges and the hospital is south of the street
+- **WHEN** San Fernando is looked at **THEN** the factory, the king and the trees of the promenade follow each other eastwards and an open street joins the two squares
+- **WHEN** the player looks for anybody, any sign or any find of either map **THEN** there is a way to it and no building stands over it
+- **WHEN** the player walks past the drover, the runner, the gardener or the skater **THEN** no fight begins, and the leader fights without them beaten
+- **WHEN** the gardener or the skater is spoken to before the first stamp **THEN** they talk, and with it they fight
+- *Verifies:* `test_the_drove_road_runs_north_to_south_with_the_hospital_south_of_the_street`,
+  `test_the_real_site_goes_from_the_factory_to_the_river`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_the_new_fights_can_be_walked_past`,
+  `test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp`, `test_the_way_into_the_cave_stays_as_it_was`
+
 ### Requirement: The road toward Mejorada
 
 The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
-whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, three
+whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, five
 trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
 a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. A raised bank
 SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
-earth wall stands under it. At its end a
-cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
+earth wall stands under it. The Henares joins the Jarama on it, a footbridge SHALL cross below the
+meeting, and a viaduct hangs over its south end. The far bank SHALL lead on, with no guard and no
+stamp asked, past the Lagunas de la Presa to Mejorada del Campo. In the town, at the top of a flight
+of red steps, a cathedral of scrap SHALL be one room, with creatures on any of its floor,
 less often than in grass, a plaque and a thing to find; nobody stands in it, and stairs at the
-back of its nave go down to the crypt. The route's far end SHALL lead on, with no guard and no
-stamp asked, through the Olivar Grande to Mejorada del Campo.
+back of its nave go down to the crypt.
 
 #### Scenario: past the first stamp
 - **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
 - **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
 - **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its ways out are the way in and the stairs down
-- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the olive grove
+- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the lagoons
 - **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
   `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
@@ -265,13 +291,15 @@ stamp asked, through the Olivar Grande to Mejorada del Campo.
 
 ### Requirement: The second stamp, under the cathedral
 
-Past the Vega the road SHALL go on south through the Olivar Grande, a route with tall grass, two
-trainers and a ditch with something behind it, to Mejorada del Campo: a town with a vet, a shop,
-a bench, people to talk to and a trainer in its square, a guard on the road that leaves the game
-to the south and, to the east, the Lagunas de la Presa, with two trainers, a gate on its jetty
-with something behind it, and a guard at the iron bridge. None of those roads asks for a stamp
-beyond the first. A game kept by an earlier version with the first stamp SHALL walk on from where
-it stood.
+Past the Vega the road SHALL go by the Lagunas de la Presa, with four trainers, a gate on its jetty
+with something behind it, and a guard at the iron bridge, and south to Mejorada del Campo: a town
+with a vet, a shop, a bench, people to talk to, five trainers, its town hall, its church, the cathedral
+of scrap and, to the south-west, the road to the jetty. East of the town and leading nowhere else, the
+Olivar Grande SHALL be a route with tall grass, three trainers and a ditch with something behind it.
+Every trainer between the first stamp and the cathedral can be walked past. None of those roads asks for a stamp
+beyond the first. A game kept by an earlier version on any tile of the four maps, at any point of the
+story, SHALL open on the same map, on that tile or on free ground from which its goal can be walked to,
+with its stamps, its team, its bag and what it had opened as they were.
 
 The stamp of Mejorada SHALL be won in a workshop under the cathedral of scrap, reached by its
 crypt. The leader there SHALL fight only whoever has beaten her two helpers, lead a team of
@@ -289,6 +317,17 @@ too weak, and for opening it.
 - *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
   `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
 
+#### Scenario: a game kept before the road moved
+- **WHEN** a game of 0.20 or 0.21 was closed on any tile of the four maps, before or after the crypt and with one, two or seven stamps **THEN** it opens on that map, nothing it had is lost, and the way toward its goal can be walked
+- **WHEN** its team last rested on a tile of Mejorada that is now a building **THEN** it wakes in the town, on free ground
+- *Verifies:* `test_a_game_kept_on_any_tile_of_the_old_road_goes_on_from_the_same_place`,
+  `test_the_goal_is_a_walk_away_from_every_place_of_the_road`,
+  `test_a_game_that_rested_in_the_old_town_wakes_in_the_new_one`
+
+#### Scenario: under the viaduct
+- **WHEN** the player walks under the viaduct of the Vega **THEN** it is over them and is seen through, and it is whole again once they are past
+- *Verifies:* `test_the_viaduct_hangs_over_the_player_and_is_seen_through`
+
 #### Scenario: any starter gets there
 - **WHEN** a game holds only its starter, whichever it is **THEN** every obstacle between it and each leader opens with a technique that starter has learnt, and its breath covers all it can open in a closed room in one visit
 - *Verifies:* `test_every_stamp_is_reached_by_any_starter_alone`
@@ -297,14 +336,26 @@ too weak, and for opening it.
 
 The road north out of the lagoons SHALL open to whoever holds the Scrap Stamp and turn back
 whoever does not, with its own notice. It SHALL cross the Henares by the iron bridge, a route with
-tall grass and two trainers where the rival waits on the boards with a third team (two creatures
+tall grass and four trainers where the rival waits between its two walls of lattice, tied over the
+walkers' heads, with a third team (two creatures
 of his own and, last, the one he chose against the player's starter), and reach Torrejón de
-Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard by the
-road north. East of it Parque Europa SHALL hold the leader, among his models, behind
+Ardoz: a town with a vet, a shop, people to talk to, four trainers, the town hall and the church on
+its square, the railway station on the line the south road crosses, and a guard by the
+road north. Of its two roads east the northern SHALL lead to Alcalá and the southern to the park.
+Parque Europa SHALL hold the leader at the foot of its tower, at the end of an avenue behind
 a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
 keepers, leads a team with rock in half of it whose strongest stands eight levels over the first leader's, fights
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
+
+The park's monuments SHALL stand over whoever walks among them, each on the side of the park where it
+really is: the tower and the atom are walked under, the gates of Alcalá and of Berlin walked through,
+the lake crossed at the feet of the bridge of two towers. A monument, like anything of `over` with a
+foot, is drawn before or behind the walkers by where its foot is, blocks only where it touches the
+ground, and SHALL thin out while its solid part hides the player.
+
+A game saved in any of the three places when they had another shape SHALL go on in the same place, on
+ground the player can leave.
 
 An obstacle MAY name the techniques that open it. Nine do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
@@ -318,36 +369,62 @@ its hint names the creatures that could.
 - **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked but on the road north, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
 - **WHEN** a game takes the second stamp **THEN** its goal points over the bridge, and in Torrejón turns to the park's stamp
 - *Verifies:* `test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park`,
-  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`,
+  `test_alcala_is_the_northern_road_east_and_the_park_the_southern`
+
+#### Scenario: among the monuments
+- **WHEN** the pigeons are still there **THEN** the two keepers, the kiosk and the dealers are met and the leader is not
+- **WHEN** they are gone **THEN** the player walks under the tower to him
+- **WHEN** a monument's solid part hides the player **THEN** it is seen through; in front of it, beside it or in one of its openings it is whole
+- **WHEN** a game is loaded that was saved on any tile of the three places as they were **THEN** it opens there on ground that leads out
+- *Verifies:* `test_the_pigeons_are_the_only_way_to_the_leader`, `test_the_way_through_every_monument_is_open`,
+  `test_a_tall_piece_stands_among_the_people_with_its_foot_on_its_tile`,
+  `test_it_thins_out_only_while_it_hides_the_player`,
+  `test_it_stays_whole_while_the_player_shows_through_its_openings`,
+  `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`
 
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the nine is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the thirteen is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
-- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+- **WHEN** each is walked to from the edge of its map with the creature that opens it **THEN** it opens, breath is paid, a find that was out of reach is taken, the way out is clear, and the saved game keeps it open and the find taken
+- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`,
+  `test_every_side_way_is_walked_opened_and_kept`
 
 ### Requirement: The fourth stamp, on the cliff
 
 The road north out of Torrejón SHALL open to whoever holds the Model Stamp and turn back whoever
 does not, with its own notice. It SHALL lead through El Avalón, a route with tall grass and
-trainers around a roundabout, up to Paracuellos de Jarama: a town with a vet, a shop and people
-to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
+trainers around a roundabout, under a motorway and past a radar in its dome, up to Paracuellos de
+Jarama: a town over the valley, told by its brick church, its town hall and the runways seen from
+its viewpoint, with a vet, a shop and people to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
 four creatures whose strongest is of the wind and stands twelve levels over the first leader's,
 and gives the Cliff Stamp, the fourth box of the pass, together with a bike. With the bike a step under the sky SHALL take half the time it would on foot, running
 or not, and indoors the same as before; a game continued rides at once.
 
 The Cliff Stamp SHALL open the way down: the slope under the town, with ledges that are only
-jumped downward and the rival half-way with a fourth team, the riverside allotments and the
-Viveros bridge into the Barrio de la Estación, which nobody guards any more; without the stamp
+jumped downward and the rival half-way with a fourth team, the estate and allotments by the river and,
+west over it, the stone bridge of Viveros into the east end of the Barrio de la Estación, which nobody guards any more; without the stamp
 each of those ways turns back with its notice. The goal line SHALL send the holder of the third
 stamp up to Paracuellos, then to its stamp, and with it down to the bridge.
+
+Eight optional trainers stand off the way along those maps and SHALL be worth a tenth of the usual
+coins and experience, so that the leaders after them stay as hard. A game saved on any tile these
+maps had SHALL go on where the player can stand and walk out.
 
 #### Scenario: up to the cliff and home by the bridge
 - **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
 - **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, and with it to the bridge
 - **WHEN** the goal lies past a way the game's stamps do not open **THEN** the minimap's mark points along a way they do open, and a game from before places were kept is shown no place past such a way
 - **WHEN** a game had beaten the fourth leader without the bike **THEN** it is given on loading
+- **WHEN** a game was saved on any tile of the five maps, on foot or with the bike, before they took their present shape **THEN** it wakes on that map, on ground with a way out
+- **WHEN** the player stands at the viewpoint on an upright screen **THEN** the camera looks further west, so that the runways are seen
+- **WHEN** any way between those maps is taken **THEN** it lands beside the way back, and every exit, person, sign and find is reached
+- *Verifies:* `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave_walking_or_riding`,
+  `test_every_way_in_and_out_agrees_with_the_one_back`, `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
+  `test_at_the_viewpoint_a_tall_screen_looks_out_over_the_valley`, `test_the_bridge_goes_west_to_the_east_end_of_the_station`, `test_the_trainers_added_to_the_road_pay_a_tenth_and_speak_both_languages`,
+  `test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience`
 - *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
   `test_the_goal_follows_the_story`, `test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open`
 
@@ -408,12 +485,16 @@ nothing is written brings nothing. Nobody worn out casts.
 
 ### Requirement: The seventh stamp, in Meco
 
-Over the hermitage's bridge a drove road SHALL run north to a railway halt named after Meco and
-far from it, and from the halt a plain sixty tiles wide west to the town. A flock in the drove
+Over the hermitage's bridge the Santos road SHALL run north, under the motorway, to a railway halt
+named after Meco and far from it: its two tracks and two platforms are crossed on arrival, and past
+them stand a hut, a stall that sells food, a roundabout and warehouses. From the halt a plain sixty
+tiles wide runs west to the town, under a second motorway, with ripe wheat to the horizon that nobody
+walks into. The drove road itself is only signposted, at the town's west edge. A flock in the Santos
 road's gap moves for water or plant, and the way round through the pasture needs no technique; a
 sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
 Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
-and a shop, a church, a café one goes into, Pan-Era, two padel courts with an ordinary
+and a shop, the church on its square, with its brick tower and its red crossing, grain silos, a wash
+house, a pelota wall, a café one goes into, Pan-Era, two padel courts with an ordinary
 trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
 leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
 twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
@@ -425,7 +506,7 @@ yes or no, a few lines go by with the Parlotín shown, no fight screen opens, an
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
 #### Scenario: the long walk to Meco
-- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
 - *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
 
@@ -446,8 +527,9 @@ same day they say so and heal nobody.
 South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
 which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
 the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
-are never crossed, so the way from the north jetty to the south one is the water. Its three
-trainers stand on landings and are come to from the boat, a wall of reeds that opens to metal or
+are never crossed, so the way from the north jetty to the south one is the water. Two of
+its trainers sit in kayaks on the water and fight from there, nobody rows over them, and a third
+fishes from an islet; a game saved where one of them is now goes on beside them. A wall of reeds that opens to metal or
 plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
 game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
 fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
@@ -458,12 +540,24 @@ bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line S
 holder of the seventh stamp to Rivas and there to its stamp.
 
 Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
-lines are said, it goes, and nothing else of the game changes; it is never seen again.
+lines are said, it goes, and nothing else of the game changes; it is never seen again. Whatever
+shows itself so SHALL be whole on the screen, over the words and with no line of the goal across it,
+upright and sideways.
 
 #### Scenario: down the river
-- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
+- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, each of its trainers has water beside them that the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
 - **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: a shape on every screen
+- **WHEN** the heron of Rivas or the eighth hill of Vallecas shows itself, upright or sideways **THEN** all of it is on the screen, off the box of the words, and the goal's line is away until it goes
+- *Verifies:* `test_what_shows_itself_once_stands_clear_of_the_words_and_the_goal`
+
+#### Scenario: trainers in their kayaks
+- **WHEN** the player rows up to a kayaker and presses the action **THEN** the fight begins there, and the boat does not go onto their tile
+- **WHEN** a game kept on the water where a kayaker is now, or on the landings where they stood, is opened **THEN** it goes on one tile beside them, or where it was
+- *Verifies:* `test_a_kayaker_fights_from_the_water_and_the_boat_goes_round_them`,
+  `test_a_game_kept_where_a_kayak_is_now_goes_on_beside_it`
 
 #### Scenario: the boat and the heron
 - **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out
@@ -521,7 +615,7 @@ changes nothing.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
-Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel by the lake of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
 in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
 bring four creatures whose strongest is a first creature nobody else of the five has, with the
@@ -592,7 +686,7 @@ gold; a place the game has not been to is a blank box with no name. A game keeps
 has been to; one saved before they were kept SHALL show every place on the way from the farm to
 where it stands. Every place SHALL have a spot of its own on its sheet and a short name in both
 languages. The Corredor SHALL be drawn on more than one sheet, each with a name: the one opened is
-the player's, a way that runs on to another sheet ends in an arrow toward it, and another sheet
+the player's, a way that runs on to another sheet ends in an arrow on the side of the place it leaves by, and another sheet
 is offered once the game has been to a place on it or is sent to one.
 
 #### Scenario: the corner
@@ -616,32 +710,46 @@ is offered once the game has been to a place on it or is sent to one.
 - *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
   `test_the_atlas_shows_only_the_places_a_game_has_been_to`,
   `test_every_place_has_a_spot_on_the_atlas_and_a_short_name`,
+  `test_a_way_to_another_sheet_leaves_a_place_on_the_side_it_really_does`,
   `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
-On entering a place its name SHALL be written for a moment across the top of the screen, in the
-middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
-neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
-top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
-name is off a room, and keep its place at the top otherwise, the name under however many lines it takes. When all its lines do not fit under the name,
-as two do not at home on a near-square screen, it goes back to the top. Under the name of a place with grass it
-SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
-night and the rare one, naming none.
+On entering a place, house and room included, a card with its name SHALL slide in at the top of the
+screen: the name large; under it, small, the town it is in when the name does not say it; and, in a
+place with grass, how many of the lillomon that live there have been met and how many there are, by
+day, by night and the rare one, naming none. A map gives its town as `town`; a building without one
+takes that of the place it stands in, and a map with neither says its name alone.
 
-#### Scenario: the name of a room with the phone on its side
-- **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
-- **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
-- **WHEN** the band is too thin for it **THEN** its name is under the room
-- **WHEN** neither the band nor what is left under the room fits it **THEN** its name is at the top, in the middle
-- **WHEN** the cathedral is entered at 2340x1080, 1280x720, 4:3, 827x720 or upright, in either language **THEN** the name with its count and the goal's line do not touch
-- **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
-- **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
-- **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
-- *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
-  `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
-  `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
-  `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
+The card SHALL wait for the change of place, a talk, a fight or a sheet to end, stay about two and a
+half seconds without stopping the player or taking a touch, and go at once when any of those comes
+up, without coming back. It SHALL never lie over the player, the small map, the pad, the buttons or a
+cutout: it goes beside or under what is in the way, and leaves when the player walks under it. The
+goal's line steps aside while it is up. A place left less than fifteen seconds before SHALL not say
+its name again: coming back out of a house, or waking where the fight was lost.
+
+#### Scenario: the card with the name
+- **WHEN** any place is entered, upright or sideways, on long, short, 4:3 and near-square screens, in either language **THEN** the card is whole on the screen with no word cut, off the player, the small map, the pad and the buttons
+- **WHEN** the wetland is entered with two of its five met **THEN** the card says its name, Coslada, and 2 of 5
+- **WHEN** a talk or a fight starts **THEN** the card is gone in that frame; one that was up when the place was entered is let finish first
+- **WHEN** the player comes straight back out of a house **THEN** the street does not say its name again
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_every_place_says_its_name_and_the_town_only_when_the_name_does_not`,
+  `test_the_card_stays_a_moment_while_the_player_walks_and_goes`,
+  `test_the_card_waits_for_the_change_of_place_and_goes_at_once_with_a_talk_or_a_fight`,
+  `test_coming_back_out_or_waking_where_the_fight_was_lost_does_not_repeat_the_name`,
+  `test_the_card_gives_way_to_the_player_who_walks_under_it`, `test_the_card_keeps_off_the_notch`,
+  `test_a_place_says_how_many_of_its_lillomon_have_been_met`
+
+### Requirement: The goal's line keeps off a room
+The goal's line SHALL be at the top of the screen. A room does not fill a screen on its side: where
+the room reaches up under the line, the line SHALL be written in the band beside the room, or under
+the room when that band is too thin; where neither has height for it above the controls, it stays at
+the top.
+
+#### Scenario: the goal in a room with the phone on its side
+- **WHEN** home is entered with two lines of goal, sideways, upright or near-square **THEN** every line is whole, off the small map and the controls
+- *Verifies:* `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 
 ### Requirement: The world is drawn on whole pixels
 The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
@@ -670,7 +778,7 @@ A panel whose contents are taller than the screen SHALL scroll, with its last ro
 list, and never be made smaller to fit its height. The team screen SHALL say the game saves
 itself and have its way back across the whole width. A creature's page SHALL show its breath as
 it stands out of its top, and mark the one that goes first without a button that does nothing.
-The goal line and a place's name SHALL stand on a dark backing of their own.
+The goal line SHALL stand on a dark backing of its own, and a place's name on a card.
 
 #### Scenario: nine techniques
 - **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen
@@ -957,6 +1065,14 @@ for the stamps held, so that a careful player wins about half the time on arrivi
 nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
 plays a rematch a day at his court.
 
+After that fight the match itself SHALL be played with the racket: a set of three points, the player
+and the partner of Coslada against Javi and Luisín. The ball bounces where a ring closes and the
+action button or a touch gives it back: on the bounce it wins the point, near it the rally goes on
+quicker, and the third one given back wins the point; far off, or not at all, the point is theirs. It
+SHALL last under a minute whatever happens, be left at any moment by a button on the screen or by going back,
+and change nothing of the game: won, lost or left, only what Javi says of it differs. He offers
+another set whenever there is no rematch left that day.
+
 #### Scenario: partners
 - **WHEN** nobody has asked **THEN** nobody speaks of the match
 - **WHEN** Javi has asked **THEN** the goal shows none of eight under the goal of the road, a beaten trainer of a zone says yes, another of the same zone says once that they will cheer, a trainer never fought does not say yes, and at three Javi pays once
@@ -966,6 +1082,15 @@ plays a rematch a day at his court.
 - **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against him alone, his strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
 - *Verifies:* `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`,
   `test_the_big_match_stands_four_levels_under_the_leader_of_the_moment`
+
+#### Scenario: the set with the racket
+- **WHEN** every ball is given back on the bounce **THEN** the set is won; **WHEN** none is **THEN** it is lost; **WHEN** the button or back is pressed **THEN** it is left; and in all of them the coins, the bag, the team and the saved game are as they were
+- **WHEN** the button is pressed with the ball still far **THEN** nothing happens
+- **WHEN** it is seen upright and sideways, in both languages **THEN** the court is whole, and the words and the button are whole and off it
+- *Verifies:* `test_a_set_is_won_lost_or_skipped_and_nothing_is_won_or_lost_with_it`,
+  `test_a_stroke_on_the_bounce_wins_the_point_and_one_far_off_loses_it`, `test_the_longest_match_is_under_a_minute`,
+  `test_a_press_while_the_ball_is_far_is_no_stroke_and_a_touch_is_one`,
+  `test_the_court_and_its_words_fit_every_screen_without_meeting`
 
 #### Scenario: the picture behind a special fight
 - **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
@@ -1233,8 +1358,9 @@ place, the time played and the difficulty. A game is erased from its own row, af
 
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
 earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
-the team, from the team to the world, from the world (saving) or a half-chosen new game to the
-title, and only from the title out of the game. In a fight it, and a controller's B, close the list
+the team, from the team to the world, from a half-chosen new game or the list of games to the title.
+From the world to the title (saving) and from the title out of the game it SHALL ask first, and back
+over that question is the no, so that pressing it on and on leaves neither. One press closes one thing. In a fight it, and a controller's B, close the list
 open over it, never the one that asks who goes in next; with none open they do nothing. While the screen fades or somebody walks in, it waits. A tune loops at its end.
 
 #### Scenario: keeping a game
@@ -1242,6 +1368,8 @@ open over it, never the one that asks who goes in next; with none open they do n
 - **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** back or Escape is pressed on the map, once or forty times **THEN** a question comes and goes and the player is still on the map; a yes keeps the game and shows the title
+- **WHEN** it is pressed at the title, once or forty times **THEN** the game stays open; a yes to the question closes it
 - **WHEN** back or B is pressed with the team, the bag or the help open over a fight **THEN** the list closes and the turn is still to be chosen; the change after a fall stays
 - **WHEN** back is pressed while the screen fades into another place or scene **THEN** the game stays in the world and the scene goes on
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
@@ -1251,6 +1379,9 @@ open over it, never the one that asks who goes in next; with none open they do n
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
   `test_back_waits_for_a_fade_to_end`,
+  `test_leaving_the_map_is_asked_and_no_number_of_presses_gets_past_the_question`,
+  `test_leaving_the_game_is_asked_at_the_title_and_never_reached_by_pressing_on`,
+  `test_back_from_the_games_kept_is_the_title_and_the_next_press_only_asks`, `test_each_press_of_escape_closes_one_screen`,
   `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
@@ -1279,17 +1410,26 @@ stick or a thumb that was on the pad walks the player, and no step or talk under
 
 A game SHALL reopen where the player stood whenever the game itself let them stand there: on the water
 of a sailed map once they have the boat, and on ground that somebody who has left the map used to hold.
-The copy kept while a fight lasts holds the same place. A place that is no longer good SHALL wake the
-player where the team last rested, or at home, with the team and the coins as they were.
+The copy kept while a fight lasts holds the same place. A place that is no longer ground
+SHALL open on the nearest tile of the same map the player can stand on and walk out from, and so SHALL
+the place the team rested at; water without the boat, or a map with no such tile, SHALL wake the player
+where the team last rested, or at home, with the team and the coins as they were.
 
 #### Scenario: closed in the boat or where somebody stood
 - **WHEN** the game is closed on the water of the river or of the lake, in the boat **THEN** it opens there
 - **WHEN** a fight begins from the boat **THEN** what is kept during the fight is that place
 - **WHEN** the game is closed on the tile of somebody who has left the park **THEN** it opens in the park
 - **WHEN** a saved place is water and the game has no boat **THEN** it opens at home, or where the team last rested, with the team whole
+- **WHEN** a saved place is any tile of the road to Meco that is now a wall, a field or a building **THEN** it opens on the same map, on free ground close by, never shut in behind an obstacle still closed
 - *Verifies:* `test_a_game_kept_in_the_boat_reloads_on_the_water`, `test_a_fight_begun_from_the_boat_holds_the_place`,
   `test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there`,
-  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`
+  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`,
+  `test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_tile_that_is`,
+  `test_a_game_moved_to_free_ground_can_walk_out_of_it`
+
+#### Scenario: the map has changed since
+- **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
+- *Verifies:* `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`
 
 ### Requirement: A game closed half-way
 
@@ -1403,12 +1543,15 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** the screen is touched **THEN** the focus goes away
 - **WHEN** A is pressed on any controller **THEN** it talks, moves a line on or presses the button in focus, and B leaves an open screen
 - **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
+- **WHEN** B is pressed on the map **THEN** the press is taken there: nothing under the map hears it, and let go under a talk that began meanwhile it does not stay held
 - **WHEN** a game is opened for the first time **THEN** the run switch is on
 - **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
 - **WHEN** the player is inside a building with the run switch on **THEN** they walk, and run again outside
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
   `test_a_controller_s_a_talks_and_presses_and_its_b_goes_back`,
   `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`,
+  `test_b_on_the_map_is_taken_to_run_and_reaches_nothing_else`,
+  `test_b_over_a_talk_a_question_or_a_screen_goes_back_and_does_not_run`,
   `test_inside_a_building_the_player_walks_even_with_the_run_switch_on`
 
 ### Requirement: The whole screen steers
@@ -1441,6 +1584,36 @@ The maps SHALL join as the real places do: the Humedal leads to Barrio del Puert
 the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
 with no way out there SHALL stop the player at the rim and say that it leaves the demo.
 
+What stands higher than the walkers SHALL be drawn over them: a motorway bridge, a platform's canopy.
+It SHALL thin out while it hides the player, and the marks of a fight are drawn over it.
+
+#### Scenario: under the bridge
+- **WHEN** the player walks under the motorway on the plain of Meco **THEN** the bridge is over them and is seen through, and it is whole again once they are past
+- *Verifies:* `test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player`
+
+#### Scenario: open country
+- **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
+- *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
+
+The towns SHALL be told by what they have in reality. In Coslada: a dry meadow with rows of pines in
+the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
+on a bare paved square, with its church and its glass station, in the Casco; the Woman west of the
+library and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
+station house in its quarter, whose bridge leaves to the east. A game kept on any tile these maps had
+before SHALL open on the same map, on free ground it can walk out from.
+
+#### Scenario: Coslada at a glance
+- **WHEN** the maps of Coslada are looked at **THEN** each has its landmarks, where they really are, nobody else has its town hall, and everybody, every sign and every find is reached and in sight
+- **WHEN** a game was kept on a tile of theirs that is now a wall, water or a thing **THEN** it opens on the same map, on free ground it can walk out from, and on every other tile it does not move
+- **WHEN** the player wants no fight **THEN** the ten trainers added there can be walked past, nobody asks for them, and all are under the first leader's level
+- *Verifies:* `test_the_square_has_its_round_town_hall_and_its_own_paving`, `test_the_woman_looks_up_from_her_roundabout_west_of_the_library`,
+  `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
+  `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
+  `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`,
+  `test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader`
+
 #### Scenario: from the wetland to the old town
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
 - *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
@@ -1457,7 +1630,8 @@ with no way out there SHALL stop the player at the rim and say that it leaves th
 
 The player SHALL be asked for a name once, at the end of the Way before the Lillostela is shown, and
 SHALL be able to change it from the pass once the Lillostela is won. The name is picked from a fixed
-list, or none; there is nowhere to type. No name of the list is borne by anybody in the game or is a
+list, or none; there is nowhere to type. A button in reach of a finger and of a controller, and back,
+SHALL close the list with the name as it was. No name of the list is borne by anybody in the game or is a
 word of it. The Lillostela SHALL be made out to the name picked, which fits its band, and to nobody in
 particular with none. The name is kept in the save; a save without one, or with a name that is not of
 the list, opens with none and loses nothing. The pass SHALL count the diplomas won on the board of trials.
@@ -1470,8 +1644,10 @@ the list, opens with none and loses nothing. The pass SHALL count the diplomas w
 - **WHEN** the Lillostela is shown with no name **THEN** it says what it always said; with the longest name, for either hero, the line fits its band
 - **WHEN** the holder of the Lillostela opens the pass **THEN** a button leads to the names, which are buttons with nothing to type in, the one picked is written in the save and on the pass; without the Lillostela there is no such button
 - **WHEN** the Last Stage is won **THEN** a name is picked before the Lillostela is shown
+- **WHEN** the list is closed by its button or by back **THEN** the name stays as it was, and at the end of the Way the Lillostela is made out to nobody in particular
 - *Verifies:* `test_the_lillostela_is_made_out_to_the_name_picked_and_the_longest_fits`,
-  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_way_ends_under_the_clock_with_the_lillostela`
+  `test_a_name_is_picked_from_the_pass_and_never_typed`, `test_the_list_of_names_has_a_button_that_closes_it`,
+  `test_the_names_asked_at_the_end_of_the_way_may_be_closed_by_button_or_by_back`, `test_the_way_ends_under_the_clock_with_the_lillostela`
 
 #### Scenario: diplomas on the pass
 - **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all
@@ -1503,8 +1679,8 @@ rematch with one of them SHALL bring the six once they have come back.
 
 ### Requirement: The train between halts already walked
 
-Five places are halts of the train: the station quarter, Alcalá, Meco's halt, Villa de Vallecas and the
-lake. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Seven places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.
@@ -1517,7 +1693,8 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
 - **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
 - *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
-  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`
+  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`,
+  `test_the_station_of_the_old_town_sells_its_ticket_too`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 
@@ -1598,7 +1775,7 @@ rival asks nothing, so it never carries it.
 B or Escape over a text already read SHALL move it on, and close its last line, without leaving the
 map. Over a talk that ends in a question it SHALL answer nothing until the question is on screen and
 its answers have waited as long as a finger must; then it is the refusal. E or Tab SHALL open the
-team from the map, as Start, X and Y do. A place's name and the goal SHALL never be written among
+team from the map, as Start, X and Y do. A place's card and the goal SHALL never be among
 the pad and the buttons.
 
 #### Scenario: B reads on and refuses only a question shown
@@ -1610,7 +1787,9 @@ the pad and the buttons.
 - **WHEN** E is pressed on the map **THEN** the team opens
 - *Verifies:* `test_the_team_opens_from_the_map_by_keyboard`
 
-#### Scenario: names off the controls
-- **WHEN** a room ends among the controls **THEN** its name stays at the top; while it ends above them the name goes under the room
-- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+#### Scenario: words off the controls
+- **WHEN** a place is entered **THEN** its card touches neither the pad nor a button
+- **WHEN** a room ends among the controls **THEN** the goal stays at the top; while it ends above them the goal goes under the room
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 

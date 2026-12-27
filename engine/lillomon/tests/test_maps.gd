@@ -11,7 +11,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IE".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -110,8 +110,9 @@ func test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town() 
 	assert_eq(out.get("to", ""), "vega", "the path the guard shut now leads on")
 	assert_true(LillomonMaps.npc("realsitio", "guardia_mejorada").is_empty(), "he is no longer in town")
 	assert_true(LillomonMaps.npc("vega", "guardia_mejorada").is_empty(), "nor at the end of the Vega")
-	assert_eq(LillomonAtlas.way("vega", "mejorada"), ["vega", "olivar", "mejorada"], "the road goes through the olive grove")
-	for step: Array in [["vega", "olivar"], ["olivar", "mejorada"], ["mejorada", "lagunas"]]:
+	assert_eq(LillomonAtlas.way("vega", "mejorada"), ["vega", "lagunas", "mejorada"], "over the river and past the lagoons")
+	assert_eq(LillomonMaps.MAPS.olivar.exits.filter(func(e: Dictionary) -> bool: return e.to != "mejorada"), [], "the olive grove is a walk out of the town and back")
+	for step: Array in [["vega", "lagunas"], ["lagunas", "mejorada"], ["mejorada", "olivar"]]:
 		var there := false
 		var back := false
 		for e: Dictionary in LillomonMaps.MAPS[step[0]].exits:
@@ -135,23 +136,23 @@ func test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town() 
 		assert_between(top, 10, 14, "%s is a step past the first leader" % n.id)
 		assert_gte(n.team.size(), 2, n.id)
 		assert_false(n.has("needs") or n.has("stamp"), "%s shuts no way" % n.id)
-	assert_eq(trainers, 3)
+	assert_eq(trainers, 5)
 	assert_eq(LillomonMaps.finds("vega").size(), 1)
 	assert_true(LillomonMaps.MAPS.vega.wild.size() >= 3 and LillomonMaps.MAPS.vega.levels[0] >= 9)
 
 
 func test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor() -> void:
-	var door := LillomonMaps.exit_at("vega", Vector2i(17, 20))
+	var door := LillomonMaps.exit_at("mejorada", Vector2i(15, 22))
 	assert_eq(door.get("to", ""), "catedral")
 	var ways := {}
 	for e: Dictionary in LillomonMaps.MAPS.catedral.exits:
 		ways[e.to] = true
-	assert_eq(ways.keys(), ["vega", "cripta"], "the way in, and the stairs down to the crypt")
+	assert_eq(ways.keys(), ["mejorada", "cripta"], "the way in, and the stairs down to the crypt")
 	assert_eq(LillomonMaps.tile("catedral", Vector2i(10, 8)), "Q", "the stairs are at the back of the nave")
 	assert_true(LillomonMaps.MAPS.catedral.npcs.is_empty(), "nobody stands in it")
-	assert_eq(LillomonMaps.tile("vega", Vector2i(17, 20)), "D", "its door is in its front")
-	assert_true(LillomonMaps.walkable("vega", Vector2i(17, 20)), "and a door that leads somewhere is walked into")
-	assert_false(LillomonMaps.walkable("vega", Vector2i(16, 20)), "its wall is not")
+	assert_eq(LillomonMaps.tile("mejorada", Vector2i(15, 22)), "D", "its door is in its front")
+	assert_true(LillomonMaps.walkable("mejorada", Vector2i(15, 22)), "and a door that leads somewhere is walked into")
+	assert_false(LillomonMaps.walkable("mejorada", Vector2i(14, 22)), "its wall is not")
 	var floor := Vector2i(5, 5)
 	assert_eq(LillomonMaps.tile("catedral", floor), "z")
 	assert_false(LillomonMaps.encounter("catedral", floor, 0.0, 0.3).is_empty(), "creatures come out on its floor")
@@ -250,9 +251,9 @@ func test_a_walking_sheet_gives_its_own_frame_size() -> void:
 func test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame() -> void:
 	var world := LillomonWorld.new()
 	add_child_autofree(world)
-	world.show_map("casco", Vector2i(12, 18))
+	world.show_map("casco", Vector2i(12, 20))
 	for id: String in ["revisor", "joven"]:
-		world.add_person(id, id, Vector2i(9, 19) if id == "revisor" else Vector2i(14, 18), "down")
+		world.add_person(id, id, Vector2i(9, 21) if id == "revisor" else Vector2i(14, 20), "down")
 		var sprite: Sprite2D = world.people[id].sprite
 		var figure := LillomonWorld.figure_of(sprite.texture)
 		assert_eq(sprite.offset.y + figure.end.y, float(-LillomonWorld.FEET_UP * LillomonTiles.GRAIN), "%s: feet just above the foot of the tile" % id)
@@ -263,7 +264,7 @@ func test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_t
 
 
 func test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back() -> void:
-	var door := Vector2i(11, 3)
+	var door := Vector2i(3, 3)
 	assert_eq(LillomonMaps.tile("casco", door), "D")
 	var into := LillomonMaps.exit_at("casco", door)
 	assert_eq(into.to, "luisin")
@@ -531,6 +532,14 @@ func test_every_place_has_a_spot_on_the_atlas_and_a_short_name() -> void:
 			assert_ne(LillomonTexts.for_language(language).t("atlas_sheet_%d" % sheet), "atlas_sheet_%d" % sheet, "sheet %d has a name in %s" % [sheet, language])
 
 
+func test_a_way_to_another_sheet_leaves_a_place_on_the_side_it_really_does() -> void:
+	for way: Array in [["ermita", "galiana", Vector2i.UP], ["galiana", "ermita", Vector2i.DOWN], ["albufera", "lago", Vector2i.LEFT], ["lago", "albufera", Vector2i.RIGHT]]:
+		assert_eq(LillomonAtlasSheet.side(way[0], way[1]), way[2], "%s to %s" % [way[0], way[1]])
+	for pair: Array in LillomonAtlasSheet.links():
+		if LillomonAtlas.sheet_of(pair[0]) != LillomonAtlas.sheet_of(pair[1]):
+			assert_eq(LillomonAtlasSheet.side(pair[0], pair[1]), -LillomonAtlasSheet.side(pair[1], pair[0]), "%s and %s point at each other" % pair)
+
+
 func test_the_minimap_draws_every_place_whole_in_its_corner() -> void:
 	var minimap := LillomonMinimap.new()
 	add_child_autofree(minimap)
@@ -750,7 +759,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 10)
+	assert_eq(sides, 13)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -811,8 +820,8 @@ func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_
 	assert_eq(LillomonAtlas.way("torrejon", "control"), ["torrejon", "avalon", "paracuellos", "control"])
 	assert_eq(LillomonAtlas.way("paracuellos", "estacion"), ["paracuellos", "cuesta", "berrocales", "estacion"], "the way down the cliff ends at home")
 	var three := ["pano", "chatarra", "maqueta"]
-	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(4, 19)), LillomonMaps.exit_at("paracuellos", Vector2i(5, 19)),
-		LillomonMaps.exit_at("estacion", Vector2i(0, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 8))]
+	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(8, 22)), LillomonMaps.exit_at("paracuellos", Vector2i(9, 22)),
+		LillomonMaps.exit_at("estacion", Vector2i(21, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 13)), LillomonMaps.exit_at("berrocales", Vector2i(0, 14))]
 	for e: Dictionary in gated:
 		assert_false(e.is_empty())
 		assert_false(LillomonMaps.exit_open(e, three), "the way to %s waits for the fourth stamp" % e.to)
@@ -874,7 +883,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 		for map: String in LillomonMaps.MAPS:
 			for exit_at: Vector2i in LillomonAtlas.heading(save, map).exits:
 				assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at(map, exit_at), held), "with %d stamps, from %s the goal is not shown through a shut way" % [held.size(), map])
-	assert_eq(LillomonAtlas.way("estacion", "torrejon", ["pano", "chatarra"]), ["estacion", "canada", "realsitio", "vega", "olivar", "mejorada", "lagunas", "puente", "torrejon"],
+	assert_eq(LillomonAtlas.way("estacion", "torrejon", ["pano", "chatarra"]), ["estacion", "canada", "realsitio", "vega", "lagunas", "puente", "torrejon"],
 		"with two stamps the way to Torrejón is the southern one")
 	var old := LillomonSave.new()
 	old.party = [LillomonMonster.new("chispin", 20)]
@@ -887,7 +896,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 	done.party = [LillomonMonster.new("chispin", 25)]
 	done.stamps = ["pano", "chatarra", "maqueta", "cantil"]
 	done.flags = {LillomonAtlas.SEEN + "berrocales": true}
-	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 8)], "with the four, the mark at the riverside points over the bridge home")
+	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 13), Vector2i(0, 14)], "with the four, the mark at the riverside points over the bridge home")
 	var mended := LillomonSave.new()
 	mended.party = [LillomonMonster.new("chispin", 25)]
 	mended.flags = {"rival": true, "beat_amparo": true}
@@ -897,7 +906,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 
 func test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern() -> void:
 	var four := ["pano", "chatarra", "maqueta", "cantil"]
-	var lane := LillomonMaps.exit_at("torrejon", Vector2i(29, 15))
+	var lane := LillomonMaps.exit_at("torrejon", Vector2i(31, 8))
 	assert_eq(lane.get("to", ""), "garena")
 	assert_false(LillomonMaps.exit_open(lane, ["pano", "chatarra", "maqueta"]), "the lane asks for the bike, which comes with the fourth stamp")
 	assert_true(LillomonMaps.exit_open(lane, four))
@@ -1054,7 +1063,7 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	assert_true(by_boat.has(south), "by boat the south landing is reached with nothing opened")
 	for id: String in ["piraguista_sur", "remera", "pescadora_sur"]:
 		var who := LillomonMaps.npc("riosur", id)
-		assert_ne(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])), "w", "%s stands on a landing" % id)
+		assert_eq(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])) == "w", id != "pescadora_sur", "%s: two are out on the water and one fishes from the bank" % id)
 		var faced := false
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			faced = faced or by_boat.has(Vector2i(who.at[0], who.at[1]) + side)
@@ -1210,7 +1219,7 @@ func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void
 	assert_eq([lead.stamp, lead.key, lead.needs, lead.partner], ["barrio", "pulsera", ["apuntadora", "camarero_bar"], "primo_fabio"])
 	assert_eq(beside.sides_with, "primo_ruben")
 	assert_false(beside.has("team"), "the two bring one team")
-	assert_eq(game.last_stamp(), "barrio")
+	assert_eq(game.STAMPS[-1], "barrio")
 	assert_eq(lead.turns.size(), lead.team.size(), "each of the team has whoever calls it out")
 	assert_lte(lead.team.size(), 6)
 	for i in lead.turns.size():
@@ -1292,7 +1301,7 @@ func test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den() 
 	var kept: Array = LillomonMaps.finds("guarida").filter(func(find: Dictionary) -> bool: return find.get("keeps", "") == "antifaz")
 	assert_eq(kept.size(), 1, "the den holds the mask")
 	for map: String in UNDER:
-		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % load("res://story/fights.gd").SCENES[map]), "%s has its backdrop" % map)
+		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % LillomonMaps.scene(map)), "%s has its backdrop" % map)
 		for letter: String in LillomonMaps.MAPS[map].looks:
 			assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS[map].looks[letter]), "%s draws %s" % [map, letter])
 

@@ -5,7 +5,7 @@ and the clock room.
 
   .venv/bin/python engine/lillomon/tools/generate_casa.py [name ...]   (no names: all; from anywhere)
 
-Drawn with the helpers of generate_meco.py at the world's grain: three tones a material lit from the top
+Drawn with the helpers of kit.py at the world's grain: three tones a material lit from the top
 left and an outline round each silhouette. Pieces hung on a room's back wall are 32 x 32 with no ground
 shadow, as Meco's are; things standing on a floor are 32 x 36 on a soft shadow, taller where the thing is
 as tall as a person. The building and everything in it are invented: no flag, crest, emblem of any real
@@ -20,10 +20,9 @@ from pathlib import Path
 from PIL import ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_feria import BRASS, CHARCOAL, GALVANISED, PURPLE, TEAL  # noqa: E402
-from generate_meco import (ASSETS, INK, IRON, LEAF, ORANGE, PALE_WOOD, RED, SANDSTONE, SKY, SOIL,  # noqa: E402
-                           STONE, WOOD, YELLOW, B, D, L, ball, block, cornice, grounded, outlined, sheet,
-                           speckle)
+from kit import (ASSETS, B, BRASS, CHARCOAL, D, GALVANISED, INK, IRON, L, LEAF, ORANGE, PALE_WOOD, PURPLE,  # noqa: E402
+                 RED, SANDSTONE, SKY, SOIL, STONE, TEAL, WARM_GLASS, WARM_GLASS_LIGHT, WOOD, YELLOW, ball,
+                 block, cornice, grounded, outlined, sheet, speckle)
 
 STUCCO = ((240, 242, 218), (218, 224, 192), (172, 180, 148))
 RUSTIC = ((226, 218, 196), (198, 188, 164), (150, 140, 120))
@@ -39,8 +38,6 @@ GREY_METAL = ((206, 210, 216), (164, 170, 180), (116, 122, 136))
 HAZARD = (250, 204, 40, 255)
 GLASS = (120, 168, 192, 255)
 GLASS_LIGHT = (176, 212, 228, 255)
-WARM_GLASS = (255, 226, 150, 255)
-WARM_GLASS_LIGHT = (255, 244, 200, 255)
 DARK = (34, 30, 46, 255)
 FACE = (250, 248, 236, 255)
 
@@ -1258,7 +1255,6 @@ def gilt_ball():
     d.ellipse((10, 19, 15, 23), fill=WARM_GLASS_LIGHT)
     d.polygon([(12, 35), (21, 35), (20, 38), (13, 38)], fill=L(PAPER))
     return standing(art)
-
 
 PICTURES = {
     "buildings/casa_sellos_9.png": casa_sellos,

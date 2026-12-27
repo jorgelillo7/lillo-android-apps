@@ -8,6 +8,11 @@ extends Control
 const ROOM_MOST := Vector2(128, 124)
 const BOX_SHARE := Vector2(0.7, 0.52)
 const NAME_SIZE := 20
+## The room kept over the first row, as a share of a place's, for the ways that run on upward.
+const OVER_TOP := 0.16
+## place -> {place on another sheet: the side it lies on}, where the way between them is a door or a
+## stair, which no rim of the map tells.
+const SIDES := {"albufera": {"lago": Vector2i.LEFT}, "lago": {"albufera": Vector2i.RIGHT}}
 
 var seen := {}
 var here := ""
@@ -28,7 +33,7 @@ func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, 
 	texts = words
 	page = of_page if of_page >= 0 else LillomonAtlas.sheet_of(here)
 	# Half a place more on each side, for the ways that run on to another sheet.
-	var grid := Vector2(LillomonAtlas.SHEETS[page]) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.0, 0.0)
+	var grid := Vector2(LillomonAtlas.SHEETS[page]) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.0, OVER_TOP)
 	room = (most / grid).min(ROOM_MOST).floor()
 	custom_minimum_size = room * grid
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -36,7 +41,27 @@ func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, 
 
 ## The middle of the box of the place at `spot` of the sheet.
 func middle(spot: Vector2i) -> Vector2:
-	return (Vector2(spot) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.5, 0.36)) * room
+	return (Vector2(spot) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.5, 0.36 + OVER_TOP)) * room
+
+
+## The side of `mine` on which the way to `other`, a place of another sheet, leaves it: the rim its exit
+## lies on; without one, right for a later sheet and left for an earlier.
+static func side(mine: String, other: String) -> Vector2i:
+	if SIDES.get(mine, {}).has(other):
+		return SIDES[mine][other]
+	var last := LillomonMaps.size(mine) - Vector2i.ONE
+	for exit: Dictionary in LillomonMaps.MAPS[mine].exits:
+		if LillomonAtlas.outdoors(exit.to) != other:
+			continue
+		if exit.at[1] == 0:
+			return Vector2i.UP
+		if exit.at[1] == last.y:
+			return Vector2i.DOWN
+		if exit.at[0] == 0:
+			return Vector2i.LEFT
+		if exit.at[0] == last.x:
+			return Vector2i.RIGHT
+	return Vector2i.RIGHT if LillomonAtlas.sheet_of(other) > LillomonAtlas.sheet_of(mine) else Vector2i.LEFT
 
 
 ## Every pair of places under the sky that a way joins, each once: [[a, b]].
@@ -62,11 +87,17 @@ func _draw() -> void:
 		if sheets[0] != sheets[1]:
 			# A way that runs on to another sheet: a stub toward the side that sheet lies on.
 			var mine: String = pair[0] if sheets[0] == page else pair[1]
-			var other: int = sheets[1] if sheets[0] == page else sheets[0]
+			var toward := Vector2(side(mine, pair[1] if mine == pair[0] else pair[0]))
 			var from := middle(LillomonAtlas.spot(mine))
-			var to := Vector2(size.x - 6.0 if other > page else 6.0, from.y)
-			draw_line(from, to, LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
-			draw_colored_polygon(PackedVector2Array([to + Vector2(0, -10), to + Vector2(0, 10), to + Vector2(12.0 if other > page else -12.0, 0)]), LillomonPalette.INK if both else LillomonPalette.MUTED)
+			var to := Vector2(size.x - 6.0 if toward.x > 0.0 else 6.0, from.y)
+			if toward.y < 0.0:
+				to = Vector2(from.x, from.y - box.y / 2.0 - 10.0)
+			elif toward.y > 0.0:
+				to = Vector2(from.x, from.y + box.y / 2.0 + NAME_SIZE + 12.0)
+			var ink := LillomonPalette.INK if both else LillomonPalette.MUTED
+			var across := Vector2(toward.y, toward.x) * 10.0
+			draw_line(from, to, ink if both else Color(ink, 0.5), 6.0 if both else 3.0)
+			draw_colored_polygon(PackedVector2Array([to - across, to + across, to + toward * 12.0]), ink)
 			continue
 		draw_line(middle(LillomonAtlas.spot(pair[0])), middle(LillomonAtlas.spot(pair[1])),
 			LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)

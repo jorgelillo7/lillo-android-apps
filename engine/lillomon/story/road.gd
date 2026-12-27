@@ -229,6 +229,7 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
 		foes.append(with_plan(_wild(member[0], member[1]), member[2]))
+		foes.back().pays = who.get("pays", 1.0)
 	var prize := 0 if save.flags.get(STAGE_PAID + id, false) else prize_of(foes)
 	var stamped: bool = leader and not save.stamps.has(who.stamp)
 	var settle := func(beaten: bool) -> void:
@@ -331,7 +332,7 @@ func _end_the_way() -> void:
 	await _gather_in_the_square()
 	for scene: String in ENDING.slice(ENDING_STOPS + 1):
 		await _say("", "", scene)
-	LillomonSound.music(TUNES.get(STAGE_REST[0], "campo"))
+	LillomonSound.music(LillomonMaps.tune(STAGE_REST[0]))
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
 	_cover_world()
@@ -647,11 +648,6 @@ static func with_plan(m: LillomonMonster, plan: Array) -> LillomonMonster:
 	var known := m.learnt()
 	m.choose(plan.filter(func(t: String) -> bool: return known.has(t)).slice(0, LillomonTechniques.KNOWN))
 	return m
-
-
-## The last stamp this version holds: winning it closes the game's story so far.
-static func last_stamp() -> String:
-	return STAMPS.filter(func(stamp: String) -> bool: return stamp != "")[-1]
 
 
 ## The end of the demo, until the player goes on.

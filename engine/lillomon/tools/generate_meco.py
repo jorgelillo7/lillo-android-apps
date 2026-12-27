@@ -16,103 +16,18 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
-OBJECTS = ASSETS / "objects"
-BUILDINGS = ASSETS / "buildings"
-INK = (44, 40, 62, 255)
-WOOD_INK = (67, 46, 39, 255)
-CLEAR = (0, 0, 0, 0)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import (ASSETS, B, BRICK, BUILDINGS, CLEAR, D, INK, IRON, L, LEAF, ORANGE, PALE_WOOD,  # noqa: E402
+                 RED, SANDSTONE, SKY, SOIL, STONE, STRAW, WOOD, WOOD_INK, YELLOW, arch_opening, ball, block,
+                 ashlar, bricks, clock, cornice, grounded, mix, outlined, rgba, shadow, sheet, speckle, spun, vane)
 
-
-def rgba(c):
-    return tuple(c[:3]) + (255,)
-
-
-## material -> (light, base, dark): three tones, light from the top left.
-WOOD = ((204, 152, 98), (164, 112, 70), (118, 78, 50))
-PALE_WOOD = ((226, 192, 136), (196, 158, 104), (150, 112, 72))
-STRAW = ((248, 222, 132), (226, 184, 86), (178, 134, 58))
 BURLAP = ((236, 212, 164), (212, 182, 130), (168, 136, 94))
-STONE = ((214, 208, 196), (176, 168, 156), (128, 120, 114))
 WOOL = ((252, 250, 238), (232, 224, 204), (190, 180, 164))
-SOIL = ((158, 112, 78), (124, 86, 60), (92, 62, 46))
-LEAF = ((150, 210, 100), (96, 170, 74), (58, 118, 60))
 ADOBE = ((232, 196, 148), (206, 164, 116), (160, 120, 84))
-BRICK = ((214, 112, 78), (178, 82, 58), (128, 56, 46))
 FLOUR = ((252, 252, 246), (232, 230, 220), (196, 192, 182))
 CRUST = ((236, 178, 94), (204, 136, 62), (150, 92, 44))
 DOUGH = ((252, 240, 214), (240, 222, 186), (210, 186, 146))
-IRON = ((120, 120, 132), (84, 84, 98), (56, 54, 68))
-YELLOW = ((255, 236, 96), (250, 204, 40), (214, 150, 30))
-ORANGE = ((255, 170, 80), (236, 120, 40), (184, 80, 34))
-SKY = ((150, 206, 240), (96, 166, 222), (62, 116, 184))
-RED = ((232, 110, 92), (204, 70, 58), (150, 46, 48))
 SHEEP_FACE = ((110, 96, 98), (72, 62, 68), (50, 42, 50))
-
-
-def L(m):
-    return rgba(m[0])
-
-
-def B(m):
-    return rgba(m[1])
-
-
-def D(m):
-    return rgba(m[2])
-
-
-def sheet(wide, high):
-    art = Image.new("RGBA", (wide, high), CLEAR)
-    return art, ImageDraw.Draw(art)
-
-
-def outlined(art, ink=INK):
-    """`art` with a one-pixel outline round every silhouette, on the four sides of each solid pixel."""
-    out = art.copy()
-    src, px = art.load(), out.load()
-    for y in range(art.height):
-        for x in range(art.width):
-            if src[x, y][3]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < art.width and 0 <= ny < art.height and src[nx, ny][3] == 255:
-                    px[x, y] = ink
-                    break
-    return out
-
-
-def ball(d, box, m, light=True):
-    """An ellipse in three tones: dark rim to the bottom right, base, a light spot to the top left."""
-    x0, y0, x1, y1 = box
-    d.ellipse(box, fill=D(m))
-    d.ellipse((x0, y0, x1 - max(1, (x1 - x0) // 6), y1 - max(1, (y1 - y0) // 5)), fill=B(m))
-    if light and x1 - x0 >= 4:
-        w, h = max(1, (x1 - x0) // 3), max(1, (y1 - y0) // 3)
-        d.ellipse((x0 + 1, y0 + 1, x0 + 1 + w, y0 + 1 + h), fill=L(m))
-
-
-def block(d, box, m):
-    """A box lit from the top left: a light top and left edge, a dark bottom and right edge."""
-    x0, y0, x1, y1 = box
-    d.rectangle(box, fill=B(m))
-    d.line((x0, y0, x1, y0), fill=L(m))
-    d.line((x0, y0, x0, y1), fill=L(m))
-    d.line((x0, y1, x1, y1), fill=D(m))
-    d.line((x1, y0, x1, y1), fill=D(m))
-
-
-def speckle(art, box, colours, share, seed):
-    """Scatters `colours` over the solid pixels of `box`, a `share` of them, for grain."""
-    rng = random.Random(seed)
-    px = art.load()
-    x0, y0, x1, y1 = box
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            if 0 <= x < art.width and 0 <= y < art.height and px[x, y][3] == 255 and rng.random() < share:
-                px[x, y] = rgba(rng.choice(colours))
 
 
 def sprouts(d, points):
@@ -226,22 +141,6 @@ def trough():
     # moss at the foot and a splash on the ground
     d.point([(3, 29), (4, 29), (4, 28), (27, 29), (28, 29)], fill=B(LEAF))
     return grounded(outlined(art), (0, 27, 31, 31))
-
-
-SHADOW = (40, 44, 40, 90)
-
-
-def shadow(d, box):
-    """A soft shadow on the ground under a thing."""
-    d.ellipse(box, fill=SHADOW)
-
-
-def grounded(art, box):
-    """`art` standing on a soft shadow drawn under it."""
-    under = Image.new("RGBA", art.size, CLEAR)
-    shadow(ImageDraw.Draw(under), box)
-    under.alpha_composite(art)
-    return under
 
 
 def sheep(facing):
@@ -1225,20 +1124,6 @@ def bakery():
     return art
 
 
-def awning(d, x0, x1, y0, y1, a, b):
-    """A striped awning from x0 to x1, its scalloped edge at y1."""
-    d.polygon([(x0 + 2, y0), (x1 - 2, y0), (x1, y1 - 2), (x0, y1 - 2)], fill=INK)
-    for x in range(x0 + 1, x1):
-        stripe = a if ((x - x0) // 5) % 2 == 0 else b
-        top = y0 + 1 + (1 if x < x0 + 3 or x > x1 - 3 else 0)
-        d.line((x, top, x, y1 - 3), fill=rgba(stripe))
-        if (x - x0) % 5 in (1, 2, 3):
-            d.point((x, y1 - 2), fill=rgba(stripe))
-        d.point((x, y0 + 1), fill=rgba(tuple(min(255, c + 30) for c in stripe)))
-    for x in range(x0, x1 + 1, 5):
-        d.point((x, y1 - 2), fill=INK)
-
-
 def pan_era():
     """Pan-Era, a village café, from casa_5 with its door where casa_5 has it: a tiled roof, sage walls, two
     tall many-paned windows with flower boxes under a plain teal canopy with a scalloped cream trim, a teal
@@ -1312,35 +1197,6 @@ def pan_era():
                     d.point((x + col, 66 + row), fill=(250, 240, 210, 255))
         x += len(rows[0]) + 1
     return art
-
-
-def bricks(art, box, m, seed, course=4, length=9):
-    """Fills `box` with running-bond bricks in the three tones of `m`."""
-    d = ImageDraw.Draw(art)
-    x0, y0, x1, y1 = box
-    d.rectangle(box, fill=B(m))
-    rng = random.Random(seed)
-    for y in range(y0, y1 + 1, course):
-        d.line((x0, y + course - 1, x1, y + course - 1), fill=D(m))
-        shift = (length // 2) * (((y - y0) // course) % 2)
-        for x in range(x0 - shift, x1 + 1, length):
-            if x >= x0:
-                d.line((x, y, x, y + course - 2), fill=D(m))
-            if rng.random() < 0.35:
-                d.line((max(x + 1, x0), y, min(x + length - 2, x1), y), fill=L(m))
-
-
-def clock(d, cx, cy, r):
-    """A plain round clock: a white face, a dark rim, hour dots and two hands, no figures."""
-    d.ellipse((cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1), fill=INK)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(250, 248, 236, 255))
-    d.arc((cx - r, cy - r, cx + r, cy + r), 20, 200, fill=(214, 210, 196, 255))
-    for a in range(0, 360, 90):
-        t = math.radians(a)
-        d.point((round(cx + (r - 1) * math.cos(t)), round(cy + (r - 1) * math.sin(t))), fill=INK)
-    d.line((cx, cy, cx, cy - r + 2), fill=INK)
-    d.line((cx, cy, cx + r - 3, cy + 1), fill=INK)
-    d.point((cx, cy), fill=B(RED))
 
 
 def halt():
@@ -1432,11 +1288,6 @@ def halt():
     return art
 
 
-CHURCH_BRICK = ((222, 136, 96), (190, 104, 72), (138, 70, 54))
-DOME = ((150, 190, 214), (100, 146, 184), (66, 100, 146), (44, 64, 104))
-SANDSTONE = ((246, 230, 192), (222, 198, 150), (174, 146, 104))
-
-
 def quoins(art, x0, x1, y0, y1, seed):
     """Stone corner blocks up both edges of a wall, alternately long and short."""
     d = ImageDraw.Draw(art)
@@ -1447,170 +1298,452 @@ def quoins(art, x0, x1, y0, y1, seed):
             d.line((x, min(y + 6, y1), x + wide - 1, min(y + 6, y1)), fill=D(SANDSTONE))
 
 
-def cornice(d, x0, x1, y):
-    d.rectangle((x0 - 2, y, x1 + 2, y + 3), fill=INK)
-    d.rectangle((x0 - 1, y + 1, x1 + 1, y + 2), fill=B(SANDSTONE))
-    d.line((x0 - 1, y + 1, x1 + 1, y + 1), fill=L(SANDSTONE))
-
-
-def arch_opening(d, x0, y0, x1, y1, fill, frame=SANDSTONE):
-    """A round-headed opening with a stone frame."""
-    d.rectangle((x0 - 2, y0 + (x1 - x0) // 2, x1 + 2, y1 + 1), fill=INK)
-    d.pieslice((x0 - 2, y0 - 2, x1 + 2, y0 + (x1 - x0) + 2), 180, 360, fill=INK)
-    d.rectangle((x0 - 1, y0 + (x1 - x0) // 2, x1 + 1, y1), fill=B(frame))
-    d.pieslice((x0 - 1, y0 - 1, x1 + 1, y0 + (x1 - x0) + 1), 180, 360, fill=L(frame))
-    d.rectangle((x0, y0 + (x1 - x0) // 2, x1, y1), fill=fill)
-    d.pieslice((x0, y0, x1, y0 + (x1 - x0)), 180, 360, fill=fill)
-
-
-def dome(art, cx, top, base, rx):
-    """A dome of blue glazed tiles with stone ribs, lit from the top left."""
-    px = art.load()
-    ry = base - top
-    for y in range(top, base + 1):
-        for x in range(cx - rx, cx + rx + 1):
-            u, v = (x - cx) / rx, (base - y) / ry
-            if u * u + v * v > 1:
-                continue
-            nz = math.sqrt(max(0.0, 1 - u * u - v * v))
-            light = -0.55 * u + 0.6 * v + 0.6 * nz
-            tone = 0 if light > 0.82 else 1 if light > 0.55 else 2 if light > 0.25 else 3
-            if (y - top) % 5 == 4 and tone < 3:
-                tone += 1
-            px[x, y] = rgba(DOME[tone])
-    # ribs: meridians of stone
-    for k in (-0.75, -0.4, 0.0, 0.4, 0.75):
-        for y in range(top + 1, base + 1):
-            v = (base - y) / ry
-            x = round(cx + rx * k * math.sqrt(max(0.0, 1 - v * v)))
-            px[x, y] = L(SANDSTONE) if k < 0.2 else D(SANDSTONE)
-    return art
+TILE = ((232, 164, 122), (190, 112, 82), (138, 74, 62))
+LIMESTONE = ((232, 218, 188), (208, 191, 158), (164, 146, 118))
+ROSE_BRICK = ((226, 164, 132), (200, 134, 104), (156, 94, 74))
+SLATE = ((140, 150, 172), (98, 108, 132), (66, 72, 96))
+LIME_WASH = ((208, 104, 82), (176, 78, 62), (126, 52, 48))
+DEEP = (40, 34, 48, 255)
 
 
 def church():
-    """A big village church with a round dome over the crossing and a bell tower, brick and stone, invented,
-    224 x 246. The door is on the fourth tile."""
-    art, d = sheet(224, 246)
-    # the dome on its drum, with a lantern and a small cross
-    cx = 112
-    d.rectangle((cx - 7, 14, cx + 7, 40), fill=INK)
-    d.line((cx, 4, cx, 14), fill=INK)
-    d.line((cx - 3, 8, cx + 3, 8), fill=INK)
-    d.rectangle((cx - 6, 18, cx + 6, 40), fill=B(SANDSTONE))
-    d.line((cx - 6, 18, cx - 6, 40), fill=L(SANDSTONE))
-    for x in (cx - 3, cx + 2):
-        d.rectangle((x, 24, x + 1, 33), fill=(60, 50, 60, 255))
-    d.pieslice((cx - 8, 10, cx + 8, 26), 180, 360, fill=D(DOME))
-    d.rectangle((cx - 9, 38, cx + 9, 41), fill=INK)
-    d.ellipse((cx - 43, 37, cx + 43, 125), fill=INK)
-    dome(art, cx, 38, 102, 42)
-    d.rectangle((cx - 44, 100, cx + 44, 104), fill=INK)
-    d.rectangle((cx - 43, 101, cx + 43, 103), fill=B(SANDSTONE))
-    d.line((cx - 43, 101, cx + 43, 101), fill=L(SANDSTONE))
-    d.rectangle((cx - 38, 104, cx + 38, 134), fill=INK)
-    d.rectangle((cx - 37, 105, cx + 37, 134), fill=B(SANDSTONE))
-    d.rectangle((cx + 20, 105, cx + 37, 134), fill=D(SANDSTONE))
-    for x in range(cx - 33, cx + 34, 13):
-        arch_opening(d, x, 110, x + 5, 124, (58, 70, 96, 255))
-    # the nave's front with its gable
-    nx0, nx1 = 64, 160
-    d.polygon([(nx0 - 3, 142), (cx, 114), (nx1 + 3, 142)], fill=INK)
-    d.polygon([(nx0, 141), (cx, 117), (nx1, 141)], fill=B(SANDSTONE))
-    d.polygon([(nx0 + 6, 140), (cx, 123), (nx1 - 6, 140)], fill=B(CHURCH_BRICK))
-    d.rectangle((nx0 - 1, 141, nx1 + 1, 234), fill=INK)
-    bricks(art, (nx0, 142, nx1, 234), CHURCH_BRICK, "nave")
-    d.polygon([(nx0 + 6, 140), (cx, 123), (nx1 - 6, 140)], fill=B(CHURCH_BRICK))
-    for y in range(126, 141, 4):
-        d.line((cx - (y - 123) * 46 // 17 + 6, y, cx + (y - 123) * 46 // 17 - 6, y), fill=D(CHURCH_BRICK))
-    quoins(art, nx0, nx1, 142, 232, "nave")
-    cornice(d, nx0, nx1, 140)
-    d.ellipse((cx - 4, 128, cx + 4, 136), fill=INK)
-    d.ellipse((cx - 3, 129, cx + 3, 135), fill=B(SANDSTONE))
-    # the rose window
-    d.ellipse((cx - 14, 148, cx + 14, 176), fill=INK)
-    d.ellipse((cx - 13, 149, cx + 13, 175), fill=B(SANDSTONE))
-    d.ellipse((cx - 10, 152, cx + 10, 172), fill=(70, 90, 150, 255))
-    for a in range(0, 360, 45):
-        t = math.radians(a)
-        d.line((cx, 162, cx + 10 * math.cos(t), 162 + 10 * math.sin(t)), fill=B(SANDSTONE))
-    for a, c in ((22, (230, 90, 80)), (112, (240, 200, 80)), (202, (110, 190, 120)), (292, (240, 200, 80))):
-        t = math.radians(a)
-        d.point((round(cx + 6 * math.cos(t)), round(162 + 6 * math.sin(t))), fill=rgba(c))
-    d.ellipse((cx - 3, 159, cx + 3, 165), fill=B(SANDSTONE))
-    # the portal: a stone arch round a studded wooden door, on the fourth tile
-    d.rectangle((cx - 20, 190, cx + 20, 234), fill=INK)
-    d.pieslice((cx - 20, 176, cx + 20, 216), 180, 360, fill=INK)
-    d.rectangle((cx - 19, 196, cx + 19, 234), fill=B(SANDSTONE))
-    d.pieslice((cx - 19, 177, cx + 19, 215), 180, 360, fill=L(SANDSTONE))
-    for a in range(185, 360, 22):
-        t = math.radians(a)
-        d.line((cx + 14 * math.cos(t), 196 + 14 * math.sin(t), cx + 19 * math.cos(t), 196 + 19 * math.sin(t)), fill=D(SANDSTONE))
-    d.rectangle((cx - 13, 196, cx + 13, 234), fill=WOOD_INK)
-    d.pieslice((cx - 13, 183, cx + 13, 209), 180, 360, fill=WOOD_INK)
-    d.rectangle((cx - 12, 196, cx + 12, 234), fill=B(WOOD))
-    d.pieslice((cx - 12, 184, cx + 12, 208), 180, 360, fill=B(WOOD))
-    d.line((cx, 184, cx, 234), fill=WOOD_INK)
-    for x in (cx - 8, cx - 4, cx + 4, cx + 8):
-        d.line((x, 190, x, 234), fill=D(WOOD))
-    d.line((cx - 11, 190, cx - 11, 234), fill=L(WOOD))
-    for y in (202, 218):
-        for x in range(cx - 10, cx + 11, 4):
-            d.point((x, y), fill=B(IRON))
-    d.point([(cx - 3, 214), (cx + 2, 214)], fill=B(YELLOW))
-    for x in (cx - 26, cx + 23):
-        arch_opening(d, x, 184, x + 3, 202, (58, 70, 96, 255))
-    # the side aisle to the right, lower, with a lean-to roof of tiles
-    ax0, ax1 = 161, 214
-    d.polygon([(ax0 - 1, 160), (ax1 + 2, 172), (ax1 + 2, 176), (ax0 - 1, 166)], fill=INK)
-    for i, x in enumerate(range(ax0, ax1 + 2)):
-        y = 161 + (x - ax0) * 12 // (ax1 + 2 - ax0)
-        d.line((x, y, x, y + 4), fill=B(BRICK) if i % 4 else D(BRICK))
-        d.point((x, y), fill=L(BRICK))
-    d.rectangle((ax0, 170, ax1, 234), fill=INK)
-    bricks(art, (ax0, 166 + 8, ax1 - 1, 234), CHURCH_BRICK, "aisle")
-    d.polygon([(ax0, 166), (ax1, 177), (ax0, 177)], fill=B(CHURCH_BRICK))
-    quoins(art, ax1 - 7, ax1 - 1, 178, 232, "aisle")
-    for x in (172, 192):
-        arch_opening(d, x, 188, x + 6, 210, (58, 70, 96, 255))
-    # a low wall joins the tower to the nave
-    d.rectangle((56, 170, 66, 234), fill=INK)
-    bricks(art, (57, 171, 65, 234), CHURCH_BRICK, "join")
-    d.rectangle((56, 168, 66, 170), fill=B(SANDSTONE))
-    # the bell tower on the left: brick with stone bands, a belfry of two arches, a tiled pyramid roof
-    tx0, tx1 = 10, 58
-    d.rectangle((tx0 - 1, 36, tx1 + 1, 234), fill=INK)
-    bricks(art, (tx0, 37, tx1, 234), CHURCH_BRICK, "tower")
-    quoins(art, tx0, tx1, 37, 232, "tower")
-    for y in (96, 150):
+    """Meco's church from its square: a long plain hall of limestone with stepped buttresses, a red box with a low
+    slate pyramid over the crossing, and a tall tower of rose brick with stone corners, two bell arches, a clock
+    and a slate cap with its lantern, 224 x 288. The door is on the fourth tile."""
+    art, d = sheet(224, 288)
+    foot = 269
+    # the crossing, behind the hall's roof: a lime-washed box, a low slate pyramid and a small lantern
+    cx = 132
+    d.rectangle((cx - 27, 108, cx + 27, 150), fill=INK)
+    d.rectangle((cx - 26, 109, cx + 26, 150), fill=B(LIME_WASH))
+    d.rectangle((cx - 26, 109, cx - 18, 150), fill=L(LIME_WASH))
+    d.rectangle((cx + 14, 109, cx + 26, 150), fill=D(LIME_WASH))
+    speckle(art, (cx - 26, 109, cx + 26, 150), [LIME_WASH[0], LIME_WASH[2]], 0.05, "crossing")
+    d.ellipse((cx - 7, 117, cx + 5, 129), fill=INK)
+    d.ellipse((cx - 6, 118, cx + 4, 128), fill=B(SANDSTONE))
+    d.ellipse((cx - 4, 120, cx + 2, 126), fill=DEEP)
+    cornice(d, cx - 27, cx + 27, 105)
+    d.rectangle((cx - 6, 68, cx + 6, 84), fill=INK)
+    d.rectangle((cx - 5, 69, cx + 5, 84), fill=B(SLATE))
+    d.line((cx - 5, 69, cx - 5, 84), fill=L(SLATE))
+    d.rectangle((cx - 2, 71, cx + 2, 81), fill=DEEP)
+    spun(art, cx, [(60, 1), (64, 3), (67, 8)], SLATE)
+    spun(art, cx, [(83, 7), (92, 15), (104, 28)], SLATE)
+    vane(d, cx, 44, 60, 2)
+    # the hall's roof: farm_5's tiles, taken to old clay
+    tiles = Image.open(BUILDINGS / "farm_5.png").convert("RGBA").crop((8, 26, 152, 58))
+    tiles = recoloured(tiles, (84, 50, 48), (176, 112, 82), (232, 178, 136))
+    roof = Image.new("RGBA", art.size, CLEAR)
+    for x in (2, 146):
+        roof.alpha_composite(tiles, (x, 142))
+    hold = Image.new("L", art.size, 0)
+    ImageDraw.Draw(hold).polygon([(3, 173), (14, 143), (164, 143), (164, 173)], fill=255)
+    d.polygon([(1, 174), (13, 141), (164, 141), (164, 174)], fill=INK)
+    art.paste(roof, (0, 0), hold)
+    d.line((15, 142, 164, 142), fill=(214, 152, 112, 255))
+    # the hall's wall, its eaves and the shade under them
+    d.rectangle((5, 174, 164, foot), fill=INK)
+    ashlar(art, (6, 177, 163, foot), LIMESTONE, "hall")
+    d.rectangle((3, 173, 164, 176), fill=INK)
+    d.line((4, 174, 163, 174), fill=L(LIMESTONE))
+    d.line((4, 175, 163, 175), fill=D(LIMESTONE))
+    shade = Image.new("RGBA", art.size, CLEAR)
+    ImageDraw.Draw(shade).rectangle((6, 177, 163, 180), fill=(50, 36, 44, 80))
+    art.alpha_composite(shade)
+    # narrow round-headed windows and, over them, round eyes
+    for x in (30, 66):
+        arch_opening(d, x, 200, x + 7, 232, (58, 70, 96, 255), LIMESTONE)
+        d.line((x + 1, 206, x + 1, 230), fill=(110, 132, 164, 255))
+        d.line((x + 3, 201, x + 3, 231), fill=INK)
+        d.ellipse((x - 1, 184, x + 8, 193), fill=INK)
+        d.ellipse((x, 185, x + 7, 192), fill=L(LIMESTONE))
+        d.ellipse((x + 2, 187, x + 5, 190), fill=DEEP)
+    # buttresses that step out twice on their way down, each step with its slope
+    for x in (6, 48, 82, 142):
+        for wide, y0, y1 in ((9, 182, 212), (11, 212, 240), (13, 240, foot)):
+            left = max(6, x - (wide - 9) // 2)
+            right = left + wide - 1
+            d.rectangle((left - 1, y0, right + 1, y1), fill=INK)
+            ashlar(art, (left, y0 + 1, right, y1), LIMESTONE, f"buttress-{x}-{y0}", 7)
+            d.rectangle((left, y0 + 1, right, y0 + 3), fill=L(LIMESTONE))
+            d.line((left, y0 + 4, right, y0 + 4), fill=D(LIMESTONE))
+            d.rectangle((right - 2, y0 + 4, right, y1), fill=D(LIMESTONE))
+            d.line((left, y0 + 4, left, y1), fill=L(LIMESTONE))
+    # the doorway on the fourth tile: a stone arch between two half columns under a pediment
+    door = 112
+    d.polygon([(door - 23, 212), (door, 199), (door + 23, 212)], fill=INK)
+    d.polygon([(door - 19, 211), (door, 201), (door + 19, 211)], fill=B(SANDSTONE))
+    d.line((door - 18, 210, door, 201), fill=L(SANDSTONE))
+    d.ellipse((door - 2, 205, door + 2, 209), fill=D(SANDSTONE))
+    d.rectangle((door - 21, 212, door + 21, foot), fill=INK)
+    block(d, (door - 20, 213, door + 20, 218), SANDSTONE)
+    d.rectangle((door - 20, 219, door + 20, foot), fill=B(SANDSTONE))
+    for x in (door - 20, door + 16):
+        block(d, (x, 220, x + 4, foot), SANDSTONE)
+        d.line((x - 1, 224, x + 5, 224), fill=D(SANDSTONE))
+    d.pieslice((door - 14, 221, door + 14, 249), 180, 360, fill=INK)
+    d.rectangle((door - 14, 235, door + 14, foot), fill=INK)
+    d.pieslice((door - 12, 223, door + 12, 247), 180, 360, fill=B(WOOD))
+    d.rectangle((door - 12, 235, door + 12, foot), fill=B(WOOD))
+    for x in range(door - 9, door + 12, 4):
+        d.line((x, 228, x, foot), fill=D(WOOD))
+    d.line((door - 12, 235, door - 12, foot), fill=L(WOOD))
+    d.line((door, 223, door, foot), fill=WOOD_INK)
+    for y in (239, 250, 261):
+        for x in range(door - 11, door + 12, 4):
+            d.point((x, y), fill=L(IRON))
+    d.point([(door - 3, 254), (door + 3, 254)], fill=B(YELLOW))
+    # the tower: rose brick between pale corners, three heights parted by cornices
+    tx0, tx1 = 161, 215
+    mid = (tx0 + tx1) // 2
+    d.rectangle((tx0 - 1, 66, tx1 + 1, foot), fill=INK)
+    bricks(art, (tx0, 67, tx1, foot), ROSE_BRICK, "tower", course=3, length=7)
+    ImageDraw.Draw(shade).rectangle((0, 0, 224, 288), fill=CLEAR)
+    ImageDraw.Draw(shade).rectangle((tx1 - 11, 67, tx1, foot), fill=(60, 30, 50, 46))
+    art.alpha_composite(shade)
+    quoins(art, tx0, tx1, 68, foot - 1, "tower")
+    for y in (136, 204):
         cornice(d, tx0, tx1, y)
-    for x in (tx0 + 10, tx0 + 28):
-        arch_opening(d, x, 52, x + 10, 86, (40, 34, 48, 255))
-        d.pieslice((x + 1, 70, x + 9, 82), 0, 180, fill=B(YELLOW))
-        d.pieslice((x + 1, 70, x + 9, 82), 0, 90, fill=D(YELLOW))
-        d.line((x + 5, 62, x + 5, 70), fill=B(IRON))
-        d.rectangle((x - 1, 86, x + 11, 88), fill=B(SANDSTONE))
-    arch_opening(d, tx0 + 19, 112, tx0 + 28, 138, (58, 70, 96, 255))
-    d.rectangle((tx0 + 18, 166, tx0 + 30, 178), fill=INK)
-    clock(d, tx0 + 24, 172, 5)
-    cornice(d, tx0, tx1, 36)
-    for i, y in enumerate(range(8, 36)):
-        half = 2 + (y - 8) * 26 // 28
-        d.line((34 - half, y, 34 + half, y), fill=D(BRICK) if y % 4 == 3 else B(BRICK))
-        d.point((34 - half, y), fill=INK)
-        d.point((34 + half, y), fill=INK)
-        d.line((34 - half + 1, y, 34 - half // 3, y), fill=L(BRICK) if y % 4 != 3 else B(BRICK))
-    d.line((34, 0, 34, 8), fill=INK)
-    d.polygon([(35, 1), (41, 3), (35, 5)], fill=B(IRON))
-    d.rectangle((33, 7, 35, 8), fill=INK)
-    # a stone plinth and steps along the foot
-    d.rectangle((0, 234, 223, 245), fill=INK)
+    for x in (mid - 17, mid + 5):
+        d.rectangle((x - 3, 73, x + 15, 118), outline=D(ROSE_BRICK))
+        arch_opening(d, x, 77, x + 12, 114, DEEP)
+        d.line((x + 1, 86, x + 11, 86), fill=B(WOOD))
+        d.pieslice((x + 2, 88, x + 10, 104), 180, 360, fill=B(METAL))
+        d.rectangle((x + 2, 96, x + 10, 101), fill=B(METAL))
+        d.line((x + 1, 102, x + 11, 102), fill=D(METAL))
+        d.line((x + 3, 93, x + 3, 101), fill=L(METAL))
+        d.rectangle((x + 5, 103, x + 7, 105), fill=B(IRON))
+    d.rectangle((mid - 9, 120, mid + 9, 135), fill=INK)
+    d.rectangle((mid - 8, 120, mid + 8, 135), fill=B(SANDSTONE))
+    clock(d, mid, 127, 5)
+    for y in (166, 236):
+        d.ellipse((mid - 7, y - 7, mid + 7, y + 7), fill=INK)
+        d.ellipse((mid - 6, y - 6, mid + 6, y + 6), fill=B(SANDSTONE))
+        d.arc((mid - 6, y - 6, mid + 6, y + 6), 150, 300, fill=L(SANDSTONE))
+        d.ellipse((mid - 3, y - 3, mid + 3, y + 3), fill=DEEP)
+    # its cap of slate: a bell-shaped skirt, a lantern and the vane
+    d.rectangle((tx0 - 4, 61, tx1 + 4, 67), fill=INK)
+    block(d, (tx0 - 3, 62, tx1 + 3, 66), SANDSTONE)
+    spun(art, mid, [(34, 8), (38, 15), (44, 21), (52, 25), (60, 28)], SLATE)
+    d.rectangle((mid - 7, 20, mid + 7, 34), fill=INK)
+    d.rectangle((mid - 6, 21, mid + 6, 33), fill=B(SLATE))
+    d.line((mid - 6, 21, mid - 6, 33), fill=L(SLATE))
+    d.rectangle((mid + 4, 21, mid + 6, 33), fill=D(SLATE))
+    d.rectangle((mid - 2, 23, mid + 2, 32), fill=DEEP)
+    spun(art, mid, [(12, 1), (16, 4), (20, 9)], SLATE)
+    vane(d, mid, 0, 13, 2)
+    # the plinth and two steps before the door
+    d.rectangle((0, 270, 223, 287), fill=INK)
     for x in range(1, 223, 10):
-        block(d, (x, 235, min(x + 9, 222), 239), STONE)
+        block(d, (x, 271, min(x + 9, 222), 277), STONE)
     for x in range(-4, 223, 10):
-        block(d, (max(x, 1), 240, min(x + 9, 222), 244), STONE)
-    d.rectangle((cx - 22, 236, cx + 22, 245), fill=INK)
-    block(d, (cx - 21, 237, cx + 21, 240), SANDSTONE)
-    block(d, (cx - 24, 241, cx + 24, 244), SANDSTONE)
+        block(d, (max(x, 1), 278, min(x + 9, 222), 286), STONE)
+    d.rectangle((door - 25, 272, door + 25, 287), fill=INK)
+    block(d, (door - 22, 273, door + 22, 278), SANDSTONE)
+    block(d, (door - 24, 280, door + 24, 286), SANDSTONE)
+    return art
+
+
+def silos():
+    """Three round steel grain silos with cone caps, the lift tower beside them with its slanted pipe, and grain
+    spilt at their foot, 96 x 152. Nothing written on them."""
+    art, d = sheet(96, 152)
+    steel = ((226, 232, 236), (186, 194, 204), (138, 148, 166), (98, 106, 130))
+    # the lift tower, behind
+    d.rectangle((66, 2, 81, 140), fill=INK)
+    for y in range(12, 140, 16):
+        d.line((68, y, 79, y + 15), fill=B(IRON))
+        d.line((79, y, 68, y + 15), fill=D(IRON))
+        d.line((67, y, 80, y), fill=L(IRON))
+    d.line((67, 4, 67, 140), fill=L(IRON))
+    d.line((68, 4, 68, 140), fill=L(IRON))
+    d.line((80, 4, 80, 140), fill=B(IRON))
+    d.rectangle((62, 1, 85, 13), fill=INK)
+    d.rectangle((63, 2, 84, 12), fill=B(METAL))
+    d.line((63, 2, 84, 2), fill=L(METAL))
+    d.line((63, 12, 84, 12), fill=D(METAL))
+    for x0, y0, x1, y1 in ((62, 10, 24, 32),):
+        d.line((x0, y0, x1, y1), fill=INK, width=6)
+        d.line((x0, y0, x1, y1), fill=B(METAL), width=4)
+        d.line((x0, y0 - 1, x1, y1 - 1), fill=L(METAL))
+    for left, top, foot in ((34, 52, 146), (2, 46, 146), (62, 58, 146)):
+        right = left + 31
+        d.rectangle((left, top, right, foot), fill=INK)
+        for x in range(left + 1, right):
+            across = (x - left) / 31
+            m = steel[0] if 0.14 < across < 0.3 else steel[1] if across < 0.56 else steel[2] if across < 0.84 else steel[3]
+            d.line((x, top, x, foot - 1), fill=rgba(m))
+        for y in range(top + 5, foot - 2, 5):
+            for x in range(left + 1, right):
+                across = (x - left) / 31
+                d.point((x, y), fill=rgba(steel[1] if across < 0.3 else steel[2] if across < 0.56 else steel[3]))
+        for y in range(top + 15, foot - 4, 25):
+            d.line((left + 1, y, right - 1, y), fill=rgba(steel[3]))
+            d.line((left + 1, y + 1, right - 1, y + 1), fill=rgba(steel[0]))
+        # the cone, its ribs and its cap
+        cx = left + 15
+        for y in range(top - 15, top + 1):
+            half = 3 + (y - (top - 15)) * 14 // 15
+            d.line((cx - half, y, cx + half + 1, y), fill=INK)
+            for x in range(cx - half + 1, cx + half + 1):
+                across = (x - cx) / max(half, 1)
+                m = steel[0] if across < -0.3 else steel[1] if across < 0.25 else steel[2]
+                d.point((x, y), fill=rgba(m))
+        for dx in (-8, 0, 8):
+            d.line((cx + dx // 4, top - 13, cx + dx, top - 1), fill=rgba(steel[2]))
+        d.rectangle((cx - 3, top - 19, cx + 4, top - 14), fill=INK)
+        d.rectangle((cx - 2, top - 18, cx + 3, top - 15), fill=B(METAL))
+        d.line((left, top, right, top), fill=INK)
+    # a ladder up the nearest, a hatch and the heap of grain under it
+    d.line((10, 56, 10, 144), fill=INK)
+    d.line((15, 56, 15, 144), fill=INK)
+    for y in range(58, 144, 4):
+        d.line((11, y, 14, y), fill=INK)
+    d.rectangle((73, 122, 84, 137), fill=INK)
+    d.rectangle((74, 123, 83, 136), fill=B(IRON))
+    d.line((74, 123, 83, 123), fill=L(IRON))
+    d.rectangle((0, 145, 95, 151), fill=INK)
+    for x in range(1, 95, 16):
+        block(d, (x, 146, min(x + 15, 94), 150), STONE)
+    for y in range(136, 150):
+        half = (y - 134) * 13 // 14
+        d.line((78 - half - 1, y, 78 + half + 1, y), fill=D(STRAW))
+        d.line((78 - half, y, 78 + half, y), fill=B(STRAW))
+        d.line((78 - half + 1, y, 78 - half // 3, y), fill=L(STRAW))
+    speckle(art, (64, 138, 92, 149), [STRAW[2]], 0.12, "grain")
+    return art
+
+
+def wash_house():
+    """The village wash house: a tiled lean-to on wooden posts over a long stone trough, a spout in the back wall and
+    some washing left out, 128 x 88."""
+    art, d = sheet(128, 88)
+    d.rectangle((4, 30, 123, 74), fill=INK)
+    ashlar(art, (5, 31, 122, 74), LIMESTONE, "wash wall")
+    d.rectangle((5, 31, 122, 40), fill=(74, 60, 66, 255))
+    d.rectangle((5, 41, 122, 44), fill=D(LIMESTONE))
+    # the washing on its line
+    d.line((12, 43, 50, 45), fill=INK)
+    for x, wide, high, m in ((15, 9, 13, ((255, 255, 250), (232, 236, 240), (188, 196, 210))), (27, 7, 10, SKY), (37, 9, 12, ((250, 200, 190), (232, 146, 138), (184, 98, 104)))):
+        d.rectangle((x - 1, 44, x + wide, 44 + high + 1), fill=INK)
+        d.rectangle((x, 45, x + wide - 1, 44 + high), fill=B(m))
+        d.line((x, 45, x, 44 + high), fill=L(m))
+        d.line((x + wide - 1, 46, x + wide - 1, 44 + high), fill=D(m))
+    # the spout and its thread of water
+    d.ellipse((76, 42, 92, 56), fill=INK)
+    d.ellipse((77, 43, 91, 55), fill=B(SANDSTONE))
+    d.arc((77, 43, 91, 55), 150, 300, fill=L(SANDSTONE))
+    d.rectangle((82, 48, 86, 51), fill=INK)
+    d.rectangle((83, 49, 85, 50), fill=B(YELLOW))
+    d.line((83, 52, 83, 68), fill=(196, 232, 248, 255))
+    d.line((84, 52, 84, 68), fill=B(SKY))
+    # the trough: a stone rim, the water and the slope they rubbed on
+    d.rectangle((8, 60, 119, 84), fill=INK)
+    d.rectangle((9, 61, 118, 70), fill=B(SKY))
+    d.rectangle((9, 61, 118, 62), fill=D(SKY))
+    for x, y, wide in ((14, 65, 12), (40, 67, 9), (58, 64, 10), (78, 67, 14), (100, 65, 12)):
+        d.line((x, y, x + wide, y), fill=(214, 240, 250, 255))
+    for x in range(9, 118, 11):
+        block(d, (x, 71, min(x + 10, 118), 75), LIMESTONE)
+        block(d, (x, 76, min(x + 10, 118), 83), LIMESTONE)
+    d.rectangle((0, 84, 127, 87), fill=INK)
+    for x in range(1, 127, 14):
+        block(d, (x, 85, min(x + 13, 126), 86), STONE)
+    # the roof and its posts
+    for x in (3, 60, 118):
+        d.rectangle((x, 28, x + 6, 84), fill=WOOD_INK)
+        d.rectangle((x + 1, 28, x + 5, 83), fill=B(WOOD))
+        d.line((x + 1, 28, x + 1, 83), fill=L(WOOD))
+        d.line((x + 5, 28, x + 5, 83), fill=D(WOOD))
+    tiles = Image.open(BUILDINGS / "farm_5.png").convert("RGBA").crop((8, 26, 136, 58))
+    art.alpha_composite(recoloured(tiles, (84, 50, 48), (186, 116, 84), (238, 186, 140)), (0, 0))
+    d.line((0, 0, 127, 0), fill=INK)
+    d.rectangle((0, 31, 127, 34), fill=WOOD_INK)
+    d.rectangle((1, 32, 126, 33), fill=B(WOOD))
+    d.line((1, 32, 126, 32), fill=L(WOOD))
+    return art
+
+
+def pelota_wall():
+    """A village pelota court's front wall: tall, green, with its metal strip low down and lines of white, patched
+    where the ball lands, 128 x 100."""
+    art, d = sheet(128, 100)
+    green = ((116, 172, 128), (76, 136, 98), (48, 96, 78))
+    d.rectangle((0, 0, 127, 99), fill=INK)
+    d.rectangle((1, 1, 126, 98), fill=B(green))
+    speckle(art, (1, 6, 126, 90), [green[0], green[2]], 0.05, "pelota")
+    d.rectangle((1, 1, 126, 5), fill=B(STONE))
+    d.line((1, 1, 126, 1), fill=L(STONE))
+    d.line((1, 6, 126, 6), fill=INK)
+    d.line((1, 7, 1, 90), fill=L(green))
+    d.line((2, 7, 2, 90), fill=L(green))
+    for x in (124, 125, 126):
+        d.line((x, 7, x, 90), fill=D(green))
+    white = (244, 244, 234, 255)
+    d.rectangle((4, 14, 123, 15), fill=white)
+    d.rectangle((4, 16, 5, 90), fill=white)
+    d.rectangle((122, 16, 123, 90), fill=white)
+    for x0, y0, x1, y1 in ((24, 34, 40, 44), (72, 26, 90, 38), (54, 52, 66, 60), (98, 50, 110, 62)):
+        d.rectangle((x0, y0, x1, y1), fill=rgba(mix(green[1], green[0], 0.45)))
+        d.line((x0, y1, x1, y1), fill=D(green))
+    for cx, cy in ((46, 42), (64, 34), (84, 48), (34, 54), (70, 62), (102, 40), (56, 26)):
+        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 1), fill=rgba(mix(green[1], green[2], 0.55)))
+    d.rectangle((1, 71, 126, 77), fill=INK)
+    d.rectangle((1, 72, 126, 76), fill=B(METAL))
+    d.line((1, 72, 126, 72), fill=L(METAL))
+    d.line((1, 76, 126, 76), fill=D(METAL))
+    for x in range(8, 126, 14):
+        d.point((x, 74), fill=INK)
+    d.rectangle((1, 91, 126, 98), fill=B(STONE))
+    for x in range(1, 126, 14):
+        block(d, (x, 92, min(x + 13, 126), 98), STONE)
+    d.ellipse((92, 88, 98, 94), fill=INK)
+    d.ellipse((93, 89, 97, 93), fill=(250, 246, 232, 255))
+    return art
+
+
+def small_halt():
+    """What Meco's station has for a building: a plain white box with a flat blue-grey roof, one door, one ticket
+    window with its shutter half down, and a bin of umbrellas nobody claimed, 128 x 104. The door is on the third tile."""
+    art, d = sheet(128, 104)
+    white = ((255, 255, 250), (232, 234, 232), (184, 190, 200))
+    blue = ((170, 200, 220), (120, 156, 186), (78, 108, 146))
+    d.rectangle((3, 26, 124, 94), fill=INK)
+    d.rectangle((4, 27, 123, 93), fill=B(white))
+    speckle(art, (4, 27, 123, 93), [white[0], white[2]], 0.02, "halt wall")
+    d.rectangle((4, 27, 5, 93), fill=L(white))
+    d.rectangle((118, 27, 123, 93), fill=D(white))
+    d.rectangle((4, 32, 123, 36), fill=D(white))
+    d.rectangle((4, 80, 123, 93), fill=B(blue))
+    d.line((4, 80, 123, 80), fill=L(blue))
+    d.rectangle((118, 81, 123, 93), fill=D(blue))
+    # the roof slab
+    d.polygon([(6, 4), (121, 4), (127, 22), (0, 22)], fill=INK)
+    d.polygon([(7, 5), (120, 5), (126, 21), (1, 21)], fill=B(blue))
+    d.line((7, 5, 120, 5), fill=L(blue))
+    speckle(art, (8, 7, 119, 20), [blue[0], blue[2]], 0.04, "halt roof")
+    d.rectangle((0, 22, 127, 31), fill=INK)
+    d.rectangle((1, 23, 126, 30), fill=B(white))
+    d.line((1, 23, 126, 23), fill=L(white))
+    d.line((1, 30, 126, 30), fill=D(white))
+    d.rectangle((92, 1, 108, 12), fill=INK)
+    block(d, (93, 2, 107, 11), METAL)
+    for y in (5, 8):
+        d.line((95, y, 105, y), fill=D(METAL))
+    # the ticket window
+    d.rectangle((14, 44, 50, 72), fill=INK)
+    d.rectangle((15, 45, 49, 71), fill=(104, 156, 196, 255))
+    d.line((17, 58, 27, 70), fill=(178, 220, 240, 255))
+    d.line((18, 58, 28, 70), fill=(178, 220, 240, 255))
+    for y in range(45, 57, 3):
+        d.rectangle((15, y, 49, y + 1), fill=B(METAL))
+        d.line((15, y + 2, 49, y + 2), fill=D(METAL))
+    d.rectangle((12, 72, 52, 76), fill=INK)
+    d.rectangle((13, 73, 51, 75), fill=B(STONE))
+    d.line((13, 73, 51, 73), fill=L(STONE))
+    # the door on the third tile
+    d.rectangle((68, 44, 91, 94), fill=INK)
+    d.rectangle((69, 45, 90, 93), fill=B(blue))
+    d.line((69, 45, 69, 93), fill=L(blue))
+    d.line((90, 45, 90, 93), fill=D(blue))
+    d.rectangle((73, 49, 86, 65), fill=INK)
+    d.rectangle((74, 50, 85, 64), fill=(104, 156, 196, 255))
+    d.line((74, 60, 81, 50), fill=(178, 220, 240, 255))
+    d.rectangle((85, 70, 88, 72), fill=B(YELLOW))
+    # a timetable board and the clock
+    d.rectangle((99, 62, 114, 78), fill=INK)
+    d.rectangle((100, 63, 113, 77), fill=(248, 244, 226, 255))
+    for y in range(66, 76, 3):
+        d.line((102, y, 111 - y % 4, y), fill=(120, 124, 150, 255))
+    clock(d, 106, 48, 6)
+    # the ground it stands on
+    d.rectangle((0, 94, 127, 103), fill=INK)
+    for x in range(1, 127, 14):
+        block(d, (x, 95, min(x + 13, 126), 102), STONE)
+    d.rectangle((66, 95, 93, 102), fill=D(STONE))
+    d.rectangle((67, 96, 92, 101), fill=L(STONE))
+    return art
+
+
+def beehives():
+    """Three box hives in different paints on short legs, a stone on the lid of one, a few bees about, 56 x 44."""
+    art, d = sheet(56, 44)
+    for x, y, m in ((3, 10, ((255, 250, 226), (236, 224, 188), (190, 172, 138))), (38, 11, SKY), (20, 15, YELLOW)):
+        for lx in (x + 1, x + 12):
+            d.rectangle((lx, y + 22, lx + 1, y + 26), fill=D(WOOD))
+        block(d, (x, y + 5, x + 14, y + 13), m)
+        block(d, (x, y + 14, x + 14, y + 22), m)
+        d.rectangle((x + 4, y + 19, x + 10, y + 20), fill=INK)
+        block(d, (x - 1, y, x + 15, y + 4), METAL)
+    d.ellipse((24, 11, 31, 16), fill=B(STONE))
+    d.line((25, 12, 29, 12), fill=L(STONE))
+    art = outlined(art)
+    d = ImageDraw.Draw(art)
+    for x, y in ((14, 4), (33, 6), (47, 3), (24, 6), (17, 30), (36, 31)):
+        d.rectangle((x, y, x + 1, y + 1), fill=B(YELLOW))
+        d.point((x + 2, y + 1), fill=INK)
+        d.point((x, y - 1), fill=(236, 246, 252, 255))
+    return grounded(art, (2, 34, 54, 43))
+
+
+def town_far_off():
+    """Meco seen across the plain: a low rise with a line of tiled roofs, and over them the church tower with its
+    slate cap, all softened by the distance, 256 x 72."""
+    art, d = sheet(256, 72)
+    far = (214, 206, 188)
+    rng = random.Random("town far off")
+    def soft(colour, share=0.32):
+        return rgba(mix(colour, far, share))
+    base = [round(58 - 16 * math.sin(math.pi * min(1, max(0, x / 255))) ** 0.8) for x in range(256)]
+    for x in range(256):
+        d.line((x, base[x], x, 71), fill=soft((132, 150, 96)))
+        d.point((x, base[x]), fill=soft((164, 178, 112)))
+    # the tower and the hall, over everything
+    d.rectangle((122, 14, 135, 46), fill=soft(ROSE_BRICK[2]))
+    d.rectangle((123, 15, 134, 46), fill=soft(ROSE_BRICK[1]))
+    d.line((123, 15, 123, 46), fill=soft(SANDSTONE[0]))
+    d.line((134, 15, 134, 46), fill=soft(SANDSTONE[2]))
+    for x in (125, 130):
+        d.rectangle((x, 19, x + 2, 25), fill=soft(DEEP[:3], 0.25))
+    for y in range(4, 14):
+        half = [1, 2, 2, 3, 5, 6, 7, 7, 8, 8][y - 4]
+        d.line((128 - half, y, 129 + half, y), fill=soft(SLATE[1], 0.2))
+        d.point((128 - half, y), fill=soft(SLATE[0], 0.2))
+    d.line((128, 0, 128, 4), fill=soft(SLATE[2], 0.2))
+    d.rectangle((90, 34, 122, 46), fill=soft(LIMESTONE[1]))
+    d.polygon([(88, 34), (93, 28), (122, 28), (122, 34)], fill=soft(TILE[1]))
+    # rows of houses, the farther first
+    for row, (lift, count) in enumerate(((14, 9), (6, 11), (-2, 10))):
+        for i in range(count):
+            wide = rng.randrange(9, 17)
+            left, span = ((74, 118), (46, 172), (30, 200))[row]
+            x = left + round(i * (span / count)) + rng.randrange(-4, 5)
+            foot = base[min(max(x + wide // 2, 0), 255)] + 8 - lift + rng.randrange(-2, 3)
+            if row < 2 and rng.random() < 0.4:
+                d.ellipse((x + wide, foot - 8, x + wide + 8, foot + 1), fill=soft((84, 122, 84)))
+            wall = rng.choice(((240, 232, 214), (232, 214, 184), (222, 202, 176)))
+            d.rectangle((x, foot - 7, x + wide, foot), fill=soft(wall, 0.2))
+            d.polygon([(x - 1, foot - 7), (x + 1, foot - 11), (x + wide - 1, foot - 11), (x + wide + 1, foot - 7)], fill=soft(TILE[1], 0.3 - row * 0.08))
+            d.line((x + 1, foot - 11, x + wide - 1, foot - 11), fill=soft(TILE[0], 0.3 - row * 0.08))
+            d.line((x, foot - 6, x + wide, foot - 6), fill=soft(mix(wall, (120, 100, 110), 0.4), 0.2))
+            for wx in range(x + 3, x + wide - 2, 5):
+                d.rectangle((wx, foot - 4, wx + 1, foot - 2), fill=soft((92, 96, 130), 0.25))
+    # trees at its foot, and the haze the rise melts into
+    for _ in range(46):
+        x = rng.randrange(8, 248)
+        y = base[x] + rng.randrange(9, 13)
+        d.ellipse((x - 4, y - 3, x + 4, y + 3), fill=soft((84, 122, 84)))
+        d.line((x - 2, y - 3, x + 1, y - 3), fill=soft((122, 158, 100)))
+    px = art.load()
+    for y in range(72):
+        for x in range(256):
+            if px[x, y][3]:
+                edge = min(x, 255 - x)
+                fade = min(1, edge / 26)
+                if y > 58:
+                    fade = min(fade, (71 - y) / 13)
+                if fade < 1 and rng.random() > fade:
+                    px[x, y] = CLEAR
     return art
 
 
@@ -1848,7 +1981,13 @@ PICTURES = {
     "buildings/tahona_5.png": bakery,
     "buildings/pan_era_5.png": pan_era,
     "buildings/apeadero_4.png": halt,
-    "buildings/iglesia_cupula_7.png": church,
+    "buildings/iglesia_meco_7.png": church,
+    "objects/colmenas.png": beehives,
+    "buildings/silos_3.png": silos,
+    "buildings/lavadero_4.png": wash_house,
+    "buildings/fronton_4.png": pelota_wall,
+    "buildings/parada_4.png": small_halt,
+    "buildings/meco_lejos.png": town_far_off,
     "buildings/nave_6.png": warehouse,
     "objects/camion.png": lorry,
     "objects/glorieta_vacia.png": empty_roundabout,

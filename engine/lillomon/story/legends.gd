@@ -16,11 +16,18 @@ func _glimpse(at: Vector2i) -> bool:
 		_keep()
 		world.locked = true
 		pad.release()
+		_staged = true
+		_show_goal()
+		if battle_view._wide():
+			world.watch(there)
 		var shape := world.show_shape(sight.picture, there)
 		for line: String in texts.lines(sight.text):
 			await _tell(line)
 		world.locked = true
 		await world.fade_shape(shape)
+		world.watch(Vector2i(-1, -1))
+		_staged = false
+		_show_goal()
 		world.locked = false
 		return true
 	return false
@@ -159,6 +166,8 @@ func _legend_scene(legend: Dictionary) -> Array:
 			world.locked = false
 	if legend.has("body"):
 		left.append(world.lay(legend.body.picture, Vector2i(legend.body.at[0], legend.body.at[1]), int(legend.get("grown", 1))))
+	if at.y > world.player_at.y + 1:
+		world.face("down")
 	left.append(world.show_creature(legend.species, at, int(legend.get("grown", 1)), legend.get("turned", false), legend.get("rises", "")))
 	for line: String in lines.slice(1 if not legend.has("embers") else 2):
 		await _tell(line)

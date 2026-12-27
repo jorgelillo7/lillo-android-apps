@@ -14,6 +14,8 @@ const STAGE_STEPS := [0.4, 0.4, 0.3, 0.3, 0.2, 0.2]
 const STAGES := 6
 
 var species := ""
+## The share of the usual coins and experience it is worth when beaten: an optional trainer's `pays`.
+var pays := 1.0
 var level := 1
 var hp := 0
 var aliento := 0

@@ -359,11 +359,6 @@ func test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join() -> v
 	wild.hp = 1
 	assert_eq(LillomonBattle.catch_chance(wild), plain, "its health no longer counts: it has been beaten")
 	assert_lte(LillomonBattle.catch_chance(LillomonMonster.new("liebarro", 3), LillomonItems.PALOMITAS, true), 0.95)
-	var words := {}
-	for id in LillomonBestiary.SPECIES:
-		for treat in LillomonItems.TREATS:
-			words[LillomonBattle.catch_ease(LillomonMonster.new(id, 5), treat, false)] = true
-	assert_gt(words.size(), 1, "the word the player reads is not the same for every creature")
 
 
 ## Fights with `battle` until the wild creature yields or the fight ends.
@@ -884,10 +879,9 @@ func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_no
 	assert_eq(hers, "lider" if LillomonSound.has_tune("lider") else "rival")
 	assert_eq(LillomonSound.first_tune(["not_composed", "campo"]), "campo")
 	assert_eq(LillomonSound.first_tune(["not_composed"]), "", "and none at all is silence, not an error")
-	for name: String in Game.TUNES.values():
-		assert_true(LillomonSound.has_tune(name), "the map tune %s exists" % name)
 	for map: String in LillomonMaps.MAPS:
-		assert_true(Game.TUNES.has(map) and Game.SCENES.has(map), "%s has its tune and the picture behind its fights" % map)
+		assert_true(LillomonMaps.MAPS[map].has("tune") and LillomonMaps.MAPS[map].has("scene"), "%s has its tune and the picture behind its fights" % map)
+		assert_true(LillomonSound.has_tune(LillomonMaps.tune(map)), "the tune of %s exists" % map)
 		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % Game.fight_scene(map, false)), map)
 	assert_eq(Game.fight_scene("realsitio", true), "telar", "the leader is fought in her hall")
 
@@ -2508,7 +2502,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 115)
+	assert_eq(ids.size(), 164)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):

@@ -24,9 +24,9 @@ func test_a_path_that_leaves_the_map_carries_on_past_its_edge() -> void:
 
 
 func test_a_lamp_stands_on_the_ground_beside_it() -> void:
-	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(9, 7)), "M")
-	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(9, 7)), "plaza")
-	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(9, 7)), "the sculpture is in the way")
+	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(4, 7)), "M")
+	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(4, 7)), "plaza")
+	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(4, 7)), "the sculpture is in the way")
 
 
 func test_a_fence_joins_the_fences_next_to_it() -> void:
@@ -42,9 +42,9 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 		for row in LillomonMaps.rows(map):
 			for tile in str(row):
 				assert_true(LillomonTiles.GROUND.has(tile) or LillomonTiles.FLAT.has(tile) or LillomonTiles.TALL.has(tile)
-					or tile in LillomonTiles.BUILDING or tile == "f", "%s: tile %s has no picture" % [map, tile])
+					or tile in LillomonTiles.BUILDING or tile in ["f", "@"], "%s: tile %s has no picture" % [map, tile])
 	assert_eq(LillomonTiles.buildings("granja").size(), 1)
-	assert_eq(LillomonTiles.buildings("estacion").size(), 2, "the sign on the wall is part of its building")
+	assert_eq(LillomonTiles.buildings("estacion").size(), 4, "the sign on the wall is part of its building")
 
 
 func test_every_person_has_a_walking_sheet() -> void:
@@ -127,8 +127,8 @@ func test_somebody_on_a_beat_walks_it_gives_way_and_turns_round() -> void:
 func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so() -> void:
 	assert_true(LillomonMaps.closed_way("valleaguado", Vector2i(31, 6)), "the road east of Valleaguado goes nowhere yet")
 	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(31, 6)))
-	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 8)), "a way out is open")
-	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 8)))
+	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 11)), "a way out is open")
+	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 11)))
 	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 0)), "woods are not a street")
 	var texts := LillomonTexts.new()
 	for language: String in ["es", "en"]:
@@ -147,7 +147,7 @@ func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says
 
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 	assert_false(LillomonMaps.walkable("estacion", Vector2i(5, 4)), "the platform behind the station's roof is out of sight, and out of reach")
-	assert_true(LillomonMaps.walkable("estacion", Vector2i(10, 4)), "between the two halls it is in sight")
+	assert_true(LillomonMaps.walkable("estacion", Vector2i(11, 4)), "between the two halls it is in sight")
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			var at := Vector2i(n.at[0], n.at[1])
@@ -162,7 +162,7 @@ func test_past_a_town_s_edge_come_a_street_and_blocks_and_past_the_country_s_the
 	var size := LillomonMaps.size("casco")
 	assert_eq(LillomonTiles.ground("casco", Vector2i(-LillomonTown.RING[0], -3)), "road", "the ring road")
 	assert_eq(LillomonTiles.ground("casco", Vector2i(size.x + LillomonTown.BLOCKS_FROM, size.y + 9)), "pavement", "the blocks stand on pavement")
-	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 6)), "road", "the street to the Puerto carries on through them")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 11)), "road", "the street to the Puerto carries on through them")
 	assert_eq(LillomonTiles.ground("granja", Vector2i(-5, -5)), "grass")
 
 
@@ -244,7 +244,7 @@ func test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture() -> vo
 	for name in LillomonTiles.FLAT.values() + LillomonTiles.TALL.values():
 		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % name), "a picture for %s" % name)
 	for letter in LillomonTiles.ON_NEIGHBOUR:
-		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter), "'%s' is a thing" % letter)
+		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter) or letter == "@", "'%s' is a thing, or the foot of one" % letter)
 
 
 func test_every_building_covers_the_tiles_it_stands_on() -> void:
@@ -317,3 +317,42 @@ func test_a_sheet_keeps_its_full_size_on_a_near_square_screen() -> void:
 		assert_eq(screens._sheet.scale, Vector2.ONE, "%s is not made smaller" % sheet)
 		assert_false(screens._sheet.has_meta(screens.SCROLLED), "%s is whole, with nothing to scroll" % sheet)
 		assert_true(Rect2(Vector2.ZERO, Vector2(screen.size)).encloses(screens._sheet.get_global_rect()), "%s is on the screen" % sheet)
+
+
+func test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it() -> void:
+	var size := LillomonMaps.size("llanos")
+	assert_eq(LillomonMaps.tile("llanos", Vector2i.ZERO), "$")
+	assert_eq(LillomonTiles.ground("llanos", Vector2i(-9, -9)), "wheat", "past the corner too")
+	assert_eq(LillomonTiles.ground("llanos", Vector2i(20, size.y + 8)), "wheat")
+	assert_false(LillomonMaps.walkable("llanos", Vector2i(20, 0)))
+
+
+func test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("llanos", Vector2i(40, 5))
+	world._process(0.0)
+	var bridge: Sprite2D = world.overhead[0]
+	assert_gt(bridge.z_index, world.standing.z_index, "over everybody")
+	assert_lt(bridge.z_index, 10, "and under the marks on their heads")
+	assert_eq(bridge.modulate.a, 1.0)
+	world.player_at = Vector2i(44, 5)
+	world._place(world.player, world.player_at, "left", 0)
+	world._process(0.0)
+	assert_almost_eq(bridge.modulate.a, LillomonWorld.OVER_HERO, 0.001, "the player is seen through it")
+	world.show_map("meco", Vector2i(28, 8))
+	assert_true(world.overhead.is_empty(), "and stays on its own map")
+
+
+func test_every_picture_hung_over_a_map_exists() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
+			assert_true(ResourceLoader.exists("res://assets/buildings/%s.png" % piece.picture), "%s: %s" % [map, piece.picture])
+
+
+func test_a_thing_in_the_way_never_looks_like_the_scenery_of_its_map() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var scenery: Array = LillomonMaps.MAPS[map].get("looks", {}).values().map(func(look: String) -> String: return "res://assets/objects/%s.png" % look)
+		for obstacle: Dictionary in LillomonMaps.obstacles(map):
+			assert_false(scenery.has(LillomonWorld.obstacle_picture(obstacle.kind)), "%s of %s" % [obstacle.id, map])
+			assert_true(ResourceLoader.exists(LillomonWorld.obstacle_picture(obstacle.kind)) or LillomonWorld.OBSTACLES.has(obstacle.kind), "%s is drawn" % obstacle.kind)

@@ -12,6 +12,8 @@ extends SceneTree
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
 ##   … -- opening [careless] …       the same route stopped at the first stamp; "careless" is a naive bot that never
 ##                                   goes to the vet or the shop and uses a technique picked at random one turn in three
+##   … -- second [few] …            the same route stopped at the second stamp, with how often its leader is beaten at each try;
+##                                   "few" walks past whoever stands off that road (`beside`)
 ##   … -- under …                    the same route, then La Subterránea straight after the first stamp: its wild creatures and its three trainers
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
@@ -35,10 +37,10 @@ const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
-const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "aprendiz_1", "aprendiza_2"]
+const TRAINERS := ["pescador", "pinera", "cometa", "corredor_puerto", "petanca", "ciclista_puerto", "revisor", "musico", "repartidor_casco", "patinadora", "patos", "cinefila", "viajero", "mozo_nave", "jardinera_estacion", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
 ## How many of TRAINERS are met before the rival's second fight.
-const REMATCH_AFTER := 5
+const REMATCH_AFTER := 15
 const POLICIES := ["naive", "thinker", "rester"]
 ## The bots that keep a support technique among their three and use it.
 const MARKERS := ["builder", "cheese"]
@@ -47,30 +49,36 @@ const MARKERS := ["builder", "cheese"]
 ## and, optionally, how many levels under the starter they are (one when absent).
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
-const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
-	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
-	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
+const MEETS := {"pescador": [5, ["liebarro"]], "pinera": [5, ["liebarro"]], "cometa": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "petanca": [6, WITH_TWO], "ciclista_puerto": [6, WITH_TWO],
+	"revisor": [6, WITH_TWO], "musico": [7, WITH_TWO], "repartidor_casco": [7, WITH_TWO], "patinadora": [7, WITH_THREE], "patos": [7, WITH_THREE], "cinefila": [8, WITH_THREE], "viajero": [8, WITH_THREE], "mozo_nave": [8, WITH_THREE], "jardinera_estacion": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
+	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "trashumante_novato": [9, WITH_THREE], "corredor_urgencias": [9, WITH_THREE],
+	"aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
+	"hilaria": [10, WITH_THREE], "hortelana_huerta": [12, WITH_THREE], "patinadora_libertad": [12, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
 ## The leader met by a player who caught the fire creature of La Cañada on the way: `duel` adds it.
 const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]}
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
-const BEYOND := ["remero", "hortelana", "chatarrero"]
+const BEYOND := ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "chatarrero"]
 
 ## The road past the first stamp, a stamp at a time: the grass walked, how many wild fights the walk
 ## through it brings at the least, who fights on the way in the order the map gives them, and the
 ## leader with the stamp won.
 const ROAD := [
-	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
-		"trainers": ["remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+	{"gate": "stamp 2", "grass": ["vega", "lagunas", "olivar"], "walk": 8, "leader": "sole", "stamp": "chatarra",
+		"trainers": ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "peona_vega", "ciclista_vega", "pescador_vega", "piraguista", "excursionista_lagunas", "fotografa_lagunas", "pescador_lagunas", "corredor_mejorada", "conductor_mejorada", "jardinera_mejorada", "vareador", "senderista", "almazarera_olivar", "albanil_mejorada", "chatarrero", "remachador", "chispera"],
+		"beside": ["hortelana_huerta", "patinadora_libertad", "peona_vega", "ciclista_vega", "pescador_vega", "excursionista_lagunas", "fotografa_lagunas", "conductor_mejorada", "jardinera_mejorada", "vareador", "senderista", "almazarera_olivar", "albanil_mejorada"]},
 	{"gate": "stamp 3", "grass": ["puente", "parque"], "walk": 8, "leader": "maximo", "stamp": "maqueta",
-		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "patinadora_torrejon", "jardinera", "guarda_parque"]},
+		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "pescador_puente", "pintora_puente", "patinadora_torrejon", "campanero_torrejon", "cartero_torrejon", "hostelero_torrejon",
+			"jardinera", "guarda_parque", "patinadora_parque", "remero_parque", "corredor_parque", "guia_parque", "fotografo_parque"]},
 	{"gate": "stamp 4", "grass": ["avalon"], "walk": 8, "leader": "amparo", "stamp": "cantil",
-		"trainers": ["ciclista_avalon", "spotter", "mirona", "becario", "senalera"]},
+		"trainers": ["hortelana_avalon", "ciclista_avalon", "spotter", "radarista", "deposito_paracuellos", "mirona", "patinadora_paracuellos", "becario", "senalera"],
+		"beside": ["hortelana_avalon", "radarista", "deposito_paracuellos", "patinadora_paracuellos"]},
 	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
-		"trainers": ["izan_cuesta", "corredora_cuesta", "ciclista_cuesta", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"]},
+		"trainers": ["corredora_cuesta", "izan_cuesta", "ciclista_cuesta", "parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"],
+		"beside": ["parapente_cuesta", "arqueologa_cuesta", "repartidor_berrocales", "corredor_berrocales"]},
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
 		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
-		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "trashumante", "viajera_apeadero", "izan_apeadero", "corredor_llanos", "ornitologa", "acampado", "ciclista_llanos", "repartidora", "jugador_padel", "amasador", "hornera"]},
+		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "tractorista", "trashumante", "colmenera", "ferroviario", "viajera_apeadero", "izan_apeadero", "carretillera", "corredor_llanos", "cosechadora", "ornitologa", "acampado", "ciclista_llanos", "alondrera", "repartidora", "silera", "jugador_padel", "pelotari", "amasador", "hornera"]},
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
 		"trainers": ["piraguista_sur", "pescadora_sur", "remera", "fotografo", "geologa_cantiles", "pastor_cantiles", "escaladora", "anillador", "censista"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
@@ -138,6 +146,9 @@ var top_level := LillomonMonster.MAX_LEVEL
 const CARELESS := "careless"
 var careless := false
 var opening := false
+## "second": the route to the second stamp; "few": without the trainers of its road who stand beside it.
+var second := false
+var few := false
 ## "under": the route to the first stamp, then La Subterránea straight after it.
 var under := false
 const UNDER_MAP := "subterranea_fondo"
@@ -245,6 +256,8 @@ func _init() -> void:
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a) or a == CARELESS)
 	opening = args.has("opening")
+	second = args.has("second")
+	few = args.has("few")
 	under = args.has("under")
 	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
 	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
@@ -284,6 +297,9 @@ func _init() -> void:
 				for who: String in lost_to:
 					where += "  %s %.1f" % [who, float(lost_to[who]) / games]
 				print("   lost to:" + where)
+				if second:
+					var leader: String = ROAD[0].leader
+					print("   %s beaten in %.0f of 100 tries" % [leader, 100.0 * games / (games + int(lost_to.get(leader, 0)))])
 				var at := ""
 				for who: String in met:
 					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / games, float(met[who][1]) / games]
@@ -1079,9 +1095,15 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 		for i in int(stage.walk):
 			_wild(save, state, save.party.size() < 4)
 		for id: String in stage.trainers:
+			if few and stage.get("beside", []).has(id):
+				continue
 			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
 		gates[stage.gate] = _mark(save, state)
+		if second:
+			gates["leader"]["to"] = state.to
+			gates["leader"]["met"] = state.met
+			return gates
 	_stage(save, state)
 	gates["last stage"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
@@ -1138,11 +1160,16 @@ func _mark(save: LillomonSave, state: Dictionary) -> Dictionary:
 
 func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	var team: Array = []
+	var pays := 1.0
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
+				pays = person.get("pays", 1.0)
 				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
-	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
+	return team.map(func(member: Array) -> LillomonMonster:
+		var foe: LillomonMonster = Game.with_plan(_foe(member[0], member[1]), member[2])
+		foe.pays = pays
+		return foe)
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.
