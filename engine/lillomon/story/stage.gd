@@ -149,6 +149,7 @@ var dialog := LillomonDialog.new()
 var screens := LillomonScreens.new()
 var battle_view := LillomonBattleView.new()
 var darts := LillomonDartsView.new()
+var padel := LillomonPadelView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
@@ -519,3 +520,15 @@ func _note_place() -> void:
 func _hold() -> void:
 	_note_place()
 	save.hold()
+
+
+## A question with a yes and a no, asked by `who` after `lines`. Going back is a no.
+func _asks(who: String, portrait: String, lines: Array) -> bool:
+	world.locked = true
+	pad.release()
+	team_button.visible = false
+	dialog.ask(texts.t("name_" + who) if who != "" else "", portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	return picked == 0

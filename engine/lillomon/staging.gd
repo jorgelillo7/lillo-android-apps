@@ -124,7 +124,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -170,6 +170,12 @@ func _debug_start(args: PackedStringArray) -> bool:
 			goal.visible = false
 			darts.start(texts.t("name_" + DARTS_RIVALS[0]))
 			darts.throw()
+		elif screen == "padel":
+			_cover_world()
+			padel.start(LillomonWorld.hero_sheet(save.hero, false), "emma", ["javi", PADEL_FRIEND])
+			if LilloArgs.has("--play", args):
+				padel._phase = "coming"
+				padel._stroke(LilloArgs.value("--play", "clean", args))
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), int(LilloArgs.value("--foe-level", "4", args)))
 			if LilloArgs.has("--known", args):

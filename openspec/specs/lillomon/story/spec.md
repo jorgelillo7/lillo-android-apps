@@ -966,6 +966,14 @@ for the stamps held, so that a careful player wins about half the time on arrivi
 nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
 plays a rematch a day at his court.
 
+After that fight the match itself SHALL be played with the racket: a set of three points, the player
+and the partner of Coslada against Javi and Luisín. The ball bounces where a ring closes and the
+action button or a touch gives it back: on the bounce it wins the point, near it the rally goes on
+quicker, and the third one given back wins the point; far off, or not at all, the point is theirs. It
+SHALL last under a minute whatever happens, be left at any moment by a button on the screen or by going back,
+and change nothing of the game: won, lost or left, only what Javi says of it differs. He offers
+another set whenever there is no rematch left that day.
+
 #### Scenario: partners
 - **WHEN** nobody has asked **THEN** nobody speaks of the match
 - **WHEN** Javi has asked **THEN** the goal shows none of eight under the goal of the road, a beaten trainer of a zone says yes, another of the same zone says once that they will cheer, a trainer never fought does not say yes, and at three Javi pays once
@@ -975,6 +983,15 @@ plays a rematch a day at his court.
 - **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against him alone, his strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
 - *Verifies:* `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`,
   `test_the_big_match_stands_four_levels_under_the_leader_of_the_moment`
+
+#### Scenario: the set with the racket
+- **WHEN** every ball is given back on the bounce **THEN** the set is won; **WHEN** none is **THEN** it is lost; **WHEN** the button or back is pressed **THEN** it is left; and in all of them the coins, the bag, the team and the saved game are as they were
+- **WHEN** the button is pressed with the ball still far **THEN** nothing happens
+- **WHEN** it is seen upright and sideways, in both languages **THEN** the court is whole, and the words and the button are whole and off it
+- *Verifies:* `test_a_set_is_won_lost_or_skipped_and_nothing_is_won_or_lost_with_it`,
+  `test_a_stroke_on_the_bounce_wins_the_point_and_one_far_off_loses_it`, `test_the_longest_match_is_under_a_minute`,
+  `test_a_press_while_the_ball_is_far_is_no_stroke_and_a_touch_is_one`,
+  `test_the_court_and_its_words_fit_every_screen_without_meeting`
 
 #### Scenario: the picture behind a special fight
 - **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court

@@ -87,6 +87,8 @@ func _ready() -> void:
 	ui.add_child(screens)
 	darts.texts = texts
 	ui.add_child(darts)
+	padel.texts = texts
+	ui.add_child(padel)
 	ui.add_child(dialog)
 	keys.roots = [dialog, battle_view, screens]
 	keys.talk = dialog
@@ -209,6 +211,8 @@ func _pad_gives_way() -> void:
 func _action() -> void:
 	if darts.visible:
 		darts.throw()
+	elif padel.visible:
+		padel.swing()
 	elif dialog.visible:
 		dialog.advance()
 	elif in_world and not battle_view.visible and not screens.visible:
@@ -303,7 +307,7 @@ static func _is_run(event: InputEvent) -> bool:
 
 
 func _on_free_map() -> bool:
-	return in_world and not dialog.visible and not battle_view.visible and not screens.visible
+	return in_world and not dialog.visible and not battle_view.visible and not screens.visible and not darts.visible and not padel.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -321,7 +325,9 @@ func _back(by := "system") -> void:
 		return
 	_backed_at = now
 	_backed_by = by
-	if dialog.at_question():
+	if padel.visible:
+		padel.skip()
+	elif dialog.at_question():
 		if by != "button" or dialog.answers_ready():
 			dialog.refuse()
 	elif dialog.visible and by == "button" and not darts.visible:
