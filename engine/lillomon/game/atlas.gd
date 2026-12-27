@@ -10,7 +10,7 @@ const SEEN := "seen_"
 const PLACES := {
 	"granja": {"at": [1, 3]}, "humedal": {"at": [0, 3]}, "puerto": {"at": [0, 2]}, "casco": {"at": [1, 2]},
 	"valleaguado": {"at": [2, 2]}, "estacion": {"at": [2, 1]}, "canada": {"at": [3, 1]}, "realsitio": {"at": [4, 1]},
-	"vega": {"at": [4, 2]}, "olivar": {"at": [4, 3]}, "mejorada": {"at": [4, 4]}, "lagunas": {"at": [5, 3]},
+	"vega": {"at": [4, 2]}, "lagunas": {"at": [4, 3]}, "mejorada": {"at": [4, 4]}, "olivar": {"at": [5, 4]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},
 	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
 	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 0], "sheet": 1}, "complutum": {"at": [1, 1], "sheet": 1},
@@ -23,7 +23,7 @@ const PLACES := {
 	"rusa": {"at": [0, 0], "sheet": 6}, "noria": {"at": [1, 0], "sheet": 6}, "feria": {"at": [1, 1], "sheet": 6}, "lago": {"at": [2, 1], "sheet": 6}, "bruja": {"in": "feria"},
 	"sol": {"at": [0, 0], "sheet": 7}, "sala_1": {"in": "sol"}, "sala_2": {"in": "sol"}, "sala_3": {"in": "sol"}, "sala_4": {"in": "sol"}, "despacho": {"in": "sol"}, "reloj": {"in": "sol"},
 	"tahona": {"in": "meco"}, "chalet": {"in": "meco"}, "pan_era": {"in": "meco"},
-	"casa": {"in": "valleaguado"}, "subterranea": {"in": "realsitio"}, "subterranea_fondo": {"in": "subterranea"}, "guarida": {"in": "subterranea_fondo"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
+	"casa": {"in": "valleaguado"}, "subterranea": {"in": "realsitio"}, "subterranea_fondo": {"in": "subterranea"}, "guarida": {"in": "subterranea_fondo"}, "luisin": {"in": "casco"}, "catedral": {"in": "mejorada"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
 const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 2), Vector2i(2, 2), Vector2i(3, 3), Vector2i(3, 2), Vector2i(1, 1)]

@@ -12,6 +12,8 @@ extends SceneTree
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
 ##   … -- opening [careless] …       the same route stopped at the first stamp; "careless" is a naive bot that never
 ##                                   goes to the vet or the shop and uses a technique picked at random one turn in three
+##   … -- second [few] …            the same route stopped at the second stamp, with how often its leader is beaten at each try;
+##                                   "few" walks past whoever stands off that road (`beside`)
 ##   … -- under …                    the same route, then La Subterránea straight after the first stamp: its wild creatures and its three trainers
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
@@ -60,8 +62,9 @@ const BEYOND := ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana
 ## through it brings at the least, who fights on the way in the order the map gives them, and the
 ## leader with the stamp won.
 const ROAD := [
-	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
-		"trainers": ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+	{"gate": "stamp 2", "grass": ["vega", "lagunas", "olivar"], "walk": 8, "leader": "sole", "stamp": "chatarra",
+		"trainers": ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "peona_vega", "ciclista_vega", "pescador_vega", "piraguista", "excursionista_lagunas", "fotografa_lagunas", "pescador_lagunas", "corredor_mejorada", "conductor_mejorada", "jardinera_mejorada", "vareador", "senderista", "almazarera_olivar", "albanil_mejorada", "chatarrero", "remachador", "chispera"],
+		"beside": ["hortelana_huerta", "patinadora_libertad", "peona_vega", "ciclista_vega", "pescador_vega", "excursionista_lagunas", "fotografa_lagunas", "conductor_mejorada", "jardinera_mejorada", "vareador", "senderista", "almazarera_olivar", "albanil_mejorada"]},
 	{"gate": "stamp 3", "grass": ["puente", "parque"], "walk": 8, "leader": "maximo", "stamp": "maqueta",
 		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "pescador_puente", "pintora_puente", "patinadora_torrejon", "campanero_torrejon", "cartero_torrejon", "hostelero_torrejon",
 			"jardinera", "guarda_parque", "patinadora_parque", "remero_parque", "corredor_parque", "guia_parque", "fotografo_parque"]},
@@ -140,6 +143,9 @@ var top_level := LillomonMonster.MAX_LEVEL
 const CARELESS := "careless"
 var careless := false
 var opening := false
+## "second": the route to the second stamp; "few": without the trainers of its road who stand beside it.
+var second := false
+var few := false
 ## "under": the route to the first stamp, then La Subterránea straight after it.
 var under := false
 const UNDER_MAP := "subterranea_fondo"
@@ -247,6 +253,8 @@ func _init() -> void:
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a) or a == CARELESS)
 	opening = args.has("opening")
+	second = args.has("second")
+	few = args.has("few")
 	under = args.has("under")
 	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
 	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
@@ -286,6 +294,9 @@ func _init() -> void:
 				for who: String in lost_to:
 					where += "  %s %.1f" % [who, float(lost_to[who]) / games]
 				print("   lost to:" + where)
+				if second:
+					var leader: String = ROAD[0].leader
+					print("   %s beaten in %.0f of 100 tries" % [leader, 100.0 * games / (games + int(lost_to.get(leader, 0)))])
 				var at := ""
 				for who: String in met:
 					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / games, float(met[who][1]) / games]
@@ -1081,9 +1092,15 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 		for i in int(stage.walk):
 			_wild(save, state, save.party.size() < 4)
 		for id: String in stage.trainers:
+			if few and stage.get("beside", []).has(id):
+				continue
 			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
 		gates[stage.gate] = _mark(save, state)
+		if second:
+			gates["leader"]["to"] = state.to
+			gates["leader"]["met"] = state.met
+			return gates
 	_stage(save, state)
 	gates["last stage"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
