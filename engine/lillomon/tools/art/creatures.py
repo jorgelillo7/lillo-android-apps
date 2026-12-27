@@ -1,5 +1,5 @@
 """Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, 96x96 for the legendaries and the Old
-Ones, into assets/creatures/.
+Ones of OLD_SCALE, into assets/creatures/.
 
   .venv/bin/python engine/lillomon/tools/art/creatures.py [--cut] [name...]   (no names: all; from the repo root)
 Billed per image; --cut orders nothing and cuts again the raw pictures still in the temp folder. The mascot (REFERENCE) is the style reference of the others.
@@ -86,15 +86,11 @@ OLD_STYLE = ("Pixel art sprite of an original colossal creature for a 16-bit han
   "gradients, no blur, no text, no ground shadow, no background scenery, a single creature. An original design: it "
   "must not resemble any character from an existing game, film or series. ")
 # The thing that gives each its scale, said after its brief.
-# The model draws these the size it sees them, however it is asked: they are drawn from their brief alone.
-OLD_UNSEEN = {"cortadon"}
 OLD_SCALE = {
-  "cortadon": " For scale: one tiny green pine tree grows on a ledge of its shoulder and three tiny dark swifts fly round its head, each no bigger than its eye. It is round-shouldered and as broad as it is tall, like a boulder with a head, with about twelve strata from shoulder to foot, the widest a band of cream, and its legs are two short thick pillars of the same banded rock.",
   "teselonte": " For scale: its tiles are very small and very many, at least twelve rows of them down its side, and one tiny terracotta amphora, no bigger than its eye, has stayed stuck among the tiles of its back.",
   "alcarrion": " For scale: the olive bush on its back is a whole tiny olive tree no taller than its ear, beside it stands one tiny round stone shepherd's hut with a dark doorway, and a thin pale footpath winds up its flank to the hut.",
   "avutarca": " For scale: on the pale path between the fields of its back stands one tiny red tractor, no bigger than its eye, and one tiny wooden road post stands on the ground by its foot, reaching only to its ankle.",
   "martinebla": " For scale: it is very tall and narrow, and its one leg stands among three tiny village rooftops of red tile, each with a tiny lit yellow window and one with a tiny chimney, that reach only to its ankle, half hidden in the mist. Much of its lower body is mist: it is made of mist as much as of feathers.",
-  "sietelomas": " For scale: everything on its back is tiny against it. The seven hillocks are plainly seven, each with a tiny round tree or two, the bench is a tiny park bench no bigger than its eye, the street lamp its tail curls round is no taller than its eyelid is wide and glows, and the path winds over all seven hillocks from its neck to its tail.",
 }
 SHAPE = {"estelilla": WISP, "cernillo": FALCON} | {name: ANCIENT for name in OLD_ONES}
 ## Their briefs open with LONGLEGS or BIG.
@@ -251,7 +247,7 @@ ON_GRID = {"cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "siet
   "mapillo", "mapachorro"}
 
 ## Coiled creatures: the background shows through their loops.
-HOLLOW = {"bafleton", "sietelomas", "cortadon", "alcarrion", "avutarca", "teselonte"}
+HOLLOW = {"bafleton", "alcarrion", "avutarca", "teselonte"}
 ## Drawn with loose marks round them (sparks, notes): only the largest joined shape is kept.
 LOOSE = {"altavocin"}
 INK = (0, 0, 66)
@@ -504,7 +500,7 @@ def main(names, cut=False):
         sheet.paste(done, (0, 0), done)
         sheet.save(ref)
     for name in names or CREATURES:
-        old = name in OLD_ONES
+        old = name in OLD_SCALE
         trial = name in LEGENDS or old
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
@@ -528,12 +524,6 @@ def main(names, cut=False):
                 cmd[5] += (f" Match the first reference image's pixel size, outline colour, shading and palette handling exactly; it shows "
                   "the style only. The second reference image is this creature's own " + ("grown form: draw it younger as described" if name in YOUNGER else "first form") + ": keep its colours, materials, "
                   "markings and face so the two plainly read as one family, but not its proportions or its pose.")
-            elif old and name in OLD_UNSEEN:
-                cmd[cmd.index("--ref") + 1] = str(_sheet(OUT / f"{REFERENCE}.png", RAW / "fine_reference.png"))
-                cmd[5] += (" The reference image shows only how the game's pixels, outline and flat shading look: match that pixel craft and "
-                  "that exact size of pixel, but nothing of its shape, roundness, face, colours or size. This creature is six times as large "
-                  "in the picture as the one in the reference: it spans three quarters of the picture's width and height, with a clean "
-                  "one-pixel outline and every detail drawn crisp on the same pixel grid.")
             elif old and (OLD_DRAWN / f"{name}.png").exists():
                 # Both references at 8 pixels a cell on a 1024 sheet: the new picture keeps that pixel and is half as large again.
                 cmd[cmd.index("--ref") + 1] = str(_sheet(OUT / f"{REFERENCE}.png", RAW / "fine_reference.png"))

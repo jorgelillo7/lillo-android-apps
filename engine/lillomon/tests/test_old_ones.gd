@@ -289,11 +289,12 @@ func test_in_the_ending_the_six_cross_the_square_in_their_own_pictures() -> void
 	for i in 6:
 		var shape: Sprite2D = game._crossing[i]
 		assert_eq(shape.texture.resource_path, "res://assets/creatures/%s.png" % LillomonBestiary.OLD_ONES[i])
-		assert_eq(shape.scale, Vector2.ONE * game.ENDING_GROWN, "far larger than anybody in the square")
+		assert_eq(shape.texture.get_width() * shape.scale.x, float(game.ENDING_ACROSS), "far larger than anybody in the square, and each as large as the others whatever its grid")
+		assert_eq(shape.scale.x, roundf(shape.scale.x), "at a whole number of its pixels")
 		assert_eq(shape.modulate.a, 1.0, "awake, in full colour")
 
 
-func test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_poses_too() -> void:
+func test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_poses_too() -> void:
 	game.save.keep(LillomonMonster.new("cangrillo", 40))
 	var window := get_tree().root
 	var size := window.size
@@ -301,7 +302,11 @@ func test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_pose
 	await get_tree().process_frame
 	for id: String in LillomonBestiary.OLD_ONES:
 		var picture: Texture2D = load("res://assets/creatures/%s.png" % id)
-		assert_eq(picture.get_size(), Vector2(96, 96), "%s is drawn on the Wayfarers' grid" % id)
+		var side := picture.get_width()
+		assert_has([Vector2(64, 64), Vector2(96, 96)], picture.get_size(), "%s is drawn on everybody's grid or on the Wayfarers'" % id)
+		var drawn := picture.get_image().get_used_rect().size
+		if side == 96:
+			assert_gt(maxi(drawn.x, drawn.y), 64, "%s: a picture on the larger grid is of a creature drawn larger, not of a small one with room round it" % id)
 		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
 		game.battle_view.texts = game.texts
 		game.battle_view.start(battle, "")
@@ -317,7 +322,7 @@ func test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_pose
 		sprite.get_parent().queue_sort()
 		await get_tree().process_frame
 		assert_eq(sprite.scale, view._full("foe"), "%s keeps its size when the screen is laid out again" % id)
-		assert_almost_eq(still * view._full("foe").x, float(view.PIXEL), 0.001, "%s: one of its pixels is one of the backdrop's" % id)
+		assert_almost_eq(still * view._full("foe").x, view.PIXEL * view.LEGEND_SCALE * view.SPRITE / side, 0.001, "%s fills a Wayfarer's frame: on the larger grid one of its pixels is one of the backdrop's" % id)
 		assert_lte(sprite.get_global_transform().origin.x + sprite.size.x * sprite.scale.x, view.size.x, "%s is whole on the screen" % id)
 		for frame: int in [view.WINDUP, view.STRIKE, view.HURT]:
 			view.pose("foe", frame)

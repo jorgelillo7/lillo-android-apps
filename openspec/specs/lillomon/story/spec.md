@@ -1427,10 +1427,12 @@ apart and counts them apart, and after the ending the goal says how many are in 
 Six creatures of the same strength, above any last form, SHALL belong to nobody but Luisín: none
 lives wild, none is in another trainer's team, and none can be caught, so a beaten one never
 waits for a treat. Each has its picture, its poses, a page in both languages and a technique of
-its own, and is drawn larger than other creatures in a fight, as the legendaries are: on the
-legendaries' grid of 96, so that one of its pixels is one of the backdrop's, whole on the screen,
-with something small on it that says how large it is. A creature's poses SHALL be drawn in the
-pixels of its picture, whatever its grid.
+its own, and is drawn larger than other creatures in a fight, as the legendaries are, whole on the
+screen. Four of them (Teselonte, Alcarrión, Avutarca, Martinebla) are drawn on the legendaries'
+grid of 96, so that one of their pixels is one of the backdrop's, with something small on each
+that says how large it is; Cortadón and Sietelomas keep their pictures of 64, shown as large. A
+creature's poses SHALL be drawn in the pixels of its picture, and a towering creature SHALL keep
+its size, whatever its grid.
 
 Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
 shows once who lives with him now and fights with the six, at the champion's level, as often as
@@ -1451,11 +1453,12 @@ their own shown once one of them has been met.
 - *Verifies:* `test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them`
 
 #### Scenario: as large as a Wayfarer
-- **WHEN** one of the six comes out upright **THEN** its picture is 96 pixels a side, each of them the size of the backdrop's, none of it past the edge of the screen, and its three poses keep that pixel
+- **WHEN** one of the six comes out upright **THEN** it fills the frame of a Wayfarer, none of it past the edge of the screen, and its three poses keep the pixel of its picture at rest; its picture is 64 or 96 pixels a side, and one of 96 is of a creature drawn too large for 64, each of its pixels the size of the backdrop's
+- **WHEN** the six cross the square in the ending **THEN** each is as large as the others, at a whole number of its own pixels, whatever the grid of its picture
 - **WHEN** the screen is laid out again under it, as when the words change **THEN** it stays the size it was
 - **WHEN** a Wayfarer attacks or is hurt **THEN** its pixels are those of its picture at rest and its feet stay on the ground
 - **WHEN** the screen is sideways **THEN** only one that fills the height of its picture is drawn a little less, whatever the grid of its picture
-- *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_at_everybodys_pixel_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`, `test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less`
+- *Verifies:* `test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_poses_too`, `test_a_wayfarers_pixels_do_not_grow_when_it_moves`, `test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less`, `test_in_the_ending_the_six_cross_the_square_in_their_own_pictures`
 
 #### Scenario: before the Last Stage
 - **WHEN** he is fought at home with the Last Stage not won **THEN** he brings the team he always had and the six are not beaten
