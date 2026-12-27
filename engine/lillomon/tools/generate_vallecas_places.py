@@ -1272,7 +1272,7 @@ def billboard():
     d.rectangle((6, 6, 81, 56), fill=rgba((186, 214, 228)))
     for y in range(6, 34):
         d.line((6, y, 81, y), fill=rgba(mix((168, 206, 228), (236, 236, 218), (y - 6) / 28)))
-    d.pieslice((8, -4, 32, 20), 0, 90, fill=rgba((250, 226, 150)))
+    d.ellipse((10, 9, 21, 20), fill=rgba((250, 226, 150)))
     d.ellipse((56, 10, 68, 15), fill=rgba((250, 250, 246)))
     d.ellipse((62, 8, 76, 14), fill=rgba((250, 250, 246)))
     d.rectangle((6, 48, 81, 56), fill=rgba((166, 196, 132)))
