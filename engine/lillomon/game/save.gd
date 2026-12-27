@@ -582,7 +582,7 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 func _good(where: String, spot: Vector2i) -> Vector2i:
 	if LillomonMaps.stands(where, spot, flags) and not LillomonMaps.shut_in(where, spot, flags):
 		return spot
-	if LillomonMaps.sailed(where) and LillomonMaps.tile(where, spot) == LillomonMaps.WATER:
+	if LillomonMaps.sailed(where) and LillomonMaps.tile(where, spot) == LillomonMaps.WATER and not flags.get("has_barca", false):
 		return -Vector2i.ONE
 	return LillomonMaps.nearest_free(where, spot, stamps, flags)
 

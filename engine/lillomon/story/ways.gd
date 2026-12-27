@@ -9,18 +9,6 @@ func _side_word(who: Dictionary) -> bool:
 	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who)
 
 
-## A question with a yes and a no, asked by `who` after `lines`. Going back is a no.
-func _asks(who: String, portrait: String, lines: Array) -> bool:
-	world.locked = true
-	pad.release()
-	team_button.visible = false
-	dialog.ask(texts.t("name_" + who) if who != "" else "", portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
-	var picked: int = await dialog.answered
-	team_button.visible = save.started()
-	world.locked = false
-	return picked == 0
-
-
 ## The first creature of the party that grows by `way`, null with none.
 func _grows_by(way: String) -> LillomonMonster:
 	for m: LillomonMonster in save.party:

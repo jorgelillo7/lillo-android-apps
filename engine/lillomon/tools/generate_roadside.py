@@ -4,10 +4,13 @@ padlocked grille and the storks' nests.
 
   .venv/bin/python engine/lillomon/tools/generate_roadside.py   (from the repo root)
 """
+import sys
 from pathlib import Path
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "objects"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import OBJECTS, WOOD, ball, outlined, sheet, speckle  # noqa: E402
+
 INK = (43, 35, 64, 255)
 COLOURS = {"#": INK, "w": (236, 236, 228, 255), "W": (196, 200, 204, 255), "r": (206, 62, 52, 255), "R": (150, 40, 40, 255),
     "g": (150, 150, 158, 255), "G": (108, 108, 120, 255), "y": (240, 200, 80, 255), "b": (90, 150, 210, 255),
@@ -80,7 +83,7 @@ def bandstand():
 def column():
     """A column of golden stone, from the scrap cathedral's pillar with its colours taken to stone."""
     from PIL import ImageOps
-    pillar = Image.open(OUT / "pillar.png").convert("RGBA")
+    pillar = Image.open(OBJECTS / "pillar.png").convert("RGBA")
     stone = ImageOps.colorize(ImageOps.grayscale(pillar.convert("RGB")), black=(52, 42, 46), white=(246, 228, 180), mid=(196, 164, 110)).convert("RGBA")
     stone.putalpha(pillar.getchannel("A"))
     return stone
@@ -153,15 +156,64 @@ def runway_window():
     return im
 
 
+OLIVE_LEAF = ((150, 172, 110), (104, 132, 84), (66, 92, 68))
+BOULDER = ((206, 200, 190), (158, 150, 146), (108, 100, 108))
+
+
+def olive_branch():
+    """A bough of olive bent to the ground by its load, over a gap of the hedge."""
+    art, d = sheet(32, 32)
+    d.line([(1, 9), (9, 13), (18, 15), (30, 24)], fill=WOOD[2] + (255,), width=3)
+    d.line([(1, 8), (9, 12), (18, 14), (30, 23)], fill=WOOD[1] + (255,), width=1)
+    for box in ((1, 3, 12, 14), (9, 7, 21, 19), (17, 10, 29, 22), (2, 13, 13, 25), (12, 17, 24, 29), (21, 19, 30, 29)):
+        ball(d, box, OLIVE_LEAF)
+    speckle(art, (0, 0, 31, 31), OLIVE_LEAF, 0.3, 3)
+    for x, y in ((5, 9), (13, 12), (22, 15), (6, 19), (16, 22), (25, 24), (10, 22), (19, 18), (27, 19), (8, 14)):
+        d.rectangle((x, y, x + 1, y + 2), fill=(62, 44, 74, 255))
+        d.point((x, y), fill=(140, 116, 160, 255))
+    return outlined(art)
+
+
+def kites():
+    """Kites knotted together across the gap of a fence, their tails hanging."""
+    art, d = sheet(32, 32)
+    d.rectangle((1, 6, 3, 30), fill=WOOD[1] + (255,)); d.line((3, 6, 3, 30), fill=WOOD[2] + (255,))
+    d.rectangle((28, 6, 30, 30), fill=WOOD[1] + (255,)); d.line((30, 6, 30, 30), fill=WOOD[2] + (255,))
+    for x, y, r, a, b in ((9, 9, 7, (206, 62, 52), (240, 200, 80)), (22, 8, 6, (90, 150, 210), (236, 236, 228)),
+            (16, 18, 8, (84, 176, 110), (240, 200, 80)), (25, 20, 5, (170, 96, 190), (240, 200, 80)), (6, 21, 5, (232, 120, 52), (236, 236, 228))):
+        d.polygon([(x, y - r), (x + r - 1, y), (x, y + r), (x - r + 1, y)], fill=a + (255,), outline=INK)
+        d.polygon([(x, y - r + 2), (x + r - 3, y), (x, y)], fill=b + (255,))
+        d.polygon([(x, y + r - 2), (x - r + 3, y), (x, y)], fill=b + (255,))
+    for x, y, c in ((16, 26, COLOURS["r"]), (6, 26, COLOURS["b"]), (25, 25, COLOURS["y"])):
+        d.line([(x, y), (x + 2, y + 2), (x, y + 4)], fill=INK)
+        d.rectangle((x + 1, y + 1, x + 3, y + 2), fill=c)
+    return outlined(art)
+
+
+def boulder():
+    """One round boulder, bigger than the rocks round it."""
+    art, d = sheet(32, 32)
+    ball(d, (2, 3, 29, 29), BOULDER)
+    d.ellipse((6, 6, 14, 12), fill=BOULDER[0] + (255,))
+    speckle(art, (2, 3, 29, 29), BOULDER, 0.12, 7)
+    for points in ([(19, 5), (17, 11), (21, 15), (18, 21)], [(17, 11), (12, 14)], [(21, 15), (26, 16)]):
+        d.line(points, fill=(84, 76, 90, 255))
+    d.line((7, 30, 24, 30), fill=(60, 84, 66, 255))
+    return outlined(art)
+
+
 if __name__ == "__main__":
-    plane().save(OUT / "avion_glorieta.png")
-    radar().save(OUT / "radar.png")
-    runway_window().save(OUT / "ventana_pista.png")
+    for name, art in (("rama", olive_branch()), ("cometas", kites()), ("penasco", boulder())):
+        art.save(OBJECTS / f"{name}.png")
+        print("made", name)
+    plane().save(OBJECTS / "avion_glorieta.png")
+    radar().save(OBJECTS / "radar.png")
+    runway_window().save(OBJECTS / "ventana_pista.png")
     print("made avion_glorieta, radar, ventana_pista")
     for name, rows in (("barrera", BARRIER), ("baliza", BEACON), ("brasero", BRAZIER),
             ("candado", PADLOCK), ("nidos", NESTS)):
-        picture(rows).save(OUT / f"{name}.png")
+        picture(rows).save(OBJECTS / f"{name}.png")
         print("made", name)
-    bandstand().save(OUT / "quiosco.png")
-    column().save(OUT / "columna.png")
+    bandstand().save(OBJECTS / "quiosco.png")
+    column().save(OBJECTS / "columna.png")
     print("made quiosco, columna")

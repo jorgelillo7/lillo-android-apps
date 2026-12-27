@@ -331,7 +331,7 @@ func _end_the_way() -> void:
 	await _gather_in_the_square()
 	for scene: String in ENDING.slice(ENDING_STOPS + 1):
 		await _say("", "", scene)
-	LillomonSound.music(TUNES.get(STAGE_REST[0], "campo"))
+	LillomonSound.music(LillomonMaps.tune(STAGE_REST[0]))
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
 	_cover_world()
@@ -647,11 +647,6 @@ static func with_plan(m: LillomonMonster, plan: Array) -> LillomonMonster:
 	var known := m.learnt()
 	m.choose(plan.filter(func(t: String) -> bool: return known.has(t)).slice(0, LillomonTechniques.KNOWN))
 	return m
-
-
-## The last stamp this version holds: winning it closes the game's story so far.
-static func last_stamp() -> String:
-	return STAMPS.filter(func(stamp: String) -> bool: return stamp != "")[-1]
 
 
 ## The end of the demo, until the player goes on.

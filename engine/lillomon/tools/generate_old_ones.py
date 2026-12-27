@@ -4,10 +4,13 @@ todo_balda.png) and the diploma of a trial (assets/stamps/diploma.png).
 
   .venv/bin/python engine/lillomon/tools/generate_old_ones.py   (from anywhere)
 """
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "objects"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import OBJECTS  # noqa: E402
+
 INK, GOLD, LIT, DARK, BASE, SHELF = (0, 0, 66, 255), (240, 190, 70, 255), (255, 236, 160, 255), (196, 138, 44, 255), (112, 78, 58, 255), (170, 120, 78, 255)
 
 
@@ -96,11 +99,11 @@ def diploma() -> Image.Image:
 
 
 if __name__ == "__main__":
-    cup().save(OUT / "copa.png")
-    shelved().save(OUT / "copa_balda.png")
-    match_trophy().save(OUT / "trofeo.png")
-    racket().save(OUT / "raqueta.png")
-    shelf_with([match_trophy(), racket()]).save(OUT / "partido_balda.png")
-    shelf_with([cup(), match_trophy(), racket()]).save(OUT / "todo_balda.png")
-    diploma().save(OUT.parent / "stamps" / "diploma.png")
+    cup().save(OBJECTS / "copa.png")
+    shelved().save(OBJECTS / "copa_balda.png")
+    match_trophy().save(OBJECTS / "trofeo.png")
+    racket().save(OBJECTS / "raqueta.png")
+    shelf_with([match_trophy(), racket()]).save(OBJECTS / "partido_balda.png")
+    shelf_with([cup(), match_trophy(), racket()]).save(OBJECTS / "todo_balda.png")
+    diploma().save(OBJECTS.parent / "stamps" / "diploma.png")
     print("drawn")

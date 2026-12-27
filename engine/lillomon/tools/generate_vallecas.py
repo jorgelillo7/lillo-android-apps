@@ -4,7 +4,7 @@ asleep.
 
   .venv/bin/python engine/lillomon/tools/generate_vallecas.py [name ...]   (no names: all; from anywhere)
 
-Drawn with the helpers of generate_meco.py at the world's grain: three tones a material lit from the top
+Drawn with the helpers of kit.py at the world's grain: three tones a material lit from the top
 left and an outline round each silhouette. The only words drawn are BAR on the bar's sign. Nothing is
 read from outside the repo, and the noise is seeded, so a run makes the same files.
 """
@@ -16,9 +16,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_meco import (ASSETS, CHURCH_BRICK, CLEAR, INK, IRON, PALE_WOOD, RED,  # noqa: E402
-                           SANDSTONE, STONE, WOOD, WOOD_INK, YELLOW, B, D, L, arch_opening, awning, ball,
-                           block, bricks, clock, cornice, grounded, outlined, rgba, sheet, speckle)
+from kit import (ASSETS, B, BAYER, CHURCH_BRICK, CLEAR, D, INK, IRON, L, PALE_WOOD, RED, SANDSTONE, STONE,  # noqa: E402
+                 WOOD, WOOD_INK, YELLOW, arch_opening, awning, ball, block, bricks, clock, cornice, grounded,
+                 outlined, rgba, sheet, speckle)
 
 TILE_ROOF = ((226, 120, 88), (192, 86, 62), (140, 60, 50))
 RUBBLE = ((222, 206, 176), (192, 174, 142), (146, 130, 106))
@@ -26,7 +26,6 @@ FLAT_BRICK = ((214, 140, 96), (184, 110, 74), (132, 78, 58))
 CONCRETE = ((226, 224, 216), (196, 194, 186), (150, 148, 142))
 GLASS = (120, 168, 192, 255)
 GLASS_LIGHT = (176, 212, 228, 255)
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 ## Pixel capitals five wide and seven tall, for the bar's sign.
 GLYPHS = {
     "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
@@ -1021,7 +1020,6 @@ def free_wall():
     for x, c in ((30, 2), (57, 0), (99, 4)):
         d.line((x, 44, x, 44 + rng.randint(4, 7)), fill=paint[c])
     return outlined(art, INK)
-
 
 PICTURES = {
     "buildings/iglesia_torre_7.png": church_with_tower,

@@ -64,7 +64,10 @@ rm -f "$out"
 log="$(mktemp)"
 status=0
 # A game that fails every frame writes without end: past the cap the pipe closes and Godot stops.
-timeout 120 "$root/scripts/godot.sh" --path "$project" --resolution "$resolution" --log-file "$sample/godot.log" -- \
+# A game that keeps its command-line set-up out of the package has it in a scene of its own.
+scene=()
+[ -f "$project/staging.tscn" ] && scene=(res://staging.tscn)
+timeout 120 "$root/scripts/godot.sh" --path "$project" ${scene[@]+"${scene[@]}"} --resolution "$resolution" --log-file "$sample/godot.log" -- \
   "$@" ${extra[@]+"${extra[@]}"} --shot="$out" --after="$after" 2>&1 | head -c 2097152 >"$log" || status=$?
 # "Resources still in use at exit" is Godot tidying up after the shot, not a fault in the game.
 errors="$(grep -v "still in use at exit" "$log" | grep -E -A1 "SCRIPT ERROR|Parse Error|^ERROR" | grep -v "^ *at: clear" | head -20 || true)"
