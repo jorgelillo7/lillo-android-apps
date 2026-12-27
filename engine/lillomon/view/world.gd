@@ -10,6 +10,9 @@ signal bumped(at: Vector2i)
 ## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
 const GYPSUM := Color(1.14, 1.17, 1.26)
 const GYPSUM_TERRAINS := ["sand", "talud"]
+## What turns the grass of a "dry" map to a meadow in summer.
+const STRAW := Color(1.3, 0.94, 0.86)
+const STRAW_TERRAINS := ["grass", "tall"]
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -352,6 +355,7 @@ func _shade() -> void:
 func _in_grass(stir: bool) -> void:
 	var deep := LillomonTiles.ground(map, player_at) == "tall"
 	_blades.visible = deep
+	_blades.modulate = _straw("tall")
 	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5 * GRAIN)
 	if not (deep and stir):
 		return
@@ -794,6 +798,8 @@ func _draw() -> void:
 			elif LillomonTiles.ground(map, at) == "grass":
 				draw_wood(at)
 	for b in LillomonTiles.buildings(map):
+		if b.picture.get_file().get_basename() in LillomonTown.OPEN_GROUND:
+			continue
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
 
@@ -809,10 +815,14 @@ func picture(path: String) -> Texture2D:
 	return _picture(path)
 
 
+## A map's own "paving" is a pattern this many tiles a side, laid on its squares in place of the brick.
+const PAVING_TILES := 4
+
+
 func _draw_ground(at: Vector2i) -> void:
 	var spot := Vector2(at * TILE)
 	draw_texture_rect_region(ground, Rect2(spot, Vector2(TILE, TILE)),
-		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE))
+		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE), _straw("grass"))
 	var terrain := LillomonTiles.ground(map, at)
 	var under := LillomonTiles.under(map, at)
 	if under != "" and under != terrain:
@@ -829,7 +839,11 @@ func _draw_tips(at: Vector2i) -> void:
 	var tips := _picture("res://assets/objects/tall_tips.png")
 	var high := tips.get_height()
 	draw_texture_rect_region(tips, Rect2(at.x * TILE, at.y * TILE + TIPS_ROOTED - high, TILE, high),
-		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high))
+		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high), _straw("tall"))
+
+
+func _straw(terrain: String) -> Color:
+	return STRAW if terrain in STRAW_TERRAINS and LillomonMaps.MAPS[map].get("dry", false) else Color.WHITE
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -839,7 +853,12 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var same := func(to: Vector2i) -> bool:
 		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
-	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else Color.WHITE
+	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
+	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
+	if terrain == "plaza" and paving != "":
+		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),
+			Rect2(Vector2(posmod(at.x, PAVING_TILES), posmod(at.y, PAVING_TILES)) * TILE, Vector2(TILE, TILE)))
+		return
 	for q in 4:
 		var corner := Vector2i(q % 2, q / 2)
 		var side := corner * 2 - Vector2i.ONE

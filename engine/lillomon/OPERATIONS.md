@@ -175,6 +175,8 @@ Sun ability name, and names must also read clearly to any player.
 - What stands among the walkers with openings to pass through (a gate, a tower) goes in the map's `over` with its
   `foot`; `@` marks where it is in the way. `tools/generate_torrejon.py [name ...]` draws the monuments of the park,
   Torrejón's square and station and the iron bridge.
+- `tools/generate_madrid.py [name ...]` draws what stands by the lake and in the Puerta del Sol, the bulbs of the fair
+  and the person who stands still for a living.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
   close-up, `assets/icons/source/parlotin_bust.png` (`tools/art/icon.py`, Gemini; the folder has a `.gdignore`, so it
@@ -239,6 +241,18 @@ the left) and photographs on Wikimedia Commons:
 
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
+
+The last stretch, by OpenStreetMap, the city's own pages and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `lago` | the lake of the Casa de Campo: its jet, the row of boats and the boathouse on the south bank, the information hut on the east one, stone pines; the halt south of it all. The service train that stops there is invented, and so is the picnic in the reeds | west of the centre; the game puts it a train ride from Vallecas | `albufera` (the train), `feria` (west) |
+| `feria`, `bruja`, `rusa`, `noria` | an invented fair, shut for the night: no ride, name or layout of the real amusement park | nowhere | each other, `lago`, `sol` by a cable car on no map |
+| `sol` | Puerta del Sol **looking south**, because only fronts that look down the screen can be drawn: the clock building at the top, the king on his horse and the white statue to its right (west), the glass dome to its left (east), cream terraces round it all and ten streets, all fenced off | the centre. The pit, the cable car and the counter are invented | `noria` (the cable car), `sala_1` (the Casa de los Sellos) |
+
+The Casa de los Sellos keeps the outline of the building with the clock and nothing else of it: no name, no flag,
+no coat of arms, a rubber stamp in the gable. The square leaves out the bear, the neon sign and any mark of the
+underground. `LillomonTown.SQUARES` is what carries its paving and its houses on past the edge.
 
 ## Controller
 

@@ -13,7 +13,7 @@ import random
 import sys
 from pathlib import Path
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import (ASSETS, B, BRASS, CHARCOAL, CLEAR, D, GALVANISED, INK, IRON, L, PALE_WOOD, PURPLE, RED,  # noqa: E402
@@ -337,7 +337,7 @@ def raffle_booth():
 
 def cable_car_hut():
     """The hut of an old cable car: a small station of ribbed sheet metal and glass with the door in the
-    middle tile, the bull wheel on its roof, a cabin hanging at the left and the cable leaving up off the
+    middle tile, the bull wheel on its roof, a cabin hanging at the right and the cable leaving up off the
     picture, 160 x 112."""
     art, d = sheet(160, 112)
     # the hut
@@ -392,9 +392,9 @@ def cable_car_hut():
     d.line((32, hy + 14, 32, hy + 40), fill=D(CABIN_RED))
     d.rectangle((4, hy + 31, 32, hy + 33), fill=rgba(CREAM[0]))
     bulbs(art, [(78, 47)] + [(x, 40) for x in (46, 98, 112, 126, 140)], {0})
-    art = outlined(art)
+    art = outlined(art.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
     d = ImageDraw.Draw(art)
-    deck(d, 34, 159, 104, 111, ((214, 208, 196), (176, 168, 156), (128, 120, 114)))
+    deck(d, 0, 159, 104, 111, ((214, 208, 196), (176, 168, 156), (128, 120, 114)))
     return art
 
 

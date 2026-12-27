@@ -4,8 +4,15 @@ class_name LillomonTown
 extends RefCounted
 
 const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada"]
+## Squares closed by their own fronts: their paving carries on past the edge, and so do the rows of
+## houses: the rows of the map their fronts stand on, and the ones above and below it.
+const SQUARES := ["sol"]
+const FRONTS := [1, 12, 20, 26]
+const FRONTS_BEYOND := [-6, 33]
 ## Ground that carries on past the edge to the horizon: a street, a river, the railway.
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
+## Pictures of ground laid out, with no walls to throw a shade.
+const OPEN_GROUND := ["velodromo_8", "olivo_anillo_3", "grada_lago_3"]
 ## Towns whose east side is open country: past the Jarama there are no streets.
 const OPEN_EAST := ["realsitio"]
 ## Past the edge: this many tiles of the map's own ground, a pavement, the ring road, a pavement, blocks.
@@ -23,7 +30,7 @@ const CROSSING_EVERY := 9
 
 
 static func is_town(map: String) -> bool:
-	return map in MAPS
+	return map in MAPS or map in SQUARES
 
 
 ## How far `at` is past the map's edge, along each axis; zero inside.
@@ -35,6 +42,8 @@ static func out(map: String, at: Vector2i) -> Vector2i:
 ## The terrain of `at`, a tile past the edge of a town map; `edge` is the terrain of the map's tile
 ## straight in from it, "" in a corner.
 static func ground(map: String, at: Vector2i, edge: String) -> String:
+	if map in SQUARES:
+		return "plaza"
 	if edge in CARRIES:
 		return edge
 	if at.x >= LillomonMaps.size(map).x and map in OPEN_EAST:
@@ -49,6 +58,9 @@ static func ground(map: String, at: Vector2i, edge: String) -> String:
 ## Draws on `canvas` what stands on `at`, a tile past the edge: the woods on a verge, a street
 ## tree, a block of flats whose near left corner this is.
 static func stand(canvas: LillomonWorld, map: String, at: Vector2i) -> void:
+	if map in SQUARES:
+		_front(canvas, map, at)
+		return
 	var terrain := LillomonTiles.ground(map, at)
 	var far := out(map, at)
 	var d := maxi(far.x, far.y)
@@ -68,6 +80,19 @@ static func stand(canvas: LillomonWorld, map: String, at: Vector2i) -> void:
 	var foot := Vector2(at.x, at.y + 1) * LillomonTiles.SIZE
 	shade(canvas, Rect2(foot.x, foot.y, flat[1] * LillomonTiles.SIZE, 0))
 	canvas.draw_texture(picture, foot - Vector2(0, picture.get_height()))
+
+
+## One more house of a square's streets, whose near left corner is `at`.
+static func _front(canvas: LillomonWorld, map: String, at: Vector2i) -> void:
+	var beside := at.x if at.x < 0 else at.x - LillomonMaps.size(map).x - 1
+	var picture := ""
+	if at.y in FRONTS and (at.x < 0 or beside >= 0) and posmod(beside, 4) == 0:
+		picture = "fachada_sol_4"
+	elif at.y in FRONTS_BEYOND and posmod(at.x, 8) == 0:
+		picture = "fachada_sol_6"
+	if picture != "":
+		var art := canvas.picture("res://assets/buildings/%s.png" % picture)
+		canvas.draw_texture(art, Vector2(at.x, at.y + 1) * LillomonTiles.SIZE - Vector2(0, art.get_height()))
 
 
 ## True when a block `wide` tiles across can stand with its near left corner on `at`.

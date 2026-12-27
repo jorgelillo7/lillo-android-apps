@@ -58,7 +58,7 @@ static func ground(map: String, at: Vector2i) -> String:
 	if GROUND.has(tile):
 		return GROUND[tile]
 	if tile in ON_NEIGHBOUR or (tile in BUILDING and LillomonMaps.MAPS[map].get("rides", false)):
-		var beside := ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
+		var beside := ground(map, at + Vector2i.LEFT) if at.x > 0 else "plaza" if map in LillomonTown.SQUARES else "grass"
 		return "grass" if tile == REEDS and beside == "boards" else beside
 	return "grass"
 

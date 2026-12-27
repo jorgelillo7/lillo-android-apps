@@ -58,7 +58,7 @@ static func ink(of_map: String, at: Vector2i) -> Color:
 	var tile := LillomonMaps.tile(of_map, at)
 	if tile == "T":
 		return LillomonPalette.MAP_WOODS
-	if tile in LillomonTiles.BUILDING:
+	if tile in LillomonTiles.BUILDING or (tile == "@" and of_map in LillomonTown.SQUARES):
 		return LillomonPalette.MAP_BUILDING
 	return LillomonPalette.MAP_GROUND.get(LillomonTiles.ground(of_map, at), LillomonPalette.MAP_GROUND.grass)
 

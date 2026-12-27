@@ -1033,6 +1033,25 @@ and, past the watchman, to the cable car.
 - **WHEN** he is beaten **THEN** no stamp is given, the goal points to the cable car and the gate leads to the avenue
 - *Verifies:* `test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate`, `test_the_goal_follows_the_story`
 
+### Requirement: The lake and the Puerta del Sol, told at a glance
+
+The lake SHALL show its jet, its boats by the boathouse and its pines, with the halt of the service train
+south of the water; what lies in its reeds is reached only by boat. The Puerta del Sol SHALL be a paved
+square closed on every side by its houses, with no grass or trees in sight: the red and white building with
+the clock tower at the top, stopped at five to twelve, the king on his horse, the white statue on its
+column and the glass dome, its streets fenced off for the works. No sign, building or statue there SHALL
+carry a real brand, a flag, a coat of arms or the mark of the underground. The trainers added to these
+places and to the fair are optional and worth a tenth, and each leaves an item. A game kept on any tile of
+the earlier shapes of these maps SHALL go on in the same place, whatever it had won.
+
+#### Scenario: what is where
+- **WHEN** the maps are looked at **THEN** every door leads to every other on foot, everybody and every sign can be reached, the halt stands by the line and no water lies south of the road, and the square shows no grass however far the screen reaches
+- *Verifies:* `test_every_way_to_the_end_is_open_from_every_door`, `test_everybody_and_everything_to_read_can_be_reached`, `test_the_station_is_by_the_line_and_the_lake_away_from_it`, `test_the_picnic_in_the_reeds_is_only_reached_by_boat`, `test_the_square_is_closed_by_houses_with_no_grass_in_sight`, `test_the_optional_fights_pay_a_tenth_and_leave_something`
+
+#### Scenario: an older game
+- **WHEN** a game kept on any tile of the lake, the fair or the square as they were is opened, before the watchman, with the ending owed or with the Way complete **THEN** it goes on in that place on ground that leads out
+- *Verifies:* `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_from_there_whatever_it_had_won`
+
 ### Requirement: The Big Match
 
 Javi, at a padel court in Alcalá, SHALL ask for eight partners, one from each of eight zones,
