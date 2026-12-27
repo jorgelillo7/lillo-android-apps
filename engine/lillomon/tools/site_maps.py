@@ -6,7 +6,8 @@ and, in `grande/`, at the game's own size.
   scripts/godot.sh --path engine/lillomon --script tools/draw_maps.gd -- MAPS_DIR/wood 12 14 parque
   .venv/bin/python engine/lillomon/tools/site_maps.py MAPS_DIR OUT_DIR
 
-A new town: its maps go in REG and SPALL as {map: (column, row)}, its name in TOWN."""
+A new town: its maps go in REG and SPALL as {map: (column, row)}, its name in TOWN. It stops when a place of
+the atlas is in neither, and names every road that crosses another or runs over a map."""
 import os,re,sys
 from PIL import Image,ImageDraw,ImageFont
 G=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
@@ -40,8 +41,8 @@ def wood(W,H):
         for x in range(-(y//_w.height%3)*9*T,W,_w.width): out.paste(_w,(x,y))
     return Image.blend(out,Image.new('RGB',out.size,(29,64,56)),.6)
 
-def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts=()):
-    """The maps of SP {map: (column, row)} joined by their roads; the place of each on it."""
+def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts=(),air=0):
+    """The maps of SP {map: (column, row)} joined by their roads; the place of each on it. `air` is tiles more between rows."""
     im={k:pic(k) for k in SP}; g=gap*T; M=margin*T
     x0=min(c for c,_ in SP.values()); y0=min(r for _,r in SP.values())
     pl={k:(c-x0,r-y0) for k,(c,r) in SP.items()}
@@ -53,7 +54,7 @@ def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts
         w=M*2+sum(cw)+g*(nc-1); h=M*2+top+sum(rh)+(LAB+g)*(nr-1)+LAB
         W,H=w,h
         if ratio: W,H=(w,max(h,round(w/ratio))) if w/h>ratio else (max(w,round(h*ratio)),h)
-        fs=W*label; LAB=int(fs*.8) if lang else 0
+        fs=W*label; LAB=int(fs*.8) if lang else air*T
     ox,oy=(W-w)//2,(H-h)//2
     out=wood(W,H); d=ImageDraw.Draw(out); pos={}
     for k,(c,r) in pl.items():
@@ -70,14 +71,14 @@ def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts
         return e and ((sum(i[0][0] for i in e)//len(e),sum(i[0][1] for i in e)//len(e)),e[0][1])
     def line(pts,col,w):
         for (x1,y1),(x2,y2) in zip(pts,pts[1:]): d.rectangle((min(x1,x2)-w,min(y1,y2)-w,max(x1,x2)+w,max(y1,y2)+w),fill=col)
-    seen=set(); runs=[]
+    seen=set(); runs=[]; of=[]
     for a in SP:
         for b in {t for _,t in ex[a]}:
             if b not in SP or (b,a) in seen or (a,b) in seen: continue
             seen.add((a,b)); p,q=ends(a,b),ends(b,a)
             if not p or not q: print('no road',a,b); continue
             if {a,b}=={'humedal','granja'} and pl[a][1]==pl[b][1]:
-                l,o=sorted((a,b),key=lambda k:pos[k][0]); y=pos[l][1]+im[l].height//2; runs.append([(pos[l][0]+im[l].width,y),(pos[o][0],y)]); continue
+                l,o=sorted((a,b),key=lambda k:pos[k][0]); y=pos[l][1]+im[l].height//2; runs.append([(pos[l][0]+im[l].width,y),(pos[o][0],y)]); of.append((a,b)); continue
             (x1,y1),s=p;(x2,y2),t=q; D={'l':(-1,0),'r':(1,0),'u':(0,-1),'d':(0,1)}; k=g//2
             if s in 'lr' and t in 'lr':
                 if s==t: m=(min if s=='l' else max)(x1,x2)+D[s][0]*k
@@ -87,7 +88,8 @@ def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts
                 m=(y1+y2)//2 if s!=t else (min if s=='u' else max)(y1,y2)+D[s][1]*k
                 pts=[(x1,y1),(x1,m),(x2,m),(x2,y2)]
             else: pts=[(x1,y1),(x2,y1),(x2,y2)] if s in 'lr' else [(x1,y1),(x1,y2),(x2,y2)]
-            runs.append(pts)
+            runs.append(pts); of.append((a,b))
+    clashes(runs,of,pos,im)
     for r in runs: line(r,EDGE,T)
     for r in runs: line(r,ROAD,T-4)
     for a,b in dash:
@@ -101,8 +103,24 @@ def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts
         at=lambda v,sz: sum(sz[:v])+g*v+sz[v]/2
         out.paste(a,(int(ox+M+at(cx,cw)-a.width/2),int(oy+M+top+LAB+sum(rh[:cy])+(LAB+g)*cy+rh[cy]/2-a.height/2)),a)
     if lang:
-        for k in SP: tag(d,(pos[k][0]+im[k].width//2,pos[k][1]-int(fs*.18)),name[lang][k],fs,W)
+        tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2,pos[k][1]-int(fs*.18)),name[lang][k],fs,W) for k in SP})
     return out,pos,im
+hit=lambda a,b: a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
+def tags(pos,im,at):
+    """Prints the labels {map: box} that lie on one another or on a map that is not theirs."""
+    for k,a in at.items():
+        for o,b in at.items():
+            if k<o and hit(a,b): print('labels meet',k,o)
+        for o,(x,y) in pos.items():
+            if o!=k and hit(a,(x,y,x+im[o].width,y+im[o].height)): print('label',k,'over',o)
+def clashes(runs,of,pos,im):
+    """Prints the roads that cross, and those that run over a map."""
+    def boxes(r,w): return [(min(a[0],b[0])-w,min(a[1],b[1])-w,max(a[0],b[0])+w,max(a[1],b[1])+w) for a,b in zip(r,r[1:])]
+    for i,r in enumerate(runs):
+        for j in range(i):
+            if any(hit(a,b) for a in boxes(r,T) for b in boxes(runs[j],T)): print('roads meet',of[i],of[j])
+        for k,(x,y) in pos.items():
+            if any(hit(a,(x,y,x+im[k].width,y+im[k].height)) for a in boxes(r,-1)): print('road over',k,of[i])
 def tag(d,at,text,fs,W,num=None):
     f=F(fs); w=d.textlength(text,font=f); p=int(fs*.28); h=int(fs*.92); b=max(3,int(fs*.08)); n=int(fs*.95) if num is not None else 0
     x=int(min(max(at[0]-(w+2*p+n)/2,b*2),W-(w+2*p+n)-b*2)); y=int(at[1]-h/2)
@@ -114,43 +132,55 @@ def tag(d,at,text,fs,W,num=None):
             u=n/12; cx,cy=x+n/2,y+h/2  # a house: where the way starts
             d.polygon([(cx-4*u,cy),(cx,cy-4*u),(cx+4*u,cy)],fill=PAPER); d.rectangle((cx-2.6*u,cy,cx+2.6*u,cy+3.6*u),fill=PAPER)
     d.text((x+n+p,y+h/2),text,font=f,fill=INK,anchor='lm')
+    return x-b,y-b,x+w+2*p+n+b,y+h+b
 
 REG={
-'coslada':({'estacion':(2,0),'puerto':(0,1),'casco':(1,1),'valleaguado':(2,1),'humedal':(0,2),'granja':(1,2)},[('parlotin', (0, 0)), ('chivasco', (2, 2))]),
-'san-fernando':({'canada':(0,0),'realsitio':(1,0),'vega':(1,1)},[('cardillo', (0, 1))]),
-'mejorada':({'olivar':(0,0),'mejorada':(0,1),'lagunas':(1,0)},[('aceitun', (1, 1))]),
-'torrejon':({'torrejon':(0,0),'puente':(0,1),'parque':(1,1)},[('antenillo', (1, 0))]),
-'paracuellos':({'cuesta':(0,1),'berrocales':(0,2),'paracuellos':(1,0),'avalon':(2,1)},[('vencejin', (1, 2))]),
-'alcala':({'garena':(0,0),'alcala':(1,0),'complutum':(1,1),'isla':(2,1)},[('cigona', (0, 1))]),
-'los-santos':({'cerros':(0,2),'villalbilla':(1,2),'carcavas':(2,2),'lossantos':(2,1),'ermita':(2,0)},[('raposin', (0, 0))]),
-'meco':({'meco':(0,0),'llanos':(1,0),'apeadero':(2,1),'galiana':(2,2)},[('radiogrillo', (0, 1))]),
-'rivas':({'riosur':(1,0),'rivas':(1,1),'cantiles':(0,1)},[('libelin', (0, 0))]),
-'vallecas':({'tiopio':(0,0),'albufera':(0,1),'palomeras':(0,2),'villa':(1,1),'valdecarros':(2,1)},[('tejagato', (2, 0))]),
+'coslada':({'estacion':(2,0),'puerto':(0,1),'casco':(1,1),'valleaguado':(2,1),'granja':(1,2),'humedal':(0,3),'elcerro':(2,3)},[('parlotin',(0,0)),('chivasco',(1,0))]),
+'san-fernando':({'canada':(0,0),'realsitio':(1,0),'vega':(1,1)},[('cardillo',(0,1))]),
+'mejorada':({'lagunas':(0,0),'mejorada':(0,1),'olivar':(1,1)},[('aceitun',(1,0))]),
+'torrejon':({'torrejon':(0,0),'puente':(0,1),'parque':(1,1)},[('antenillo',(1,0))]),
+'paracuellos':({'cuesta':(0,1),'berrocales':(0,2),'paracuellos':(1,0),'avalon':(2,1)},[('vencejin',(1,2))]),
+'alcala':({'garena':(0,0),'palacio':(0,1),'alcala':(1,1),'complutum':(1,2),'isla':(2,1)},[('cigona',(1,0))]),
+'los-santos':({'cerros':(0,1),'villalbilla':(0,2),'carcavas':(1,2),'lossantos':(1,1),'ermita':(1,0)},[('raposin',(0,0))]),
+'meco':({'meco':(0,0),'llanos':(1,0),'apeadero':(2,1),'galiana':(2,2)},[('radiogrillo',(0,1))]),
+'rivas':({'riosur':(1,0),'velilla':(2,0),'rivas':(1,1),'cantiles':(0,1)},[('libelin',(0,0))]),
+'vallecas':({'tiopio':(0,0),'albufera':(0,1),'palomeras':(0,2),'villa':(1,1),'valdecarros':(2,1)},[('tejagato',(2,0))]),
+'vicalvaro':({'vicalvaro':(0,0),'ambroz':(1,0),'almodovar':(0,1)},[('latacol',(1,1))]),
 }
-SPALL={'tiopio':(0,7),'albufera':(0,8),'palomeras':(0,9),'villa':(1,8),'valdecarros':(2,8),'cantiles':(3,8),'rivas':(4,8),'riosur':(4,7),
-'humedal':(0,6),'granja':(1,5),'puerto':(0,4),'casco':(1,4),'valleaguado':(2,4),'estacion':(2,3),'canada':(3,3),'realsitio':(4,3),
-'vega':(4,4),'olivar':(4,5),'mejorada':(4,6),'lagunas':(5,5),'puente':(5,4),'torrejon':(5,3),'parque':(6,4),
-'berrocales':(3,2),'cuesta':(3,1),'paracuellos':(4,0),'avalon':(5,1),
-'garena':(6,3),'alcala':(7,3),'isla':(8,3),'complutum':(7,4),'cerros':(7,6),'villalbilla':(8,6),'carcavas':(9,6),
-'lossantos':(9,5),'ermita':(9,4),'galiana':(9,3),'apeadero':(9,2),'llanos':(8,2),'meco':(7,2)}
+# Tiles between the maps of a stretch whose names need more than 4.
+GAP={'coslada':7,'vallecas':6}
+SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'torrejon':(8,2),'garena':(9,1),'palacio':(9,2),'parque':(9,3),'puente':(8,3),
+'estacion':(5,3),'puerto':(3,4),'casco':(4,4),'valleaguado':(5,4),'canada':(6,4),'realsitio':(7,4),'granja':(4,5),'humedal':(3,6),'elcerro':(5,6),
+'vega':(7,5),'lagunas':(8,5),'mejorada':(8,6),'olivar':(9,6),'riosur':(7,7),'velilla':(8,7),'rivas':(7,8),'cantiles':(6,8),
+'ambroz':(2,6),'vicalvaro':(1,6),'almodovar':(2,7),'valdecarros':(2,8),'villa':(1,8),'albufera':(0,8),'tiopio':(0,7),'palomeras':(0,9),
+'alcala':(10,2),'isla':(11,2),'complutum':(10,3),'cerros':(10,4),'villalbilla':(10,5),'carcavas':(11,5),
+'lossantos':(12,4),'ermita':(12,3),'galiana':(12,2),'apeadero':(12,1),'llanos':(11,1),'meco':(10,1)}
+# Under the sky and left out: they open with the ninth stamp or later, and the page does not show them.
+UNSHOWN={'lago','feria','noria','rusa','sol'}
 TOWN=[('casco','Coslada',0),('realsitio','San Fernando',1),('mejorada','Mejorada',2),('torrejon','Torrejón',3),('paracuellos','Paracuellos',4),
-('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9)]
+('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None)]
+def missing():
+    """The outdoor places of the game (those the atlas gives a spot) that the page neither shows nor leaves out."""
+    under=set(re.findall(r'"(\w+)": \{"at": \[',open(G+'game/atlas.gd').read()))
+    shown={k for sp,_ in REG.values() for k in sp}
+    return sorted((under-UNSHOWN)^shown|(under-UNSHOWN)^set(SPALL))
 def save(i,n,widths,q):
     for w in widths: i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(f'{OUT}/{n}{w and "-"+str(w)}.webp',quality=q,method=6)
     print(n,i.size)
 if __name__=='__main__':
+    if missing(): sys.exit(f'not placed, or not in the game: {missing()}')
     os.makedirs(f'{OUT}/grande',exist_ok=True); size(16)
-    o,pos,im=compose(SPALL,9,margin=5,top=230,dash=[('complutum','cerros')])
+    o,pos,im=compose(SPALL,7,margin=5,top=60,air=10,dash=[('complutum','cerros')])
     d=ImageDraw.Draw(o); W=o.width
-    for c,at,n in [('cigona',(0.8,0.7),11),('parlotin',(7.2,7.4),17)]:
+    for c,at,n in [('cigona',(0.9,0.9),22),('parlotin',(7.3,7.2),24)]:
         a=Image.open(G+f'assets/creatures/{c}.png').convert('RGBA'); a=a.crop(a.getbbox()); a=a.resize((a.width*n,a.height*n),Image.NEAREST)
         o.paste(a,(int(at[0]*W/10),int(at[1]*o.height/10)),a)
-    for k,t,n in TOWN: tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-640,'torrejon':260,'casco':0,'lossantos':-60,'villa':60}.get(k,0),pos[k][1]-int(W*.0125)),t,W*.029,W,n)
+    tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n) for k,t,n in TOWN})
     save(o,'mapa',(720,1000,1600,2400),66)
     o.resize((5600,round(o.height*5600/W)),Image.LANCZOS).save(f'{OUT}/grande/mapa.webp',quality=74,method=6)
     size(32)
     for r,(sp,bs) in REG.items():
-        es=compose(sp,4,'es',4/3,beasts=bs)[0]; en=compose(sp,4,'en',4/3,beasts=bs)[0]
+        es=compose(sp,GAP.get(r,4),'es',4/3,beasts=bs)[0]; en=compose(sp,GAP.get(r,4),'en',4/3,beasts=bs)[0]
         for n,i in ((r,es),(r+'-en',en)):
             if i is en and en.tobytes()==es.tobytes(): continue
             save(i,n,(520,840,1280),72); i.save(f'{OUT}/grande/{n}.webp',lossless=True,method=6)
