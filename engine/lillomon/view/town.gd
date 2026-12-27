@@ -3,11 +3,12 @@
 class_name LillomonTown
 extends RefCounted
 
-const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "alcala"]
+const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala"]
 ## Ground that carries on past the edge to the horizon: a street, a river, the railway.
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
-## Pictures of ground laid out, with no walls to throw a shade.
-const OPEN_GROUND := ["velodromo_8", "olivo_anillo_3", "grada_lago_3"]
+## Pictures of ground laid out and of bare hills, with no walls to throw a shade.
+const OPEN_GROUND := ["velodromo_8", "olivo_anillo_3", "grada_lago_3", "barranco_5", "barranco_8", "pena_bermeja_5",
+	"loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6"]
 ## Towns whose east side is open country: past the Jarama there are no streets.
 const OPEN_EAST := ["realsitio"]
 ## Past the edge: this many tiles of the map's own ground, a pavement, the ring road, a pavement, blocks.
