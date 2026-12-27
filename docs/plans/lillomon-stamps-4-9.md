@@ -150,7 +150,7 @@ clue that points west.
 | 5 | Teselonte, in the galleries: a mosaic with a hole the shape of a fish | the archaeologist hears a hum in the stone: "it comes from Madrid, like everything" |
 | 6 | Alcarrión, in the gullies | "My grandfather said the hill had an eye. It has opened." |
 | 7 | Avutarca, crossing the road to the station | the bread rises by itself when the ground hums |
-| 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some fifteen kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
+| 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some twenty kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
 | 9 | Sietelomas, on the Cerro: one evening there are eight hills | the lights of the neighbourhood dip each time the machine turns |
 | Fairground | — | the night watchman has complained of the noise every night for eleven years, on the blue form |
 | Last Stage | all six, in the square, when the hum stops | the President, the green form, the pass |
@@ -1417,13 +1417,13 @@ The archaeologist says `arqueologa` until the lantern is held, then `arqueologa_
 ## 4. Stamp 6: Los Santos de la Humosa
 
 The galleries come out on the hills south of the Henares. The road crosses Villalbilla's tableland
-(Los Hueros and its wash-house), climbs through gullies of white gypsum that the tremors have
+(the village and its wash-house), climbs through gullies of white gypsum that the tremors have
 cracked, and reaches a village at 912 metres hung over the valley, the river three hundred metres
 below. The leader is the village plasterer. The stamp gives the rod, because he owns one and the
 river is three hundred metres away, downwards. The first place to use it is the hermitage by the
 river, at the bottom of the path, where the bridge to Meco waits for the stamp.
 
-Kept from the study: Los Hueros and the seventeenth-century wash-house, the hills (Ecce Homo), the
+Kept from the study: Villalbilla and the seventeenth-century wash-house, the hills (Ecce Homo), the
 village on the edge of the tableland with its viewpoints (La Visera) and the hill of antennas, the
 hermitage by the river and the path between it and the village. The plan's caves went to Hita;
 the gullies stand in for them, as the owner decided. **Not used**: the images, the brotherhoods or
@@ -1436,7 +1436,7 @@ could not confirm the ground of these hills; the plan says gypsum).
 | Id | Real place | Size | What is on it | Exits |
 |---|---|---|---|---|
 | `cerros` | Los Cerros, Ecce Homo | 28×18 | route: the mouth of the galleries among rocks, a flat-topped hill with stairs and a find, four patches of grass, 2 trainers | down `galerias`, E `villalbilla` |
-| `villalbilla` | Los Hueros | 26×16 | hamlet: shop, vet, the wash-house (water under a roof on pillars), 1 trainer | W `cerros`, E `carcavas` |
+| `villalbilla` | Villalbilla | 26×16 | village: shop, vet, the wash-house (water under a roof on pillars), 1 trainer | W `cerros`, E `carcavas` |
 | `carcavas` | the gullies below Los Santos | 30×20 | route on white ground: walls of gypsum make the walker go round by the south; a crack (`zanja`: tierra or roca, rank 1) is the short cut; a dry plot (`secano`: agua or planta, rank 1) closes a pen with grass and a find; a washed-out path only Atasco fills (side reward); the glimpse of Alcarrión; 3 trainers | W `villalbilla`, N `lossantos` |
 | `lossantos` | the village: square, church, La Visera | 28×18 | town: a railing with benches over the valley, church, shop, vet, the plasterer's door, the antennas, 1 trainer | S `carcavas`, door `yeseria`, N `ermita` |
 | `yeseria` | invented: a plasterer's workshop | 11×9 | Casimiro after his two hands | `lossantos` |
@@ -1655,7 +1655,7 @@ could not confirm the ground of these hills; the plan says gypsum).
 
 1. Daylight after the galleries. Behind, Alcalá's towers; ahead, hills. A goatherd whose goats all
    have the same name. Goal: `goal_santos`.
-2. Los Hueros: at the wash-house a woman who washes by hand "because the machine does not
+2. Villalbilla: at the wash-house a woman who washes by hand "because the machine does not
    gossip". The road east turns white.
 3. The gullies: the tremors have opened a crack across the short way. Deep in, **Alcarrión** stands
    up out of the hillside, shakes off a bush and lies down again as a hill (`saw_alcarrion`).
@@ -1732,7 +1732,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 
 ```gdscript
 	# es
-	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "Las Cárcavas",
+	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla", "map_carcavas": "Las Cárcavas",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Yesería de Casimiro", "map_ermita": "Camino de la Ermita",
 	"stamp_yeso": "Sello del Yeso", "item_cana": "Caña",
 	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
@@ -1830,7 +1830,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 
 ```gdscript
 	# en
-	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "The Gullies",
+	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla", "map_carcavas": "The Gullies",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Casimiro's Plasterworks", "map_ermita": "Hermitage Path",
 	"stamp_yeso": "Gypsum Stamp", "item_cana": "Rod",
 	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
@@ -2682,7 +2682,7 @@ map: its lagoon is looked at and fished.
 4. The hide: the ringer and the counter, then Reme, all in whispers; the fight is the only loud
    thing that has happened there since 1994. Goal: `goal_carrizo`.
 5. She stamps the pass without a sound and hands over the shears. She has measured the rings the
-   hum draws on the lagoon: they come from the north-west, some fifteen kilometres, "under the
+   hum draws on the lagoon: they come from the north-west, some twenty kilometres, "under the
    Puerta del Sol or under the bar next door".
 6. The cliffs road: a works notice names the thing for the first time. "TUNNEL OF LEJANÍAS TO
    SOL. Machine: La Puntual. End of works:" three dates crossed out and "shortly". Goal:
@@ -2815,7 +2815,7 @@ word, and no exclamation marks until somebody loses.
 	"reme_wait": ["(Primero el anillado y el censo: Goyo y Maite. Aquí todo se cuenta antes de tocarse.)"],
 	"reme_no": ["(Mejor. Así no espantamos nada.)"],
 	"reme_lost": ["¡PERO BUENO!", "(…Perdón. Treinta años. Se me ha escapado.)", "(Dame la credencial. El Sello del Carrizo se pone sin hacer ruido. Así.)", "(Y llévate las tijeras. Llevo treinta años podando carrizo. Va ganando el carrizo. A ver si tú tienes más suerte camino de Vallecas.)"],
-	"reme_after": ["(La laguna hace ondas sola. Las he medido: vienen del noroeste, de unos quince kilómetros.)", "(He puesto la regla en el mapa. Sale debajo de la Puerta del Sol. O del bar de al lado: mi regla no es tan fina.)"],
+	"reme_after": ["(La laguna hace ondas sola. Las he medido: vienen del noroeste, de unos veinte kilómetros.)", "(He puesto la regla en el mapa. Sale debajo de la Puerta del Sol. O del bar de al lado: mi regla no es tan fina.)"],
 	"reme_after_2": ["(La garza grande la tengo apuntada en el cuaderno. «Una». Es el único número que me ha temblado en treinta años.)"],
 	"escaladora": ["Subo cantiles. Este es de yeso y arcilla: te agarras y te quedas con el agarre en la mano. Por eso me gusta."],
 	"escaladora_lost": ["Me he caído. De pie, pero me he caído."],
@@ -2900,7 +2900,7 @@ word, and no exclamation marks until somebody loses.
 	"reme_wait": ["(First the ringing and the count: Goyo and Maite. Here everything is counted before it is touched.)"],
 	"reme_no": ["(Better so. Nothing gets scared off.)"],
 	"reme_lost": ["WELL I NEVER!", "(…Sorry. Thirty years. It slipped out.)", "(Give me the pass. The Reed Stamp goes on without a sound. Like so.)", "(And take the shears. I have been cutting reeds for thirty years. The reeds are winning. See if you have better luck on the road to Vallecas.)"],
-	"reme_after": ["(The lagoon makes rings by itself. I have measured them: they come from the north-west, some fifteen kilometres off.)", "(I laid the ruler on the map. It comes out under the Puerta del Sol. Or under the bar next door: my ruler is not that fine.)"],
+	"reme_after": ["(The lagoon makes rings by itself. I have measured them: they come from the north-west, some twenty kilometres off.)", "(I laid the ruler on the map. It comes out under the Puerta del Sol. Or under the bar next door: my ruler is not that fine.)"],
 	"reme_after_2": ["(I have the big heron down in the notebook. “One.” The only number my hand has shaken on in thirty years.)"],
 	"escaladora": ["I climb cliffs. This one is gypsum and clay: you grab a hold and the hold comes home with you. That is why I like it."],
 	"escaladora_lost": ["I fell. On my feet, but I fell."],
@@ -3012,11 +3012,11 @@ the Villa (the study places it south-east of the Villa; the map joins them direc
 
 | Id | Real place | Size | What is on it | Exits |
 |---|---|---|---|---|
-| `valdecarros` | Valdecarros | 32×18 | route: a grid of empty streets, five plots of tall grass, a fence across the west with the undergrowth in its one gap (`maleza`: the shears), a site hut behind a shutter (`cierre`: rayo or metal, rank 2) with a find; 3 trainers | E `cantiles`, W `villa` |
-| `villa` | Villa de Vallecas | 36×20 | town: Lejanías, church with a tower, shop, vet, the square; 1 trainer; Izan on the platform | E `valdecarros`, W `albufera` |
-| `albufera` | Avenida de la Albufera | 30×16 | a street of blocks: the closed metro mouth and its guard, 2 trainers; no wild creatures | E `villa`, N `tiopio`, S `palomeras` |
-| `palomeras` | Palomeras | 26×18 | the neighbourhood's square in the middle of the water fight: 3 trainers with buckets; a yard behind a cat that will not move (`gato`: oscuridad or agua, rank 2) with a find; grass | N `albufera` |
-| `tiopio` | Cerro del Tío Pío | 30×20 | the park: a path, four slopes of grass, two flights of stairs to the hilltop (a bank), the stage with Paqui after her two riggers, a corner behind stacked crates only Bidonazo flattens (side reward), the glimpse of Sietelomas; 3 trainers | S `albufera` |
+| `valdecarros` | Valdecarros | 32×18 | route: a grid of empty streets, a crane over a block still in concrete, five plots of tall grass, a fence across the west with the undergrowth in its one gap (`maleza`: the shears), a site hut behind a shutter (`cierre`: rayo or metal, rank 2) with a find; 5 trainers | E `cantiles`, W `villa` |
+| `villa` | Villa de Vallecas | 36×28 | town: Lejanías, the church with its spire, shop, vet, the promenade with two fountains, the air tree; 4 trainers; Izan on the platform | E `valdecarros`, W `albufera` |
+| `albufera` | Avenida de la Albufera | 30×18 | a street of blocks under the motorway's bridge: the closed metro mouth and its guard, 4 trainers; no wild creatures | E `villa`, N `tiopio`, S `palomeras` |
+| `palomeras` | Palomeras | 26×24 | the neighbourhood's square between brick estates, in the middle of the water fight: 3 trainers with buckets and 2 by the pond; a yard behind a cat that will not move (`gato`: oscuridad or agua, rank 2) with a find; grass | N `albufera` |
+| `tiopio` | Cerro del Tío Pío | 30×27 | the park: seven hills, Madrid beyond the railing, a path, four slopes of grass, two flights of stairs to the hilltop (a bank), the stage with Paqui after her two riggers, a corner behind stacked crates only Bidonazo flattens (side reward), the glimpse of Sietelomas; 5 trainers | S `albufera` |
 
 The leader stands outdoors for once: the stage is the `:` ground of the hilltop, drawn as
 boards (`looks`), and the fight's backdrop is the city at sunset.

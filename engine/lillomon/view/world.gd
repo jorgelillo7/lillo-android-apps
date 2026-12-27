@@ -7,14 +7,16 @@ signal interacted(kind: String, id: String)
 ## The player walked into `at` and could not go on.
 signal bumped(at: Vector2i)
 
-## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
-const GYPSUM := Color(1.14, 1.17, 1.26)
-const GYPSUM_TERRAINS := ["sand", "talud"]
+## What gypsum does to the ground of a "pale" map: a floor of pale ochre, and faces whiter than it. No colour of
+## the ground reaches full white, or its grain is lost.
+const GYPSUM := {"sand": Color(0.96, 0.955, 0.88), "talud": Color(1.03, 1.07, 1.18)}
 ## What turns the grass of a "dry" map to a meadow in summer.
 const STRAW := Color(1.3, 0.94, 0.86)
-const STRAW_TERRAINS := ["grass", "tall"]
+const STRAW_TERRAINS := ["grass", "tall", "risco"]
+## Raised ground stays paler than the ground around it.
+const STRAW_RAISED := Color(1.42, 1.03, 0.92)
 ## The same on a slope burnt "gold".
-const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68)}
+const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68), "risco": Color(1.62, 1.02, 0.88)}
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -409,8 +411,11 @@ func _stand_things() -> void:
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 	overhead.clear()
 	raised.clear()
+	floors.clear()
 	for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
-		if piece.has("foot"):
+		if piece.has("floor"):
+			_lay(piece)
+		elif piece.has("foot"):
 			_raise(piece)
 		else:
 			_hang(piece)
@@ -420,6 +425,22 @@ func _stand_things() -> void:
 ## (how many it covers, its picture repeated to fill them; the picture's own size without it)}. It may
 ## start past the map's edge.
 func _hang(piece: Dictionary) -> void:
+	var sprite := _spread(piece, piece.at)
+	sprite.z_index = OVER_HEADS
+	add_child(sprite)
+	overhead.append(sprite)
+
+
+## Lays on the ground, under everybody and over the ground's own drawing, a piece of `over` that has a
+## `floor`, its top left tile; `tiles` as in `_hang`.
+func _lay(piece: Dictionary) -> void:
+	var sprite := _spread(piece, piece.floor)
+	add_child(sprite)
+	move_child(sprite, standing.get_index())
+	floors.append(sprite)
+
+
+func _spread(piece: Dictionary, at: Array) -> Sprite2D:
 	var art := _picture("res://assets/buildings/%s.png" % piece.picture)
 	var covers := Vector2(piece.tiles[0], piece.tiles[1]) * TILE if piece.has("tiles") else art.get_size()
 	var sprite := Sprite2D.new()
@@ -428,10 +449,8 @@ func _hang(piece: Dictionary) -> void:
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(Vector2.ZERO, covers)
 	sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	sprite.position = Vector2(piece.at[0], piece.at[1]) * TILE
-	sprite.z_index = OVER_HEADS
-	add_child(sprite)
-	overhead.append(sprite)
+	sprite.position = Vector2(at[0], at[1]) * TILE
+	return sprite
 
 
 ## Stands among the walkers a piece of `over` that has a `foot`, its bottom left tile (`centred`: the
@@ -592,6 +611,8 @@ const MARK_OVER_HERO := 0.3
 const OVER_HEADS := 5
 const OVER_HERO := 0.4
 var overhead: Array[Sprite2D] = []
+## The pieces laid on the ground.
+var floors: Array[Sprite2D] = []
 ## The pieces that stand among the people: [{sprite, pixels}].
 var raised: Array[Dictionary] = []
 ## The player's figure as it is looked for behind them: its height, a sample every few pixels, and the
@@ -790,6 +811,8 @@ func _draw() -> void:
 			var at := Vector2i(x, y)
 			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
 			_draw_tips(at)
+			if inside:
+				_draw_face(at)
 			LillomonTown.paint(self, map, at)
 			if inside:
 				_draw_flat(at)
@@ -841,8 +864,23 @@ func _draw_ground(at: Vector2i) -> void:
 	var under := LillomonTiles.under(map, at)
 	if under != "" and under != terrain:
 		_draw_terrain(at, under)
-	if terrain != "grass":
+	if terrain != "grass" and not (terrain == "talud" and _faced()):
 		_draw_terrain(at, terrain)
+
+
+## True when the faces of the map's banks have a picture of their own.
+func _faced() -> bool:
+	return LillomonMaps.look(map, LillomonTiles.FACE, "") != ""
+
+
+## Lays the map's own picture of a bank's face on tile `at`; it rises a little over the tile behind.
+func _draw_face(at: Vector2i) -> void:
+	if LillomonTiles.ground(map, at) != "talud" or not _faced():
+		return
+	var art := _picture("res://assets/objects/%s.png" % LillomonMaps.look(map, LillomonTiles.FACE, ""))
+	var high := art.get_height() / 4
+	draw_texture_rect_region(art, Rect2(at.x * TILE, (at.y + 1) * TILE - high, TILE, high),
+		Rect2(Vector2(LillomonTiles.face_piece(map, at) * Vector2i(TILE, high)), Vector2(TILE, high)), GYPSUM.talud if LillomonMaps.pale(map) else Color.WHITE)
 
 
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
@@ -861,7 +899,9 @@ func _straw(terrain: String) -> Color:
 	var dry: Variant = LillomonMaps.MAPS[map].get("dry", false)
 	if not dry or terrain not in STRAW_TERRAINS:
 		return Color.WHITE
-	return GOLD[terrain] if dry is String else STRAW
+	if dry is String:
+		return GOLD[terrain]
+	return STRAW_RAISED if terrain == "risco" else STRAW
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -869,9 +909,10 @@ func _straw(terrain: String) -> Color:
 func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var spot := Vector2(at * TILE)
 	var same := func(to: Vector2i) -> bool:
-		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
+		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain \
+			or (terrain == "risco" and LillomonTiles.ground(map, to) == "talud" and _faced())
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
-	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
+	var shade: Color = GYPSUM[terrain] if GYPSUM.has(terrain) and LillomonMaps.pale(map) else _straw(terrain)
 	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
 	if terrain == "plaza" and paving != "":
 		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),
@@ -1182,6 +1223,19 @@ func watch(at: Vector2i) -> void:
 	_follow()
 
 
+## The rows from the top of a map with a `lookout` over which the screen climbs to it: whole at the first, none past the last.
+const LOOKOUT_ROWS := [3.0, 7.0]
+## How much of the screen it may climb.
+const LOOKOUT_SHARE := 0.3
+
+
+## The tiles the screen climbs over the top of `map` for a player on `row`, on a screen `high` tiles tall: a railing with a
+## view shows what lies beyond it.
+static func lookout(map: String, row: float, high: float) -> float:
+	var climbs: float = LillomonMaps.MAPS[map].get("lookout", 0)
+	return minf(climbs, high * LOOKOUT_SHARE) * clampf(inverse_lerp(LOOKOUT_ROWS[1], LOOKOUT_ROWS[0], row), 0.0, 1.0)
+
+
 ## How many tiles to the left of the player at column `x` a tall screen looks on `map`: what its "view" gives, coming on
 ## over the two columns before it.
 static func lean(of_map: String, x: float) -> float:
@@ -1207,4 +1261,5 @@ func _follow() -> void:
 			want[axis] = (view[axis] - size[axis]) / 2.0
 		elif size[axis] + edge * 2.0 > view[axis]:
 			want[axis] = clampf(want[axis], view[axis] - size[axis] - edge, edge)
+	want.y += lookout(map, player.position.y / TILE - 1.0, view.y / (TILE * zoom)) * TILE * zoom
 	position = (want * _stretch).round() / _stretch

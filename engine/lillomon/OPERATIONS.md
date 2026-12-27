@@ -212,7 +212,7 @@ Sun ability name, and names must also read clearly to any player.
   goes on to the horizon.
 - What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
   start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
-  `tools/generate_street.py` draws what several places share.
+  `tools/generate_street.py` draws what several places share, `tools/generate_vallecas_places.py` the five of Vallecas.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -275,8 +275,33 @@ photograph from the air, and photographs on Wikimedia Commons:
 | `cuesta` | the bare slope under the town and the hill of the castle of Malsobaco, its top cut flat | south-west of the town | `berrocales` (south) |
 | `berrocales` | Los Berrocales, an estate among pines, and the Viveros bridge: cut stone and round arches, rebuilt in 1569. Two arches are drawn; how many it has was not checked | east of the Jarama; the bridge is 3 km further south, north-east of the Barrio de la Estación | `estacion` (west, over the bridge) |
 
+The fifth stretch, along the railway to Alcalá, by OpenStreetMap, the railway map and photographs on Wikimedia
+Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `garena` | the cycle lane beside the tracks, the Torote stream half way (where one town ends and the other begins), warehouses and the halt of La Garena. The stopped train is the game's joke, its colours invented | 10 km of road between the two towns | `torrejon` (west), `alcala` (east) |
+| `alcala` | the station with the Laredo mansion beside it to the north; under it Calle Mayor between its two arcades, the Magistral with its tower and, south-west of it, the Puerta de Madrid; to the east Plaza de Cervantes (bandstand, the town hall on its west side, the tower left of Santa María at its south end) and the old college's front beyond. Shields and the writer's statue are left out | the whole old town, 1 km across, in 50 tiles | `complutum` (south-west, through the gate), `isla` (south-east), `claustro` (the college door) |
+| `claustro` | the main court of the college: three storeys of arches round a paved floor and its well. The rings of its floor are a guess | behind the front | `alcala` |
+| `complutum` | the Roman town: the forum's paving and columns, the Paredón del Milagro, the painted house under its roof, the mosaic of the fishermen (in life 600 m north-west of the forum), flats at its edge | south-west of the town | `alcala` (north), `galerias` |
+| `galerias` | invented, but for the vaults under the forum | under the ruins in the game only | `complutum`, `cerros` |
+| `isla` | Isla del Colegio: a bend of the Henares that points south, the mill channel with its sluice house, the wooden play castle, the bare clay cliffs over the far bank | south-east of the town | `alcala` (west) |
+
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
+
+The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `cerros` | the badlands of Los Cerros, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
+| `villalbilla` | the church with its portico of arches; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
+| `carcavas` | gullies of white gypsum and the red rock over them | between the two villages | `lossantos` (north) |
+| `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
+| `ermita` | the hermitage of brick and rubble with its lantern, among holm oaks | below the village, by the bridge over the Henares | `galiana` (north, over the bridge) |
+
+`yeseria`, the plasterer's workshop, is invented. In a photograph of the village the tower stands to the left of
+the nave: the map keeps that side.
 
 The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base map and its aerial photographs:
 
@@ -286,6 +311,27 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
 | `meco` | the church of the Asunción with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
+
+The eighth stretch, down the Jarama and then west, by the region's green-route guides, OpenStreetMap and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `riosur` | the Jarama below Mejorada: the convent of the Cristo de Rivas on its cliff, on the west bank; the fields of El Piul; the green lattice railway bridge of La Poveda | between Mejorada and the lagoon, north to south | `rivas` |
+| `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
+| `cantiles` | the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
+| `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |
+
+The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west) |
+| `villa` | Paseo de Federico García Lorca and the church of San Pedro Ad Víncula, stone and brick with a slate spire; the air tree of the Ensanche's boulevard brought beside the square. The mural is our own drawing | the old village, with its station north-west of the church and the line north of both. The air tree is really south-west of it | `albufera` (west) |
+| `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
+| `palomeras` | the brick estates of Palomeras with their tall arches, and a pond as in its park. The water fight has no name or date | south of the avenue; the park is also south | `albufera` |
+| `tiopio` | Parque del Cerro del Tío Pío: seven grass hills and the terrace over the city. From it Madrid lies to the west; the map looks north to it | north of the avenue | `albufera` |
+
+The skyline is an arrangement of the city's tall outlines, not a survey of what is seen from the railing.
 
 ## Controller
 

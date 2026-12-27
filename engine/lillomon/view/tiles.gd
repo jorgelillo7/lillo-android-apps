@@ -20,6 +20,11 @@ const REEDS := "j"
 const WALLS := ["muro", "pared"]
 ## Terrains that carry on past the map's corner to the horizon.
 const OPEN := ["muro", "pared", "wheat"]
+## A bank's face; a map may give it a picture of its own in `looks`, this many tiles across.
+const FACE := "^"
+const FACE_ACROSS := 8
+## Ground that carries on under such a face.
+const BARE := ["sand", "dirt"]
 ## Small things drawn flat on the ground.
 const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush",
 	"j": "reeds", "e": "ledge", "m": "junk", "u": "drum", "V": "window", "K": "counter", "g": "rug",
@@ -59,10 +64,32 @@ static func ground(map: String, at: Vector2i) -> String:
 	var tile := LillomonMaps.tile(map, at)
 	if GROUND.has(tile):
 		return GROUND[tile]
-	if tile in ON_NEIGHBOUR or (tile in BUILDING and LillomonMaps.MAPS[map].get("rides", false)):
+	if tile in ON_NEIGHBOUR or (tile in BUILDING and (LillomonMaps.pale(map) or LillomonMaps.MAPS[map].get("rides", false))):
 		var beside := ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
 		return "grass" if beside == "wheat" or (tile == REEDS and beside == "boards") else beside
+	if tile in BUILDING and LillomonTown.is_town(map):
+		return _street(map, at)
 	return "grass"
+
+
+## The ground a town's building on tile `at` stands on: raised ground beside it, else what lies
+## on both sides of it, a hedge aside, else grass.
+static func _street(map: String, at: Vector2i) -> String:
+	var found := ""
+	for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		var to := at + way
+		# what stands to the right of a building takes its ground from it
+		while LillomonMaps.tile(map, to) in BUILDING or (way == Vector2i.RIGHT and LillomonMaps.tile(map, to) in ON_NEIGHBOUR):
+			to += way
+		var beside := ground(map, to) if to.x >= 0 and to.x < LillomonMaps.size(map).x else "seto"
+		if beside == "seto":
+			continue
+		if beside == "risco":
+			return beside
+		if found != "" and beside != found:
+			return "grass"
+		found = beside
+	return found if found != "" else "grass"
 
 
 ## The terrain under the one at `at`: a bank, where a path or a thing lies on top of one; else "".
@@ -73,7 +100,32 @@ static func under(map: String, at: Vector2i) -> String:
 	var tile := LillomonMaps.tile(map, at)
 	if LillomonMaps.RAISED.contains(tile):
 		return "risco"
+	if tile == FACE and LillomonMaps.look(map, FACE, "") != "":
+		return _at_foot(map, at)
 	return under(map, at + Vector2i.LEFT) if tile in ON_NEIGHBOUR else ""
+
+
+## The ground that carries on under a face drawn with a picture of its own: what lies at its foot, else what is
+## beside it; "" for grass, which is under everything.
+static func _at_foot(map: String, at: Vector2i) -> String:
+	var foot := at
+	while LillomonMaps.tile(map, foot) == FACE and foot.y < LillomonMaps.size(map).y:
+		foot += Vector2i.DOWN
+	for beside: Vector2i in [foot, at + Vector2i.RIGHT, at + Vector2i.LEFT]:
+		var there := ground(map, beside)
+		if there in BARE:
+			return there
+	return ""
+
+
+## Which piece of a face's own picture tile `at` takes: x is its place along (FACE_ACROSS of them, then the same with
+## its left end cut, its right one, and both), y whether it is a face alone, the top of a taller one, its middle or its foot.
+static func face_piece(map: String, at: Vector2i) -> Vector2i:
+	var joins := func(to: Vector2i) -> bool: return ground(map, at + to) == "talud"
+	var ends := (0 if joins.call(Vector2i.LEFT) else 1) + (0 if joins.call(Vector2i.RIGHT) else 2)
+	var up: bool = joins.call(Vector2i.UP)
+	var down: bool = joins.call(Vector2i.DOWN)
+	return Vector2i(ends * FACE_ACROSS + posmod(at.x, FACE_ACROSS), (2 if down else 3) if up else (1 if down else 0))
 
 
 ## The column of ground.png for one quarter of a tile, given whether the tiles beside it

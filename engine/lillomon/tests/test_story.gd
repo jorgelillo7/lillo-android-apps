@@ -586,7 +586,7 @@ func test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once() -> 
 	game._enter_world()
 	assert_eq(game.save.partners(), LillomonSave.PARTNERS)
 	assert_string_contains(game.goal.text, game.texts.t("partido_goal_ready"))
-	game.world.show_map("alcala", Vector2i(28, 21), "up")
+	game.world.show_map("alcala", Vector2i(35, 7), "up")
 	game._mark_fights()
 	assert_true(game.world.marked("javi"), "a mark hangs over him with the eight in")
 	game.today = 399
@@ -3640,7 +3640,7 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	game.save.party = [LillomonMonster.new("acequion", 36), LillomonMonster.new("hornazo", 35)]
 	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
-	game.save.rest("lossantos", Vector2i(5, 5))
+	game.save.rest("lossantos", Vector2i(5, 9))
 	game.today = 100
 	game._enter_world()
 	game._travel("pan_era", Vector2i(8, 4), "up")
@@ -3653,7 +3653,7 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	await _play(_free)
 	assert_eq(game.save.party.map(func(m: LillomonMonster) -> int: return m.hp), game.save.party.map(func(m: LillomonMonster) -> int: return m.max_hp()), "the doughnut heals the whole team")
 	assert_eq(game.save.money, money, "it is on the house")
-	assert_eq([game.save.rest_map, game.save.rest_at], ["lossantos", Vector2i(5, 5)], "and the café is no place to wake at")
+	assert_eq([game.save.rest_map, game.save.rest_at], ["lossantos", Vector2i(5, 9)], "and the café is no place to wake at")
 	game.save.party[0].hp = 3
 	game.world.interact()
 	await _play(func() -> bool: return game.dialog.visible)
@@ -3698,7 +3698,7 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 	assert_eq(game.world.player_at, Vector2i(11, 5))
 	assert_true(game.world.on_water() and game.world._boat.visible, "and the boat is under the player")
 	assert_false(game.battle_view.visible, "nothing comes out of open water")
-	game._travel("rivas", Vector2i(9, 6), "down")
+	game._travel("rivas", Vector2i(13, 6), "down")
 	await _play(_free)
 	assert_false(game.save.flags.get("saw_martinebla", false), "far from the jetty nothing shows")
 	game.world._try_step(Vector2i.DOWN)
@@ -3709,7 +3709,7 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 	assert_true(game.save.flags.get("saw_martinebla", false))
 	await _play(_free)
 	assert_eq(game.save.party.map(func(m: LillomonMonster) -> int: return m.hp), game.save.party.map(func(m: LillomonMonster) -> int: return m.max_hp()), "it is seen, and nothing else happens")
-	game._travel("rivas", Vector2i(9, 7), "down")
+	game._travel("rivas", Vector2i(13, 7), "down")
 	await _play(_free)
 	game.world._try_step(Vector2i.DOWN)
 	await _play(func() -> bool: return not game.world.moving)
@@ -4282,3 +4282,17 @@ func test_a_fight_with_a_called_move_and_a_night_owl_up_late_fits_every_sideways
 		var boxes: Array = ["mine", "foe"].map(func(who: String) -> Rect2: return view._sides[who].box.get_global_rect())
 		assert_lte(boxes[0].end.x, boxes[1].position.x, "the status boxes do not cover each other on %s" % shape)
 		assert_lte(boxes[1].end.x, float(shape.x), "the foe's box is whole on %s" % shape)
+
+
+func test_an_optional_trainer_met_on_the_road_pays_the_share_written_for_them() -> void:
+	_at_the_station([LillomonMonster.new("murallon", 45)])
+	var who: Dictionary = LillomonMaps.npc("cerros", "ciclista_cerros").duplicate(true)
+	who["agreed"] = true
+	game.save.flags["rival"] = true
+	var held: int = game.save.money
+	game._challenge(who)
+	await _play(func() -> bool: return game.battle_view.visible)
+	for foe: LillomonMonster in game.battle_view.battle.foes:
+		assert_eq(foe.pays, 0.1)
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.money - held, int(game.PRIZE_PER_LEVEL * 25 * 0.1))
