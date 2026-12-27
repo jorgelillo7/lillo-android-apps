@@ -275,6 +275,15 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
 | `meco` | the church of the Asunción with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
 
+The eighth stretch, down the Jarama and then west, by the region's green-route guides, OpenStreetMap and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `riosur` | the Jarama below Mejorada: the convent of the Cristo de Rivas on its cliff, on the west bank; the fields of El Piul; the green lattice railway bridge of La Poveda | between Mejorada and the lagoon, north to south | `rivas` |
+| `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
+| `cantiles` | the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
+| `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |
+
 ## Controller
 
 A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
