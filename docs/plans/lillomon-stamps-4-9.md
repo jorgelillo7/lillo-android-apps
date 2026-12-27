@@ -150,7 +150,7 @@ clue that points west.
 | 5 | Teselonte, in the galleries: a mosaic with a hole the shape of a fish | the archaeologist hears a hum in the stone: "it comes from Madrid, like everything" |
 | 6 | Alcarrión, in the gullies | "My grandfather said the hill had an eye. It has opened." |
 | 7 | Avutarca, crossing the road to the station | the bread rises by itself when the ground hums |
-| 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some fifteen kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
+| 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some twenty kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
 | 9 | Sietelomas, on the Cerro: one evening there are eight hills | the lights of the neighbourhood dip each time the machine turns |
 | Fairground | — | the night watchman has complained of the noise every night for eleven years, on the blue form |
 | Last Stage | all six, in the square, when the hum stops | the President, the green form, the pass |
@@ -2682,7 +2682,7 @@ map: its lagoon is looked at and fished.
 4. The hide: the ringer and the counter, then Reme, all in whispers; the fight is the only loud
    thing that has happened there since 1994. Goal: `goal_carrizo`.
 5. She stamps the pass without a sound and hands over the shears. She has measured the rings the
-   hum draws on the lagoon: they come from the north-west, some fifteen kilometres, "under the
+   hum draws on the lagoon: they come from the north-west, some twenty kilometres, "under the
    Puerta del Sol or under the bar next door".
 6. The cliffs road: a works notice names the thing for the first time. "TUNNEL OF LEJANÍAS TO
    SOL. Machine: La Puntual. End of works:" three dates crossed out and "shortly". Goal:
@@ -2815,7 +2815,7 @@ word, and no exclamation marks until somebody loses.
 	"reme_wait": ["(Primero el anillado y el censo: Goyo y Maite. Aquí todo se cuenta antes de tocarse.)"],
 	"reme_no": ["(Mejor. Así no espantamos nada.)"],
 	"reme_lost": ["¡PERO BUENO!", "(…Perdón. Treinta años. Se me ha escapado.)", "(Dame la credencial. El Sello del Carrizo se pone sin hacer ruido. Así.)", "(Y llévate las tijeras. Llevo treinta años podando carrizo. Va ganando el carrizo. A ver si tú tienes más suerte camino de Vallecas.)"],
-	"reme_after": ["(La laguna hace ondas sola. Las he medido: vienen del noroeste, de unos quince kilómetros.)", "(He puesto la regla en el mapa. Sale debajo de la Puerta del Sol. O del bar de al lado: mi regla no es tan fina.)"],
+	"reme_after": ["(La laguna hace ondas sola. Las he medido: vienen del noroeste, de unos veinte kilómetros.)", "(He puesto la regla en el mapa. Sale debajo de la Puerta del Sol. O del bar de al lado: mi regla no es tan fina.)"],
 	"reme_after_2": ["(La garza grande la tengo apuntada en el cuaderno. «Una». Es el único número que me ha temblado en treinta años.)"],
 	"escaladora": ["Subo cantiles. Este es de yeso y arcilla: te agarras y te quedas con el agarre en la mano. Por eso me gusta."],
 	"escaladora_lost": ["Me he caído. De pie, pero me he caído."],
@@ -2900,7 +2900,7 @@ word, and no exclamation marks until somebody loses.
 	"reme_wait": ["(First the ringing and the count: Goyo and Maite. Here everything is counted before it is touched.)"],
 	"reme_no": ["(Better so. Nothing gets scared off.)"],
 	"reme_lost": ["WELL I NEVER!", "(…Sorry. Thirty years. It slipped out.)", "(Give me the pass. The Reed Stamp goes on without a sound. Like so.)", "(And take the shears. I have been cutting reeds for thirty years. The reeds are winning. See if you have better luck on the road to Vallecas.)"],
-	"reme_after": ["(The lagoon makes rings by itself. I have measured them: they come from the north-west, some fifteen kilometres off.)", "(I laid the ruler on the map. It comes out under the Puerta del Sol. Or under the bar next door: my ruler is not that fine.)"],
+	"reme_after": ["(The lagoon makes rings by itself. I have measured them: they come from the north-west, some twenty kilometres off.)", "(I laid the ruler on the map. It comes out under the Puerta del Sol. Or under the bar next door: my ruler is not that fine.)"],
 	"reme_after_2": ["(I have the big heron down in the notebook. “One.” The only number my hand has shaken on in thirty years.)"],
 	"escaladora": ["I climb cliffs. This one is gypsum and clay: you grab a hold and the hold comes home with you. That is why I like it."],
 	"escaladora_lost": ["I fell. On my feet, but I fell."],

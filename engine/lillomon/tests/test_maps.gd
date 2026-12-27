@@ -820,8 +820,8 @@ func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_
 	assert_eq(LillomonAtlas.way("torrejon", "control"), ["torrejon", "avalon", "paracuellos", "control"])
 	assert_eq(LillomonAtlas.way("paracuellos", "estacion"), ["paracuellos", "cuesta", "berrocales", "estacion"], "the way down the cliff ends at home")
 	var three := ["pano", "chatarra", "maqueta"]
-	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(4, 19)), LillomonMaps.exit_at("paracuellos", Vector2i(5, 19)),
-		LillomonMaps.exit_at("estacion", Vector2i(21, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 8))]
+	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(8, 22)), LillomonMaps.exit_at("paracuellos", Vector2i(9, 22)),
+		LillomonMaps.exit_at("estacion", Vector2i(21, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 13)), LillomonMaps.exit_at("berrocales", Vector2i(0, 14))]
 	for e: Dictionary in gated:
 		assert_false(e.is_empty())
 		assert_false(LillomonMaps.exit_open(e, three), "the way to %s waits for the fourth stamp" % e.to)
@@ -896,7 +896,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 	done.party = [LillomonMonster.new("chispin", 25)]
 	done.stamps = ["pano", "chatarra", "maqueta", "cantil"]
 	done.flags = {LillomonAtlas.SEEN + "berrocales": true}
-	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 8)], "with the four, the mark at the riverside points over the bridge home")
+	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 13), Vector2i(0, 14)], "with the four, the mark at the riverside points over the bridge home")
 	var mended := LillomonSave.new()
 	mended.party = [LillomonMonster.new("chispin", 25)]
 	mended.flags = {"rival": true, "beat_amparo": true}
@@ -1056,7 +1056,7 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	for map: String in ["rivas", "cantiles", "lagunas", "ermita"]:
 		assert_false(LillomonMaps.sailed(map), "%s is looked at and fished, not sailed" % map)
 	var north := Vector2i(11, 1)
-	var south := Vector2i(11, 22)
+	var south := Vector2i(11, 25)
 	var backwater := Vector2i(17, 16)
 	assert_false(_got_to("riosur", north, false).has(south), "on foot the river is not crossed")
 	var by_boat := _got_to("riosur", north, true)
@@ -1069,11 +1069,16 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 			faced = faced or by_boat.has(Vector2i(who.at[0], who.at[1]) + side)
 		assert_true(faced, "and is come to from the boat")
 	assert_false(by_boat.has(backwater), "the backwater lies behind the reeds")
+	for id: String in ["hortelana_piul", "trenero_puente"]:
+		var who := LillomonMaps.npc("riosur", id)
+		assert_ne(LillomonMaps.tile("riosur", Vector2i(who.at[0], who.at[1])), "w", "%s stands on the bank" % id)
+	assert_true(by_boat.has(Vector2i(10, 19)) and by_boat.has(Vector2i(10, 20)), "the boat goes under the railway bridge")
+	assert_false(by_boat.has(Vector2i(8, 21)) or by_boat.has(Vector2i(15, 21)), "and round its piers")
 	assert_true(_got_to("riosur", north, true, ["carrizo_riosur"]).has(backwater))
 	var reeds: Dictionary = LillomonMaps.MAPS.riosur.obstacles[0]
 	assert_eq([reeds.kind, reeds.elements, reeds.rank], ["carrizo", ["metal", "planta"], 2])
-	assert_false(LillomonMaps.can_step("rivas", Vector2i(9, 9), Vector2i(9, 10), true), "the lagoon is not gone on, boat or no boat")
-	assert_eq(LillomonMaps.tile("rivas", Vector2i(9, 10)), "w", "and is fished from its jetty")
+	assert_false(LillomonMaps.can_step("rivas", Vector2i(12, 9), Vector2i(12, 10), true), "the lagoon is not gone on, boat or no boat")
+	assert_eq(LillomonMaps.tile("rivas", Vector2i(12, 10)), "w", "and is fished from its jetty")
 	for map: String in ["riosur", "rivas", "cantiles"]:
 		assert_true(LillomonMaps.fished(map), "%s has something to fish" % map)
 		assert_eq(LillomonAtlas.sheet_of(map), 4)

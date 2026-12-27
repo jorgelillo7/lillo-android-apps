@@ -1217,6 +1217,13 @@ static func lookout(map: String, row: float, high: float) -> float:
 	return minf(climbs, high * LOOKOUT_SHARE) * clampf(inverse_lerp(LOOKOUT_ROWS[1], LOOKOUT_ROWS[0], row), 0.0, 1.0)
 
 
+## How many tiles to the left of the player at column `x` a tall screen looks on `map`: what its "view" gives, coming on
+## over the two columns before it.
+static func lean(of_map: String, x: float) -> float:
+	var over: Array = LillomonMaps.MAPS[of_map].get("view", [])
+	return 0.0 if over.is_empty() else float(over[1]) * clampf((over[0] + 2.0 - x) / 2.0, 0.0, 1.0)
+
+
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
 ## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
@@ -1224,6 +1231,8 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if view.x < view.y:
+		want.x += lean(map, player.position.x / TILE) * TILE * zoom
 	if watched != Vector2i(-1, -1):
 		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
 		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between
