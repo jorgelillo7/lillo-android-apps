@@ -1754,18 +1754,27 @@ It SHALL thin out while it hides the player, and the marks of a fight are drawn 
 - **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
 - *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
 
-The towns SHALL be told by what they have in reality. In Coslada: a dry meadow with rows of pines in
-the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
-on a bare paved square, with its church and its glass station, in the Casco; the Woman west of the
-library and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
+The towns SHALL be told by what they have in reality. In Coslada: a dry meadow in a pine wood, with paths of
+pale gravel and a pool with a dry rim, in the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
+on a bare paved square, with its church and its glass station, in the Casco; the Woman, a
+bronze that comes out of the ground from the waist up, on the roundabout met first on leaving the Casco, and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
 station house in its quarter, whose bridge leaves to the east. A game kept on any tile these maps had
 before SHALL open on the same map, on free ground it can walk out from.
+
+#### Scenario: a town's edge
+- **WHEN** Torrejón's edge is looked past **THEN** there are streets and flats to the west and the south, country to the north and the east, and the roads out go on
+- *Verifies:* `test_torrejon_has_streets_west_and_south_and_country_north_and_east`, `test_the_roads_out_of_an_open_side_go_on`
+
+#### Scenario: landmarks of other places
+- **WHEN** Meco, the Cañada, the Albufera, the Isla del Colegio and the hill of Almodóvar are looked at **THEN** they have the brick church with its tall tower, the rock of the hospital, the back of a stand with nothing written on it, a small play castle, and a table of level terraces with a mast and a model glider beside the man who flies it
+- *Verifies:* `test_what_each_place_is_told_by_stands_in_it`, `test_the_top_of_the_hill_is_climbed_by_its_path`, `test_the_glider_is_a_model_beside_the_man_who_flies_it_and_a_mast_stands_on_the_hill`
 
 #### Scenario: Coslada at a glance
 - **WHEN** the maps of Coslada are looked at **THEN** each has its landmarks, where they really are, nobody else has its town hall, and everybody, every sign and every find is reached and in sight
 - **WHEN** a game was kept on a tile of theirs that is now a wall, water or a thing **THEN** it opens on the same map, on free ground it can walk out from, and on every other tile it does not move
 - **WHEN** the player wants no fight **THEN** the ten trainers added there can be walked past, nobody asks for them, and all are under the first leader's level
 - *Verifies:* `test_the_square_has_its_round_town_hall_and_its_own_paving`, `test_the_woman_looks_up_from_her_roundabout_west_of_the_library`,
+  `test_the_humedal_lies_in_a_pine_wood_with_paths_of_pale_gravel`,
   `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
   `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
   `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,

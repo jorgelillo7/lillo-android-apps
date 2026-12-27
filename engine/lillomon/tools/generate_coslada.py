@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import (ASSETS, BAYER, BUILDINGS, CHARCOAL, GALVANISED, INK, IRON, LEAF, OBJECTS, SANDSTONE, SKY,  # noqa: E402
+from kit import (ASSETS, BAYER, BUILDINGS, CHARCOAL, CLEAR, GALVANISED, INK, IRON, LEAF, OBJECTS, SANDSTONE, SKY,  # noqa: E402
                  STONE, WOOD, B, D, L, awning, ball, block, bricks, clock, grounded, outlined, rgba, sheet, speckle)
 
 DRUM = ((226, 146, 98), (198, 114, 72), (162, 84, 56), (118, 60, 50))
@@ -1187,7 +1187,272 @@ def slabs():
     return art
 
 
+# ---------------------------------------------------------------- the hospital's rock, the Woman, the wetland
+
+SLATY = [(34, 36, 46), (52, 56, 68), (74, 78, 92), (100, 106, 120), (134, 140, 152), (176, 180, 188)]
+DARK_BRONZE = [(30, 34, 38), (44, 50, 54), (62, 70, 72), (86, 94, 92), (116, 124, 118), (156, 162, 150)]
+MUD = [(120, 96, 74), (150, 122, 92), (176, 148, 112), (198, 172, 134), (216, 194, 156)]
+
+
+def stepped(ramp, light, x, y):
+    """The colour of `ramp`, dark to light, for a `light` of 0 to 1 at pixel (x, y), its steps joined by dots."""
+    at = max(0.0, min(0.999, light)) * (len(ramp) - 1)
+    over = ((at - int(at)) - 0.5) * 3 + 0.5
+    return rgba(ramp[min(int(at) + (1 if over * 16 > BAYER[y % 4][x % 4] else 0), len(ramp) - 1)])
+
+
+def hospital_rock():
+    """A rough block of dark grey rock with pale veins on a bed of white gravel, and two thin white masts behind it,
+    72 x 116."""
+    art, d = sheet(72, 116)
+    r = random.Random("rock")
+    for x, top in ((20, 4), (52, 14)):
+        d.rectangle((x - 2, top, x + 2, 98), fill=INK)
+        d.rectangle((x - 1, top + 1, x + 1, 98), fill=B(WHITE))
+        d.line((x - 1, top + 1, x - 1, 98), fill=L(WHITE))
+        d.line((x + 1, top + 1, x + 1, 98), fill=D(WHITE))
+    bed = Image.new("RGBA", art.size, CLEAR)
+    b = ImageDraw.Draw(bed)
+    b.ellipse((0, 88, 71, 115), fill=rgba((206, 204, 198)))
+    for _ in range(420):
+        x, y = r.randrange(72), r.randrange(88, 116)
+        if ((x - 35.5) / 35) ** 2 + ((y - 101.5) / 13) ** 2 < 0.96:
+            b.point((x, y), fill=rgba(r.choice(((246, 244, 238), (232, 230, 224), (168, 166, 166)))))
+    outline = [(9, 104), (12, 84), (19, 66), (24, 50), (31, 44), (37, 47), (44, 41), (50, 52), (56, 64), (59, 82), (64, 104), (48, 109), (24, 109)]
+    facets = [([(9, 104), (12, 84), (19, 66), (24, 50), (31, 44), (29, 70), (24, 109)], 0.62), ([(31, 44), (37, 47), (40, 74), (36, 109), (24, 109), (29, 70)], 0.44),
+              ([(37, 47), (44, 41), (50, 52), (48, 78), (50, 109), (36, 109), (40, 74)], 0.3), ([(50, 52), (56, 64), (59, 82), (64, 104), (50, 109), (48, 78)], 0.14)]
+    rock, k = sheet(72, 116)
+    k.polygon(outline, fill=rgba(SLATY[1]))
+    px = rock.load()
+    for points, light in facets:
+        hold = Image.new("L", art.size, 0)
+        ImageDraw.Draw(hold).polygon(points, fill=255)
+        h = hold.load()
+        for y in range(40, 110):
+            for x in range(72):
+                if h[x, y]:
+                    px[x, y] = stepped(SLATY, light + 0.1 * math.sin(x / 2.6 + y / 5) + 0.07 * math.sin(y / 2.1) + r.uniform(-0.06, 0.06) - 0.12 * (y - 60) / 50, x, y)
+    for line in ([(16, 78), (24, 74), (33, 79), (45, 70), (55, 74)], [(27, 56), (33, 64), (31, 76)], [(42, 88), (47, 96), (58, 94)]):
+        k.line(line, fill=rgba((206, 208, 210)))
+    rock = outlined(rock)
+    for piece in (art, rock):
+        bed.alpha_composite(piece)
+    return bed
+
+
+def bronze_woman():
+    """La Mujer de Coslada: a huge woman of dark bronze who comes out of the ground from the waist up, in a plain bodice,
+    her arms at her sides and her face to the sky, on a very low slab, 72 x 118."""
+    wide, high = 72, 118
+    art, d = sheet(wide, high)
+    px = art.load()
+    base = 104
+
+    def ball_at(cx, cy, cz, rx, ry, rz):
+        def hit(x, y):
+            k = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2
+            if k <= 0:
+                return None
+            z = math.sqrt(k)
+            return cz + rz * z, ((x - cx) / rx ** 2, (y - cy) / ry ** 2, z / rz)
+        return hit
+
+    def limb(a, b, ra, rb, cz=0.0, flat=1.0):
+        """A tapering limb from `a` to `b`, as deep as `flat` times its half width."""
+        def hit(x, y):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+            ox, oy, rad = x - a[0] - t * dx, y - a[1] - t * dy, ra + (rb - ra) * t
+            k = 1 - (ox * ox + oy * oy) / rad ** 2
+            if k <= 0:
+                return None
+            return cz + rad * flat * math.sqrt(k), (ox / rad, oy / rad, math.sqrt(k) / flat)
+        return hit
+    parts = [
+        limb((36, 60), (36, 100), 17.5, 14.5, 0, 0.75),
+        limb((24, 57), (48, 57), 8.5, 8.5, 1, 0.8),
+        limb((17, 60), (10, 104), 7.5, 5.5, 1), limb((55, 60), (62, 104), 7.5, 5.5, 1),
+        limb((36, 34), (36, 56), 7, 8, 3),
+        ball_at(36, 20, 6, 11, 15.5, 12),
+        ball_at(36, 27, 14, 7, 7, 6),
+    ]
+    sun = (-0.5, -0.62, 0.6)
+    for y in range(base):
+        for x in range(wide):
+            best = None
+            for part in parts:
+                got = part(x + 0.5, y + 0.5)
+                if got and (best is None or got[0] > best[0]):
+                    best = got
+            if best is None:
+                continue
+            n = best[1]
+            size = math.sqrt(sum(v * v for v in n))
+            light = sum(p * q for p, q in zip(n, sun)) / size
+            streak = 0.05 * math.sin(x * 1.7) * math.sin(x / 3.1 + 2) if y > 30 else 0
+            px[x, y] = stepped(DARK_BRONZE, 0.36 + 0.6 * light + streak, x, y)
+    ink, low, lit = rgba(DARK_BRONZE[0]), rgba(DARK_BRONZE[1]), rgba(DARK_BRONZE[4])
+    # the face, foreshortened as it looks up: chin, mouth, nose and closed brow high on it
+    d.arc((29, 22, 43, 34), 25, 155, fill=low)
+    d.line((33, 24, 39, 24), fill=ink)
+    d.line((34, 25, 38, 25), fill=lit)
+    d.line((34, 19, 38, 19), fill=ink)
+    d.line((35, 12, 35, 18), fill=lit)
+    d.line((37, 13, 37, 18), fill=low)
+    for x in (29, 40):
+        d.line((x, 14, x + 3, 14), fill=ink)
+        d.line((x, 12, x + 3, 11 if x > 36 else 12), fill=low)
+        d.line((x, 15, x + 3, 15), fill=lit)
+    d.arc((25, 4, 47, 26), 185, 355, fill=low)
+    # the bodice: a wide neckline and its straps
+    d.arc((22, 44, 50, 62), 20, 160, fill=ink)
+    d.arc((22, 45, 50, 63), 20, 160, fill=lit)
+    for x0, x1 in ((24, 21), (48, 51)):
+        d.line((x0, 51, x1, 59), fill=low)
+    art = outlined(art)
+    whole, w = sheet(wide, high)
+    w.polygon([(2, base - 3), (69, base - 3), (71, base + 5), (0, base + 5)], fill=INK)
+    w.polygon([(3, base - 2), (68, base - 2), (70, base + 2), (1, base + 2)], fill=L(SANDSTONE))
+    w.rectangle((1, base + 3, 70, base + 4), fill=D(SANDSTONE))
+    w.ellipse((14, base - 3, 69, base + 2), fill=D(SANDSTONE))
+    whole.alpha_composite(art)
+    return whole
+
+
+def small_roundabout():
+    """The roundabout of the Woman, laid on the street: the road that goes round, its kerbs and an island of low grass
+    with a paved ring, 256 x 128. Clear outside, where the street's own ground shows."""
+    art, d = sheet(256, 128)
+    px = art.load()
+    r = random.Random("roundabout")
+    grain = [[r.uniform(0, 1) for _ in range(256)] for _ in range(128)]
+    lawn = ((150, 208, 112), (116, 184, 96), (84, 150, 84))
+    for y in range(128):
+        for x in range(256):
+            dx, dy = x + 0.5 - 128, y + 0.5 - 64
+            outer = math.hypot(dx / 94, dy / 61)
+            inner = math.hypot(dx / 55, dy / 31)
+            # the corner that holds a sign stays the street's own
+            if outer >= 1 or (x >= 192 and y >= 96):
+                continue
+            g = grain[y // 2][x // 2]
+            tone = (112, 118, 142) if g < 0.05 else (134, 140, 162) if g > 0.95 else (122, 128, 152)
+            if 24 <= y < 104 and outer > 0.94 and (x < 96 or x >= 160) and 32 <= y < 96:
+                pass
+            elif outer > 0.965:
+                tone = (232, 224, 210) if dy < 0 else (170, 160, 150)
+            elif outer > 0.94:
+                tone = (96, 100, 124)
+            if inner < 1:
+                if inner > 0.92:
+                    tone = INK[:3] if inner > 0.975 else (240, 234, 222) if dy > 0 else (206, 198, 186)
+                elif inner > 0.5:
+                    tone = lawn[1] if g < 0.7 else lawn[0] if g < 0.88 else lawn[2]
+                else:
+                    tone = (232, 220, 196) if g < 0.8 else (214, 200, 176)
+                    if x % 12 == 0 or y % 8 == 0:
+                        tone = (204, 190, 166)
+            elif inner < 1.09 and dy > -8:
+                tone = (96, 100, 124)
+            elif 1.36 < inner < 1.41 and (math.degrees(math.atan2(dy / 31, dx / 55)) % 24) < 13:
+                tone = (228, 230, 236)
+            px[x, y] = rgba(tone)
+    return art
+
+
+SHORE_AT = (3, 5)
+SHORE = [(5, 7), (6, 7), (7, 7), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (6, 9), (7, 9), (8, 9)]
+REEDS_AT = [(5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (4, 7), (4, 8), (10, 8), (5, 9), (9, 9)]
+
+
+def dry_shore():
+    """The rim the lagoon of the Humedal leaves as it dries: mud cracked in plates round the water, with its reeds,
+    256 x 192, laid from SHORE_AT."""
+    wide, high = 256, 192
+    art, _d = sheet(wide, high)
+    px = art.load()
+    r = random.Random("shore")
+    water = [*SHORE, (8, 7), (9, 7)]
+    boards = (8, 7, 12, 8)
+    lagoon = {*water, (10, 7), (11, 7)}
+    banks = [(x, y) for x in range(2, 13) for y in range(5, 12) if (x, y) not in lagoon]
+
+    def gap(gx, gy, tile):
+        """How far a point is from a tile, in tiles."""
+        return math.hypot(max(tile[0] - gx, gx - tile[0] - 1, 0), max(tile[1] - gy, gy - tile[1] - 1, 0))
+    seeds = [(r.uniform(-8, wide + 8), r.uniform(-8, high + 8), r.uniform(-0.12, 0.12)) for _ in range(560)]
+    for y in range(high):
+        for x in range(wide):
+            gx, gy = SHORE_AT[0] + x / 32, SHORE_AT[1] + y / 32
+            if boards[0] <= gx < boards[2] and boards[1] - 0.05 <= gy < boards[3]:
+                continue
+            wave = 0.13 * math.sin(gx * 4.1 + gy) + 0.09 * math.sin(gy * 5.3 + 1) + 0.05 * math.sin(gx * 11)
+            if (int(gx), int(gy)) in lagoon:
+                near = -min(gap(gx, gy, tile) for tile in banks)
+            else:
+                near = min(gap(gx, gy, tile) for tile in water)
+            if not -0.2 + 0.5 * wave < near < 0.72 + wave or gy > 10.2:
+                continue
+            close = sorted((math.hypot(x - a, (y - b) * 1.3), lift) for a, b, lift in seeds if abs(x - a) < 24 and abs(y - b) < 24)[:2]
+            crack = close[1][0] - close[0][0] if len(close) > 1 else 9
+            light = 0.62 + close[0][1] if close else 0.6
+            wet = max(0.0, 0.1 - near)
+            tone = stepped(MUD, light - 1.5 * wet, x, y)
+            if crack < 1.1:
+                tone = rgba(MUD[0] if near > 0.1 else (96, 78, 66))
+            px[x, y] = tone
+    reeds = Image.open(OBJECTS / "reeds.png").convert("RGBA")
+    for x, y in REEDS_AT:
+        art.alpha_composite(reeds, ((x - SHORE_AT[0]) * 32, (y - SHORE_AT[1]) * 32))
+    return art
+
+
+def park_pine(high):
+    """An Aleppo pine of a park wood: a bare dark trunk and, on top, a flat wide crown in tufts, 80 x `high`."""
+    art, d = sheet(80, high)
+    r = random.Random("park pine")
+    foot = high - 4
+    bark = ((132, 108, 96), (92, 74, 72), (58, 48, 54))
+
+    def lean(y):
+        return round(3 * math.sin((foot - y) / 34))
+    for y in range(26, foot + 1):
+        half = 3 if y < foot - 8 else 3 + (y - foot + 9) // 3
+        x = 39 + lean(y)
+        d.line((x - half, y, x + half, y), fill=INK)
+        d.line((x - half + 1, y, x + half - 1, y), fill=B(bark))
+        d.point((x - half + 1, y), fill=L(bark))
+        d.point((x + half - 1, y), fill=D(bark))
+        if y % 5 == 0:
+            d.point((x, y), fill=D(bark))
+    for x0, y0, x1, y1 in ((41, 44, 20, 26), (41, 39, 62, 25)):
+        d.line((x0, y0, x1, y1), fill=INK, width=4)
+        d.line((x0, y0, x1, y1), fill=B(bark), width=2)
+    leaf = [(42, 74, 56), (62, 102, 62), (92, 134, 68), (128, 164, 78), (168, 194, 100)]
+    tufts = []
+    while len(tufts) < 130:
+        x, y = r.uniform(5, 75), r.uniform(5, 28)
+        if ((x - 40) / 34) ** 2 + ((y - 17) / 11.5) ** 2 < 1:
+            tufts.append((round(x), round(y + 2.4 * math.sin(x / 7))))
+    for x, y in tufts:
+        d.ellipse((x - 5, y - 3, x + 5, y + 4), fill=INK)
+    for x, y in tufts:
+        d.ellipse((x - 4, y - 2, x + 4, y + 3), fill=rgba(leaf[0]))
+    for x, y in sorted(tufts, key=lambda at: -at[1]):
+        light = max(1, min(4, round(3.7 - (y - 8) / 7 - (x - 40) / 32)))
+        d.ellipse((x - 3, y - 3, x + 3, y), fill=rgba(leaf[light - 1]))
+        d.line((x - 2, y - 3, x + 1, y - 3), fill=rgba(leaf[light]))
+        d.point((x - 1, y - 2), fill=rgba(leaf[light]))
+    return grounded(art, (22, high - 9, 60, high - 1))
+
+
 PICTURES = {
+    "roca_hospital": (BUILDINGS, hospital_rock),
+    "mujer_coslada": (BUILDINGS, bronze_woman),
+    "rotonda_mujer": (BUILDINGS, small_roundabout),
+    "orilla_humedal": (BUILDINGS, dry_shore),
+    "pino_carrasco": (OBJECTS, lambda: park_pine(100)),
+    "pino_carrasco_bajo": (OBJECTS, lambda: park_pine(74)),
     "ayuntamiento_coslada_7": (BUILDINGS, town_hall),
     "soportal_5": (BUILDINGS, lambda: arcade(5)),
     "soportal_tienda_4": (BUILDINGS, lambda: arcade(4, "tienda")),

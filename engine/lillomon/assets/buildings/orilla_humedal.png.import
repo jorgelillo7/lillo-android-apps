@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwpm204qc17bf"
-path="res://.godot/imported/castillo_juegos_5.png-e352e7dfa5d7ef3087f1b70bf12e850e.ctex"
+uid="uid://xn44cqih0tbb"
+path="res://.godot/imported/orilla_humedal.png-552775a9e286497745104c79c12ec9a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/castillo_juegos_5.png"
-dest_files=["res://.godot/imported/castillo_juegos_5.png-e352e7dfa5d7ef3087f1b70bf12e850e.ctex"]
+source_file="res://assets/buildings/orilla_humedal.png"
+dest_files=["res://.godot/imported/orilla_humedal.png-552775a9e286497745104c79c12ec9a1.ctex"]
 
 [params]
 

@@ -17,6 +17,8 @@ const STRAW_TERRAINS := ["grass", "tall", "risco"]
 const STRAW_RAISED := Color(1.42, 1.03, 0.92)
 ## The same on a slope burnt "gold".
 const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68), "risco": Color(1.62, 1.02, 0.88)}
+## What turns the sand of a map with "gravel" to pale gravel.
+const GRAVEL := Color(0.95, 1.0, 1.16)
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -851,6 +853,11 @@ func draw_wood(at: Vector2i) -> void:
 			var grown := _picture("res://assets/objects/%s.png" % bush)
 			draw_texture(grown, Vector2(at.x * TILE + (TILE - grown.get_width()) / 2.0 + (LillomonTiles.variant(at, 7) - 3) * GRAIN, (at.y + 1) * TILE - grown.get_height()))
 		return
+	if LillomonMaps.MAPS[map].get("around", "") == "pines":
+		if posmod(at.x, 2) == posmod(at.y, 2):
+			var pine := _picture("res://assets/objects/%s.png" % LillomonMaps.look(map, "T", "tree"))
+			draw_texture(pine, Vector2(at.x * TILE + (TILE - pine.get_width()) / 2.0 + (LillomonTiles.variant(at, 5) - 2) * GRAIN, (at.y + 1) * TILE - pine.get_height()))
+		return
 	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2 + (at.y % 2) * 6 - 3, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2) * GRAIN
 	var tree := _picture("res://assets/objects/tree.png")
 	draw_texture(tree, Vector2(at.x * TILE + (TILE - tree.get_width()) / 2.0, (at.y + 1) * TILE - tree.get_height()) + nudge,
@@ -922,6 +929,8 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 			or (terrain == "risco" and LillomonTiles.ground(map, to) == "talud" and _faced())
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
 	var shade: Color = GYPSUM[terrain] if GYPSUM.has(terrain) and LillomonMaps.pale(map) else _straw(terrain)
+	if terrain == "sand" and LillomonMaps.MAPS[map].get("gravel", false):
+		shade = GRAVEL
 	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
 	if terrain == "plaza" and paving != "":
 		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),

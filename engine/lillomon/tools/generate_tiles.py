@@ -1278,6 +1278,7 @@ def fine_risco_edge(kind):
     px = im.load()
     half, last = SIZE // 2, SIZE - 1
     r = random.Random(9)
+    ragged = [r.choice((0, 1, 1, 2, 3)) for _ in range(SIZE)]
     for y in range(SIZE):
         for x in range(SIZE):
             bottom = y >= half
@@ -1289,12 +1290,15 @@ def fine_risco_edge(kind):
                     px[x, y] = EARTH[1]
                 elif y == last:
                     px[x, y] = EARTH[3]
-            elif kind in ("rows", "outer") and y == 0:
-                px[x, y] = GRASS_RIM
-            if kind in ("columns", "outer") and x in (0, last):
-                px[x, y] = EARTH[3] if (bottom and kind == "outer") else EARTH[2]
-            elif kind in ("columns", "outer") and x in (1, last - 1) and not (bottom and kind == "outer"):
-                px[x, y] = GRASS_RIM
+            elif kind in ("rows", "outer") and y <= ragged[x]:
+                px[x, y] = CLEAR
+            if kind in ("columns", "outer"):
+                inward = min(x, last - x)
+                if bottom and kind == "outer":
+                    if inward == 0:
+                        px[x, y] = EARTH[3]
+                elif inward <= ragged[y]:
+                    px[x, y] = CLEAR
     return im
 
 

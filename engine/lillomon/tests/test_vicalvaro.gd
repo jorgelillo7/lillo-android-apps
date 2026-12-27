@@ -175,6 +175,17 @@ func test_the_top_of_the_hill_is_climbed_by_its_path() -> void:
 	for at: Vector2i in [Vector2i(15, 19), Vector2i(7, 16), Vector2i(15, 14), Vector2i(20, 12), Vector2i(15, 11), Vector2i(9, 8), Vector2i(14, 2)]:
 		assert_true(reached.has(at), "%s" % at)
 	assert_false(reached.has(Vector2i(15, 17)), "and by nowhere else")
+	for y: int in [11, 15, 19]:
+		assert_true(reached.has(Vector2i(3, y)) and reached.has(Vector2i(22, y)), "the terrace of row %d runs from side to side" % y)
+
+
+func test_the_glider_is_a_model_beside_the_man_who_flies_it_and_a_mast_stands_on_the_hill() -> void:
+	var pieces: Array = LillomonMaps.MAPS.almodovar.over
+	var glider: Dictionary = pieces.filter(func(p: Dictionary) -> bool: return p.picture == "planeador")[0]
+	var man := LillomonMaps.npc("almodovar", "aeromodelista")
+	assert_lt(Vector2(glider.at[0], glider.at[1]).distance_to(Vector2(man.at[0], man.at[1])), 2.0)
+	assert_lt(load("res://assets/buildings/planeador.png").get_width(), 2 * LillomonTiles.SIZE)
+	assert_has(pieces.map(func(p: Dictionary) -> String: return p.picture), "antena_almodovar")
 
 
 func test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing() -> void:
