@@ -16,6 +16,7 @@ canonical guide (structure, commands, conventions). Behaviour lives in
 | [`slim-engine`](skills/slim-engine/SKILL.md) | A lighter APK for an engine game: its engine profile, the profile check, the slim Godot template, export and verify; bring a module back; Godot upgrades. |
 | [`play-status`](skills/play-status/SKILL.md) | Every app's version in the repo against every Play track, as one table. |
 | [`lillomon-top`](skills/lillomon-top/SKILL.md) | The X strongest lillomon and the best team of five, measured: a table and a phone-width picture. |
+| [`lillomon-zone`](skills/lillomon-zone/SKILL.md) | New or redrawn places of Lillomon: research of the real ground, building, the checks of the whole game, two reviews, the page. |
 
 Machine-level skills (the Mac's toolchain, disk, contacts) are not here: they
 are versioned in lillorepo `system/skills/` and installed into
