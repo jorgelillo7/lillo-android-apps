@@ -8,7 +8,7 @@ const SEEN := "seen_"
 ## map -> {at [column, row] on its sheet of the Corredor, sheet (which one, the first when absent)}
 ## for a place under the sky, or {in (the place whose building it is)} for a room.
 const PLACES := {
-	"granja": {"at": [1, 3]}, "humedal": {"at": [0, 3]}, "puerto": {"at": [0, 2]}, "casco": {"at": [1, 2]},
+	"granja": {"at": [0, 3]}, "humedal": {"at": [1, 3]}, "elcerro": {"at": [2, 3]}, "puerto": {"at": [0, 2]}, "casco": {"at": [1, 2]},
 	"valleaguado": {"at": [2, 2]}, "estacion": {"at": [2, 1]}, "canada": {"at": [3, 2]}, "realsitio": {"at": [4, 2]},
 	"vega": {"at": [4, 3]}, "lagunas": {"at": [5, 3]}, "mejorada": {"at": [5, 4]}, "olivar": {"at": [6, 4]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},

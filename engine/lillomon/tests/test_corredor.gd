@@ -56,3 +56,22 @@ func test_the_railway_crosses_over_the_road_where_the_towns_change_side_of_it() 
 		world._process(0.0)
 		var over: Array = world.overhead.filter(func(piece: Sprite2D) -> bool: return piece.texture.resource_path.get_file() == "%s.png" % under[1] and piece.modulate.a < 1.0)
 		assert_eq(over.size(), 1, "%s: seen through over the player" % under[0])
+
+
+func test_the_home_town_is_a_round_walk_once_the_first_stamp_is_won() -> void:
+	assert_eq(LillomonAtlas.way("valleaguado", "elcerro", []), ["valleaguado", "elcerro"], "the pine hill is open from the start")
+	assert_eq(LillomonAtlas.way("elcerro", "humedal", ["pano"]), ["elcerro", "humedal"])
+	assert_eq(LillomonAtlas.way("humedal", "elcerro", ["pano"]), ["humedal", "elcerro"])
+
+
+func test_nobody_new_goes_round_the_first_steps_by_the_pine_hill() -> void:
+	assert_eq(LillomonAtlas.way("humedal", "valleaguado", []), ["humedal", "puerto", "casco", "valleaguado"])
+	for from: Array in [["humedal", Vector2i(21, 4)], ["humedal", Vector2i(21, 5)], ["elcerro", Vector2i(0, 11)], ["elcerro", Vector2i(0, 12)]]:
+		var exit: Dictionary = LillomonMaps.exit_at(from[0], from[1])
+		assert_false(LillomonMaps.exit_open(exit, [], {}), str(from))
+		assert_true(LillomonMaps.exit_open(exit, ["pano"], {}), str(from))
+		assert_ne(LillomonTexts.for_language("es").t(exit.notice), exit.notice)
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 6)]
+	for at: Vector2i in LillomonAtlas.heading(save, "humedal").exits:
+		assert_ne(LillomonMaps.exit_at("humedal", at).to, "elcerro", "and the mark does not point there")

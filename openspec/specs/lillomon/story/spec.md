@@ -1771,6 +1771,14 @@ before SHALL open on the same map, on free ground it can walk out from.
   `test_the_mark_goes_to_the_station_for_the_rival_and_east_once_he_is_beaten`,
   `test_the_road_to_san_fernando_waits_for_the_rematch`
 
+#### Scenario: a round walk through El Cerro
+- **WHEN** the player has the first stamp **THEN** El Cerro joins Valleaguado to the Humedal, and the home town is a round walk
+- **WHEN** they do not **THEN** El Cerro is entered and left by Valleaguado only, the path to the Humedal says what it asks for, and no mark points down it
+- **WHEN** a game from before places were kept is opened **THEN** it is not given El Cerro as a place it has been to
+- *Verifies:* `test_the_home_town_is_a_round_walk_once_the_first_stamp_is_won`,
+  `test_nobody_new_goes_round_the_first_steps_by_the_pine_hill`,
+  `test_the_atlas_shows_only_the_places_a_game_has_been_to`
+
 #### Scenario: a railway to walk under
 - **WHEN** the player walks into Valleaguado from the old town, along the cycle lane by the Torote or down the south road of the lagoons **THEN** the railway goes over them on its bridge and is seen through
 - *Verifies:* `test_the_railway_crosses_over_the_road_where_the_towns_change_side_of_it`
