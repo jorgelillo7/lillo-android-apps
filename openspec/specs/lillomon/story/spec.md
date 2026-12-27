@@ -443,7 +443,7 @@ strongest is of the light and stands sixteen levels over the first leader's, and
 Cloister Stamp, the fifth box of the pass, together with a lantern. The town SHALL be known by what is
 really there and where it is: the golden front of the college, a main street walked under the arcades of
 both its sides, the church with its storks, the gate walked through on the way to the ruins, the bandstand
-and the lone tower in the square. Mosaics and the paving of the court lie on the ground, under everybody.
+and the lone tower in the square. Its storks SHALL be met on its lawns, and nothing on its pavements. Mosaics and the paving of the court lie on the ground, under everybody.
 A game saved on any tile these places had in another shape SHALL go on where the player can leave.
 The trainers added off the way pay a tenth, and each has a second thing to say. South of the town lie the Roman ruins, a route, and under them the galleries: a place
 with no light, entered only by whoever holds the lantern, where only the round it lights is seen
@@ -464,13 +464,16 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
 
 #### Scenario: a town known at a glance
 - **WHEN** the map of Alcalá is walked **THEN** the college stands to the east, the church and its tower to the west, the station to the north and the gate opens on the road to the ruins; both arcades of the main street are walked from end to end, and every person, sign, find and way out is reached
+- **WHEN** the player walks the town **THEN** a stork may come out on any lawn, and nothing anywhere else
 - **WHEN** a game saved on any tile of the old lane, town, court, ruins or island loads **THEN** the player stands where they can leave
 - *Verifies:* `test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to_the_ruins`,
   `test_calle_mayor_is_walked_under_the_arcades_of_both_sides`,
   `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
   `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`,
   `test_a_floor_lies_under_whoever_walks_on_it`,
-  `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`
+  `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`,
+  `test_the_storks_of_the_old_town_are_met_on_its_lawns`
+
 ### Requirement: The sixth stamp, in Los Santos de la Humosa
 
 The galleries SHALL come out on the hills south of the river: a route, the village of Villalbilla
@@ -1722,7 +1725,9 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
-the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
+the old town; the Humedal SHALL NOT open on the old town. San Fernando SHALL lie east of Valleaguado, over
+La Cañada, and the station north of the drove road. Whoever comes to La Cañada without the rival's
+rematch won SHALL be stopped, from the station and from Valleaguado alike. A street drawn on past the rim of a map
 with no way out there SHALL stop the player at the rim and say that it leaves the demo.
 
 What stands higher than the walkers SHALL be drawn over them: a motorway bridge, a platform's canopy.
@@ -1759,12 +1764,54 @@ before SHALL open on the same map, on free ground it can walk out from.
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
 - *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
 
+#### Scenario: San Fernando, across the drove road
+- **WHEN** the player leaves Valleaguado by its east rim or the station by its own **THEN** the next map is La Cañada, San Fernando comes after it, and the sheet of the Corredor draws them so
+- **WHEN** the rematch is not won **THEN** the gold mark leads from Valleaguado to the station and neither way opens; once it is, the mark leads over La Cañada from both
+- *Verifies:* `test_san_fernando_lies_beside_valleaguado_and_the_station_north_of_the_drove_road`,
+  `test_the_mark_goes_to_the_station_for_the_rival_and_east_once_he_is_beaten`,
+  `test_the_road_to_san_fernando_waits_for_the_rematch`
+
+#### Scenario: a round walk through El Cerro
+- **WHEN** the player has the first stamp **THEN** El Cerro joins Valleaguado to the Humedal, and the home town is a round walk
+- **WHEN** they do not **THEN** El Cerro is entered and left by Valleaguado only, the path to the Humedal says what it asks for, and no mark points down it
+- **WHEN** a game from before places were kept is opened **THEN** it is not given El Cerro as a place it has been to
+- *Verifies:* `test_the_home_town_is_a_round_walk_once_the_first_stamp_is_won`,
+  `test_nobody_new_goes_round_the_first_steps_by_the_pine_hill`,
+  `test_the_atlas_shows_only_the_places_a_game_has_been_to`
+
+#### Scenario: the ring closes with the ninth stamp
+- **WHEN** a player with nine stamps follows the mark from Valleaguado **THEN** it leads over El Cerro and the Humedal to Vicálvaro and on to Vallecas
+- **WHEN** they follow it from San Fernando **THEN** it leads down the river, by Mejorada and Rivas, which is one map fewer
+- *Verifies:* `test_with_nine_stamps_the_mark_takes_the_ring_from_the_home_town_and_the_river_from_san_fernando`
+
+#### Scenario: the palace of the storks
+- **WHEN** the player leaves Alcalá by its west side **THEN** they come to the archbishops' palace over its square, with the wall south of it, a nest on every tower and an arch to walk through
+- **WHEN** they walk the tall grass of the orchard **THEN** storks come out, at the levels of the town
+- *Verifies:* `test_the_palace_stands_over_its_square_and_a_nest_on_every_tower_of_the_wall`,
+  `test_the_storks_of_the_orchard_are_met_at_the_level_of_the_town`
+
+#### Scenario: Velilla, off the river
+- **WHEN** the player lands on the east bank of the Jarama below Mejorada **THEN** a path leads to Velilla de San Antonio, and in its lagoon bites a creature met in no other water or grass
+- *Verifies:* `test_velilla_is_reached_by_boat_and_its_lagoon_holds_what_no_other_water_does`
+
+#### Scenario: fights off the road
+- **WHEN** a trainer of El Cerro, the palace or Velilla is beaten **THEN** they pay a tenth, and their team is within the levels of their map
+- *Verifies:* `test_whoever_was_added_off_the_road_pays_a_tenth_within_the_levels_of_the_place`
+
+#### Scenario: a railway to walk under
+- **WHEN** the player walks into Valleaguado from the old town, along the cycle lane by the Torote or down the south road of the lagoons **THEN** the railway goes over them on its bridge and is seen through
+- *Verifies:* `test_the_railway_crosses_over_the_road_where_the_towns_change_side_of_it`
+
+#### Scenario: neighbours with no way on foot
+- **WHEN** the player reads the signpost by Alcalá's station, at the top of the gullies or by the iron bridge of Rivas **THEN** it points to Meco, Anchuelo and Arganda
+- *Verifies:* `test_a_signpost_tells_the_way_to_each_neighbour_that_has_no_map_or_no_road`
+
 #### Scenario: a street that joins two maps
 - **WHEN** the player walks out by any lane or pavement of a street that has a way out **THEN** they reach the next map on the same line
 - *Verifies:* `test_a_street_with_a_way_out_lets_the_player_out_by_its_whole_width`
 
 #### Scenario: a street that leaves the demo
-- **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
+- **WHEN** the player walks south along the drove road of La Cañada to the rim **THEN** they stop one tile short and are told why
 - *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`
 
 ### Requirement: A name on the Lillostela, picked and never typed

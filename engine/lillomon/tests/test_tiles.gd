@@ -125,8 +125,8 @@ func test_somebody_on_a_beat_walks_it_gives_way_and_turns_round() -> void:
 
 
 func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so() -> void:
-	assert_true(LillomonMaps.closed_way("valleaguado", Vector2i(31, 6)), "the road east of Valleaguado goes nowhere yet")
-	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(31, 6)))
+	assert_true(LillomonMaps.closed_way("canada", Vector2i(11, 19)), "the drove road goes on south to nowhere")
+	assert_false(LillomonMaps.walkable("canada", Vector2i(11, 19)))
 	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 11)), "a way out is open")
 	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 11)))
 	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 0)), "woods are not a street")
@@ -136,13 +136,13 @@ func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says
 		assert_ne(texts.t("way_closed"), "way_closed")
 	var world := LillomonWorld.new()
 	add_child_autofree(world)
-	world.show_map("valleaguado", Vector2i(30, 6))
+	world.show_map("canada", Vector2i(11, 18))
 	world.set_process(false)
 	watch_signals(world)
-	world._try_step(Vector2i.RIGHT)
-	assert_eq(world.player_at, Vector2i(30, 6))
+	world._try_step(Vector2i.DOWN)
+	assert_eq(world.player_at, Vector2i(11, 18))
 	assert_false(world.moving)
-	assert_signal_emitted_with_parameters(world, "bumped", [Vector2i(31, 6)])
+	assert_signal_emitted_with_parameters(world, "bumped", [Vector2i(11, 19)])
 
 
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
