@@ -1401,6 +1401,14 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 				pays = turns >= 2 and theirs != LillomonTechniques.REST and LillomonBattle.best_rank(foe, theirs) == foe.rank()
 			"deslumbrado":
 				pays = turns >= 2 and LillomonBattle._danger(foe, mine) > 0
+			"despeinado":
+				pays = turns >= 2 and foe.don() != ""
+			"acorralado":
+				pays = turns >= 2 and battle.smart and LillomonBattle._danger(mine, foe) > 0 and battle.foes.filter(func(m: LillomonMonster) -> bool: return not m.fainted()).size() > 1
+			"abollado":
+				pays = turns >= 2 and (int(foe.stages.get("defence", 0)) > 0 or theirs == LillomonTechniques.REST)
+			"aturdido":
+				pays = turns >= 2 and coming * foe.max_hp() > blow * mine.max_hp()
 			"fichado":
 				pays = blow > 0 and turns >= 2 and mine.aliento >= LillomonBattle.cost(mine, t, 0) + LillomonBattle.cost(mine, hit, 0)
 		if pays:

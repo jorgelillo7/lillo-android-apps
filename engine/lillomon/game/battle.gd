@@ -301,7 +301,7 @@ static func damage(attacker: LillomonMonster, target: LillomonMonster, technique
 	var family: Dictionary = LillomonTechniques.FAMILIES[technique]
 	var kind := LillomonTechniques.element(technique)
 	var defence := target.fighting("defence")
-	if family.get("pierce", false):
+	if family.get("pierce", false) or target.state == "abollado":
 		defence = minf(defence, float(target.stat("defence")))
 	var raw := power * attacker.fighting("attack") / defence * (DAMAGE_BASE + attacker.level * DAMAGE_PER_LEVEL)
 	if attacker.elements().has(kind):
@@ -372,6 +372,8 @@ static func marks(who: LillomonMonster, technique: String, target: LillomonMonst
 	if not LillomonTechniques.is_support(technique) or not LillomonTechniques.FAMILIES[technique].has("state"):
 		return false
 	var state: String = LillomonTechniques.FAMILIES[technique].state
+	if state == "aturdido" and (target.stun_rest > 0 or target.don() == "tenaz"):
+		return false
 	return target.state == "" and can_use(who, technique) and not (state == "asustado" and target.rank() == 0)
 
 
@@ -529,7 +531,7 @@ func turn(choice: String) -> Array:
 ## What the foe does this turn: a leader may change creature or feed its strongest instead of a technique.
 func _foe_plan() -> String:
 	if smart:
-		_foe_next = _foe_answer() if _foe_switches < int(rules.switches) else null
+		_foe_next = _foe_answer() if _foe_switches < int(rules.switches) and foe.state != "acorralado" else null
 		if _foe_next != null:
 			return FOE_SWITCH
 		if foe_bocatas > 0 and foe.hp <= foe.max_hp() * FOE_HUNGRY \
@@ -563,8 +565,13 @@ func _foe_acts(plan: String, events: Array) -> void:
 		_act("foe", foe, mine, plan, events)
 
 
+## True while the player's creature is cornered: it stays out until it falls or gets over it.
+func held_in() -> bool:
+	return mine.state == "acorralado" and not mine.fainted()
+
+
 func _switch(index: int, events: Array) -> bool:
-	if index < 0 or index >= party.size() or party[index] == mine or party[index].fainted():
+	if index < 0 or index >= party.size() or party[index] == mine or party[index].fainted() or held_in():
 		return false
 	mine.stages.clear()
 	mine = party[index]
@@ -633,7 +640,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if was_primed:
 			dealt = int(dealt * LillomonTechniques.REST_BOOST)
 			event.primed = true
-		if _resting[other] and not family.get("pierce", false):
+		if _resting[other] and not family.get("pierce", false) and target.state != "abollado":
 			var cover := LillomonTechniques.REST_COVER
 			if target.don() == "caparazon":
 				cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER

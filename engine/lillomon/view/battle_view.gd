@@ -891,7 +891,7 @@ func _fill_menu() -> void:
 	if ranks.get_child_count() > 0 and ranks.get_parent() == null:
 		row.add_child(ranks)
 	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
-		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],
+		[texts.t("team"), _open_team_or_say_why, battle.party.size() > 1],
 		[texts.t("bag"), _open_bag, not _carried().is_empty()],
 		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
@@ -1071,6 +1071,16 @@ func _open_list(title: String, forced: bool) -> GridContainer:
 	if not forced:
 		list.add_child(LillomonWidgets.button(texts.t("back"), _close_overlay, 24, 60))
 	return rows
+
+
+## The party, unless the creature that is out is cornered: then a line says why it stays.
+func _open_team_or_say_why() -> void:
+	if _busy:
+		return
+	if battle.held_in():
+		_message.text = texts.t("held_in") % battle.mine.name()
+		return
+	_open_team(false)
 
 
 ## The party, to send another creature in. `forced` after one has fallen: there is no way back.

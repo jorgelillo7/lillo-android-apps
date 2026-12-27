@@ -137,3 +137,84 @@ func test_the_first_technique_that_would_react_brings_its_tip() -> void:
 	assert_ne(LillomonTips.next(battle, {}, told), "tip_reaction")
 	foe.state = "empapado"
 	assert_eq(LillomonTips.next(battle, {}, told), "tip_reaction")
+
+
+func _marked_fight(mark: String, foe_species := "latacol") -> LillomonBattle:
+	var knows: Array = LillomonBestiary.SPECIES.keys().filter(func(species: String) -> bool:
+		return LillomonBestiary.SPECIES[species].techniques.any(func(t: Array) -> bool: return t[0] == mark))
+	var mine := LillomonMonster.new(knows[0], 40)
+	mine.choose([mark, mine.usual()[0]])
+	return LillomonBattle.new([mine, LillomonMonster.new("ciguin", 40)], [LillomonMonster.new(foe_species, 40), LillomonMonster.new("ciguin", 40)], false, 7)
+
+
+func test_wind_rock_lightning_and_metal_each_have_a_mark_their_lines_learn() -> void:
+	for pair: Array in [["viento", "despeine", "despeinado"], ["roca", "corral", "acorralado"], ["rayo", "calambrazo", "aturdido"], ["metal", "abollon", "abollado"]]:
+		var family: Dictionary = LillomonTechniques.FAMILIES[pair[1]]
+		assert_eq(family.element, pair[0])
+		assert_eq(family.state, pair[2])
+		assert_eq(LillomonTechniques.STATES[pair[2]].of, pair[0], "the state is its element's")
+		for species: String in LillomonBestiary.SPECIES:
+			if LillomonBestiary.SPECIES[species].element == pair[0]:
+				assert_true(LillomonMonster.new(species, 30).learnt().has(pair[1]), "%s learns %s" % [species, pair[1]])
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for state: String in LillomonTechniques.STATES:
+			assert_ne(texts.t("state_" + state), "state_" + state, state)
+			assert_ne(texts.t("state_does_" + state), "state_does_" + state, state)
+
+
+func test_no_creature_left_to_itself_uses_a_new_mark() -> void:
+	for species: String in LillomonBestiary.SPECIES:
+		for level: int in [5, 14, 20, 40, 60]:
+			var m := LillomonMonster.new(species, level)
+			if m.learnt().size() > LillomonTechniques.KNOWN:
+				for mark: String in ["despeine", "corral", "calambrazo", "abollon"]:
+					assert_false(m.techniques().has(mark), "%s at %d" % [species, level])
+
+
+func test_a_ruffled_creature_s_gift_does_nothing_until_it_gets_over_it() -> void:
+	var m := LillomonMonster.new("ciguin", 20)
+	assert_eq(m.don(), "fuelle")
+	m.state = "despeinado"
+	assert_eq(m.don(), "")
+	m.state = ""
+	assert_eq(m.don(), "fuelle")
+
+
+func test_a_cornered_creature_cannot_be_changed_for_another() -> void:
+	var battle := _marked_fight("corral")
+	battle.mine.state = "acorralado"
+	battle.mine.state_turns = 3
+	assert_true(battle.held_in())
+	assert_eq(battle.turn(LillomonBattle.SWITCH + "1"), [], "the change is refused and no turn passes")
+	assert_eq(battle.mine, battle.party[0])
+	battle.mine.hp = 0
+	battle.must_switch = true
+	assert_false(battle.held_in())
+	assert_ne(battle.turn(LillomonBattle.SWITCH + "1"), [], "one that has fallen is always replaced")
+	var foe_cornered := LillomonBattle.new([LillomonMonster.new("cangrillo", 40)], [LillomonMonster.new("chispin", 40), LillomonMonster.new("lagarroca", 40)], false, 7)
+	foe_cornered.set_up("normal", true)
+	foe_cornered.foe = foe_cornered.foes[0]
+	foe_cornered.foe.state = "acorralado"
+	foe_cornered.foe.state_turns = 3
+	for i in 20:
+		assert_ne(foe_cornered._foe_plan(), LillomonBattle.FOE_SWITCH, "a cornered leader's creature stays out")
+
+
+func test_a_dented_creature_takes_hits_through_its_rest_and_its_raised_defence() -> void:
+	var mine := LillomonMonster.new("cangrillo", 40)
+	var foe := LillomonMonster.new("latacol", 40)
+	var plain := LillomonBattle.damage(mine, foe, "pinza", 1.0, 1)
+	foe.shift("defence", 2)
+	assert_lt(LillomonBattle.damage(mine, foe, "pinza", 1.0, 1), plain)
+	foe.state = "abollado"
+	assert_eq(LillomonBattle.damage(mine, foe, "pinza", 1.0, 1), plain, "its raised defence does not count")
+
+
+func test_the_sure_stun_is_not_worth_using_on_one_that_cannot_be_stunned() -> void:
+	var battle := _marked_fight("calambrazo", "murallon")
+	assert_false(LillomonBattle.marks(battle.mine, "calambrazo", battle.foe), "a steadfast creature")
+	var other := _marked_fight("calambrazo")
+	assert_true(LillomonBattle.marks(other.mine, "calambrazo", other.foe))
+	other.foe.stun_rest = 2
+	assert_false(LillomonBattle.marks(other.mine, "calambrazo", other.foe), "one just stunned")

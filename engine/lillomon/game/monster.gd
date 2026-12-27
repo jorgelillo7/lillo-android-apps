@@ -65,14 +65,14 @@ func elements() -> Array:
 	return [d.element, d.second] if d.has("second") else [d.element]
 
 
-## Its don ("" for none): what it does differently, by its line.
 ## True once its don has woken: every don does more from DON_WAKES on.
 func awake() -> bool:
 	return level >= DON_WAKES
 
 
+## Its don ("" for none): what it does differently, by its line. A ruffled creature's does nothing.
 func don() -> String:
-	return data().get("don", "")
+	return "" if state == "despeinado" else str(data().get("don", ""))
 
 
 ## The highest technique rank it has unlocked.

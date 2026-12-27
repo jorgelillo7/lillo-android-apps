@@ -2216,6 +2216,13 @@ const WORDS := {
 		"reacted": "¡Reacción! Ya no está %s.",
 		"tip_reaction": "Tía Tere siempre dice: «¿Ves la chispa en la técnica? Gana al elemento del estado del rival: pega más fuerte y se lo quita.»",
 		"state_of": "Cada estado es de un elemento. Lo que gana a ese elemento reacciona: pega más y lo quita.",
+		"state_despeinado": "despeinado",
+		"state_acorralado": "acorralado",
+		"state_abollado": "abollado",
+		"state_does_despeinado": "su don no funciona",
+		"state_does_acorralado": "no puede cambiarse por otro",
+		"state_does_abollado": "ni descansar ni subir la defensa le cubren",
+		"held_in": "¡%s está acorralado y no puede salir!",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4424,6 +4431,13 @@ const WORDS := {
 		"reacted": "Reaction! No longer %s.",
 		"tip_reaction": "Aunt Tere always says: “See the spark on a technique? It beats the element of the foe's state: it hits harder and ends it.”",
 		"state_of": "Every state belongs to an element. What beats that element reacts: it hits harder and ends it.",
+		"state_despeinado": "ruffled",
+		"state_acorralado": "cornered",
+		"state_abollado": "dented",
+		"state_does_despeinado": "its knack does nothing",
+		"state_does_acorralado": "it cannot be changed for another",
+		"state_does_abollado": "neither resting nor raised defence covers it",
+		"held_in": "%s is cornered and cannot leave!",
 	},
 }
 
