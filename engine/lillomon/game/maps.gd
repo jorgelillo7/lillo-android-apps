@@ -67,6 +67,8 @@ const INSIDE_WALLS := "NZ"
 ##        closed (optional, true): a room with no air: breath does not come back by walking, and its
 ##               obstacles go back to their places when it is left before it has been crossed,
 ##        crossed (with closed): the map on its far side; reaching it keeps the room open for good,
+##        a leader's `harder` {difficulty: {levels, ace}, team (optional)} makes its first fight
+##        harder on those difficulties only (see Game.challenge_team); what is fought again is `team`,
 ##        an npc with `grade` fights as a leader does (see Game.challenge_team) and gives no stamp; a
 ##        member of a `team` may carry, third, the techniques planned for it,
 ##        an npc with `partner` fights beside that other one of the map, who carries `sides_with`: one
@@ -891,7 +893,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "paracuellos", "land": [12, 4]}],
 		"npcs": [
-			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "stamp": "cantil", "key": "bici", "scene": "control", "needs": ["becario", "senalera"]},
+			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["antenillo", 20], ["patuco", 20], ["cernillo", 23]], "harder": {"normal": {"levels": 2, "ace": 1}, "hard": {"levels": 2, "ace": 1}}, "stamp": "cantil", "key": "bici", "scene": "control", "needs": ["becario", "senalera"]},
 			{"id": "becario", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["antenillo", 19], ["planeon", 20]]},
 			{"id": "senalera", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["chatarraca", 20], ["antenillo", 21]]},
 		],
@@ -1101,7 +1103,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 10], "to": "alcala", "land": [44, 22]}],
 		"npcs": [
-			{"id": "fulgencio", "at": [6, 2], "actor": "fulgencio", "facing": "down", "team": [["estelilla", 21], ["cuartillo", 23], ["birretin", 24], ["incunablo", 27]], "stamp": "claustro", "key": "linterna", "scene": "claustro", "needs": ["opositor", "doctoranda"]},
+			{"id": "fulgencio", "at": [6, 2], "actor": "fulgencio", "facing": "down", "team": [["estelilla", 21], ["cuartillo", 23], ["birretin", 24], ["incunablo", 27]], "harder": {"normal": {"levels": 3}, "hard": {"levels": 3, "ace": 1}}, "stamp": "claustro", "key": "linterna", "scene": "claustro", "needs": ["opositor", "doctoranda"]},
 			{"id": "opositor", "at": [3, 5], "actor": "aprendiz", "facing": "right", "team": [["cuartillo", 23], ["farolera", 24]]},
 			{"id": "doctoranda", "at": [9, 6], "actor": "aprendiza", "facing": "left", "team": [["birretin", 24], ["cuartillo", 25]]},
 		],
@@ -1391,7 +1393,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "lossantos", "land": [19, 8]}],
 		"npcs": [
-			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 23], ["barrizal", 24], ["raposin", 25], ["espartin", 27], ["alpargaton", 31]], "stamp": "yeso", "key": "cana", "scene": "yeseria", "needs": ["peon", "enlucidora"]},
+			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 23], ["barrizal", 24], ["raposin", 25], ["espartin", 27], ["alpargaton", 31]], "harder": {"normal": {"levels": 3}, "hard": {"levels": 3}}, "stamp": "yeso", "key": "cana", "scene": "yeseria", "needs": ["peon", "enlucidora"]},
 			{"id": "peon", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["yesin", 27], ["barrizal", 28]]},
 			{"id": "enlucidora", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["raposin", 28], ["centuron", 29]]},
 		],
@@ -1789,7 +1791,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "rivas", "land": [24, 17]}],
 		"npcs": [
-			{"id": "reme", "at": [5, 2], "actor": "reme", "facing": "down", "team": [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["graveron", 35], ["espadanon", 39]], "stamp": "carrizo", "key": "tijeras", "scene": "mirador", "needs": ["anillador", "censista"]},
+			{"id": "reme", "at": [5, 2], "actor": "reme", "facing": "down", "team": [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["graveron", 35], ["espadanon", 39]], "harder": {"normal": {"levels": 1}, "hard": {"levels": 1}}, "stamp": "carrizo", "key": "tijeras", "scene": "mirador", "needs": ["anillador", "censista"]},
 			{"id": "anillador", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["libelin", 35], ["anadon", 36]]},
 			{"id": "censista", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["juncalin", 35], ["graveron", 37]]},
 		],
@@ -1981,7 +1983,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 8], "to": "albufera", "land": [11, 6]}],
 		"npcs": [
-			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["urracero", 39], ["bafleton", 43], ["cubitin", 33], ["galletin", 33]], "offers": ["cubitin", "galletin"], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "stamp": "barrio", "key": "pulsera", "scene": "bar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
+			{"id": "primo_ruben", "at": [1, 2], "actor": "primo_ruben", "facing": "right", "figure": "primos", "team": [["relampardal", 38], ["urracero", 39], ["bafleton", 43], ["cubitin", 33], ["galletin", 33]], "offers": ["cubitin", "galletin"], "turns": ["primo_ruben", "primo_fabio", "primo_ruben", "primo_fabio", "primo_ruben"], "harder": {"normal": {"levels": 1}, "hard": {"levels": 1}}, "stamp": "barrio", "key": "pulsera", "scene": "bar", "needs": ["apuntadora", "camarero_bar"], "instead": {"camarero_bar": ["won_darts", "cola_done"]}, "partner": "primo_fabio", "keepsake": "figura"},
 			{"id": "primo_fabio", "at": [3, 2], "actor": "primo_fabio", "facing": "left", "sides_with": "primo_ruben"},
 			{"id": "tabernero", "at": [7, 2], "actor": "tabernero", "facing": "down", "says": "tabernero"},
 			{"id": "apuntadora", "at": [3, 5], "actor": "aprendiza", "facing": "up", "team": [["altavocin", 39], ["farolera", 40]]},
@@ -2558,7 +2560,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 6], "to": "torrejon", "land": [30, 14]}, {"at": [0, 7], "to": "torrejon", "land": [30, 15]}],
 		"npcs": [
-			{"id": "maximo", "at": [5, 30], "actor": "maquetista", "facing": "down", "team": [["vencejin", 16], ["lagarroca", 17], ["callejin", 17], ["torrejin", 19]], "stamp": "maqueta", "scene": "maqueta", "needs": ["jardinera", "guarda_parque"]},
+			{"id": "maximo", "at": [5, 30], "actor": "maquetista", "facing": "down", "team": [["vencejin", 16], ["lagarroca", 17], ["callejin", 17], ["torrejin", 19]], "harder": {"team": [["vencejin", 16], ["lagarroca", 17], ["latacol", 17], ["torrejin", 19]], "normal": {"levels": 3}, "hard": {"levels": 4, "ace": -1}}, "stamp": "maqueta", "scene": "maqueta", "needs": ["jardinera", "guarda_parque"]},
 			{"id": "jardinera", "at": [18, 23], "actor": "hortelana", "facing": "left", "team": [["aceitun", 16], ["erizal", 16], ["torrejin", 17]], "gives": "bocata"},
 			{"id": "guarda_parque", "at": [34, 20], "actor": "revisor", "facing": "left", "team": [["callejin", 16], ["latacol", 17], ["torrejin", 17]], "gives": "tortilla"},
 			{"id": "turista_parque", "at": [33, 13], "actor": "abuela", "facing": "left", "name": "abuela_tortilla", "says": "turista_parque"},
@@ -2843,16 +2845,17 @@ const LEADER_STEP := 4
 
 
 ## A leader's `team` [[species, level]] for a player with `stamps` stamps, `offset` levels by the
-## difficulty: every creature moved by the same levels, and grown into what it would be by then.
+## difficulty: every creature moved by the same levels, its strongest by `ace` more, and grown into
+## what it would be by then.
 ## Levels taken off by the difficulty do not take a form back.
-static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
+static func leader_team(team: Array, stamps: int, offset := 0, ace := 0) -> Array:
 	var top := 0
 	for member in team:
 		top = maxi(top, int(member[1]))
 	var shift := LEADER_BASE + LEADER_STEP * stamps + offset - top
 	var out := []
 	for member in team:
-		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
+		var level := clampi(int(member[1]) + shift + (ace if int(member[1]) == top else 0), 1, LillomonMonster.MAX_LEVEL)
 		out.append([LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level - mini(offset, 0)), level])
 	return out
 

@@ -445,6 +445,25 @@ that has come in or, with no better answer, sends the one it had planned.
   `test_random_fights_never_break_the_rules`,
   `test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen`
 
+### Requirement: A leader met for a stamp is harder on normal and tough
+
+A leader MAY bring, to the fight for its stamp on normal and on tough, a team so many levels over
+the one of the requirement above: a number written with the leader for each of the two
+difficulties, its strongest creature by a number of its own, and every creature grown into what it
+is by then. The third to the ninth do, but the seventh; the third brings a tin snail in the place
+of his alley cat on those two. The first two are as they were: a small team reaches them, and a
+level more for them is a wall for it. Gentle SHALL bring the same team it did before, and a leader fought
+again (a trial of the board, the Last Stage) the one written for it. Nothing follows the player's
+level: a team that has trained more meets the same leader.
+
+#### Scenario: more levels where the fight was never lost
+- **WHEN** a game on gentle meets any leader **THEN** the team is the one it would be with nothing added
+- **WHEN** a leader carries two more levels and one more for its strongest on normal **THEN** its team is two levels up and that one three, in their later forms
+- **WHEN** a leader carries another team for the harder fight **THEN** it is brought on the difficulties named and the written one is kept for the rest
+- *Verifies:* `test_a_leader_made_harder_is_the_same_on_gentle`,
+  `test_a_leader_made_harder_brings_more_levels_on_normal_and_tough`,
+  `test_a_leader_made_harder_can_bring_another_team_and_keeps_the_written_one`
+
 ### Requirement: Trials on the board of the Single Counter
 
 Once the Lillostela is won, the Single Counter in the square of the Casa de los Sellos SHALL open and its

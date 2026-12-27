@@ -156,6 +156,48 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   (`LillomonTechniques.RANK_LEVELS`): the second is in hand before the first leader, whose team
   stands at 11.
 
+- **A leader met for a stamp, by whole routes.** Played as written, a team that fights everyone on
+  the road reaches each leader with five creatures, healed, its first at the level of the leader's
+  strongest or over it (19 against Sole's 15), while the rest of the leader's team stands 3 to 8
+  levels under and mostly in first forms: both bots won 100 of 100 from Hilaria to Casimiro on every
+  difficulty. So a leader may carry `harder` in `game/maps.gd`: levels added to the team for that
+  fight on normal and on tough, and to its strongest apart (a negative number holds it back). Gentle
+  adds nothing. Nothing follows the player's level: tried, it sent the player to train while the
+  leader followed (Sole 31 of 100 on normal).
+
+  Won of 100 tries by the bot that thinks, 30 games a starter: the whole road (`normal thinker 30`)
+  and the road that walks past whoever stands beside it (`normal thinker 30 few`; `to=8` ends either
+  at the leader met with eight stamps). The lowest starter of the three in brackets.
+
+  | Leader | Added, normal | Normal: whole, short | Added, tough | Tough: whole, short |
+  |---|---|---|---|---|
+  | Hilaria | nothing | 100, 100 | nothing | 100, 100 |
+  | Sole | nothing | 100, not run | nothing | 100, not run |
+  | Máximo | 3, a tin snail for the alley cat | 91 (77), 83 (62) | 4, his strongest 3, the snail | 79 (56), 61 (37) |
+  | Amparo | 2, her strongest 3 | 94 (91), 79 (67) | 2, her strongest 3 | 56 (42), 48 (38) |
+  | Fulgencio | 3 | 88 (77), 91 (83) | 3, his strongest 4 | 86 (77), 81 (77) |
+  | Casimiro | 3 | 79 (67), 77 (62) | 3 | 71 (50), 71 (62) |
+  | Candela | nothing | 94 (91), 94 (83) | nothing | 94 (83), 91 (83) |
+  | Reme | 1 | 94 (83), 97 (91) | 1 | 73 (56), 67 (48) |
+  | Rubén and Fabio | 1 | 91 (83), 88 (77) | 1 | 67 (56), 61 (45) |
+  | Sereno | as written | 83 (67) | as written | 71 (56) |
+  | Elvira | as written | 56 (38) | as written | 62 (53) |
+  | The President | as written | 88 (83) | as written | 61 (45) |
+  | Luisín | as written | 43 (36) | as written | 41 (32) |
+
+  The starter moves a leader more than the difficulty does (Amparo on tough: rock 100, lightning
+  42), and a level is not a small step: the step is the form it brings. Amparo's team three up
+  gives 55 where two up gives 100, when her swift becomes a jet; Máximo's tower grown at 23 leaves a
+  lightning starter at 29 on tough, so his strongest is held at 22. Where the next step fell
+  through the aim (75 to 90 on normal, 50 to 75 on tough, no starter under 55 and 28) the softer
+  one was kept: Amparo and Reme on normal, Fulgencio on tough. Hilaria and Sole are as they were,
+  and stay at 100 for a team that has fought the whole road: a small team reaches them (`grade`:
+  three creatures at 10 and at 14), and for it two levels more on Hilaria left the bot that thinks
+  1 fight of 100, and one more on Sole took it from 49 to 24 on normal and from 27 to 4 on tough
+  while the short road still read 94. The short road's figures were taken with Sole two levels up.
+  Thirty games move a cell about ten.
+  What is fought again (the trials of the board, the Last Stage) keeps the written team.
+
 - **What the bots do with the fight's later rules.** Every bot picks by `LillomonBattle.damage`,
   which holds a reaction, so it ends a state when that is its hardest hit. `builder` carries
   Fichar when it knows it (else the mark one of its own hits reacts with, else the newest) and uses it when
