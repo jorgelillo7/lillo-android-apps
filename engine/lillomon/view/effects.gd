@@ -456,14 +456,20 @@ static func burst(parent: Control, element: String, at: Vector2, amount := 46) -
 	parent.get_tree().create_timer(1.2).timeout.connect(p.queue_free)
 
 
-## A number rising from `at` and fading.
-static func number(parent: Control, at: Vector2, words: String, colour: Color) -> void:
-	var label := LillomonWidgets.text(words, 54, colour, true)
+## A number rising from `at` and fading. `edge` above 0 is a hit that read as strong: the number is
+## larger and an arrow points up beside it; below 0, weak: smaller, the arrow down.
+static func number(parent: Control, at: Vector2, words: String, colour: Color, edge := 0) -> void:
+	var label := LillomonWidgets.text(words, 54 + 14 * signi(edge), colour, true)
 	label.add_theme_constant_override("outline_size", 12)
 	label.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	label.position = at
 	label.z_index = 6
 	parent.add_child(label)
+	if edge != 0:
+		var side := 34.0 if edge > 0 else 26.0
+		var mark := LillomonWidgets.arrow(edge > 0, LillomonPalette.HP if edge > 0 else LillomonPalette.HP_LOW, side)
+		mark.position = Vector2(-side - 6.0, (label.get_minimum_size().y - side) / 2.0)
+		label.add_child(mark)
 	var tween := parent.create_tween()
 	tween.tween_property(label, "position", at + Vector2(0, -90), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.7).set_delay(0.3)

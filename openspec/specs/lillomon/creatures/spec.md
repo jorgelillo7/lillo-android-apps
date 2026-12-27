@@ -223,6 +223,35 @@ and nothing names it. The box SHALL also open straight from a capture with the t
   `test_a_bestiary_page_shows_what_both_elements_say`,
   `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`
 
+### Requirement: How large a creature is
+
+Every species SHALL carry its size in metres (`m`), and `across` as `length` or `wingspan` where the
+figure is not its height. The metres SHALL never fall along a line. From them the species has a class
+(XS under 0.25 m, S under 0.6, M under 1.1, L under 1.7, XL under 3, XXL from 3), and the class gives
+the screen pixels each pixel of its picture takes: far 4 to 7 by its class, near two more and never under 7, and a
+picture of the usual grid never more than 8, unless it is an Old One; near is always more than far. A scale for a given number of
+pixels SHALL keep every picture pixel a whole number of screen pixels, at least two, on any screen.
+The page of a creature the player has had SHALL show a row, `Height`, with the hero and the creature as
+flat silhouettes to one scale and the figure in words ("Altura 20 cm", "Largo 1,2 m", "Envergadura
+90 cm"; "Height", "Length", "Wingspan" in English): centimetres under a metre, metres with one decimal
+from it. A creature only seen has no row.
+
+#### Scenario: the figures
+- **WHEN** any species is read **THEN** it has metres over 0, and along each line a form is never smaller than the one before it
+- **WHEN** the class of Cangrillo (0.12 m) and of Sietelomas (30 m) is asked **THEN** it is XS and XXL
+- **WHEN** a scale is asked for 4 to 9 pixels on a screen whose unit is 1, 1.5 or 2 **THEN** a picture pixel takes a whole number of screen pixels of at least 2
+- *Verifies:* `test_every_species_has_its_metres`, `test_metres_never_fall_along_a_line`,
+  `test_the_grain_is_a_whole_number_of_screen_pixels_of_at_least_two`,
+  `test_near_is_larger_than_far_and_a_usual_picture_never_passes_eight`,
+  `test_the_smallest_is_extra_small_and_the_largest_extra_extra_large`
+
+#### Scenario: the bestiary page
+- **WHEN** the page of a creature the player has had is open **THEN** it has the `Height` row, which reads the species' metres in the language of the game, and the row and the back button fit 720x1560 and 1280x720
+- **WHEN** the page of a creature only seen is open **THEN** it has no `Height` row
+- *Verifies:* `test_the_page_of_a_creature_had_shows_its_height_and_one_only_seen_does_not`,
+  `test_the_height_row_reads_the_metres_of_the_species_in_both_languages`,
+  `test_the_height_row_leaves_the_page_and_its_back_button_on_the_screen`
+
 ### Requirement: The raccoons of La Subterránea
 
 Mapillo SHALL grow into Mapachorro, of darkness and then of darkness and earth. They SHALL live in

@@ -35,6 +35,25 @@ func test_the_humedal_lies_in_a_pine_wood_with_paths_of_pale_gravel() -> void:
 	assert_has(map.over.map(func(p: Dictionary) -> String: return p.picture), "orilla_humedal", "the lagoon has a dry rim")
 	for words: Dictionary in LillomonTexts.WORDS.values():
 		assert_string_contains(words.sign_humedal, "Esparragal")
+		assert_string_contains(words.sign_humedal, "Naturalario")
+
+
+func test_the_humedal_alone_fights_before_its_pine_wood() -> void:
+	for map: String in LillomonMaps.MAPS:
+		assert_eq(LillomonMaps.MAPS[map].get("scene", "") == "pinar", map == "humedal", map)
+	assert_has(load("res://main.gd").OPEN_AIR, "pinar", "never behind a fight under a roof")
+
+
+func test_the_naturalario_stands_past_the_meadow_where_nobody_walks() -> void:
+	var over: Array = LillomonMaps.MAPS.humedal.over
+	var pieces := over.filter(func(p: Dictionary) -> bool: return p.picture == "naturalario")
+	assert_eq(pieces.size(), 1)
+	var foot := Vector2i(pieces[0].foot[0], pieces[0].foot[1])
+	var wide := int(load("res://assets/buildings/naturalario.png").get_width() / LillomonWorld.TILE)
+	assert_eq(foot.y, 0, "on the edge of the map")
+	for x in wide:
+		assert_eq(LillomonMaps.tile("humedal", foot + Vector2i(x, 0)), "@", "nobody walks through it")
+	assert_gt(LillomonWorld.lookout("humedal", 2.0, 19.0), 2.0, "the screen climbs until its roof is in sight")
 
 
 func test_what_each_place_is_told_by_stands_in_it() -> void:

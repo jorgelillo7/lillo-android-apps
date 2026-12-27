@@ -20,8 +20,35 @@ const TECHNIQUE_ROOM := 230.0
 ## How tall a button of the fight is, upright and sideways: a whole finger.
 const ROW := 84
 const ROW_WIDE := 72
+## Staged sideways, the stamps and the small signs are this tall, and a sign this wide: the row
+## never asks for more than the block of the four cards has.
+const ROW_STAGED := 72
+const SIGN_STAGED := 64
+const HELP_STAGED := 48
 ## Seconds a press is kept on a technique before its card opens.
 const HOLD := 0.45
+## A technique's button with a second line under its name: how tall it is upright and sideways, and
+## the least screen that has room for it (the height upright, the width sideways).
+const CARD := 112
+const CARD_WIDE := 92
+const CARD_WIDE_ROOM := 1130.0
+## The size of that second line and the width it has, upright and sideways.
+const BRIEF_FONT := 20
+const BRIEF_ROOM := 460.0
+const BRIEF_ROOM_WIDE := 230.0
+## What a technique's name keeps clear at each end of its button: the cost on one side, the mark of
+## its edge on the other, with its word where the button is a whole screen wide.
+const COST_END := 80
+const EDGE_ROOM := 44
+const EDGE_ROOM_WORD := 112
+## The mark of a team's square whose creature has fallen.
+const FALLEN := &"fallen"
+## The width kept after one of the player's bars for what it holds in numbers.
+const NUMBER_ROOM := 72.0
+## What a hit's edge keeps from the right lip of its button.
+const EDGE_LIP := 14.0
+## What Rest's word keeps clear at its left for the mark of breath.
+const REST_MARK_ROOM := 48
 const HELD := &"held"
 const PICKED := &"picked"
 ## Below this width a sideways screen is cramped, such as a handheld's near-square second screen
@@ -44,7 +71,52 @@ const SPRITE := 64
 ## A creature's fighting poses, in the order of its strip in assets/creatures/poses/.
 enum {REST = -1, WINDUP, STRIKE, HURT}
 ## How far back, up the screen, the foe stands on an upright screen.
-const FOE_BACK := 96.0
+const FOE_BACK := 28.0
+## A sideways screen takes the staging from this many units across, and this many times as wide as
+## tall; the share of it the choices take, and the least and most of them.
+const STAGED_ROOM := 1240.0
+const STAGED_SHAPE := 1.5
+const STAGED_CHOICES := 0.5
+const STAGED_CHOICES_LEAST := 600.0
+const STAGED_CHOICES_MOST := 760.0
+## A plate beside its creature on a sideways screen: how wide, and the post under it.
+## Under STAGED_WORDS_ROOM across, the words are written at STAGED_WORDS to keep to two lines.
+const STAGED_WORDS := 22
+const STAGED_LINES := 3
+## Upright, a screen shorter than this has no height to spare for an empty line of words.
+const STRIP_KEPT_FROM := 1280.0
+const STAGED_WORDS_ROOM := 1500.0
+const STAGED_PLATE := {"mine": 300.0, "foe": 320.0}
+## Staged, how far to the right of its creature's middle a trainer's is.
+const TRAINER_ASIDE_STAGED := 60.0
+const STAGED_POST := 24.0
+## How far above its creature's feet a trainer's stand, as a share of a creature's frame.
+const TRAINER_BACK := 0.4
+const TRAINER_BACK_STAGED := -0.08
+## Staged, a card of the four is this tall: the far creature and its trainer need the room.
+const CARD_STAGED := 100
+## The most times a fight's creatures get their sizes back between two changes of who is out.
+const RESETS := 6
+## Upright a technique's button is half the screen wide: the tile of its element's picture, its font,
+## and the colours of the small buttons beside the strengths, taken from the road's signs.
+const HALF_TILE := 60.0
+const HALF_FONT := 26
+const SIGN := {"team": Color("1d4f9f"), "bag": Color("7a4a2a"), "run": Color("1f8a4c"), "help": Color("3a4468")}
+const STAMP_OFF := Color("d9d2b8")
+## The foe's status plate and its call's warning sign, in the colours of the road's signs.
+const PLATE := Color("1d4f9f")
+const WARNING := Color("f4c81e")
+const POST := Color("8a909c")
+## The least of the post between the foe's plate and the head under it, and the stub under the player's.
+const POST_HEAD := 26.0
+## The most of a post that is drawn under its plate, however far the ground is.
+const POST_SEEN := 56.0
+const POST_FOOT := 14.0
+## Where across its frame a creature drawn larger than it grows from: away from the screen's edge.
+const GROWS_FROM := 0.25
+## What a shadow keeps beyond the drawn part of its creature, and the least it is wide.
+const SHADOW_BEYOND := 1.15
+const SHADOW_LEAST := 110.0
 ## How wide a creature's box is on a sideways screen.
 const WIDE_BOX := 470.0
 ## What half a sideways screen keeps free around a status box.
@@ -62,7 +134,7 @@ var texts: LillomonTexts
 var battle: LillomonBattle
 var _backdrop: LillomonBackdrop
 ## The fight from top to bottom: the creatures, the words and the buttons.
-var _column: VBoxContainer
+var _column: BoxContainer
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
 ## True for a fight under a night sky: the backdrop is dimmed to it.
@@ -75,13 +147,40 @@ const DEEP_NIGHT_TINT := Color(0.26, 0.3, 0.58)
 ## nowhere else.
 var starry := false
 var _stars: Control
-var _heights := {}
+var _used := {}
+## Pixels each side's creature has given up to fit the screen.
+var _less := {}
+## Where across its frame each side's creature grows from, once it has been moved off an edge.
+var _from := {}
+var _fit_in := 0
+var _tall_was := {}
+var _resets := 0
+var _nudge: Tween
+var _rest := Vector2.ZERO
+## A change of size moves the layout, which is looked at again: this many times at most.
+var _passes := 0
+var _deep := 0.0
+var _deep_tries := 0
+var _between: Control
+const FIT_PASSES := 4
+## What a creature keeps from the sides of the screen.
+const EDGE_CLEAR := 6.0
+## What a creature keeps from a plate beside it, and how far the near one may stand over the far.
+const PLATE_CLEAR := 2.0
+const OVERLAP := 16.0
+## The most pixels a creature gives up to fit.
+const LEAST_GIVEN := 7
+## Upright, the far creature's feet stand this far down the scene, and no further over the near
+## one's head than DEPTH_GAP of it: the two face each other, and the rest is sky and ground.
+const DEPTH_FEET := 0.45
+const DEPTH_GAP := 0.17
+const DEPTH_TRIES := 4
+## Where the far one stands before the screen is measured: this share of what it is taller than DEPTH_FROM.
+const DEPTH_FROM := 1150.0
+const DEPTH_SHARE := 0.8
+const DEPTH_MOST := 330.0
 const STARS := 90
 const STAR_SKY := 0.6
-## How much larger than any other a legendary is drawn: a whole number of the screen's measures a pixel.
-const LEGEND_SCALE := 1.5
-const LEGEND_SCALE_TALL := 1.25
-const LEGEND_TALL := 54
 ## How much a legendary's bright parts breathe, and its entrance: how long it is a shadow coming
 ## out of the dark, how long it stays one, and how long the light takes.
 const LEGEND_GLOW := 0.45
@@ -89,9 +188,6 @@ const LEGEND_SHADOW := 0.6
 const LEGEND_HELD := 0.5
 const LEGEND_LIGHT := 0.45
 const LEGEND_DARK := 0.62
-const LEGEND_PIVOT := 0.8
-## The same for an Old One, whose picture fills its frame from side to side: as near the edge as leaves it whole.
-const OLD_PIVOT := 0.6
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
 ## How wide a figure of one person is for its height; a wider picture holds more than one.
@@ -136,8 +232,11 @@ var _tapped := false
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
 var _foe_aliento: ProgressBar
+## One square for each creature of the foe's team and of the player's, beside the level.
 var _team_count: HBoxContainer
+var _party_count: HBoxContainer
 var _built_wide := false
+var _built_staged := false
 ## Where things go across a sideways screen (see wide_seats).
 var _seats := {}
 ## The phone was turned in the middle of a turn: lay out again when it ends.
@@ -155,7 +254,7 @@ func _ready() -> void:
 
 ## A turned phone: the fight is laid out again for the new shape, once the turn in play is over.
 func _turned() -> void:
-	if not visible or battle == null or _wide() == _built_wide:
+	if not visible or battle == null or (_rows() == _built_wide and _staged() == _built_staged):
 		return
 	if _busy or battle.over():
 		_stale = true
@@ -177,6 +276,8 @@ func start(fight: LillomonBattle, opening: String, entering := 0.0) -> void:
 	_shown = {}
 	_busy = false
 	_stale = false
+	# Where the far one stood on a screen this tall before it was measured; `_settle_depth` corrects it.
+	_deep = clampf((get_viewport().get_visible_rect().size.y - DEPTH_FROM) * DEPTH_SHARE, 0.0, DEPTH_MOST)
 	_build(opening)
 	_enter(entering)
 	_tip_after(opening)
@@ -184,7 +285,8 @@ func start(fight: LillomonBattle, opening: String, entering := 0.0) -> void:
 
 ## Lays the fight out for the screen as it is now, with `words` in its box.
 func _build(words: String) -> void:
-	_built_wide = _wide()
+	_built_wide = _rows()
+	_built_staged = _staged()
 	_overlay = null
 	for child in get_children():
 		child.queue_free()
@@ -206,41 +308,73 @@ func _build(words: String) -> void:
 	add_child(margin)
 	LilloSafeArea.attach(margin)
 	_seats = wide_seats(get_viewport().get_visible_rect().size.x, margin.get_theme_constant("margin_left"),
-		margin.get_theme_constant("margin_right"), _trainer_size().x) if _wide() else {}
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6 if _wide() else 10)
+		margin.get_theme_constant("margin_right"), _trainer_size().x) if _rows() else {}
+	var staged := _staged()
+	var column: BoxContainer = HBoxContainer.new() if staged else VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6 if _rows() else 10)
 	margin.add_child(column)
 	_column = column
 	for side: Dictionary in _sides.values():
 		if side.has("acting") and side.acting.is_valid():
 			side.acting.kill()
 	_sides = {}
-	var arena := HBoxContainer.new()
-	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	arena.alignment = BoxContainer.ALIGNMENT_CENTER
-	arena.add_theme_constant_override("separation", ARENA_GAP)
-	column.add_child(arena)
-	arena.add_child(_side("mine"))
-	arena.add_child(_side("foe"))
-	var panel := LillomonWidgets.panel(8 if _wide() else 18)
-	panel.custom_minimum_size = Vector2(0, 56 if _wide() else 100)
-	column.add_child(panel)
+	_tall_was.clear()
+	# Staged, the words go under the near creature at the left and the choices under the far one at
+	# the right; otherwise both go under the two creatures.
+	var words_in: BoxContainer = column
+	var choices_in: BoxContainer = column
+	if staged:
+		words_in = VBoxContainer.new()
+		words_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words_in.add_theme_constant_override("separation", 8)
+		column.add_child(words_in)
+		choices_in = VBoxContainer.new()
+		choices_in.custom_minimum_size.x = clampf(get_viewport().get_visible_rect().size.x * STAGED_CHOICES, STAGED_CHOICES_LEAST, STAGED_CHOICES_MOST)
+		choices_in.add_theme_constant_override("separation", 8)
+		column.add_child(choices_in)
+		var near := HBoxContainer.new()
+		near.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		words_in.add_child(near)
+		near.add_child(_side("mine"))
+		var far := HBoxContainer.new()
+		far.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		choices_in.add_child(far)
+		far.add_child(_side("foe"))
+		near.add_child(_beside("mine"))
+		far.add_child(_beside("foe"))
+		far.move_child(far.get_child(1), 0)
+	else:
+		var arena := HBoxContainer.new()
+		arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		arena.alignment = BoxContainer.ALIGNMENT_CENTER
+		arena.add_theme_constant_override("separation", ARENA_GAP)
+		column.add_child(arena)
+		arena.add_child(_side("mine"))
+		arena.add_child(_side("foe"))
+		if not _rows():
+			_cross_boxes()
+	var panel := LillomonWidgets.panel(8 if _rows() else 18)
+	panel.custom_minimum_size = Vector2(0, 56 if _rows() else 100)
+	words_in.add_child(panel)
 	var line := HBoxContainer.new()
 	panel.add_child(line)
-	_message = LillomonWidgets.text(words, 26 if _narrow() else 30)
+	_message = LillomonWidgets.text(words, 26 if _narrow() else (STAGED_WORDS if staged and get_viewport().get_visible_rect().size.x < STAGED_WORDS_ROOM else 30))
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
 	panel.item_rect_changed.connect(_base)
+	if staged or (not _rows() and get_viewport().get_visible_rect().size.y >= STRIP_KEPT_FROM):
+		# The strip keeps the height of its longest words, so nothing over it moves when they change.
+		_message.custom_minimum_size.y = _message.get_line_height() * STAGED_LINES + _message.get_theme_constant("line_spacing") * (STAGED_LINES - 1)
 	panel.minimum_size_changed.connect(_fit_boxes)
 	_more = LillomonWidgets.text("▼", 24, LillomonPalette.MUTED)
 	_more.size_flags_vertical = Control.SIZE_SHRINK_END
 	_more.modulate.a = 0.0
 	line.add_child(_more)
 	_menu = VBoxContainer.new()
-	_menu.add_theme_constant_override("separation", 6 if _wide() else 10)
+	_menu.add_theme_constant_override("separation", 6 if _rows() else 10)
 	_menu.minimum_size_changed.connect(_fit_boxes)
-	column.add_child(_menu)
+	choices_in.add_child(_menu)
 	_refresh("mine")
 	_refresh("foe")
 	_fill_menu()
@@ -268,26 +402,38 @@ func _side(who: String) -> Control:
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# A sideways screen is short: the creature's empty top rows may sit under its box.
-	side.add_theme_constant_override("separation", -20 if _wide() else 0)
-	var box := LillomonWidgets.panel(CARD_PAD if _wide() else 12)
+	side.add_theme_constant_override("separation", -20 if _rows() else 0)
+	var box := LillomonWidgets.panel(CARD_PAD if _rows() else 12)
+	box.add_theme_stylebox_override("panel", _plate(who))
 	box.clip_contents = true
+	box.resized.connect(_room_changed.bind(box, who, false))
+	side.resized.connect(_room_changed.bind(side, who, true))
 	var inside := VBoxContainer.new()
 	box.add_child(inside)
 	var top := HBoxContainer.new()
 	inside.add_child(top)
-	var name := LillomonWidgets.text("", 28, LillomonPalette.INK, true)
+	var name := LillomonWidgets.text("", 28, LillomonPalette.INK if who == "mine" else Color.WHITE, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.clip_text = true
 	top.add_child(name)
-	var level := LillomonWidgets.text("", 24, LillomonPalette.MUTED)
+	var count := HBoxContainer.new()
+	count.add_theme_constant_override("separation", -2)
+	top.add_child(count)
+	if who == "foe":
+		_team_count = count
+	else:
+		_party_count = count
+	var level := LillomonWidgets.text("", 24, LillomonPalette.MUTED if who == "mine" else Color(1, 1, 1, 0.85))
 	top.add_child(level)
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 4)
+	chips.resized.connect(_widen_call.bind(who))
 	# Sideways the box is one line and the bars, and no wider than it needs: it stays above the heads.
-	if _wide():
+	# A creature that lunges passes behind a plate, never over what it says.
+	box.z_index = 2
+	if _rows():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		box.z_index = 2
 		box.custom_minimum_size.x = _seats[who]
 		top.add_child(chips)
 		top.move_child(chips, 1)
@@ -302,31 +448,22 @@ func _side(who: String) -> Control:
 	stages.visible = false
 	inside.add_child(stages)
 	var bar := LillomonWidgets.bar(LillomonPalette.HP)
-	inside.add_child(bar)
+	var health := _bar_row(bar, LillomonWidgets.health_mark(LillomonPalette.ACCENT, 2), "Health", who == "mine")
+	inside.add_child(health)
 	if who == "foe":
 		_foe_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 6)
-		inside.add_child(_foe_aliento)
-		_team_count = HBoxContainer.new()
-		_team_count.add_theme_constant_override("separation", 5)
-		_team_count.visible = trainer != ""
-		inside.add_child(_team_count)
+		inside.add_child(_bar_row(_foe_aliento, LillomonWidgets.breath_mark(LillomonPalette.ALIENTO, 2), "Breath", false))
 	if who == "mine":
+		var number: Label = health.find_child("Number", true, false)
+		bar.value_changed.connect(func(value: float) -> void: number.text = "%d/%d" % [roundi(value), roundi(bar.max_value)])
 		_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 10)
-		inside.add_child(_aliento)
-		var breath := HBoxContainer.new()
-		breath.add_theme_constant_override("separation", 6)
-		if _wide():
-			top.add_child(breath)
-			top.move_child(breath, 2)
-		else:
-			inside.add_child(breath)
-		breath.add_child(LillomonWidgets.breath_mark(LillomonPalette.MUTED, 2))
-		_aliento_text = LillomonWidgets.text("", 20, LillomonPalette.MUTED)
-		breath.add_child(_aliento_text)
+		var breath := _bar_row(_aliento, LillomonWidgets.breath_mark(LillomonPalette.ALIENTO, 2), "Breath", true)
+		inside.add_child(breath)
+		_aliento_text = breath.find_child("Number", true, false)
 		_xp = LillomonWidgets.bar(LillomonPalette.XP, 6)
 		inside.add_child(_xp)
 	var seat := Control.new()
-	if _wide():
+	if _rows():
 		# The box hangs from its seat, whose height is what the screen can spare (_fit_boxes). The
 		# foe's hangs further left than its half of the screen, to leave the trainer in sight.
 		seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -335,20 +472,20 @@ func _side(who: String) -> Control:
 		box.position.x = -_seats.pull if who == "foe" else 0.0
 		box.minimum_size_changed.connect(_fit_boxes)
 		side.add_child(seat)
-	else:
-		side.add_child(box)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(gap)
 	var tall := float(SPRITE * PIXEL)
 	var sprite := LillomonWidgets.creature(_monster(who).species, tall, who == "mine")
 	sprite.pivot_offset = Vector2(tall / 2.0, tall)
+	# A container sets its children back to their plain size each time it lays them out.
+	side.sort_children.connect(func() -> void:
+		if battle != null and _sides.get(who, {}).get("sprite") == sprite:
+			sprite.scale = _full(who))
 	LillomonEffects.flashing(sprite)
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sprite.z_index = 1
 	side.add_child(sprite)
-	# A container gives its children back their plain size each time it lays them out.
-	side.sort_children.connect(func() -> void: sprite.scale = _full(who))
 	var pose := TextureRect.new()
 	pose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pose.stretch_mode = TextureRect.STRETCH_SCALE
@@ -373,18 +510,139 @@ func _side(who: String) -> Control:
 	if who == "foe" and trainer != "":
 		var figure := _trainer_figure(tall)
 		spot.add_child(figure)
-		if not _wide():
-			var resting := figure.position.y
-			var clear := func() -> void: _clear_of_box(figure, resting)
-			box.item_rect_changed.connect(clear)
-			spot.item_rect_changed.connect(clear)
-	if who == "foe" and not _wide():
+	if who == "foe" and not _rows():
 		var back := Control.new()
 		back.custom_minimum_size.y = FOE_BACK
 		side.add_child(back)
 	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
-		"top": top, "inside": inside, "box": box, "seat": seat, "spot": spot}
+		"top": top, "inside": inside, "box": box, "seat": seat, "spot": spot, "shadow": shadow}
 	return side
+
+
+## A status box as a plate of the road: the foe's blue with a white edge, the player's own paper.
+func _plate(who: String) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	var mine := who == "mine"
+	style.bg_color = LillomonPalette.PAPER if mine else PLATE
+	style.border_color = LillomonPalette.INK if mine else Color.WHITE
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(10)
+	style.anti_aliasing = false
+	if not mine:
+		style.shadow_color = LillomonPalette.INK
+		style.shadow_size = 2
+	style.set_content_margin_all(CARD_PAD + 4 if _rows() else 14)
+	return style
+
+
+## The post a plate stands on, `tall` at least.
+func _post(tall: float) -> Control:
+	var room := Control.new()
+	room.name = "Post"
+	room.custom_minimum_size.y = tall
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var post := ColorRect.new()
+	post.color = POST
+	post.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post.anchor_left = 0.5
+	post.anchor_right = 0.5
+	post.offset_left = -5.0
+	post.offset_right = 5.0
+	post.offset_top = -4.0
+	post.offset_bottom = minf(tall, POST_SEEN)
+	room.add_child(post)
+	return room
+
+
+## Upright, each plate stands beside its creature: the foe's over the player's creature, which
+## is the near one, and the player's own under the foe, which stands further back.
+func _cross_boxes() -> void:
+	var mine: Dictionary = _sides.mine
+	var foe: Dictionary = _sides.foe
+	var near: VBoxContainer = mine.sprite.get_parent()
+	var far: VBoxContainer = foe.sprite.get_parent()
+	var head := _post(POST_HEAD)
+	near.add_child(foe.box)
+	near.move_child(foe.box, mine.sprite.get_index())
+	near.add_child(head)
+	near.move_child(head, mine.sprite.get_index())
+	mine["head"] = head
+	# On a tall screen the ground between the two is under the far one's feet, and the player's
+	# plate stays down beside their own creature.
+	var ground := Control.new()
+	_between = ground
+	ground.custom_minimum_size.y = _depth()
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	far.add_child(ground)
+	far.add_child(mine.box)
+	far.add_child(_post(POST_FOOT))
+
+
+## Staged, `who`'s plate on its post, to stand beside its creature on the creature's own ground.
+func _beside(who: String) -> Control:
+	var holder := VBoxContainer.new()
+	holder.alignment = BoxContainer.ALIGNMENT_END
+	holder.add_theme_constant_override("separation", 0)
+	holder.custom_minimum_size.x = STAGED_PLATE[who]
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(_sides[who].box)
+	holder.add_child(_post(STAGED_POST))
+	return holder
+
+
+func _depth() -> float:
+	return _deep
+
+
+## Upright, once the screen is laid out, brings the far creature's feet to their place in the
+## scene; true when it moved them. What stands there, its plate and its trainer stay on the screen.
+func _settle_depth() -> bool:
+	if _wide() or not is_instance_valid(_between) or not is_instance_valid(_message) or _deep_tries >= DEPTH_TRIES:
+		return false
+	var scene := _message.global_position.y - global_position.y
+	var feet := _feet(_sides.foe.sprite)
+	var top := minf(_standing("foe").position.y, _sides.foe.box.global_position.y) - global_position.y
+	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
+	if figure != null:
+		top = minf(top, figure.global_position.y - global_position.y)
+	var wanted := maxf(scene * DEPTH_FEET, _standing("mine").position.y - global_position.y - scene * DEPTH_GAP)
+	wanted = maxf(wanted, feet - top + EDGE_CLEAR)
+	var deep := maxf(0.0, _deep + feet - wanted)
+	if absf(deep - _deep) < 2.0:
+		return false
+	_deep_tries += 1
+	_deep = deep
+	_between.custom_minimum_size.y = deep
+	for who: String in _sides:
+		_size_up(who)
+	return true
+
+
+## A bar of a status box with its `mark` in front, so it is told by more than its colour; `numbered`
+## leaves room after it for what it holds in numbers, which only the player's own bars say.
+func _bar_row(bar: ProgressBar, mark: TextureRect, called: String, numbered: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	mark.name = called
+	row.add_child(mark)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bar)
+	if numbered:
+		# The number lies over its room and not in it, so the row is no taller than its bar's mark.
+		var room := Control.new()
+		room.custom_minimum_size = Vector2(NUMBER_ROOM, 20)
+		room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(room)
+		var number := LillomonWidgets.text("", 20, LillomonPalette.INK)
+		number.name = "Number"
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		number.offset_top = -8
+		number.offset_bottom = 8
+		room.add_child(number)
+	return row
 
 
 ## Sideways, gives each status box the height the words and the buttons leave free above the
@@ -418,32 +676,25 @@ func _trainer_figure(tall: float) -> TextureRect:
 		frame.atlas = load("res://assets/actors/%s.png" % trainer)
 		frame.region = Rect2(Vector2.ZERO, LillomonWorld.frame_of(frame.atlas))
 		figure.texture = frame
+	figure.name = "Trainer"
 	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	figure.size = _trainer_size()
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Centred on one spot, so a wide figure's head is as clear of the creature as a narrow one's.
-	var left: float = (_seats.trainer if _wide() else tall - 26.0) - figure.size.x / 2.0
+	var left: float = (_seats.trainer if _rows() else tall - 26.0) - figure.size.x / 2.0
+	if _staged():
+		left = SHADOW_LEAST / 2.0 + TRAINER_ASIDE_STAGED - figure.size.x / 2.0
 	var spare := maxf(0.0, figure.size.x - figure.size.y * ONE_WIDE)
 	var lift := 0.0
 	if spare > 0.0:
 		# A picture of two: upright it keeps clear of the right edge and stands higher, over the
 		# creature in front; sideways it stands lower, under the foe's card.
-		left -= PAIR_ASIDE if _wide() else spare / 2.0 + PAIR_ASIDE
-		lift = -PAIR_LOWER if _wide() else PAIR_HIGHER
-	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y - lift)
+		left -= PAIR_ASIDE if _rows() else spare / 2.0 + PAIR_ASIDE
+		lift = -PAIR_LOWER if _rows() else PAIR_HIGHER
+	figure.position = Vector2(left, -tall * (0.28 if _rows() else (TRAINER_BACK_STAGED if _staged() else TRAINER_BACK)) - figure.size.y - lift)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
-
-
-## Upright, moves the trainer's `figure` down from `resting` where it would reach the foe's box (a
-## 16:10 screen), so the box is always whole.
-func _clear_of_box(figure: TextureRect, resting: float) -> void:
-	var foe: Dictionary = _sides.get("foe", {})
-	if foe.is_empty() or not is_instance_valid(foe.box) or figure.get_parent() != foe.spot:
-		return
-	var free: float = foe.box.position.y + foe.box.size.y + APART - foe.spot.position.y
-	figure.position.y = maxf(resting, free)
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
@@ -482,15 +733,29 @@ static func wide_seats(wide: float, left: float, right: float, figure: float) ->
 	return seats
 
 
-## One square for each of the trainer's creatures, dark while it stands.
-func _count_team() -> void:
-	for old in _team_count.get_children():
-		old.queue_free()
-	for m: LillomonMonster in battle.foes:
-		var square := ColorRect.new()
-		square.custom_minimum_size = Vector2(14, 14)
-		square.color = Color(LillomonPalette.MUTED, 0.35) if m.fainted() else LillomonPalette.ACCENT
-		_team_count.add_child(square)
+## One square for each creature of a team with more than one: filled while it stands, hollow once
+## it has fallen. A wild creature has no team to count.
+func _count_teams() -> void:
+	for own: bool in [false, true]:
+		var count: HBoxContainer = _party_count if own else _team_count
+		var team: Array = battle.party if own else battle.foes
+		for old in count.get_children():
+			count.remove_child(old)
+			old.queue_free()
+		count.visible = team.size() > 1 if own else trainer != ""
+		if not count.visible:
+			continue
+		for m: LillomonMonster in team:
+			# Only the player's own team tells who is hurt or ailing: the foe's bench keeps that to itself.
+			var state := "fallen" if m.fainted() else "standing"
+			if own and state == "standing":
+				state = "ailing" if m.state != "" else ("hurt" if m.hp * 2 < m.max_hp() else state)
+			var out: bool = m == (battle.mine if own else battle.foe) and not m.fainted()
+			var ring := (LillomonPalette.BUTTON if own else Color.WHITE) if out else Color.TRANSPARENT
+			var token := LillomonWidgets.team_token(state, ring, LillomonPalette.STATE.get(m.state, LillomonPalette.HP))
+			if m.fainted():
+				token.set_meta(FALLEN, true)
+			count.add_child(token)
 
 
 ## The picture of `species` on `who`'s side, or its strip of poses (`folder` "poses/"): the
@@ -518,26 +783,169 @@ func _draw_stars(stars: Control) -> void:
 			stars.draw_rect(Rect2(where.position + Vector2(on) * grain, Vector2(grain, grain)), Color(1.0, 0.97, 0.8, shine))
 
 
-## The size `who`'s creature is drawn at when it stands still: one that towers is larger than the
-## rest, a little less so on a sideways screen when its picture is tall, to stay under its card.
-## The player's legendary gives way to one it faces, so the two do not overlap.
+## The size `who`'s creature is drawn at when it stands still: its class's, less what it gave up to fit.
 func _full(who: String) -> Vector2:
+	return Vector2.ONE * _ladder(who, _less.get(who, 0))
+
+
+## The one place a creature's size on the screen is decided: its class by its metres, a step
+## larger for the near one (the player's) than for the far, in whole screen pixels, `less` of
+## them given up. A picture on a larger grid is told by its own width.
+func _ladder(who: String, less: int) -> float:
 	var species: String = _monster(who).species
-	if not LillomonBestiary.towers(species):
-		return Vector2.ONE
-	if LillomonBestiary.legendary(species):
-		# Drawn on a grid half as large again: at this size its pixels are everybody's.
-		var crowded: bool = who == "mine" and LillomonBestiary.legendary(_monster("foe").species)
-		return Vector2.ONE * (LEGEND_SCALE_TALL if _wide() or crowded else LEGEND_SCALE)
-	var tall: bool = _wide() and _tall(species)
-	return Vector2.ONE * (LEGEND_SCALE_TALL if tall else LEGEND_SCALE)
+	var grid := _picture(species).get_width()
+	var wanted := maxi(2, LillomonSizes.pixels(species, who == "mine", grid) - less)
+	return LillomonSizes.grain(wanted, _unit()) * grid / LillomonSizes.GRID
 
 
-func _tall(species: String) -> bool:
-	if not _heights.has(species):
-		var picture: Texture2D = load("res://assets/creatures/%s.png" % species)
-		_heights[species] = picture.get_image().get_used_rect().size.y * SPRITE / float(picture.get_height())
-	return _heights[species] > LEGEND_TALL
+## Screen pixels a unit of the game takes on this screen.
+func _unit() -> float:
+	return maxf(0.5, get_viewport().get_final_transform().get_scale().x)
+
+
+func _picture(species: String) -> Texture2D:
+	return load("res://assets/creatures/%s.png" % species)
+
+
+## The drawn part of `who`'s picture as it stands now, in units of the screen: its size.
+func _drawn(who: String) -> Vector2:
+	var texture: Texture2D = _sides[who].sprite.texture
+	if texture == null:
+		return Vector2.ONE * SPRITE * PIXEL
+	if not _used.has(texture):
+		var whole: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+		_used[texture] = Vector2(whole.get_image().get_used_rect().size)
+	var grid := maxf(texture.get_width(), 1.0)
+	return _used[texture] * SPRITE * PIXEL / grid * _full(who).x
+
+
+## Sizes `who`'s creature and what follows it: where it grows from, its shadow, and the post
+## over its head.
+func _size_up(who: String) -> void:
+	var side: Dictionary = _sides[who]
+	var frame := float(SPRITE * PIXEL)
+	var scale := _full(who).x
+	side.sprite.scale = Vector2.ONE * scale
+	var from_edge := 0.5
+	if scale > 1.0:
+		from_edge = 1.0 - GROWS_FROM if who == "foe" else GROWS_FROM
+	from_edge = _from.get(who, from_edge)
+	side.sprite.pivot_offset.x = frame * from_edge
+	var shadow: TextureRect = side.shadow
+	shadow.size.x = maxf(SHADOW_LEAST, _drawn(who).x * SHADOW_BEYOND)
+	shadow.position.x = (frame - shadow.size.x) / 2.0 + (0.5 - from_edge) * frame * (scale - 1.0)
+	if side.has("head"):
+		side.head.custom_minimum_size.y = POST_HEAD + _depth() + maxf(0.0, _drawn(who).y - frame - _depth())
+
+
+## Once the screen is laid out, keeps each creature whole and uncovered: one that reaches under
+## its own plate (sideways), off the top, off a side, under a plate beside it or over the other
+## creature is moved aside while there is room, and gives up a pixel at a time when there is not.
+## A plate that changed its height, with a chip more or less, or a column that did, with a line more
+## or less of words, moves what a creature may take: with more room the creatures get their sizes
+## back before they are fitted again.
+func _room_changed(what: Control, who: String, more_is_room: bool) -> void:
+	if _sides.size() < 2 or battle == null or not _sides[who].has("shadow"):
+		return
+	var tall := what.size.y
+	var was: float = _tall_was.get(what, tall)
+	if (tall > was) == more_is_room and not is_equal_approx(tall, was) and _resets < RESETS:
+		_resets += 1
+		for each: String in _sides:
+			_less.erase(each)
+			_from.erase(each)
+			_size_up(each)
+	_tall_was[what] = tall
+	_passes = 0
+	_fit_creatures()
+
+
+func _fit_creatures() -> void:
+	if not is_inside_tree():
+		return
+	_fit_in = 2
+	if not get_tree().process_frame.is_connected(_fit_tick):
+		get_tree().process_frame.connect(_fit_tick)
+
+
+func _fit_tick() -> void:
+	_fit_in -= 1
+	if _fit_in > 0:
+		return
+	get_tree().process_frame.disconnect(_fit_tick)
+	if battle != null and _sides.size() == 2:
+		_fit_now()
+
+
+func _fit_now() -> void:
+	if _settle_depth():
+		_fit_creatures()
+		return
+	var wide := get_viewport().get_visible_rect().size.x
+	var frame := float(SPRITE * PIXEL)
+	var changed := false
+	for who: String in ["foe", "mine"]:
+		var side: Dictionary = _sides[who]
+		if not is_instance_valid(side.sprite) or not is_instance_valid(side.box):
+			return
+		var ceiling: float = side.box.get_global_rect().end.y if _rows() else global_position.y
+		var feet: float = _feet(side.sprite) + global_position.y
+		var moved := 0
+		for attempt in 20:
+			var body := _standing(who)
+			var room := Vector2(EDGE_CLEAR, wide - EDGE_CLEAR)
+			if who == "mine":
+				room.y = minf(room.y, _standing("foe").position.x + OVERLAP)
+			for other: String in ["mine", "foe"]:
+				var plate: Rect2 = _sides[other].box.get_global_rect()
+				if _rows() or plate.end.y <= body.position.y or plate.position.y >= body.end.y:
+					continue
+				if plate.get_center().x > body.get_center().x:
+					room.y = minf(room.y, plate.position.x - PLATE_CLEAR)
+				else:
+					room.x = maxf(room.x, plate.end.x + PLATE_CLEAR)
+			var cut: bool = body.size.x > room.y - room.x or feet - body.size.y < ceiling
+			if who == "mine" and not _wide() and (_column.get_parent() as Control).get_combined_minimum_size().y > size.y:
+				# The near one stands so tall that the screen no longer holds the foe's plate over it.
+				cut = true
+			var over := 0.0
+			if body.position.x < room.x:
+				over = room.x - body.position.x
+			elif body.end.x > room.y:
+				over = room.y - body.end.x
+			var scale: float = side.sprite.scale.x
+			if not cut and absf(over) <= 0.5:
+				break
+			changed = true
+			if not cut and moved < 3 and absf(scale - 1.0) > 0.01:
+				moved += 1
+				_from[who] = clampf(side.sprite.pivot_offset.x / frame + over / (frame * (1.0 - scale)), -1.0, 2.0)
+				_size_up(who)
+				continue
+			if _less.get(who, 0) >= LEAST_GIVEN:
+				break
+			_less[who] = _less.get(who, 0) + 1
+			moved = 0
+			_from.erase(who)
+			_size_up(who)
+	_passes += 1
+	if changed and _passes < FIT_PASSES:
+		_fit_creatures()
+
+
+## Where the drawn part of `who`'s creature stands once it has come in.
+func _standing(who: String) -> Rect2:
+	var side: Dictionary = _sides[who]
+	var body := _body(who)
+	body.position.x += side.get("home", side.sprite.position).x - side.sprite.position.x
+	return body
+
+
+## Where the drawn part of `who`'s creature is on the screen.
+func _body(who: String) -> Rect2:
+	var drawn := _drawn(who)
+	var at := _centre(who) + global_position
+	return Rect2(at - drawn / 2.0, drawn)
 
 
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
@@ -545,22 +953,24 @@ func _refresh(who: String) -> void:
 	_shown[who] = battle.mine if who == "mine" else battle.foe
 	var m := _monster(who)
 	var side: Dictionary = _sides[who]
-	if who == "foe" and trainer != "":
-		_count_team()
+	_count_teams()
 	side.name.text = m.name()
 	side.level.text = texts.t("level") % m.level
 	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
-	side.sprite.scale = _full(who)
-	# One that towers grows away from the edge of the screen, not past it.
-	var away := LEGEND_PIVOT if LillomonBestiary.legendary(m.species) else OLD_PIVOT if LillomonBestiary.towers(m.species) else 0.5
-	var from_edge := away if who == "foe" else 1.0 - away
-	side.sprite.pivot_offset.x = SPRITE * PIXEL * from_edge
+	_less.erase(who)
+	_from.erase(who)
+	_size_up(who)
+	_passes = 0
+	_resets = 0
+	_deep_tries = 0
+	_fit_creatures()
 	LillomonEffects.glowing(side.sprite, LEGEND_GLOW if LillomonBestiary.legendary(m.species) else 0.0)
 	LillomonEffects.aura(side.sprite, "" if _hurried() else m.species, float(SPRITE * PIXEL), PIXEL / _full(who).x)
 	pose(who, REST)
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
+	side.bar.value_changed.emit(side.bar.value)
 	_colour_bar(side.bar)
 	_breathe(who)
 	if _sides.has("mine") and _sides.has("foe"):
@@ -590,12 +1000,11 @@ func _show_chips(who: String) -> void:
 	if battle.last_awake(m):
 		chips.add_child(LillomonWidgets.chip(texts.t("last_awake"), LillomonPalette.STATE.asustado))
 	if who == "foe" and battle.calls and battle.called != "" and m == battle.foe and not m.fainted():
-		var call_chip := LillomonWidgets.chip(texts.t("calls") % called_label(), LillomonPalette.INK)
-		call_chip.name = "Called"
-		chips.add_child(call_chip)
+		chips.add_child(_call_chip())
 	if who == "foe" and battle.rush:
 		chips.add_child(LillomonWidgets.chip(texts.t("trastienda_subidon"), LillomonPalette.GOLD))
 	_place_chips(who)
+	_widen_call(who)
 	var stages: HFlowContainer = _sides[who].stages
 	for child in stages.get_children():
 		stages.remove_child(child)
@@ -607,6 +1016,30 @@ func _show_chips(who: String) -> void:
 			stages.add_child(LillomonWidgets.chip("%s %s%d%%" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(moved)],
 				LillomonPalette.BUTTON if by > 0 else LillomonPalette.ACCENT))
 	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
+
+
+## What the leader's creature has called, as the chip that stands out from the rest: ink with a gold
+## edge, larger, and upright on a line of its own.
+func _call_chip() -> Label:
+	var chip := LillomonWidgets.chip(texts.t("calls") % called_label(), WARNING)
+	chip.name = "Called"
+	chip.add_theme_font_size_override("font_size", roundi(22 * LillomonFonts.SCALE))
+	chip.add_theme_color_override("font_color", LillomonPalette.INK)
+	var style: StyleBoxFlat = chip.get_theme_stylebox("normal")
+	style.border_color = LillomonPalette.INK
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(8)
+	return chip
+
+
+## Upright, the call is as wide as `who`'s row of chips, so no other chip stands beside it.
+func _widen_call(who: String) -> void:
+	if _built_wide or not _sides.has(who):
+		return
+	var chips: HFlowContainer = _sides[who].chips
+	var called := chips.find_child("Called", false, false) as Label
+	if called != null and chips.size.x > 0.0 and called.custom_minimum_size.x != chips.size.x:
+		called.custom_minimum_size.x = chips.size.x
 
 
 ## Sideways the chips share the box's first line while they fit in half the screen beside the
@@ -645,8 +1078,12 @@ func _breathe(who: String) -> void:
 	var sprite: Control = side.sprite
 	var breath := sprite.create_tween().set_loops()
 	breath.tween_interval(0.0 if who == "mine" else 0.4)
-	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97) * _full(who), 0.9).set_trans(Tween.TRANS_SINE)
-	breath.tween_property(sprite, "scale", _full(who), 0.9).set_trans(Tween.TRANS_SINE)
+	# Around the size it has at each moment, which the fit may change while it breathes.
+	var swell := func(by: float) -> void:
+		if _sides.has(who) and _sides[who].sprite == sprite:
+			sprite.scale = Vector2(1.0 + 0.02 * by, 1.0 - 0.03 * by) * _full(who)
+	breath.tween_method(swell, 0.0, 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_method(swell, 1.0, 0.0, 0.9).set_trans(Tween.TRANS_SINE)
 	side.breath = breath
 
 
@@ -710,8 +1147,8 @@ func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	var foe: Control = _sides["foe"].sprite
-	_backdrop.far = foe.global_position.y - global_position.y + foe.size.y
-	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+	_backdrop.far = _feet(foe)
+	_backdrop.feet = _feet(mine)
 	if _stars != null:
 		_stars.queue_redraw()
 	_base()
@@ -720,7 +1157,8 @@ func _ground() -> void:
 ## Keeps the backdrop's base under the message box, whose height changes with its words.
 func _base() -> void:
 	if is_instance_valid(_message) and is_instance_valid(_backdrop):
-		_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
+		# Staged, the scene reaches the foot of the screen and the words and choices lie over it.
+		_backdrop.base = -1.0 if _staged() else _message.global_position.y - global_position.y - (14.0 if _rows() else 26.0)
 
 
 func _enter(after := 0.0) -> void:
@@ -742,6 +1180,23 @@ func _enter(after := 0.0) -> void:
 			_dawn(who)
 		else:
 			_slide_in(who)
+	if not _hurried():
+		_arrive()
+
+
+## The fight arrives: the trainer steps in behind their creature, and the words and the buttons
+## come up after the creatures. Nothing waits for it, and a choice can be made at once.
+func _arrive() -> void:
+	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
+	if figure != null:
+		var home := figure.position
+		figure.position.x += 420.0
+		figure.create_tween().tween_property(figure, "position", home, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for part: Control in [_message.get_parent().get_parent(), _menu, _sides.mine.box, _sides.foe.box]:
+		part.modulate.a = 0.0
+		var rise := part.create_tween()
+		rise.tween_interval(0.1)
+		rise.tween_property(part, "modulate:a", 1.0, 0.18)
 
 
 ## A legendary's entrance: the screen darkens, its shadow comes out of the dark, and the light finds it.
@@ -768,14 +1223,28 @@ func _dawn(who: String) -> void:
 func _slide_in(who: String) -> void:
 	var sprite: Control = _sides[who].sprite
 	var home := sprite.position
+	_sides[who]["home"] = home
 	sprite.position.x += -500.0 if who == "mine" else 500.0
-	create_tween().tween_property(sprite, "position", home, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var slide := sprite.create_tween()
+	# Only across: the layout may still move it up or down while it comes in.
+	slide.tween_property(sprite, "position:x", home.x, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	slide.tween_callback(func() -> void:
+		if _sides.has(who):
+			_sides[who].erase("home")
+			(_sides[who].sprite.get_parent() as Container).queue_sort())
 
 
 ## The middle of `who`'s creature, in this screen's coordinates.
 func _centre(who: String) -> Vector2:
 	var sprite: Control = _sides[who].sprite
-	return sprite.global_position - global_position + sprite.size / 2.0
+	var frame := float(SPRITE * PIXEL)
+	return Vector2(sprite.global_position.x - global_position.x + frame / 2.0 * sprite.scale.x, _feet(sprite) - _drawn(who).y / 2.0)
+
+
+## Where the feet of a creature's `sprite` are, down this screen: its frame's lower edge, at
+## whatever size it is drawn.
+func _feet(sprite: Control) -> float:
+	return sprite.global_position.y - global_position.y + sprite.size.y * sprite.scale.y
 
 
 ## True when the fight is being played at test speed: effects are not waited for.
@@ -805,6 +1274,19 @@ func _wide() -> bool:
 	return view.x > view.y or view.y < UPRIGHT_TALL
 
 
+## True on a sideways screen with room for the staging: the scene over the whole of it, the near
+## creature at the left over the words, the far one up at the right over the choices.
+func _staged() -> bool:
+	var view := get_viewport().get_visible_rect().size
+	return _wide() and view.x >= STAGED_ROOM and view.x >= view.y * STAGED_SHAPE
+
+
+## True on a sideways screen too small for the staging: the plates hang over the creatures' heads
+## and the choices lie in rows under the words.
+func _rows() -> bool:
+	return _wide() and not _staged()
+
+
 ## True when the choices go side by side with less than WIDE_ROOM across.
 func _cramped() -> bool:
 	return _wide() and get_viewport().get_visible_rect().size.x < WIDE_ROOM
@@ -819,7 +1301,7 @@ func _show_aliento() -> void:
 	var mine := _monster("mine")
 	_aliento.max_value = mine.max_aliento()
 	_aliento.value = mine.aliento
-	_aliento_text.text = "%s %d/%d" % [texts.t("aliento"), mine.aliento, mine.max_aliento()]
+	_aliento_text.text = "%d/%d" % [mine.aliento, mine.max_aliento()]
 	_foe_aliento.max_value = _monster("foe").max_aliento()
 	_foe_aliento.value = _monster("foe").aliento
 
@@ -832,91 +1314,344 @@ func _fill_menu() -> void:
 		return
 	var mine := battle.mine
 	var narrow := _narrow()
+	var upright := not _rows()
 	var ranks := HBoxContainer.new()
 	ranks.alignment = BoxContainer.ALIGNMENT_CENTER
 	ranks.add_theme_constant_override("separation", 8)
+	if upright or (mine.rank() > 0 and narrow):
+		_menu.add_child(ranks)
 	if mine.rank() > 0:
-		if not _wide() or narrow:
-			_menu.add_child(ranks)
 		var rank_name := LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true)
 		rank_name.add_theme_constant_override("outline_size", 8)
 		rank_name.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 		ranks.add_child(rank_name)
+		var tall := RANK_LOW if narrow else (ROW_WIDE if _rows() else (ROW_STAGED if _staged() else ROW))
 		for r in mine.rank() + 1:
 			var pick := LillomonWidgets.button(str(r + 1), func() -> void:
 				_rank_cap = r
-				_fill_menu(), 30, RANK_LOW if narrow else (ROW_WIDE if _wide() else 64))
-			pick.custom_minimum_size.x = 84
-			if r == mini(_rank_cap, mine.rank()):
+				_fill_menu(), 30, tall)
+			pick.custom_minimum_size.x = tall if upright else 84
+			var chosen: bool = r == mini(_rank_cap, mine.rank())
+			if chosen:
 				pick.set_meta(PICKED, true)
+			if chosen or upright:
+				# Upright the strengths are stamps of the pass: round, the chosen one inked in gold.
+				var face := LillomonWidgets.paper(4)
+				face.bg_color = LillomonPalette.XP if chosen else STAMP_OFF
+				if upright:
+					face.set_corner_radius_all(tall / 2)
+					face.border_color = LillomonPalette.GOLD if chosen else LillomonPalette.MUTED
+					face.set_border_width_all(4)
 				for state in ["normal", "hover", "pressed"]:
-					pick.add_theme_stylebox_override(state, LillomonWidgets.paper(4))
+					pick.add_theme_stylebox_override(state, face)
 				for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-					pick.add_theme_color_override(state, LillomonPalette.INK)
+					pick.add_theme_color_override(state, LillomonPalette.INK if chosen else LillomonPalette.MUTED)
 				pick.add_theme_constant_override("outline_size", 0)
 			ranks.add_child(pick)
 	var grid := GridContainer.new()
-	grid.columns = LillomonTechniques.KNOWN if _wide() else 1
+	grid.columns = LillomonTechniques.KNOWN if _rows() else 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	_menu.add_child(grid)
 	for t in mine.techniques():
-		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
-		var shown := r if r >= 0 else 0
-		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void:
-			if _held:
-				_held = false
-				return
-			_choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT_CRAMPED if _cramped() else TECHNIQUE_FONT, ROW_WIDE if _wide() else ROW)
-		_opens_its_card_when_held(b, t)
-		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
-		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-		cost.position = Vector2(14, -18)
-		b.add_child(cost)
-		if LillomonTechniques.hits(t):
-			var hint: Control
-			var effect := float(LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))) + 1.0
-			if not known.has(battle.foe.species):
-				hint = LillomonWidgets.text("?", 22, Color.WHITE, true)
-			elif effect != 1.0:
-				hint = LillomonWidgets.arrow(effect > 1.0, LillomonPalette.HP if effect > 1.0 else LillomonPalette.HP_LOW, 24)
-			if hint != null:
-				hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-				hint.position.x -= 34
-				hint.position.y -= 14
-				b.add_child(hint)
-			if LillomonTechniques.reacts(LillomonTechniques.element(t), battle.foe.state):
-				var spark := LillomonEffects.spark_mark(SPARK, LillomonPalette.XP)
-				spark.name = "Spark"
-				spark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-				spark.position += Vector2(-SPARK - 4.0, 2.0)
-				b.add_child(spark)
-		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
-		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
-		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
-		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
-		if narrow:
-			for state in ["normal", "hover", "pressed"]:
-				b.get_theme_stylebox(state).content_margin_left = COST_ROOM
-		b.disabled = not LillomonBattle.can_use(mine, t)
-		b.set_meta(LillomonKeys.LEAD, true)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(b)
+		grid.add_child(_technique_button(t))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	_menu.add_child(row)
-	if ranks.get_child_count() > 0 and ranks.get_parent() == null:
-		row.add_child(ranks)
-	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
-		[texts.t("team"), _open_team_or_say_why, battle.party.size() > 1],
-		[texts.t("bag"), _open_bag, not _carried().is_empty()],
-		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
+	if upright:
+		row = ranks
+		var apart := Control.new()
+		apart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		apart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ranks.add_child(apart)
+	else:
+		_menu.add_child(row)
+		if ranks.get_child_count() > 0 and ranks.get_parent() == null:
+			row.add_child(ranks)
+	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true, "rest"],
+		[texts.t("team"), _open_team_or_say_why, battle.party.size() > 1, "team"],
+		[texts.t("bag"), _open_bag, not _carried().is_empty(), "bag"],
+		[texts.t("run"), _run, battle.wild, "run"], ["?", _open_help, true, "help"]]
 	for a in actions:
-		if a[2]:
-			var b := LillomonWidgets.button(a[0], a[1], 20 if _cramped() else 24, ROW_WIDE if _wide() else ROW)
+		if not a[2]:
+			continue
+		if upright and a[3] == "rest":
+			grid.add_child(_rest_card(a[1]))
+			continue
+		var b := LillomonWidgets.button(a[0], a[1], (18 if upright and a[0] != "?" else 20) if _cramped() or upright else 24, ROW_WIDE if _rows() else (ROW_STAGED if _staged() else ROW))
+		if upright:
+			_sign(b, a[3])
+		else:
+			if a[3] in ["team", "bag", "run"]:
+				_sign_colour(b, a[3])
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
-			row.add_child(b)
+			if a[3] == "rest":
+				_dress_rest(b)
+		row.add_child(b)
+
+
+## Upright, one of the small buttons beside the strengths: a sign of the road in its colour, with
+## its picture over its word.
+func _sign(b: Button, what: String) -> void:
+	b.custom_minimum_size.x = (HELP_STAGED if _staged() else 64) if what == "help" else (SIGN_STAGED if _staged() else 84)
+	_sign_colour(b, what, 4, 40 if what != "help" else -1)
+	if what == "help":
+		b.add_theme_font_size_override("font_size", roundi(30 * LillomonFonts.BUTTON_SCALE))
+		return
+	var drawn := LillomonWidgets.icon(what, Color.WHITE, 3)
+	drawn.size = drawn.custom_minimum_size
+	drawn.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE)
+	drawn.position.y += 8
+	b.add_child(drawn)
+
+
+## Gives `b` the colour of the road's sign for `what`; `side` and `top` are its margins, when given.
+func _sign_colour(b: Button, what: String, side := -1, top := -1) -> void:
+	var colour: Color = SIGN[what]
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style := LilloTheme.box(colour.darkened(0.15) if state == "pressed" else colour, colour.darkened(0.4), state == "pressed", LillomonWidgets.CORNER)
+		if side >= 0:
+			style.content_margin_left = side
+			style.content_margin_right = side
+		if top >= 0:
+			style.content_margin_top = top
+			style.content_margin_bottom = 12
+		b.add_theme_stylebox_override(state, style)
+
+
+## Upright, Rest is the fourth of the four cards: the mark of breath on its tile, and what it gives.
+func _rest_card(action: Callable) -> Button:
+	var b := LillomonWidgets.button(texts.t("rest"), action, HALF_FONT, CARD_STAGED if _staged() else CARD)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var urged := _breathless() != ""
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style: StyleBoxFlat = LilloTheme.box(LillomonPalette.BUTTON, LillomonPalette.XP if urged and state != "pressed" else LillomonPalette.BUTTON_LIP, state == "pressed", LillomonWidgets.CORNER)
+		if state == "disabled":
+			style = get_theme_stylebox("disabled", "Button").duplicate()
+		style.content_margin_left = HALF_TILE + 10
+		style.content_margin_top = 10
+		style.content_margin_bottom = 48
+		if urged and state in ["normal", "hover"]:
+			style.border_color = LillomonPalette.XP
+			style.set_border_width_all(4)
+		b.add_theme_stylebox_override(state, style)
+	b.add_child(_tile("viento", LillomonPalette.BUTTON_LIP, "Breath"))
+	var brief := LillomonWidgets.text(texts.t("rest_brief"), BRIEF_FONT, Color.WHITE)
+	brief.name = "Brief"
+	brief.add_theme_constant_override("outline_size", 6)
+	brief.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+	brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brief.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	brief.offset_left = HALF_TILE + 10
+	brief.offset_top = -52
+	brief.offset_bottom = -16
+	b.add_child(brief)
+	if urged:
+		b.set_meta(LillomonKeys.LEAD, true)
+	return b
+
+
+## The tile at the left of a half-width card, `colour`, with the small picture `drawn` on it.
+func _tile(drawn: String, colour: Color, called := "Tile") -> ColorRect:
+	var tile := ColorRect.new()
+	tile.name = called
+	tile.color = colour
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.anchor_bottom = 1.0
+	tile.offset_left = 4.0
+	tile.offset_top = 4.0
+	tile.offset_right = HALF_TILE
+	tile.offset_bottom = -12.0
+	var picture := LillomonWidgets.icon(drawn, Color.WHITE, 4)
+	picture.size = picture.custom_minimum_size
+	picture.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	tile.add_child(picture)
+	return tile
+
+
+## Rest wears the mark of breath, which is what it gives back; when the creature can pay for no
+## technique it has a gold edge and a controller starts on it.
+func _dress_rest(rest: Button) -> void:
+	if not _cramped():
+		var mark := LillomonWidgets.breath_mark(Color.WHITE, 3)
+		mark.name = "Breath"
+		mark.size = mark.custom_minimum_size
+		mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+		mark.position += Vector2(14, -4)
+		rest.add_child(mark)
+		rest.size_flags_stretch_ratio = 1.3
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var roomy: StyleBox = get_theme_stylebox(state, "Button").duplicate()
+			roomy.content_margin_left = REST_MARK_ROOM
+			rest.add_theme_stylebox_override(state, roomy)
+	if _breathless() == "":
+		return
+	rest.set_meta(LillomonKeys.LEAD, true)
+	for state in ["normal", "hover"]:
+		var edged := LilloTheme.box(LillomonPalette.BUTTON, LillomonPalette.XP, false, LillomonWidgets.CORNER)
+		edged.content_margin_left = REST_MARK_ROOM if rest.has_node("Breath") else edged.content_margin_left
+		edged.border_width_left = 4
+		edged.border_width_right = 4
+		edged.border_width_top = 4
+		rest.add_theme_stylebox_override(state, edged)
+
+
+## True when a technique's button has a second line under its name: on a tall upright screen and on
+## a sideways one wide enough for three such buttons.
+func _two_lines() -> bool:
+	var view := get_viewport().get_visible_rect().size
+	return view.x >= CARD_WIDE_ROOM if _rows() else true
+
+
+## True when three techniques side by side leave their names little room: they are written smaller
+## and the mark of a hit's edge goes to a corner.
+func _tight() -> bool:
+	return _rows() and not _two_lines()
+
+
+## The button of technique `t`: its cost, its name at the strength chosen, what it does in a line
+## under it where there is room, and how a hit fares against the foe when its species has been met.
+func _technique_button(t: String) -> Button:
+	var mine := battle.mine
+	var r := LillomonBattle.best_rank(mine, t, _rank_cap)
+	var shown := r if r >= 0 else 0
+	var lines := _two_lines()
+	var tall := (CARD_WIDE if _rows() else (CARD_STAGED if _staged() else CARD)) if lines else (ROW_WIDE if _rows() else ROW)
+	var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void:
+		if _held:
+			_held = false
+			return
+		_choose(LillomonBattle.at(t, _rank_cap)), HALF_FONT if not _rows() else (TECHNIQUE_FONT_CRAMPED if _tight() else TECHNIQUE_FONT), tall)
+	_opens_its_card_when_held(b, t)
+	var payable := LillomonBattle.can_use(mine, t)
+	var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
+	var styles := {"normal": LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER),
+		"hover": LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER),
+		"pressed": LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER)}
+	if not payable:
+		var spent := LillomonPalette.INK.lightened(0.12)
+		styles["disabled"] = LilloTheme.box(spent, spent.darkened(0.3), false, LillomonWidgets.CORNER)
+		b.add_theme_color_override("font_disabled_color", Color(LillomonPalette.PAPER, 0.6))
+	var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
+	var word := not _rows()
+	var left := COST_ROOM if _narrow() else mini(COST_END, roundi(cost.get_combined_minimum_size().x) + 26)
+	var right := 10 if _tight() else (EDGE_ROOM_WORD if word else EDGE_ROOM)
+	var half := not _rows()
+	if half:
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		left = roundi(HALF_TILE) + 10
+		right = roundi(cost.get_combined_minimum_size().x) + 20
+	if not styles.has("disabled"):
+		# While a turn is told every button is off: this one keeps its two lines where they are.
+		styles["disabled"] = get_theme_stylebox("disabled", "Button").duplicate()
+	for state: String in styles:
+		var style: StyleBox = styles[state]
+		style.content_margin_left = left
+		style.content_margin_right = right
+		if lines:
+			style.content_margin_top = 6 if _rows() else 10
+			style.content_margin_bottom = 40 if _rows() else 48
+		b.add_theme_stylebox_override(state, style)
+	cost.name = "Cost"
+	if half:
+		cost.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		cost.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		cost.offset_left = -12.0
+		cost.offset_right = -12.0
+		cost.offset_top = 10.0
+		cost.offset_bottom = 10.0
+		var spent_tile := LillomonPalette.INK.lightened(0.05)
+		b.add_child(_tile(LillomonTechniques.element(t), colour.darkened(0.25) if payable else spent_tile))
+	else:
+		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		cost.position = Vector2(14, -18 - 4)
+	if not payable:
+		cost.modulate = LillomonPalette.HP_LOW
+	b.add_child(cost)
+	if lines:
+		var said := LillomonWidgets.technique_brief(t, shown, texts, true) if payable else texts.t("no_breath")
+		if half and payable and LillomonTechniques.hits(t):
+			said = "%s · %d" % [texts.t("element_" + LillomonTechniques.element(t)), LillomonTechniques.power(t, shown)]
+		var brief := LillomonWidgets.text(said, BRIEF_FONT, Color.WHITE if payable else LillomonPalette.HP_LOW)
+		brief.name = "Brief"
+		brief.add_theme_constant_override("outline_size", 6)
+		brief.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+		brief.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		brief.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		brief.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		brief.offset_left = left
+		brief.offset_right = -right
+		if half:
+			brief.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			brief.offset_right = -8.0
+			brief.clip_text = true
+		brief.offset_top = -44 if _rows() else -52
+		brief.offset_bottom = -12 if _rows() else -16
+		b.add_child(brief)
+	if LillomonTechniques.hits(t):
+		var edge := _edge(t, word) if payable or not half else null
+		if edge != null:
+			b.add_child(edge)
+			if half:
+				edge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+				edge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				edge.grow_vertical = Control.GROW_DIRECTION_BEGIN
+				edge.offset_left = -EDGE_LIP
+				edge.offset_right = -EDGE_LIP
+				edge.offset_top = -18.0
+				edge.offset_bottom = -18.0
+			elif _tight():
+				edge.position = Vector2(16.0, 0.0)
+			else:
+				# Anchored by its right end, so it grows away from the lip whatever its word measures.
+				edge.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+				edge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				edge.grow_vertical = Control.GROW_DIRECTION_BOTH
+				edge.offset_left = -EDGE_LIP
+				edge.offset_right = -EDGE_LIP
+				edge.offset_top = -4.0
+				edge.offset_bottom = -4.0
+		if LillomonTechniques.reacts(LillomonTechniques.element(t), battle.foe.state):
+			var spark := LillomonEffects.spark_mark(SPARK, LillomonPalette.XP)
+			spark.name = "Spark"
+			spark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			spark.position += Vector2(-SPARK - 4.0 - (cost.get_combined_minimum_size().x + 14.0 if half else 0.0), 2.0)
+			b.add_child(spark)
+	b.disabled = not payable
+	b.set_meta(LillomonKeys.LEAD, true)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+
+## How a hit of `t` fares against the foe, for its button: an arrow up or down, with its `word`
+## where there is room; a "?" for a species not met yet, which tells nothing; null for a plain hit.
+func _edge(t: String, word: bool) -> Control:
+	var effect := LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))
+	var met: bool = known.has(battle.foe.species)
+	if met and effect == 0:
+		return null
+	var edge := HBoxContainer.new()
+	edge.name = "Edge"
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.add_theme_constant_override("separation", 6)
+	var small := _tight()
+	if not met:
+		var unknown := LillomonWidgets.text("?", 16 if small else 22, Color.WHITE, true)
+		if small:
+			unknown.add_theme_constant_override("line_spacing", -6)
+		edge.add_child(unknown)
+		return edge
+	var mark := LillomonWidgets.arrow(effect > 0, LillomonPalette.HP if effect > 0 else LillomonPalette.HP_LOW, 16.0 if small else 24.0)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	edge.add_child(mark)
+	if word:
+		var said := LillomonWidgets.text(texts.t("edge_strong" if effect > 0 else "edge_weak"), 20, Color.WHITE)
+		said.add_theme_constant_override("outline_size", 6)
+		said.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+		edge.add_child(said)
+	return edge
 
 
 ## A press kept on technique `t`'s button for HOLD opens its card, and its release chooses nothing.
@@ -948,19 +1683,19 @@ const OFFER_EDGES := 80.0
 ## The choices before a beaten wild creature: each treat carried, with how it would fare, or let it go.
 ## Where the buttons do not fit side by side the treats go without their names: their pictures say them.
 func _fill_offer() -> void:
-	var row: BoxContainer = HBoxContainer.new() if _wide() else VBoxContainer.new()
+	var row: BoxContainer = HBoxContainer.new() if _rows() else VBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
 	var short := {}
 	for treat: String in battle.treats():
 		var ease := battle.offer_ease(treat)
 		var words: String = "×%d · %s" % [battle.bag[treat], texts.t("ease_" + ease)]
-		var offer := LillomonWidgets.button("%s %s" % [texts.t("item_" + treat), words], func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
+		var offer := LillomonWidgets.button("%s %s" % [texts.t("item_" + treat), words], func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _rows() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
 		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
-		if _wide():
+		if _rows():
 			for state in ["normal", "hover", "pressed"]:
 				offer.get_theme_stylebox(state).content_margin_left = TREAT_ROOM
 		short[offer] = words
@@ -971,14 +1706,14 @@ func _fill_offer() -> void:
 		var dart := LillomonWidgets.button(texts.t("throw_dart") % roundi(battle.dart * 100.0), func() -> void:
 			battle.throw_dart()
 			LillomonSound.play("heal")
-			_fill_menu(), 24, ROW_WIDE if _wide() else ROW)
+			_fill_menu(), 24, ROW_WIDE if _rows() else ROW)
 		dart.name = "Dart"
 		dart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(dart)
-	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _wide() else ROW)
+	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _rows() else ROW)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(leave)
-	if _wide() and row.get_combined_minimum_size().x > get_viewport().get_visible_rect().size.x - OFFER_EDGES:
+	if _rows() and row.get_combined_minimum_size().x > get_viewport().get_visible_rect().size.x - OFFER_EDGES:
 		for offer: Button in short:
 			offer.text = short[offer]
 
@@ -1478,7 +2213,7 @@ func _on_technique(e: Dictionary) -> void:
 	if reads > 0 or e.crit:
 		LillomonEffects.shake(self)
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
-		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE))
+		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE), reads)
 	_drain(other, e.left)
 	if e.has("user_left"):
 		_drain(e.who, e.user_left)
@@ -1502,6 +2237,7 @@ func _on_technique(e: Dictionary) -> void:
 func _drain(who: String, left: float) -> void:
 	var bar: ProgressBar = _sides[who].bar
 	bar.get_theme_stylebox("fill").bg_color = LillomonPalette.HP if left > bar.max_value * 0.3 else LillomonPalette.HP_LOW
+	_count_teams()
 	var tween := create_tween()
 	tween.tween_interval(0.12)
 	tween.tween_property(bar, "value", left, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -1622,8 +2358,18 @@ func _evolve() -> void:
 			sprite.modulate = Color(3, 3, 3) if i % 2 == 0 else Color.WHITE
 			await get_tree().create_timer(wait).timeout
 			wait *= 0.8
+	var was := sprite.scale
 	sprite.texture = new
 	sprite.modulate = Color.WHITE
+	_less.erase("mine")
+	_from.erase("mine")
+	_size_up("mine")
+	_passes = 0
+	_fit_creatures()
+	if not _hurried():
+		var grown := sprite.scale
+		sprite.scale = was
+		create_tween().tween_property(sprite, "scale", grown, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	LillomonEffects.burst(self, "viento", _centre("mine"), 60)
 	LillomonEffects.burst(self, "neutral", _centre("mine"), 40)
 	_sides["mine"].name.text = battle.mine.name()
@@ -1642,6 +2388,17 @@ func _lunge(who: String, direction: float) -> void:
 
 
 func _shake(sprite: Control) -> void:
+	if not _hurried():
+		# The whole fight gives a little with the hit.
+		if _nudge == null or not _nudge.is_running():
+			_rest = position
+		else:
+			_nudge.kill()
+			position = _rest
+		_nudge = create_tween()
+		_nudge.tween_interval(0.25)
+		_nudge.tween_property(self, "position", _rest + Vector2(0, 6), 0.04)
+		_nudge.tween_property(self, "position", _rest, 0.09)
 	var home := sprite.position
 	var tween := create_tween()
 	tween.tween_interval(0.25)

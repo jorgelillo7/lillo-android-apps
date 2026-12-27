@@ -1654,9 +1654,9 @@ def iron_bridge():
     """The iron bridge over the Henares seen along its deck: two walls of riveted lattice that lean out, tied over
     the walkers' heads, and its ends on blocks of stone, 128 x 256. Its two middle columns are open."""
     art, d = sheet(128, 256)
-    iron = ((156, 178, 176), (98, 120, 126), (58, 70, 86))
-    inner = ((118, 138, 142), (76, 92, 102), (48, 56, 74))
-    rust = (178, 108, 72)
+    iron = ((206, 124, 86), (152, 78, 54), (98, 48, 46))
+    inner = ((160, 90, 64), (114, 58, 48), (76, 40, 46))
+    rust = (222, 146, 98)
     near, far, high = 246, 80, 76
     # the stone it rests on, the far side first
     for y0 in (62, 226):
