@@ -400,6 +400,58 @@ func _stand_things() -> void:
 				things[Vector2i(x, y)] = _stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
 	for b in LillomonTiles.buildings(map):
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
+	overhead.clear()
+	raised.clear()
+	for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
+		if piece.has("foot"):
+			_raise(piece)
+		else:
+			_hang(piece)
+
+
+## Hangs over the heads of the walkers what a map lists in `over`: {at (top left tile), picture, tiles
+## (how many it covers, its picture repeated to fill them; the picture's own size without it)}. It may
+## start past the map's edge.
+func _hang(piece: Dictionary) -> void:
+	var art := _picture("res://assets/buildings/%s.png" % piece.picture)
+	var covers := Vector2(piece.tiles[0], piece.tiles[1]) * TILE if piece.has("tiles") else art.get_size()
+	var sprite := Sprite2D.new()
+	sprite.texture = art
+	sprite.centered = false
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(Vector2.ZERO, covers)
+	sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	sprite.position = Vector2(piece.at[0], piece.at[1]) * TILE
+	sprite.z_index = OVER_HEADS
+	add_child(sprite)
+	overhead.append(sprite)
+
+
+## Stands among the walkers a piece of `over` that has a `foot`, its bottom left tile (`centred`: the
+## tile it is centred on).
+func _raise(piece: Dictionary) -> void:
+	var art := _picture("res://assets/buildings/%s.png" % piece.picture)
+	var centred: bool = piece.get("centred", false)
+	var foot := Vector2(piece.foot[0] + (0.5 if centred else 0.0), piece.foot[1] + 1) * TILE
+	raised.append({"sprite": _stand(art, foot, centred), "pixels": art.get_image()})
+
+
+## True when the solid part of a raised piece covers the player's figure, who is behind it.
+func _hides_player(piece: Dictionary) -> bool:
+	var sprite: Sprite2D = piece.sprite
+	if player.position.y >= sprite.position.y:
+		return false
+	var corner := Vector2i(player.position - sprite.position - sprite.offset)
+	var pixels: Image = piece.pixels
+	var solid := 0
+	var looked := 0
+	for y in range(FIGURE_HIGH, 0, -FIGURE_STEP):
+		for x in range(FIGURE_STEP, TILE - 1, FIGURE_STEP):
+			var on := corner + Vector2i(x, -y)
+			looked += 1
+			if on.x >= 0 and on.y >= 0 and on.x < pixels.get_width() and on.y < pixels.get_height() and pixels.get_pixelv(on).a > 0.5:
+				solid += 1
+	return solid > looked * FIGURE_HIDDEN
 
 
 ## The tall things standing on the map, by tile.
@@ -507,6 +559,18 @@ func remove_person(id: String) -> void:
 
 ## How solid a fight mark is drawn while the hero stands behind it.
 const MARK_OVER_HERO := 0.3
+## Bridges and gates hang over the people and under the marks on their heads; one thins out this much
+## while the player is beneath it.
+const OVER_HEADS := 5
+const OVER_HERO := 0.4
+var overhead: Array[Sprite2D] = []
+## The pieces that stand among the people: [{sprite, pixels}].
+var raised: Array[Dictionary] = []
+## The player's figure as it is looked for behind them: its height, a sample every few pixels, and the
+## share of them covered at which it counts as hidden.
+const FIGURE_HIGH := 44
+const FIGURE_STEP := 6
+const FIGURE_HIDDEN := 0.4
 
 
 ## Hangs over person `id` the mark of a fight on offer, or takes it away.
@@ -790,6 +854,10 @@ func _process(delta: float) -> void:
 			people[id].mark.modulate.a = MARK_OVER_HERO if player_at == people[id].at + Vector2i.UP else 1.0
 	if map == "" or player == null:
 		return
+	for piece in overhead:
+		piece.modulate.a = OVER_HERO if Rect2(piece.position, piece.region_rect.size).has_point(player.position + Vector2(TILE, -TILE) / 2.0) else 1.0
+	for piece in raised:
+		piece.sprite.modulate.a = OVER_HERO if _hides_player(piece) else 1.0
 	if moving:
 		_advance(delta)
 	elif not locked and held != Vector2i.ZERO:

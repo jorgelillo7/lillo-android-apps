@@ -6,6 +6,7 @@
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 ##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   @ the foot of something of `over`: in the way, on the ground to its left
 ##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
@@ -85,6 +86,10 @@ const INSIDE_WALLS := "NZ"
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
+##        over (optional): pictures of assets/buildings/ over the heads of the walkers, seen through while they
+##               hide the player. [{at (its top left tile), picture, tiles (how many it covers, repeating)}] hangs
+##               over everybody, like a bridge; [{foot (its bottom left tile), picture, centred (true: on that
+##               tile)}] stands among them, like a gate: its openings are walked, `@` is where it is in the way,
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max],
 ##        lair (optional: the ground creatures come out of, tall grass when absent),
@@ -2474,6 +2479,43 @@ static func stands(map: String, at: Vector2i, flags: Dictionary) -> bool:
 		if not present(who, flags):
 			away.append(who.id)
 	return walkable(map, at, away)
+
+
+## The tile nearest to `at` on `map` where a player holding `stamps` and `flags` can stand and walk out
+## from, with whatever still lies or blocks the way there left alone: where a game kept on ground that
+## is no longer ground goes on. (-1, -1) when there is none.
+static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictionary) -> Vector2i:
+	var shut := {}
+	for o: Dictionary in obstacles(map):
+		if not flags.get(OPENED + o.id, false):
+			shut[Vector2i(o.at[0], o.at[1])] = true
+	for f: Dictionary in finds(map):
+		if not flags.get(FOUND + f.id, false):
+			shut[Vector2i(f.at[0], f.at[1])] = true
+	var away: Array = MAPS[map].npcs.filter(func(who: Dictionary) -> bool: return not present(who, flags)).map(func(who: Dictionary) -> String: return who.id)
+	var seen := {}
+	var queue: Array = []
+	for exit: Dictionary in MAPS[map].exits:
+		if exit_open(exit, stamps, flags):
+			var way := Vector2i(exit.at[0], exit.at[1])
+			seen[way] = true
+			queue.append(way)
+	var ways := seen.duplicate()
+	var best := -Vector2i.ONE
+	var least := INF
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_front()
+		if not ways.has(here) and Vector2(here).distance_squared_to(at) < least:
+			best = here
+			least = Vector2(here).distance_squared_to(at)
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not can_step(map, here, here + side, false, away):
+				continue
+			var there := landing(map, here + side)
+			if not seen.has(there) and not shut.has(there):
+				seen[there] = true
+				queue.append(there)
+	return best
 
 
 ## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).
