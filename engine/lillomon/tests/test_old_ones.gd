@@ -322,7 +322,10 @@ func test_the_six_stand_as_large_as_a_wayfarer_whole_on_the_screen_in_their_pose
 		sprite.get_parent().queue_sort()
 		await get_tree().process_frame
 		assert_eq(sprite.scale, view._full("foe"), "%s keeps its size when the screen is laid out again" % id)
-		assert_almost_eq(still * view._full("foe").x, view.PIXEL * view.LEGEND_SCALE * view.SPRITE / side, 0.001, "%s fills a Wayfarer's frame: on the larger grid one of its pixels is one of the backdrop's" % id)
+		var grain: float = still * view._full("foe").x * view._unit()
+		assert_almost_eq(grain, roundf(grain), 0.01, "%s: each of its pixels takes a whole number of the screen's" % id)
+		var wayfarer: float = LillomonSizes.grain(LillomonSizes.pixels("mayriton", false, 96), view._unit()) * 96.0 / LillomonSizes.GRID
+		assert_gte(view._full("foe").x, wayfarer * 0.7, "%s stands nearly as large as a Wayfarer, less what its plate beside it takes" % id)
 		assert_lte(sprite.get_global_transform().origin.x + sprite.size.x * sprite.scale.x, view.size.x, "%s is whole on the screen" % id)
 		for frame: int in [view.WINDUP, view.STRIKE, view.HURT]:
 			view.pose("foe", frame)
@@ -347,7 +350,7 @@ func test_a_wayfarers_pixels_do_not_grow_when_it_moves() -> void:
 	assert_almost_eq(view._sides.foe.pose.position.y + view._sides.foe.pose.size.y, view._sides.foe.sprite.custom_minimum_size.y, 0.001, "its feet stay on the ground")
 
 
-func test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less() -> void:
+func test_sideways_an_old_one_stands_whole_on_the_screen_and_clear_of_the_plates() -> void:
 	game.save.keep(LillomonMonster.new("cangrillo", 40))
 	var window := get_tree().root
 	var size := window.size
@@ -357,11 +360,13 @@ func test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_litt
 		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
 		game.battle_view.texts = game.texts
 		game.battle_view.start(battle, "")
-		await get_tree().process_frame
+		await get_tree().create_timer(0.5).timeout
 		var view: LillomonBattleView = game.battle_view
 		assert_true(view._wide())
-		var fills: bool = id in ["martinebla", "cortadon"]
-		assert_almost_eq(view._full("foe").x, view.LEGEND_SCALE_TALL if fills else view.LEGEND_SCALE, 0.001, id)
+		var body: Rect2 = view._body("foe")
+		assert_true(view.get_global_rect().grow(1.0).encloses(body), "%s is whole on the screen, at %s" % [id, body])
+		for who: String in ["mine", "foe"]:
+			assert_false(view._sides[who].box.get_global_rect().intersects(body.grow(-1.0)), "%s: no plate is over it" % id)
 		game.battle_view.finished.emit()
 		await get_tree().process_frame
 	window.size = size

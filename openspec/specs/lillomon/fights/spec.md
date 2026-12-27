@@ -6,7 +6,7 @@ teaches.
 
 - **Source:** `engine/lillomon/game/battle.gd`, `engine/lillomon/game/elements.gd`,
   `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/items.gd`, `engine/lillomon/view/battle_view.gd`
-- **Verified by:** `engine/lillomon/tests/` (`test_rules`, `test_story`)
+- **Verified by:** `engine/lillomon/tests/` (`test_rules`, `test_story`, `test_fight_face`)
 
 ---
 
@@ -205,7 +205,9 @@ technique's card instead.
 - **WHEN** a technique's button is tapped, anywhere on it **THEN** it attacks
 - **WHEN** it is held down **THEN** that technique's card opens alone, and letting go attacks nothing; the fight's help says so
 - **WHEN** a creature can choose its strength **THEN** the strengths are numbered 1, 2, 3 and the one chosen is marked; every other button of the fight is a whole finger tall
-- *Verifies:* `test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks`
+- **WHEN** the strengths are shown on a tall upright phone **THEN** they are a whole finger tall too, and only the chosen one is filled in gold
+- *Verifies:* `test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks`,
+  `test_the_strengths_are_a_finger_tall_upright_and_the_chosen_one_is_filled`
 
 #### Scenario: lines as somebody would say them
 - **WHEN** a figure rises or falls **THEN** English says "Cangrillo's attack rises!" and Spanish "¡El ataque de Cangrillo sube!"
@@ -216,6 +218,103 @@ technique's card instead.
 - **WHEN** the fight's help is opened **THEN** a line under the techniques shows both marks and what each means
 - **WHEN** any tip is read, in either language **THEN** it opens with Aunt Tere always saying it
 - *Verifies:* `test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean`
+
+### Requirement: A choice says what it does before it is pressed
+
+A technique's button SHALL say, under its name, what it does at the strength chosen: a hit's element as
+a word and its power, then the state it leaves or that it goes first; what a technique that does not hit
+raises or lowers. Upright the choices are four cards two by two, the three techniques and Rest, each
+with the small picture of its element on a tile at its left, its cost at the top right and its line
+shortened to element and power; the whole card stays behind a hold. Over them, in one row, the
+strengths are round stamps, the chosen one in gold, and team, bag and flee are small signs in the
+colours of the road's, each with its picture over its word. One press of a card plays it. Sideways the
+line shows where three such buttons fit; a smaller screen keeps the one-line button. A hit's edge against the foe is an arrow, with the word strong or weak beside it
+upright; against a species not met yet the button shows a "?" and tells nothing. A technique the
+creature has no breath for SHALL say so in place of that line, on a button plainly spent. Rest wears the
+mark of breath, and when no technique can be paid a controller starts on it.
+
+The button never tells what the rules keep back: the damage a hit will do, the foe's health or breath in
+numbers, or anything about a species not met.
+
+#### Scenario: the card on the button
+- **WHEN** a fight is shown on a tall upright phone or a wide sideways screen **THEN** each technique's button says its line, a hit's with its element as a word and its power at the strength chosen, and a lower strength its own power
+- **WHEN** any technique's line is written at any strength, in either language **THEN** it fits its button
+- **WHEN** the creature has breath for no technique **THEN** each button says so and cannot be pressed, and Rest leads; with breath again, the techniques lead
+- **WHEN** a hit would be strong against a foe already met **THEN** its button shows an arrow up and the word; against one not met, a "?" and no arrow
+- **WHEN** the fight is shown on a phone upright and sideways, a tablet and a near-square screen, in either language **THEN** every button is whole and apart, a name keeps clear of its cost and its mark, and the boxes stay over the words
+- **WHEN** any technique's name or line is written on a card half the screen wide, in either language **THEN** it fits, and the name ends before the cost
+- **WHEN** a controller is used, upright or on a handheld's sideways screen **THEN** every choice takes the focus, is reached from the others and is whole on the screen
+- **WHEN** the fight is shown upright **THEN** the grid holds three techniques and Rest two by two, every card a finger tall with its picture, each of the eleven elements has a picture, and the small signs are a finger wide
+- *Verifies:* `test_a_technique_s_button_says_its_element_its_power_and_what_it_does`,
+  `test_upright_the_choices_are_four_cards_two_by_two_with_their_pictures`,
+  `test_every_name_and_line_fits_a_card_half_the_screen_wide`,
+  `test_a_controller_reaches_every_choice_of_a_fight`,
+  `test_every_technique_s_line_fits_its_button_in_both_languages`,
+  `test_a_technique_that_cannot_be_paid_says_so_on_its_button`,
+  `test_a_hit_s_edge_is_told_with_a_word_and_an_unmet_foe_keeps_it_hidden`,
+  `test_the_fight_s_buttons_fit_a_phone_upright_and_sideways_in_both_languages`
+
+### Requirement: The boxes tell both teams and the player's own numbers
+
+Each bar of a status box SHALL have its mark in front, a heart for health and a gust for breath, so
+that no bar is told by its colour alone. The player's own health and breath are written in numbers
+beside their bars and follow them; the foe's bars have none. A team of more than one SHALL be counted
+beside its creature's level, the player's as well as a trainer's, in seals with a paw: whole for one
+standing, grey and split for one fallen, a ring round the one that is out. The player's own seals
+also tell one under half its health, with a bite out of it, and one with a state, with a dot in the
+state's colour; a foe's tell only standing, out and fallen. A hit's number is larger with an arrow up when it read as
+strong, and smaller with an arrow down when weak.
+
+#### Scenario: marks, numbers and seals
+- **WHEN** a trainer's fight is shown upright or sideways **THEN** both health bars and both breath bars have their marks, the player's box says its health and breath in numbers and the foe's says none
+- **WHEN** the player brings three creatures, one of them fallen **THEN** three seals stand beside the level, one grey and split; a creature alone, and a wild one, are not counted
+- **WHEN** both teams hold one hurt, one with a state and one fallen **THEN** the player's seals show all four shapes and the foe's only standing and fallen
+- **WHEN** the player's health bar goes down **THEN** its number goes down with it
+- **WHEN** a hit reads as strong, weak or plain **THEN** its number has an arrow up, an arrow down or none
+- *Verifies:* `test_the_boxes_count_both_teams_and_number_only_the_player_s_own_bars`,
+  `test_the_teams_are_counted_in_seals_and_only_the_player_s_tell_who_is_hurt`,
+  `test_a_strong_hit_s_number_carries_a_mark_and_a_plain_one_none`
+
+### Requirement: A fight is staged near and far
+
+Upright, the player's creature SHALL stand near, at the lower left and seen from behind, and the foe
+far, at the upper right, with its trainer behind it and the ground reaching from one to the other;
+the far one's feet stand about the middle of the scene and never further over the near one's head than a fifth of it, so the two face each other and the spare height is shared by sky and ground. Each status box is a plate on a post beside its
+creature: the foe's, in the blue of the road's signs, at the left of the foe, and the player's, on
+paper, at the right of their own. A leader's call is a yellow warning sign on the foe's plate.
+Sideways, on a screen at least one and a half times as wide as it is tall, the fight is staged the
+same way over the whole screen, floor included: the near creature at the left with its feet over the
+words, the far one up at the right over the four cards with its trainer behind, each plate beside its
+creature, the strengths and the small signs in one row over the cards. On a sideways screen nearer
+square each plate hangs over its creature and the buttons lie in rows. A creature is drawn by its
+class (see creatures), larger near than far, in whole screen pixels. No plate SHALL cover any part of a creature or a
+trainer's face, and no creature is cut by the screen or stands over the other: one that would is
+moved aside while there is room and gives up a pixel at a time when there is not.
+
+The trainer steps in behind their creature, the plates, the words and the buttons come up after the
+creatures, and the screen gives a little with each hit. None of it holds a choice up, and none of it
+plays when effects are hurried.
+
+#### Scenario: plates, sizes and the entrance
+- **WHEN** a trainer's fight with every chip up is shown upright on a long, a usual and a short screen, in either language, between the smallest and the largest creatures and between two giants **THEN** the foe's plate is at the left and the player's lower at the right, both whole, both creatures are whole, no plate covers a creature or the trainer's face, and the near one does not stand over the far
+- **WHEN** a trainer's fight with every chip up is shown on a wide sideways screen, in either language, between small and giant creatures **THEN** the scene reaches the foot of the screen, the near creature is at the left, lower than the far and over the words, the far one is at the right over the choices, the player's plate is at the right of their creature and the foe's at the left of the foe, plates, creatures, words and buttons are whole, no plate covers a creature, the choices or the trainer's face
+- **WHEN** a wild or a trainer's fight is shown upright on a long, a usual and a short screen, between small and giant creatures **THEN** the far one's feet are about the middle of the scene, the near one's at its foot, the bare ground between the near one's head and the far one's feet is under a fifth of the scene, and the far one and its plate are whole
+- **WHEN** a fight with three strengths and every sign is shown upright on four heights, or sideways on a wide screen, with and without a cutout **THEN** every choice keeps the margins, and sideways the block of choices is as wide and ends at the same margin as with few signs
+- **WHEN** the longest tip is said on a wide sideways screen, in either language **THEN** it takes two lines at most
+- **WHEN** the same fights are shown sideways on a nearer-square screen **THEN** each creature is whole and clear of its own plate, and neither stands over the other; on a folded screen this holds without the chips of states and figures, and not for a picture on the larger grid
+- **WHEN** the same creature stands near and far **THEN** it is larger near; a hand-long one near is still smaller than a wall far; a picture pixel takes a whole number of screen pixels; what is aimed at a creature lands on its drawn part, and its shadow is as wide as it
+- **WHEN** a fight is left alone, and after its words grow to three lines and back to one **THEN** no creature changes size or place from one moment to the next
+- **WHEN** a fight arrives at the usual speed **THEN** a choice can be made at once and everything is in place in well under a second
+- *Verifies:* `test_upright_each_plate_stands_beside_its_creature_and_covers_neither`,
+  `test_sideways_every_creature_stands_whole_under_its_own_plate`,
+  `test_sideways_the_scene_takes_the_whole_screen_and_the_plates_stand_beside`,
+  `test_upright_the_two_face_each_other_with_little_bare_ground_between`,
+  `test_upright_every_choice_keeps_the_bottom_margin_on_every_screen`,
+  `test_sideways_the_choices_keep_their_width_and_their_margin_whatever_they_hold`,
+  `test_sideways_the_words_of_a_fight_take_two_lines_at_most`,
+  `test_a_creature_is_drawn_by_its_metres_and_larger_near_than_far`,
+  `test_a_creature_keeps_its_size_from_one_moment_to_the_next`,
+  `test_a_fight_arriving_never_holds_a_choice_up`
 
 ### Requirement: Whoever decides the fight is left standing
 
@@ -333,7 +432,8 @@ it dented for three turns, hit as if it neither rested nor had raised its defenc
 ### Requirement: A leader calls its move
 
 In a leader's fight on gentle and normal, what the foe's creature does SHALL be settled a turn ahead and shown on its side
-as a chip: a technique by name, a rest, a change or a snack. The creature does what it called; a
+as a chip: a technique by name, a rest, a change or a snack. The chip stands out from the others, ink
+with a gold edge, and upright it has a line of its own. The creature does what it called; a
 technique it can no longer pay for becomes a rest, and a change is not made by a creature cornered
 since. No other foe calls its moves, and on tough no leader does: knowing the play is worth
 most where the foe plays best.
@@ -342,7 +442,8 @@ most where the foe plays best.
 - **WHEN** a leader's creature has called a technique and can pay for it **THEN** it uses that technique on the next turn
 - **WHEN** it called a change and has been cornered since **THEN** it does not change
 - **WHEN** a trainer who is no leader fights, or a leader on tough **THEN** nothing is called
-- *Verifies:* `test_a_leader_s_creature_does_what_it_called_the_turn_before`, `test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first`,
+- **WHEN** a call is up on an upright phone beside a state and the other chips **THEN** no other chip shares its line and it is whole inside the box
+- *Verifies:* `test_a_called_move_stands_on_a_line_of_its_own_upright`, `test_a_leader_s_creature_does_what_it_called_the_turn_before`, `test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first`,
   `test_a_change_called_by_a_creature_cornered_since_is_not_made`, `test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means`
 
 ### Requirement: A gift by temperament

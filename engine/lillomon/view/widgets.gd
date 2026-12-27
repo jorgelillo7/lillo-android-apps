@@ -322,12 +322,33 @@ const BREATH := [
 ]
 
 
+const HEART := [
+	".##...##.",
+	"####.####",
+	"#########",
+	"#########",
+	".#######.",
+	"..#####..",
+	"...###...",
+	"....#....",
+]
+
+
 ## The mark of breath, a gust in pixels, each `pixel` wide: beside the breath bar and on every cost.
 static func breath_mark(colour: Color, pixel: int) -> TextureRect:
-	var image := Image.create_empty(BREATH[0].length(), BREATH.size(), false, Image.FORMAT_RGBA8)
-	for y in BREATH.size():
-		for x in BREATH[y].length():
-			if BREATH[y][x] == "#":
+	return _mark(BREATH, colour, pixel)
+
+
+## The mark of health, a heart in pixels: beside every health bar.
+static func health_mark(colour: Color, pixel: int) -> TextureRect:
+	return _mark(HEART, colour, pixel)
+
+
+static func _mark(rows: Array, colour: Color, pixel: int) -> TextureRect:
+	var image := Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "#":
 				image.set_pixel(x, y, colour)
 	var rect := TextureRect.new()
 	rect.texture = ImageTexture.create_from_image(image)
@@ -441,6 +462,27 @@ static func item_row(item: String, count: int, texts: LillomonTexts, tail := "")
 	return row
 
 
+## What a technique does, in the one line its fight button has room for: a hit's element and its
+## power at `at_rank`, then what else it brings unless `short`; what a technique that does not hit moves.
+static func technique_brief(id: String, at_rank: int, texts: LillomonTexts, short := false) -> String:
+	var family: Dictionary = LillomonTechniques.FAMILIES[id]
+	var r := clampi(at_rank, 0, LillomonTechniques.RANK_LEVELS.size() - 1)
+	if not LillomonTechniques.hits(id):
+		if family.has("stat"):
+			var key: String = ("brief_up" if family.on == "self" else "brief_down") + ("_2" if absi(family.by) > 1 else "")
+			return texts.t(key) % texts.t("stat_low_" + family.stat)
+		return texts.t("brief_cleanse") if family.has("cleanse") else texts.t("tech_none")
+	var said := "%s · %s" % [texts.t("element_" + family.element), texts.t("tech_power") % LillomonTechniques.power(id, r)]
+	if short:
+		return said
+	if family.has("state"):
+		var sure := LillomonTechniques.chance(id, r) >= 100
+		return "%s · %s" % [said, texts.t("brief_leaves" if sure else "brief_may") % texts.t("state_" + family.state)]
+	if LillomonTechniques.first(id):
+		return "%s · %s" % [said, texts.t("brief_first")]
+	return said
+
+
 ## What a technique does, in words, for `who`: its ranks unlocked, cost, accuracy and effect.
 static func technique_about(id: String, who: LillomonMonster, texts: LillomonTexts) -> String:
 	var family: Dictionary = LillomonTechniques.FAMILIES[id]
@@ -552,3 +594,114 @@ static func member(m: LillomonMonster, texts: LillomonTexts, first: bool, picked
 	words.add_child(health)
 	words.add_child(text("%d/%d · %s" % [m.hp, m.max_hp(), texts.t("temper_" + m.temperament)], 22, LillomonPalette.MUTED))
 	return row
+
+
+## The dots of each small picture drawn by code: an element's, and those of a fight's small buttons.
+const ICONS := {
+	"neutral": [".#########.", ".#########.", ".##.....##.", ".##.....##.", ".##.....##.", ".##.....##.", "..##...##..", "..##...##..", "...##.##...", "....###....", ".....#....."],
+	"fuego": [".....#.....", "....##.....", "....###....", "...####.#..", "..#####.##.", "..########.", ".#########.", ".####.####.", ".###...###.", "..##...##..", "...#####..."],
+	"agua": [".....#.....", "....###....", "....###....", "...#####...", "..#######..", "..#######..", ".#########.", ".#########.", ".#########.", "..#######..", "...#####..."],
+	"planta": ["........###", ".....######", "...########", "..########.", ".#########.", ".########..", ".#######...", "..#####....", ".#.........", "#..........", "..........."],
+	"viento": ["...........", "......##...", ".......##..", "#########..", "...........", "###########", "...........", "######.....", ".....##....", "....##.....", "..........."],
+	"roca": ["...........", "....####...", "...######..", "..########.", ".##########", ".##########", "###########", "###########", "###########", ".#########.", "..........."],
+	"rayo": ["......###..", ".....###...", "....###....", "...###.....", "..#######..", ".....###...", "....###....", "...###.....", "..###......", "..##.......", "..#........"],
+	"metal": ["...#####...", "..#######..", ".#########.", ".###...###.", ".##.....##.", ".##.....##.", ".##.....##.", ".###...###.", ".#########.", "..#######..", "...#####..."],
+	"tierra": ["...........", "...........", ".....#.....", "....###....", "...#####...", "..#######.#", ".##########", "###########", "###########", "###########", "..........."],
+	"luz": [".....#.....", ".#...#...#.", "..#.....#..", "....###....", "...#####...", "##.#####.##", "...#####...", "....###....", "..#.....#..", ".#...#...#.", ".....#....."],
+	"oscuridad": ["....####...", "..####.....", ".####......", ".###.......", "####.......", "####.......", "####.......", ".###......#", ".####....##", "..########.", "....####..."],
+	"team": ["...........", "...##.##...", "...##.##...", ".##.....##.", ".##.....##.", "....###....", "...#####...", "..#######..", "..#######..", "...##.##...", "..........."],
+	"bag": ["...#####...", "..##...##..", ".#########.", ".#########.", ".##.....##.", ".#########.", ".###...###.", ".###...###.", ".#########.", ".#########.", "..#######.."],
+	"run": ["...........", ".#....#....", ".##...##...", "..##...##..", "...##...##.", "....##...##", "...##...##.", "..##...##..", ".##...##...", ".#....#....", "..........."],
+	"help": ["...........", "...#####...", "..##...##..", "..##...##..", "......##...", ".....##....", "....##.....", "....##.....", "...........", "....##.....", "....##....."],
+}
+
+
+## The small picture called `name` (an element, or "team", "bag", "run", "help"), `pixel` units a dot.
+static func icon(name: String, colour: Color, pixel: int) -> TextureRect:
+	var drawn := _mark(ICONS[name], colour, pixel)
+	drawn.name = "Icon"
+	return drawn
+
+
+const SEAL := 15
+const SEAL_ROOM := 19
+const PAW := ["..#...#..", "..#...#..", "#.......#", "#..###..#", "..#####..", ".#######.", ".#######.", "..##.##.."]
+const SEAL_CRACK := [7, 7, 6, 6, 7, 8, 8, 7, 6, 6, 7, 7, 8, 8, 7]
+const SEAL_GREY := Color("9aa0b3")
+const SEAL_HURT_PAW := Color("9a6a10")
+
+
+## One of a team, as a seal of the pass with a paw: whole when `state` is "standing", bitten when
+## "hurt", with a dot of `dot` when "ailing", grey and split in two when "fallen". `ring` circles
+## the one that is out; transparent for the others.
+static func team_token(state: String, ring := Color.TRANSPARENT, dot := LillomonPalette.HP, pixel := 2) -> TextureRect:
+	var cells := {}
+	for j in SEAL:
+		for i in SEAL:
+			if Vector2(i - 7, j - 7).length() <= 6.75:
+				cells[Vector2i(i, j)] = "w"
+	if state == "fallen":
+		var halves := {}
+		for at: Vector2i in cells:
+			if at.x < SEAL_CRACK[at.y]:
+				if at.y + 1 < SEAL:
+					halves[at + Vector2i.DOWN] = "w"
+			elif at.x > SEAL_CRACK[at.y] + 1:
+				halves[at] = "w"
+		cells = halves
+	else:
+		for j in PAW.size():
+			for i in PAW[j].length():
+				if PAW[j][i] == "#":
+					cells[Vector2i(3 + i, 3 + j)] = "p"
+	if state == "hurt":
+		for at: Vector2i in cells.keys():
+			if Vector2(at.x - 12.5, at.y - 12.5).length() <= 4.6:
+				cells.erase(at)
+	for at: Vector2i in cells.keys():
+		if cells[at] == "w":
+			if not cells.has(at + Vector2i.UP) and at.x < 9:
+				cells[at] = "h"
+			elif not cells.has(at + Vector2i.DOWN) and state != "fallen":
+				cells[at] = "s"
+	var wax := LillomonPalette.XP
+	var paw := LillomonPalette.GOLD
+	if state == "fallen":
+		wax = SEAL_GREY
+		paw = LillomonPalette.MUTED
+	elif state == "hurt":
+		wax = LillomonPalette.HP_LOW
+		paw = SEAL_HURT_PAW
+	var colours := {"w": wax, "p": paw, "h": wax.lightened(0.45), "s": wax.darkened(0.25)}
+	var image := Image.create_empty(SEAL_ROOM, SEAL_ROOM, false, Image.FORMAT_RGBA8)
+	var off := Vector2i(2, 2)
+	if ring.a > 0.0:
+		for j in SEAL_ROOM:
+			for i in SEAL_ROOM:
+				var far := Vector2(i - 9, j - 9).length()
+				if far > 8.2 and far <= 9.4:
+					image.set_pixel(i, j, ring)
+	for at: Vector2i in cells:
+		for dj in [-1, 0, 1]:
+			for di in [-1, 0, 1]:
+				var beside: Vector2i = at + Vector2i(di, dj)
+				if not cells.has(beside):
+					image.set_pixelv(beside + off, LillomonPalette.INK)
+	for at: Vector2i in cells:
+		image.set_pixelv(at + off, colours[cells[at]])
+	if state == "ailing":
+		for j in 5:
+			for i in 5:
+				var edge: bool = i == 0 or j == 0 or i == 4 or j == 4
+				if edge and (i == 0 or i == 4) and (j == 0 or j == 4):
+					continue
+				image.set_pixel(13 + i, 1 + j, LillomonPalette.INK if edge else dot)
+	var token := TextureRect.new()
+	token.texture = ImageTexture.create_from_image(image)
+	token.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	token.custom_minimum_size = Vector2(SEAL_ROOM, SEAL_ROOM) * pixel
+	token.stretch_mode = TextureRect.STRETCH_SCALE
+	token.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	token.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	token.set_meta(&"state", state)
+	return token

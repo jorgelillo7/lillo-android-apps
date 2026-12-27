@@ -71,10 +71,40 @@ clouded sky, its white tinted toward the horizon so no blank band crosses an upr
 under a roof has scenery to the top instead) at the same four with its ground brought under the creatures' feet, a trainer's
 figure (`tools/art/trainers.py`, 160 pixels tall at half that grain, so a face reads), and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
 new picture for a fight is made for this grain; nothing there is drawn at the screen's own
-resolution. Creatures breathe, wash white when hit and the foe stands a little further back. The
+resolution. A creature is drawn by its class (`LillomonSizes`, from the metres in the bestiary): each
+of its picture's pixels takes a whole number of screen pixels, from 4 for the smallest standing far to
+8 for the largest standing near, and the player's own, near, is always over the same creature
+far. A picture on a 96 grid is told by its width and needs no other code. Upright the two stand on a
+diagonal, the player's near at the lower left and the foe far at the upper right with its trainer
+behind, further apart on a taller screen, whose spare height goes to the ground between them. A wide
+sideways screen is staged the same way over its whole height: the near creature at the left over the
+words, the far one at the right over the four cards, each plate on its post beside its creature. Creatures breathe and wash white when hit. The
 message box and the buttons sit on a plain ink base (`LillomonBackdrop.base`), so the scene never
-shows between them; on a sideways screen each creature's box is one line and its bars, clear of
-the heads.
+shows between them; on a wide sideways screen there is no base and they lie over the floor; on a
+nearer-square sideways screen each creature's plate is one line and its bars, clear of the heads.
+
+## A fight's buttons and boxes
+
+Upright the choices are four cards two by two: three techniques and Rest. A card has a darker tile at
+its left with its element's picture (`LillomonWidgets.icon`, 11 x 11 dots, one for each element),
+its name, its cost in breath at the top right and under the name a line in white with an ink outline
+(its element as a word and its power, or what it raises or lowers). Over the cards one row holds the
+strengths as round stamps of the pass and, at the right, team, bag and flee as small signs in the
+colours of the road's (`LillomonBattleView.SIGN`: blue, brown, green), each a picture over its word.
+Sideways a technique's button keeps its cost at the left and its line where the screen has room
+(`CARD_WIDE_ROOM`). The element is never told by the button's colour alone. A hit's edge is an arrow at the right, with its
+word upright, and "?" for a species not met; on a one-line button sideways it stands small over the cost,
+clear of the name and of the spark. A technique that cannot be paid is a flat ink button with its
+cost and "not enough breath" in the low-health amber. Gold (`XP`) means "this one": the strength chosen,
+the edge of a leader's call, and the edge of Rest when nothing else can be done.
+
+A status box is a plate on a post, as a sign by the road: the foe's in sign blue (`PLATE`) with a
+white edge and white words, the player's on paper with an ink edge. A leader's call is a yellow
+warning sign on the foe's plate (`WARNING`, ink words and edge). Every bar has its mark in front
+(`LillomonWidgets.health_mark`, `breath_mark`), the player's own bars their numbers after, and a team
+its seals beside the level (`team_token`): a gold seal with a paw standing, bitten when under half its
+health, with a dot in the state's colour when ailing, grey and split when fallen, ringed when out. A
+foe's seals tell only standing, out and fallen, and its bars carry no numbers.
 
 ## Menus on a sheet
 
