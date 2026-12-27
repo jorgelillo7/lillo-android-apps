@@ -753,6 +753,8 @@ func test_losing_to_the_rival_at_the_station_sends_the_player_home_and_he_waits(
 	var weak := LillomonMonster.new("cardillo", 4)
 	weak.hp = 1
 	_at_the_station([weak])
+	# With one point of health the Cardillo still wins about one fight in forty: these dice lose it.
+	game.rng.seed = 1
 	game._interacted("person", "rival")
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked and game.world.map == "valleaguado")
 	assert_false(game.save.flags.get("rematch", false))
