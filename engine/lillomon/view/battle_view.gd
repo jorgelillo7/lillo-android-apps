@@ -28,6 +28,8 @@ const HELP_STAGED := 48
 ## Upright, a sign is this wide: three strengths and the four signs fit the screen's width in either language.
 const SIGN_UPRIGHT := 72
 const HELP_UPRIGHT := 60
+## The share of a figure's width that is clear air at each side of its picture.
+const FIGURE_AIR := 0.1
 ## Room a level takes on a plate's first line, at its widest.
 const SEALS_LEVEL := 70.0
 ## Seconds a press is kept on a technique before its card opens.
@@ -701,16 +703,24 @@ func _trainer_figure(tall: float) -> TextureRect:
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
-## A figure wider than most would pass the right edge of the screen: it steps back in.
+## A figure that would pass the right edge or the top of the screen steps back in.
 func _keep_figure_in() -> void:
 	if not _sides.has("foe"):
 		return
 	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
 	if figure == null:
 		return
+	if _staged():
+		# A pair is wider than the room behind their creature: their faces keep clear of its plate.
+		var under: float = _sides.foe.box.get_global_rect().end.x - figure.size.x * FIGURE_AIR - figure.global_position.x
+		if under > 0.5:
+			figure.position.x += under
 	var over := figure.get_global_rect().end.x - (global_position.x + size.x - EDGE_CLEAR)
 	if over > 0.5:
 		figure.position.x -= over
+	var above := global_position.y + EDGE_CLEAR - figure.global_position.y
+	if above > 0.5:
+		figure.position.y += above
 
 
 ## False for a wild creature, and on a sideways screen too narrow for a figure beside two plates:

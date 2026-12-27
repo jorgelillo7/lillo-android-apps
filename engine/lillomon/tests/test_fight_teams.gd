@@ -66,7 +66,8 @@ func _check(view: LillomonBattleView, shape: Vector2i, said: String) -> void:
 			assert_false(plate.intersects(face), said + ": no plate is over %s's face" % who)
 	var figure: Control = view._sides.foe.spot.get_node_or_null("Trainer")
 	if figure != null:
-		var head := Rect2(figure.global_position, Vector2(figure.size.x, figure.size.y * 0.35)).grow(-2.0)
+		# A figure's picture has clear air at its sides: the faces are in its middle.
+		var head := Rect2(figure.global_position + Vector2(figure.size.x * 0.1, 0.0), Vector2(figure.size.x * 0.8, figure.size.y * 0.35))
 		for plate: Rect2 in plates.values():
 			assert_false(plate.intersects(head), said + ": no plate is over the trainer's face")
 	var all: Array = view._menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion())
@@ -161,4 +162,21 @@ func test_laid_out_again_in_mid_turn_the_choices_stay_resting() -> void:
 	assert_gt(all.size(), 6)
 	for b: BaseButton in all:
 		assert_true(b.disabled, "%s rests while the turn is told" % (b as Button).text)
+	game.battle_view.visible = false
+
+
+func test_a_pair_and_a_trainer_from_the_walking_sheet_stand_whole_with_full_teams() -> void:
+	for who: String in ["primos", "diego"]:
+		for shape: Vector2i in [Vector2i(1152, 720), Vector2i(1280, 720), Vector2i(720, 1616), Vector2i(720, 1280)]:
+			screen.size = shape
+			game.save.party = _team("relampardal", 6)
+			var view: LillomonBattleView = game.battle_view
+			view.texts = game.texts
+			view.trainer = who
+			view.start(LillomonBattle.new(game.save.party, _team("relampardal", 6), false, 0, game.save.bag), "")
+			await get_tree().create_timer(1.2).timeout
+			var said := "%s at %s" % [who, shape]
+			var figure: Control = view._sides.foe.spot.get_node("Trainer")
+			assert_true(Rect2(Vector2.ZERO, Vector2(shape)).grow(1.0).encloses(figure.get_global_rect()), said + ": the figure is whole on the screen, at %s" % figure.get_global_rect())
+			_check(view, shape, said)
 	game.battle_view.visible = false

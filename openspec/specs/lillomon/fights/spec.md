@@ -267,6 +267,7 @@ strong, and smaller with an arrow down when weak.
 
 #### Scenario: marks, numbers and seals
 - **WHEN** teams of one, two, four and six with the longest names, a state and every figure moved meet, wild and with a trainer, in either language, on three upright screens, three wide sideways ones, a 16:10 tablet and a fold **THEN** each name is whole, no plate is over the other, over a creature's face or the trainer's, and every choice keeps the margins at both sides and at the foot; on a sideways screen under 1000 wide the trainer's figure is not drawn, and the plates have its room
+- **WHEN** a pair of trainers, or one drawn from the walking sheet, brings six against six on a tablet, a wide sideways screen and upright **THEN** the figure is whole on the screen and no plate is over a face
 - **WHEN** a controller is used on a fold, a tablet, a wide sideways screen and upright **THEN** every choice is reached by the neighbours set for it, and right of the last strength is the next choice of its row
 - **WHEN** the screen is laid out again while a turn is told **THEN** the choices stay resting
 - **WHEN** a trainer's fight is shown upright or sideways **THEN** both health bars and both breath bars have their marks, the player's box says its health and breath in numbers and the foe's says none
@@ -279,6 +280,7 @@ strong, and smaller with an arrow down when weak.
   `test_full_teams_fit_every_screen_in_spanish`, `test_full_teams_fit_every_screen_in_english`,
   `test_a_controller_walks_to_every_choice_by_the_neighbours_set`,
   `test_laid_out_again_in_mid_turn_the_choices_stay_resting`,
+  `test_a_pair_and_a_trainer_from_the_walking_sheet_stand_whole_with_full_teams`,
   `test_a_strong_hit_s_number_carries_a_mark_and_a_plain_one_none`
 
 ### Requirement: A fight is staged near and far
