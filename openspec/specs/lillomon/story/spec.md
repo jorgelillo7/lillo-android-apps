@@ -1665,7 +1665,9 @@ the pad and the buttons.
 - **WHEN** E is pressed on the map **THEN** the team opens
 - *Verifies:* `test_the_team_opens_from_the_map_by_keyboard`
 
-#### Scenario: names off the controls
-- **WHEN** a room ends among the controls **THEN** its name stays at the top; while it ends above them the name goes under the room
-- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`
+#### Scenario: words off the controls
+- **WHEN** a place is entered **THEN** its card touches neither the pad nor a button
+- **WHEN** a room ends among the controls **THEN** the goal stays at the top; while it ends above them the goal goes under the room
+- *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
+  `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 
