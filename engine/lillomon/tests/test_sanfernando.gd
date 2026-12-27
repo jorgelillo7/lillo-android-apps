@@ -9,10 +9,12 @@ func _old(map: String) -> Array:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/maps_0_21_sanfernando.json"))[map].rows
 
 
-func _kept(map: String, at: Vector2i) -> LillomonSave:
+func _kept(map: String, at: Vector2i, opened := "") -> LillomonSave:
 	var kept := LillomonSave.new()
 	kept.party = [LillomonMonster.new("ciguin", 9)]
 	kept.flags["rival"] = true
+	if opened != "":
+		kept.flags[LillomonMaps.OPENED + opened] = true
 	var d := kept.to_dict()
 	d["map"] = map
 	d["x"] = at.x
@@ -53,10 +55,15 @@ func test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place() -> void:
 				assert_eq(save.map, map, "%s %s opens in its own map" % [map, at])
 				assert_true(LillomonMaps.stands(map, save.at, save.flags), "%s %s stands on open ground" % [map, at])
 				assert_eq(save.rest_map, map, "%s %s still rests there" % [map, at])
-				if LillomonMaps.walkable(map, at):
+				if LillomonMaps.walkable(map, at) and not LillomonMaps.shut_in(map, at, save.flags):
 					assert_eq(save.at, at, "%s %s does not move" % [map, at])
 				else:
 					assert_true(reached.has(save.at), "%s %s can walk out from %s" % [map, at, save.at])
+
+
+func test_a_game_kept_behind_the_opened_bramble_stays_there() -> void:
+	var prize := Vector2i(27, 1)
+	assert_eq(_kept("canada", prize, "zarza_canada").at, prize)
 
 
 func test_everybody_everything_and_every_sign_is_reached_and_seen() -> void:
