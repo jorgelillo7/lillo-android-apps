@@ -300,7 +300,7 @@ plays when effects are hurried.
 - **WHEN** a trainer's fight with every chip up is shown on a wide sideways screen, in either language, between small and giant creatures **THEN** the scene reaches the foot of the screen, the near creature is at the left, lower than the far and over the words, the far one is at the right over the choices, the player's plate is at the right of their creature and the foe's at the left of the foe, plates, creatures, words and buttons are whole, no plate covers a creature, the choices or the trainer's face
 - **WHEN** a wild or a trainer's fight is shown upright on a long, a usual and a short screen, between small and giant creatures **THEN** the far one's feet are about the middle of the scene, the near one's at its foot, the bare ground between the near one's head and the far one's feet is under a fifth of the scene, and the far one and its plate are whole
 - **WHEN** a fight with three strengths and every sign is shown upright on four heights, or sideways on a wide screen, with and without a cutout **THEN** every choice keeps the margins, and sideways the block of choices is as wide and ends at the same margin as with few signs
-- **WHEN** the longest tip is said on a wide sideways screen, in either language **THEN** it takes two lines at most
+- **WHEN** each tip, and then one word, is said on a wide sideways screen and upright, in either language **THEN** it takes three lines at most sideways and four upright, the strip of words keeps its height up to three lines and the near creature is where it was once one word is said
 - **WHEN** the same fights are shown sideways on a nearer-square screen **THEN** each creature is whole and clear of its own plate, and neither stands over the other; on a folded screen this holds without the chips of states and figures, and not for a picture on the larger grid
 - **WHEN** the same creature stands near and far **THEN** it is larger near; a hand-long one near is still smaller than a wall far; a picture pixel takes a whole number of screen pixels; what is aimed at a creature lands on its drawn part, and its shadow is as wide as it
 - **WHEN** a fight is left alone, and after its words grow to three lines and back to one **THEN** no creature changes size or place from one moment to the next
@@ -311,7 +311,7 @@ plays when effects are hurried.
   `test_upright_the_two_face_each_other_with_little_bare_ground_between`,
   `test_upright_every_choice_keeps_the_bottom_margin_on_every_screen`,
   `test_sideways_the_choices_keep_their_width_and_their_margin_whatever_they_hold`,
-  `test_sideways_the_words_of_a_fight_take_two_lines_at_most`,
+  `test_the_words_of_a_fight_fit_a_strip_that_keeps_its_height`,
   `test_a_creature_is_drawn_by_its_metres_and_larger_near_than_far`,
   `test_a_creature_keeps_its_size_from_one_moment_to_the_next`,
   `test_a_fight_arriving_never_holds_a_choice_up`

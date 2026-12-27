@@ -28,6 +28,8 @@ func test_the_grain_is_a_whole_number_of_screen_pixels_of_at_least_two() -> void
 
 
 func test_near_is_larger_than_far_and_a_usual_picture_never_passes_eight() -> void:
+	assert_eq(LillomonSizes.pixels("cangrillo", true), LillomonSizes.NEAR_LEAST, "the smallest stands near at no less than this")
+	assert_eq(LillomonSizes.pixels("cangrillo", false), 4)
 	for id: String in LillomonBestiary.SPECIES:
 		var near := LillomonSizes.pixels(id, true, LillomonSizes.GRID)
 		var far := LillomonSizes.pixels(id, false, LillomonSizes.GRID)

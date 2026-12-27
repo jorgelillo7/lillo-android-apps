@@ -76,7 +76,7 @@ of its picture's pixels takes a whole number of screen pixels, from 4 for the sm
 8 for the largest standing near, and the player's own, near, is always over the same creature
 far. A picture on a 96 grid is told by its width and needs no other code. Upright the two stand on a
 diagonal, the player's near at the lower left and the foe far at the upper right with its trainer
-behind, further apart on a taller screen, whose spare height goes to the ground between them. A wide
+behind, the far one's feet about the middle of the scene and never further over the near one's head than a fifth of it, so the two face each other and a taller screen shares its spare height between sky and ground. Near, no creature takes under 7 pixels. The strip of words keeps the height of three lines, so nothing over it moves when they change. A wide
 sideways screen is staged the same way over its whole height: the near creature at the left over the
 words, the far one at the right over the four cards, each plate on its post beside its creature. Creatures breathe and wash white when hit. The
 message box and the buttons sit on a plain ink base (`LillomonBackdrop.base`), so the scene never

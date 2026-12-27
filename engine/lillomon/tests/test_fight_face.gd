@@ -479,15 +479,27 @@ func test_upright_the_two_face_each_other_with_little_bare_ground_between() -> v
 	game.battle_view.visible = false
 
 
-func test_sideways_the_words_of_a_fight_take_two_lines_at_most() -> void:
+func test_the_words_of_a_fight_fit_a_strip_that_keeps_its_height() -> void:
 	for language in ["es", "en"]:
 		game.texts.language = language
-		for shape: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		for shape: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), PHONE, Vector2i(720, 1280)]:
 			var view := await _crowded(shape, "cangrillo", "sedalia")
-			view._message.text = game.texts.t("tip_breath")
+			var tall: float = view._message.size.y
+			var near: Vector2 = view._body("mine").position
+			for tip: String in ["tip_breath", "tip_rest", "tip_arrow", "tip_rank", "tip_hour", "tip_reaction", "tip_called"]:
+				view._message.text = game.texts.t(tip)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				# Upright the longest tip of all runs to a fourth line, and only then the strip grows.
+				var most := 3 if shape.x > shape.y else 4
+				assert_lte(view._message.get_line_count(), most, "%s at %s: %s is %d lines at most" % [language, shape, tip, most])
+				if view._message.get_line_count() <= 3:
+					assert_almost_eq(view._message.size.y, tall, 0.5, "%s at %s: the strip is as tall with %s" % [language, shape, tip])
+			view._message.text = "."
 			await get_tree().process_frame
 			await get_tree().process_frame
-			assert_lte(view._message.get_line_count(), 2, "%s at %s: the longest tip is two lines" % [language, shape])
+			assert_almost_eq(view._message.size.y, tall, 0.5, "%s at %s: and with one word" % [language, shape])
+			assert_eq(view._body("mine").position, near, "%s at %s: the near creature has not moved" % [language, shape])
 	game.texts.language = "es"
 	game.battle_view.visible = false
 

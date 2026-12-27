@@ -83,6 +83,8 @@ const STAGED_CHOICES_MOST := 760.0
 ## Under STAGED_WORDS_ROOM across, the words are written at STAGED_WORDS to keep to two lines.
 const STAGED_WORDS := 22
 const STAGED_LINES := 3
+## Upright, a screen shorter than this has no height to spare for an empty line of words.
+const STRIP_KEPT_FROM := 1280.0
 const STAGED_WORDS_ROOM := 1500.0
 const STAGED_PLATE := {"mine": 300.0, "foe": 320.0}
 ## Staged, how far to the right of its creature's middle a trainer's is.
@@ -173,6 +175,10 @@ const LEAST_GIVEN := 7
 const DEPTH_FEET := 0.45
 const DEPTH_GAP := 0.17
 const DEPTH_TRIES := 4
+## Where the far one stands before the screen is measured: this share of what it is taller than DEPTH_FROM.
+const DEPTH_FROM := 1150.0
+const DEPTH_SHARE := 0.8
+const DEPTH_MOST := 330.0
 const STARS := 90
 const STAR_SKY := 0.6
 ## How much a legendary's bright parts breathe, and its entrance: how long it is a shadow coming
@@ -271,7 +277,7 @@ func start(fight: LillomonBattle, opening: String, entering := 0.0) -> void:
 	_busy = false
 	_stale = false
 	# Where the far one stood on a screen this tall before it was measured; `_settle_depth` corrects it.
-	_deep = clampf((get_viewport().get_visible_rect().size.y - 1150.0) * 0.8, 0.0, 330.0)
+	_deep = clampf((get_viewport().get_visible_rect().size.y - DEPTH_FROM) * DEPTH_SHARE, 0.0, DEPTH_MOST)
 	_build(opening)
 	_enter(entering)
 	_tip_after(opening)
@@ -357,7 +363,7 @@ func _build(words: String) -> void:
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
 	panel.item_rect_changed.connect(_base)
-	if staged:
+	if staged or (not _rows() and get_viewport().get_visible_rect().size.y >= STRIP_KEPT_FROM):
 		# The strip keeps the height of its longest words, so nothing over it moves when they change.
 		_message.custom_minimum_size.y = _message.get_line_height() * STAGED_LINES + _message.get_theme_constant("line_spacing") * (STAGED_LINES - 1)
 	panel.minimum_size_changed.connect(_fit_boxes)
