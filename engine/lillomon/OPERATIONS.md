@@ -234,7 +234,7 @@ Sun ability name, and names must also read clearly to any player.
   Torrejón's square and station and the iron bridge. `tools/generate_paracuellos.py [name ...]` draws Paracuellos,
   the view from it, El Avalón's dome, the castle hill, the scrub and the Viveros bridge.
 - A map on dry country carries `dry` (its grass turns to straw, or to a burnt slope with "gold"), `around` "scrub"
-  (broom past its edge in place of woods), `paving` (a pattern of `assets/tiles/` on its squares) and `view`
+  (broom past its edge in place of woods) or "pines" (open rows of its own `T`), `gravel` (its sand is pale gravel), `paving` (a pattern of `assets/tiles/` on its squares) and `view`
   (where an upright screen looks further west). `$` is ripe
   wheat, which carries on to the horizon.
 - A trainer added to a road already in balance carries `pays`, the share of the usual coins and experience they are worth.
@@ -280,13 +280,13 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `granja` | invented farm | north of the Humedal in the game only | `humedal` |
-| `humedal` | Parque del Humedal: a dry meadow, a pine plantation in rows and a pool that comes and goes | the south-west | `puerto` (north-west), `ambroz` (west, with the ninth stamp), `elcerro` (east, with the first stamp) |
+| `humedal` | Parque del Humedal: on the old Laguna del Esparragal: a wood of Aleppo pines, paths of pale gravel, a dry meadow and a pool that comes and goes with a rim of cracked mud | the south-west | `puerto` (north-west), `ambroz` (west, with the ninth stamp), `elcerro` (east, with the first stamp) |
 | `elcerro` | Parque de El Cerro: a low hill of stone pines and scattered shrubs, the summer pool, the football ground. The shape of the pool is a guess | south of Valleaguado, between the Humedal and the hospital | `valleaguado` (north), `humedal` (west, with the first stamp) |
 | `puerto` | Barrio del Puerto; south of its street the Parque del Olivo, with its lake and the old olive, and the velodrome | north-west of the Humedal, west of the station | `casco` (east) |
 | `casco` | Plaza Mayor, bare, with the round town hall and its arcades; south of it the church of San Pedro y San Pablo (really west of the square) and Coslada Central | the centre-west | `valleaguado` (east) |
-| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre; the railway goes over the avenue at its west end | the centre and north-east | `estacion` (north), `canada` (east), `elcerro` (south) |
+| `valleaguado` | Avenida de José Gárate with La Mujer de Coslada on her roundabout at its west end, a kilometre east of the Plaza Mayor and the first thing met coming from it; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre; the railway goes over the avenue at its west end | the centre and north-east | `estacion` (north), `canada` (east), `elcerro` (south) |
 | `estacion` | Barrio de la Estación: the station called San Fernando, which stands in Coslada, the old station house, the warehouses to the west | the far north-east | `canada` (east, by the north end of the drove road), `berrocales` over the Viveros bridge (north-east) |
-| `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `valleaguado` (west), `estacion` (north), `realsitio` (east) |
+| `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south, with the block of dark rock and the two masts of its entrance | runs north to south between Coslada and San Fernando; the game crosses it going east | `valleaguado` (west), `estacion` (north), `realsitio` (east) |
 | `realsitio` | Plaza de España (the front of the Royal Cloth Factory, today the town hall, cedars, olive trees, the round steps) to the west; Calle de la Libertad with the weavers' houses of brick and flint; Plaza de Fernando VI with the king among cedars; the ring road, the irrigation channel, the Paseo de los Chopos between its plane trees, the Huerta Grande and the Jarama | the east | |
 
 The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN's topographic map and photographs:
@@ -307,7 +307,7 @@ the left) and photographs on Wikimedia Commons:
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `puente` | the iron bridge of the Soto de Aldovea, 1889, one span of 40 m with a cage of lattice. Its colour is a guess: only black and white photographs were found | on the old Loeches road, south of the town and beside the park | `torrejon` (north) |
-| `torrejon` | Plaza Mayor with the town hall on its north-west side and San Juan Evangelista on its north-east; the station 430 m south | the centre; one step from the square to the tracks in the game | `garena` (east), `parque` (south-east), `avalon` (north) |
+| `torrejon` | Plaza Mayor with the town hall on its north-west side and San Juan Evangelista on its north-east; the station 430 m south; streets past its west and south edges, country past the other two | the centre; one step from the square to the tracks in the game | `garena` (east), `parque` (south-east), `avalon` (north) |
 | `parque` | Parque Europa: the tower alone in the south-west, the gate of Berlin in the north-east, the mills north of the lake, the bridge of two towers across it, the gate of Alcalá and the tower of Belém on its west bank, the clock house and the ship on its east | 1.7 km south and 2 km east of the square | `torrejon` (west) |
 
 The fourth stretch, up to Paracuellos and down to the river, by OpenStreetMap, the region's street plan and its
@@ -341,7 +341,7 @@ The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photo
 
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
-| `cerros` | the badlands of Los Cerros, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
+| `cerros` | the badlands of Los Cerros, their steep hill of brick-red earth, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
 | `villalbilla` | the church with its portico of arches; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
 | `carcavas` | gullies of white gypsum and the red rock over them | between the two villages | `lossantos` (north) |
 | `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
@@ -357,7 +357,7 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
 | `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
-| `meco` | the church of the Asunción with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
+| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
 
 The eighth stretch, down the Jarama and then west, by the region's green-route guides, OpenStreetMap and photographs on Wikimedia Commons:
 
@@ -375,7 +375,7 @@ The ninth stretch, east to west, by OpenStreetMap, the IGN's base map and photog
 |---|---|---|---|
 | `valdecarros` | Ensanche de Vallecas and Valdecarros: a grid of new streets, plots without houses yet, a crane over a block still in concrete. The hut, the billboard and the brush are invented | 3.3 km south-east of the old village, the last of the city before the cliffs of Rivas | `villa` (west), `almodovar` (north) |
 | `villa` | Paseo de Federico García Lorca and the church of San Pedro Ad Víncula, stone and brick with a slate spire; the air tree of the Ensanche's boulevard brought beside the square. The mural is our own drawing | the old village, with its station north-west of the church and the line north of both. The air tree is really south-west of it | `albufera` (west) |
-| `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
+| `albufera` | Avenida de la Albufera with the bridge of the M-30 across its west end and the back of a football ground's stand, with nothing written on it | between the two old parts of Vallecas | `tiopio` (north), `palomeras` (south), `lago` (the stairs) |
 | `palomeras` | the brick estates of Palomeras with their tall arches, and a pond as in its park. The water fight has no name or date | south of the avenue; the park is also south | `albufera` |
 | `tiopio` | Parque del Cerro del Tío Pío: seven grass hills and the terrace over the city. From it Madrid lies to the west; the map looks north to it | north of the avenue | `albufera` |
 
@@ -389,7 +389,7 @@ were kept is not told it came that way:
 |---|---|---|---|
 | `ambroz` | Lagunas de Ambroz: groundwater in the open pits of a clay mine that closed in 2007, under its stepped orange faces, with the pylons on the skyline. The hopper, the digger and the jetty are invented | west of Coslada, north-east of the old village | `humedal` (east), `vicalvaro` (west) |
 | `vicalvaro` | the old village: Santa María la Antigua, brick and rubble with its square tower; the long brick range that was a cloth mill, a barracks and is a university today, unnamed in the game, with a sandy pitch before it. The square in front of the church is larger than the real one | annexed to Madrid in 1951; its halt is south of the village, on the line to Coslada | `ambroz` (east), `almodovar` (south, over the track) |
-| `almodovar` | Cerro Almodóvar: a bare table hill, 726 m, with the survey pillar and a pale track up its side; giant tortoises were found in the clay by its foot. Its flat top is a map's width here, and the view puts Vicálvaro in front and Madrid to its left | between Vicálvaro and the plots of Valdecarros | `vicalvaro` (north), `valdecarros` (south) |
+| `almodovar` | Cerro Almodóvar: a wide bare table hill of ochre earth in level terraces, 726 m, with an aerial mast, the survey pillar and a worn track up its side; giant tortoises were found in the clay by its foot. Its flat top is a map's width here, and the view puts Vicálvaro in front and Madrid to its left | between Vicálvaro and the plots of Valdecarros | `vicalvaro` (north), `valdecarros` (south) |
 
 The last stretch, by OpenStreetMap, the city's own pages and photographs on Wikimedia Commons:
 

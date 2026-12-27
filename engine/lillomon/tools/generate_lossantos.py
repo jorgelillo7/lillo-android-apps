@@ -210,9 +210,43 @@ def barranco_5():
     return laid(hill(160, 100, [(60, 60, 90), (116, 42, 66)], MARL, "barranco 5", (46, 74), 7), mix(MARL[0], INK[:3], 0.6))
 
 
-def barranco_8():
-    """A longer one, with three crests, 256 x 104."""
-    return laid(hill(256, 104, [(58, 56, 72), (132, 70, 95), (204, 48, 66)], MARL, "barranco 8", (44, 76), 11), mix(MARL[0], INK[:3], 0.6))
+def red_pyramid():
+    """A steep pointed hill of brick-red earth, its gullies opening out from the top and its foot among dark pines and
+    scrub, 256 x 136."""
+    wide, high, base = 256, 136, 8
+    art, d = sheet(wide, high)
+    r = random.Random("red pyramid")
+    top, peak = 122, 122
+    gullies = [(-0.93, 0.3), (-0.74, 0.8), (-0.55, 0.55), (-0.37, 1.0), (-0.2, 0.6), (-0.04, 0.95), (0.14, 0.6), (0.32, 1.0), (0.5, 0.7), (0.7, 0.9), (0.9, 0.4)]
+    grain = [[r.uniform(-0.05, 0.05) for _ in range(16)] for _ in range(16)]
+    ramp = [rgba(c) for c in RED_EARTH]
+    px = art.load()
+    for y in range(high - base - peak, high - base + 3):
+        down = (y - (high - base - peak)) / peak
+        half = 1 + 119 * down ** 0.96 + 1.6 * min(1, 4 * down) * math.sin(y / 6.0)
+        for x in range(wide):
+            at = (x - top) / half
+            if abs(at) > 1 or y > high - base + 2 * math.sin(x / 7.0) + math.sin(x / 3.1):
+                continue
+            at += 0.03 * math.sin(y / 9.0 + 3 * at)
+            left = max((g for g in gullies if g[0] <= at), default=(-1.05, 0.3))
+            right = min((g for g in gullies if g[0] > at), default=(1.05, 0.3))
+            t = (at - left[0]) / (right[0] - left[0])
+            # each spur between two gullies: its left bank lit, its right one in shade
+            light = 0.62 + 0.2 * (0.5 - t) * 2 * max(left[1], right[1]) - 0.22 * at + grain[y // 2 % 16][x // 2 % 16]
+            cut = min(t * left[1] ** -1, (1 - t) * right[1] ** -1) * (right[0] - left[0]) * half
+            if cut < 0.8 + 2.2 * down:
+                light -= 0.3
+            light += 0.1 if abs(at) > 0.97 or down < 0.03 else 0
+            px[x, y] = toned(ramp, max(0.02, min(0.97, light)), x, y)
+    spots = sorted((r.uniform(0.42, 0.97), r.uniform(-0.92, 0.92)) for _ in range(46))
+    for down, at in spots:
+        bush(art, round(top + at * (1 + 119 * down ** 0.96)), round(high - base - peak + down * peak), r.choice((2, 3, 3, 4)), r,
+             SCRUB if r.random() < 0.6 else DRY)
+    pine = [(30, 48, 44), (42, 68, 52), (62, 94, 62), (92, 122, 74)]
+    for x in (*range(10, 92, 13), *range(150, 250, 14)):
+        bush(art, x + r.randint(-3, 3), high - base + r.randint(-2, 3), r.choice((7, 8, 9)), r, pine)
+    return laid(art, mix(RED_EARTH[0], INK[:3], 0.5))
 
 
 # ---------------------------------------------------------------- things of the open country
@@ -860,7 +894,7 @@ def valley():
 
 
 DRAWN = {
-    "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "barranco_8": (BUILDINGS, barranco_8),
+    "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "cerro_rojo_8": (BUILDINGS, red_pyramid),
     "esparto": (OBJECTS, esparto), "vertice": (OBJECTS, vertice), "encina": (OBJECTS, encina),
     "pena_bermeja_5": (BUILDINGS, pena_bermeja), "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),
     "iglesia_portico_7": (BUILDINGS, portico_church), "lavadero_6": (BUILDINGS, wash_house), "ermita_humosa_7": (BUILDINGS, humosa_hermitage), "vista_henares": (BUILDINGS, valley),

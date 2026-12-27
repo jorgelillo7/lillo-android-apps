@@ -1021,7 +1021,74 @@ def free_wall():
         d.line((x, 44, x, 44 + rng.randint(4, 7)), fill=paint[c])
     return outlined(art, INK)
 
+
+def stand_back():
+    """The back of a football ground's stand, seen from its street: bare grey concrete on raking piers, a flat canopy that
+    flies out over it, a stair that climbs across, blank hoardings and a wall at the pavement; nothing written on it,
+    192 x 176."""
+    art, d = sheet(192, 176)
+    grey = ((206, 206, 200), (172, 172, 170), (122, 122, 130))
+    dark = ((112, 114, 126), (80, 82, 96), (56, 58, 74))
+    pale = ((250, 250, 246), (228, 230, 230), (178, 182, 190))
+    foot = 172
+    # the canopy, thin at its edge, and the shade it throws
+    d.polygon([(0, 18), (12, 10), (191, 6), (191, 22), (12, 26)], fill=INK)
+    d.polygon([(2, 18), (12, 12), (190, 8), (190, 14), (12, 19)], fill=L(grey))
+    d.polygon([(4, 19), (12, 20), (190, 15), (190, 20), (12, 24)], fill=D(grey))
+    # the raked underside of the seats, in long steps that hang over the street
+    for i, y in enumerate(range(30, 112, 9)):
+        x0 = 14 + i * 2
+        d.rectangle((x0 - 1, y - 1, 190, y + 8), fill=INK)
+        d.rectangle((x0, y, 189, y + 7), fill=B(grey))
+        d.line((x0, y, 189, y), fill=L(grey))
+        d.rectangle((x0, y + 5, 189, y + 7), fill=D(grey))
+    speckle(art, (14, 28, 189, 111), [grey[0], (156, 154, 150)], 0.05, "rake")
+    for x in (40, 84, 128, 172):
+        d.line((x, 20, x, 30), fill=INK, width=4)
+        d.line((x, 20, x, 30), fill=B(grey), width=2)
+        d.polygon([(x - 7, 28), (x + 7, 28), (x + 5, foot), (x - 4, foot)], fill=INK)
+        d.polygon([(x - 6, 28), (x + 6, 28), (x + 4, foot), (x - 3, foot)], fill=B(grey))
+        d.polygon([(x - 6, 28), (x - 3, 28), (x - 1, foot), (x - 3, foot)], fill=L(grey))
+        d.polygon([(x + 3, 28), (x + 6, 28), (x + 4, foot), (x + 2, foot)], fill=D(grey))
+    # under the seats: the dark of the passages between the piers
+    for x0, x1 in ((47, 78), (91, 122), (135, 166)):
+        d.rectangle((x0, 113, x1, 134), fill=B(dark))
+        d.rectangle((x0, 113, x1, 117), fill=D(dark))
+        for x in range(x0 + 4, x1, 6):
+            d.line((x, 124, x, 134), fill=L(grey))
+        d.line((x0, 124, x1, 124), fill=L(grey))
+    # the stair that climbs across the left end to a door high up
+    d.polygon([(0, 150), (0, 136), (66, 60), (84, 60), (84, 72), (74, 72), (12, 150)], fill=INK)
+    d.polygon([(1, 149), (1, 138), (67, 62), (83, 62), (83, 70), (73, 70), (11, 149)], fill=B(pale))
+    d.line((1, 138, 67, 62), fill=L(pale), width=2)
+    d.line((11, 149, 73, 70), fill=D(pale), width=2)
+    for i in range(1, 11):
+        x, y = 4 + i * 6, 141 - i * 7
+        d.line((x, y - 9, x, y), fill=INK)
+    d.line((4, 128, 66, 52), fill=INK)
+    d.line((66, 52, 84, 52), fill=INK)
+    d.rectangle((78, 44, 90, 62), fill=INK)
+    d.rectangle((79, 45, 89, 62), fill=D(dark))
+    # blank hoardings over a wall of plain panels
+    for x in range(0, 192, 48):
+        d.rectangle((x, 134, min(191, x + 47), 150), fill=INK)
+        d.rectangle((x + 1, 135, min(190, x + 46), 149), fill=B(pale))
+        d.line((x + 1, 135, min(190, x + 46), 135), fill=L(pale))
+        d.line((x + 1, 149, min(190, x + 46), 149), fill=D(pale))
+    d.rectangle((0, 151, 191, foot + 3), fill=INK)
+    for x in range(0, 192, 24):
+        block(d, (x + 1, 152, min(190, x + 23), foot + 1), grey)
+    speckle(art, (0, 152, 190, foot + 1), [grey[0], (156, 154, 150)], 0.06, "wall")
+    for x in (108, 156):
+        d.rectangle((x - 9, 152, x + 9, foot + 2), fill=INK)
+        d.rectangle((x - 8, 153, x + 8, foot + 2), fill=B(dark))
+        for y in range(155, foot + 2, 3):
+            d.line((x - 8, y, x + 8, y), fill=L(dark))
+    return art
+
+
 PICTURES = {
+    "buildings/grada_estadio_6.png": stand_back,
     "buildings/iglesia_torre_7.png": church_with_tower,
     "buildings/bloque_5.png": flats,
     "buildings/bar_5.png": corner_bar,

@@ -1519,18 +1519,19 @@ def stone_bench():
 
 def play_castle():
     """A plain wooden play castle for children: two square towers joined by a wall, battlements of planks, small doors,
-    a net to climb and two slides, on sand, 160 x 148."""
-    art, d = sheet(176, 148)
-    foot = 138
+    a net to climb and two slides, on sand, 96 x 104."""
+    art, d = sheet(104, 104)
+    foot = 96
     straw = ((250, 218, 150), (226, 184, 108), (172, 128, 78))
     amber = ((250, 178, 110), (222, 130, 66), (164, 86, 52))
-    d.polygon([(6, foot - 12), (164, foot - 12), (171, foot + 5), (160, foot + 9), (12, foot + 9), (0, foot + 4)], fill=(228, 206, 158, 255))
-    speckle(art, (0, foot - 12, 171, foot + 9), [(242, 226, 186), (204, 178, 130)], 0.16, "sand")
+    d.polygon([(4, foot - 9), (98, foot - 9), (103, foot + 3), (96, foot + 6), (8, foot + 6), (0, foot + 2)], fill=(228, 206, 158, 255))
+    speckle(art, (0, foot - 9, 103, foot + 6), [(242, 226, 186), (204, 178, 130)], 0.16, "sand")
+    hollow = (92, 60, 52, 255)
 
     def planks(x0, y0, x1, y1, m, seed):
         r = random.Random(seed)
         d.rectangle((x0, y0, x1, y1), fill=B(m))
-        for x in range(x0, x1 + 1, 7):
+        for x in range(x0, x1 + 1, 6):
             d.line((x, y0, x, y1), fill=D(m))
             d.line((x + 1, y0, x + 1, y1), fill=L(m))
             for _ in range(2):
@@ -1539,58 +1540,45 @@ def play_castle():
         d.line((x1, y0, x1, y1), fill=D(m))
 
     def crown(x0, x1, y, m):
-        for x in range(x0, x1 - 5, 13):
-            d.rectangle((x, y - 9, x + 8, y), fill=B(m))
-            d.line((x, y - 9, x + 8, y - 9), fill=L(m))
-            d.line((x + 8, y - 9, x + 8, y), fill=D(m))
-        d.rectangle((x0 - 1, y, x1 + 1, y + 5), fill=B(m))
+        for x in range(x0, x1 - 4, 9):
+            d.rectangle((x, y - 6, x + 5, y), fill=B(m))
+            d.line((x, y - 6, x + 5, y - 6), fill=L(m))
+            d.line((x + 5, y - 6, x + 5, y), fill=D(m))
+        d.rectangle((x0 - 1, y, x1 + 1, y + 3), fill=B(m))
         d.line((x0 - 1, y, x1 + 1, y), fill=L(m))
-        d.line((x0 - 1, y + 5, x1 + 1, y + 5), fill=D(m))
+        d.line((x0 - 1, y + 3, x1 + 1, y + 3), fill=D(m))
 
-    # the wall between the towers, with its walk and a low gate
-    planks(56, 66, 120, foot, straw, "wall")
-    crown(57, 119, 58, amber)
-    d.rectangle((56, 92, 120, 95), fill=B(amber))
-    d.line((56, 92, 120, 92), fill=L(amber))
-    d.pieslice((82, 100, 106, 124), 180, 360, fill=(92, 60, 52, 255))
-    d.rectangle((82, 112, 106, foot), fill=(92, 60, 52, 255))
-    d.arc((80, 98, 108, 126), 180, 360, fill=L(straw), width=2)
-    for x in (64, 110):
-        d.rectangle((x - 2, 74, x + 2, 86), fill=(92, 60, 52, 255))
+    # the wall between the towers, with a low gate
+    planks(36, 52, 68, foot, straw, "wall")
+    crown(37, 67, 46, amber)
+    d.pieslice((44, 68, 60, 84), 180, 360, fill=hollow)
+    d.rectangle((44, 76, 60, foot), fill=hollow)
+    d.arc((42, 66, 62, 86), 180, 360, fill=L(straw), width=2)
     # the towers
-    for x0, x1, seed in ((18, 57, "left"), (119, 158, "right")):
-        planks(x0, 44, x1, foot, straw, seed)
-        for y in (70, 104):
-            d.rectangle((x0, y, x1, y + 4), fill=B(amber))
-            d.line((x0, y, x1, y), fill=L(amber))
-            d.line((x0, y + 4, x1, y + 4), fill=D(amber))
-        crown(x0 - 1, x1 + 2, 38, amber)
+    for x0, x1, seed in ((14, 38, "left"), (66, 90, "right")):
+        planks(x0, 34, x1, foot, straw, seed)
+        d.rectangle((x0, 60, x1, 62), fill=B(amber))
+        d.line((x0, 60, x1, 60), fill=L(amber))
+        crown(x0 - 1, x1 + 1, 30, amber)
         mid = (x0 + x1) // 2
-        for x in (mid - 9, mid + 8):
-            d.rectangle((x - 2, 51, x + 2, 63), fill=(92, 60, 52, 255))
-            d.line((x + 3, 51, x + 3, 63), fill=L(straw))
-        d.rectangle((mid - 7, 80, mid + 7, 98), fill=(92, 60, 52, 255))
-        d.rectangle((mid - 8, 79, mid + 8, 80), fill=L(straw))
-        d.line((mid, 4, mid, 30), fill=D(WOOD), width=2)
-    for x, cloth in ((38, ((250, 214, 110), (240, 182, 56), (190, 126, 40))), (139, ((132, 190, 224), (78, 142, 194), (50, 96, 146)))):
-        d.polygon([(x + 1, 4), (x + 20, 9), (x + 1, 15)], fill=B(cloth))
-        d.line((x + 1, 4, x + 20, 9), fill=L(cloth))
-        d.line((x + 1, 15, x + 20, 9), fill=D(cloth))
-    # a rope net on the left tower, a slide off each side
-    for i in range(24, 54, 6):
-        d.line((i, 109, i, foot), fill=(246, 236, 210, 255))
-    for y in range(112, foot, 6):
-        d.line((22, y, 54, y), fill=(222, 206, 176, 255))
+        d.rectangle((mid - 3, 42, mid + 3, 52), fill=hollow)
+        d.line((mid + 4, 42, mid + 4, 52), fill=L(straw))
+        d.line((mid, 4, mid, 24), fill=D(WOOD))
+    for x, cloth in ((26, ((250, 214, 110), (240, 182, 56), (190, 126, 40))), (78, ((132, 190, 224), (78, 142, 194), (50, 96, 146)))):
+        d.polygon([(x + 1, 4), (x + 13, 7), (x + 1, 11)], fill=B(cloth))
+        d.line((x + 1, 4, x + 13, 7), fill=L(cloth))
+        d.line((x + 1, 11, x + 13, 7), fill=D(cloth))
+    # a rope net on the left tower, a slide off the right one
+    for i in range(18, 36, 5):
+        d.line((i, 66, i, foot), fill=(246, 236, 210, 255))
+    for y in range(68, foot, 5):
+        d.line((16, y, 36, y), fill=(222, 206, 176, 255))
     steel = ((226, 232, 238), (168, 178, 192), (112, 120, 140))
-    for pts, lit in (([(122, 108), (136, 108), (156, foot + 4), (136, foot + 4)], 0),):
-        d.polygon(pts, fill=B(steel))
-        d.line((pts[0], pts[3]), fill=L(steel), width=3)
-        d.line((pts[1], pts[2]), fill=D(steel), width=3)
-    d.polygon([(18, 84), (18, 98), (3, foot + 4), (0, foot + 1), (0, foot - 6)], fill=B(steel))
-    d.line((18, 84, 0, foot - 6), fill=L(steel), width=3)
-    d.line((18, 98, 3, foot + 4), fill=D(steel), width=2)
-    whole = under(outlined(art), lambda s: s.rectangle((22, foot - 2, 170, foot + 8), fill=SHADOW))
-    return narrower(whole, [*range(67, 80), 173, 174, 175])
+    d.polygon([(74, 70), (84, 70), (98, foot + 3), (85, foot + 3)], fill=B(steel))
+    d.line((74, 70, 85, foot + 3), fill=L(steel), width=2)
+    d.line((84, 70, 98, foot + 3), fill=D(steel), width=2)
+    whole = under(outlined(art), lambda s: s.rectangle((12, foot - 1, 101, foot + 5), fill=SHADOW))
+    return narrower(whole, [*range(39, 43), *range(62, 66)])
 
 
 def sluices():
@@ -1708,7 +1696,7 @@ PICTURES = {
     "buildings/cubierta_5.png": dig_roof,
     "buildings/paredon_4.png": old_wall,
     "buildings/patio_claustro.png": cloister,
-    "buildings/castillo_juegos_5.png": play_castle,
+    "buildings/castillo_juegos_3.png": play_castle,
     "buildings/compuertas_4.png": sluices,
     "buildings/cortado_isla.png": clay_cliff,
     "objects/cipres.png": cypress,

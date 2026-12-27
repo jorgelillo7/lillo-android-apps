@@ -32,6 +32,8 @@ TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza
 
 SHADOW = (42, 43, 53, 102)
 GRASS_RIM = (104, 178, 122, 255)
+# The blades along the edge of raised grass, from its shade to its light.
+TUFT = [(112, 184, 124, 255), (126, 198, 134, 255), (168, 228, 160, 255)]
 
 
 def solid(colour, specks=(), seed=0, n=10):
@@ -1278,6 +1280,7 @@ def fine_risco_edge(kind):
     px = im.load()
     half, last = SIZE // 2, SIZE - 1
     r = random.Random(9)
+    ragged = [r.choice((0, 1, 1, 2, 3)) for _ in range(SIZE)]
     for y in range(SIZE):
         for x in range(SIZE):
             bottom = y >= half
@@ -1289,12 +1292,17 @@ def fine_risco_edge(kind):
                     px[x, y] = EARTH[1]
                 elif y == last:
                     px[x, y] = EARTH[3]
-            elif kind in ("rows", "outer") and y == 0:
-                px[x, y] = GRASS_RIM
-            if kind in ("columns", "outer") and x in (0, last):
-                px[x, y] = EARTH[3] if (bottom and kind == "outer") else EARTH[2]
-            elif kind in ("columns", "outer") and x in (1, last - 1) and not (bottom and kind == "outer"):
-                px[x, y] = GRASS_RIM
+            elif kind in ("rows", "outer") and y <= ragged[x] + 2:
+                px[x, y] = CLEAR if y <= ragged[x] else TUFT[(x // 2 + y) % 3]
+            if kind in ("columns", "outer"):
+                inward = min(x, last - x)
+                if bottom and kind == "outer":
+                    if inward == 0:
+                        px[x, y] = EARTH[3]
+                elif inward <= ragged[y]:
+                    px[x, y] = CLEAR
+                elif inward <= ragged[y] + 2:
+                    px[x, y] = TUFT[(y // 2 + inward) % 3]
     return im
 
 

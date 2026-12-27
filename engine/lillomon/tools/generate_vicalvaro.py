@@ -209,20 +209,51 @@ def flint():
 
 
 def glider():
-    """A model glider in the air, seen from under its left wing, 72 x 34."""
-    art, d = sheet(72, 34)
+    """A small model glider a little above the ground, seen from the side, with its shadow on the grass under it, 40 x 44."""
+    art, d = sheet(40, 44)
     white = ((255, 255, 250), (226, 230, 236), (168, 178, 196))
-    d.polygon([(3, 27), (40, 13), (69, 2), (70, 5), (42, 19), (4, 30)], fill=B(white))
-    d.line((3, 27, 40, 13), fill=L(white))
-    d.line((40, 13, 69, 2), fill=L(white))
-    for p, q in (((3, 27), (10, 27)), ((62, 5), (69, 5))):
-        d.line((*p, *q), fill=B(RED), width=3)
-    d.polygon([(22, 9), (40, 14), (54, 21), (50, 22), (36, 18), (22, 11)], fill=B(RED))
-    d.line((23, 9, 44, 16), fill=L(RED))
-    d.polygon([(20, 4), (25, 9), (21, 11)], fill=B(YELLOW))
-    d.polygon([(17, 12), (27, 7), (28, 9), (18, 14)], fill=B(white))
-    d.ellipse((42, 14, 48, 18), fill=rgba((96, 166, 222)))
-    return outlined(art)
+    d.polygon([(2, 12), (30, 9), (38, 11), (38, 13), (30, 14), (2, 14)], fill=B(RED))
+    d.line((3, 12, 30, 9), fill=L(RED))
+    d.polygon([(1, 5), (6, 5), (8, 12), (2, 12)], fill=B(YELLOW))
+    d.polygon([(14, 14), (22, 14), (31, 21), (24, 21)], fill=B(white))
+    d.line((14, 14, 24, 21), fill=D(white))
+    d.polygon([(16, 10), (23, 9), (19, 1), (14, 1)], fill=L(white))
+    d.line((17, 10, 14, 1), fill=D(white))
+    d.rectangle((29, 10, 33, 11), fill=rgba((96, 166, 222)))
+    art = outlined(art)
+    under = Image.new("RGBA", art.size, CLEAR)
+    ImageDraw.Draw(under).ellipse((6, 36, 34, 42), fill=SHADOW)
+    under.alpha_composite(art)
+    return under
+
+
+def mast():
+    """The thin aerial mast on top of the hill: a lattice in red and white bands with small drums and its hut at the foot,
+    40 x 168."""
+    art, d = sheet(40, 168)
+    red, white = ((226, 92, 80), (198, 58, 56), (140, 40, 48)), ((255, 252, 246), (232, 230, 230), (176, 178, 192))
+    d.line((20, 2, 20, 18), fill=INK, width=2)
+    d.point((20, 1), fill=B(RED))
+    for i in range(9):
+        y0, y1 = 18 + i * 16, 33 + i * 16
+        tone = red if i % 2 == 0 else white
+        half = 2 + i // 3
+        d.rectangle((19 - half, y0, 21 + half, y1), fill=INK)
+        for x in (20 - half, 20 + half):
+            d.line((x, y0, x, y1), fill=B(tone))
+        for y in range(y0, y1, 4):
+            d.line((20 - half, y, 20 + half, y + 3), fill=B(tone) if (y // 4) % 2 else L(tone))
+    grey = ((238, 240, 242), (204, 208, 216), (146, 152, 168))
+    for x, y in ((11, 42), (28, 50), (11, 62)):
+        d.ellipse((x - 5, y - 5, x + 4, y + 5), fill=INK)
+        ball(d, (x - 4, y - 4, x + 3, y + 4), grey)
+    d.rectangle((24, 146, 38, 163), fill=INK)
+    block(d, (25, 147, 37, 162), grey)
+    d.rectangle((29, 152, 33, 162), fill=B(IRON))
+    whole = Image.new("RGBA", art.size, CLEAR)
+    ImageDraw.Draw(whole).ellipse((6, 158, 39, 166), fill=SHADOW)
+    whole.alpha_composite(art)
+    return whole
 
 
 # ---------------------------------------------------------------- the village
@@ -438,16 +469,18 @@ def barracks():
 HILL_AT = (1, 0)
 HILL_SIZE = (26, 22)
 ## Its flat top: left, top, right and bottom.
-SUMMIT = (5.7, -1.0, 22.3, 7.75)
+SUMMIT = (2.8, -1.0, 25.2, 7.75)
 ## Where its foot is, the same way.
 FOOT = (1.2, -4.0, 26.9, 21.6)
+## The level terraces cut across its face, from side to side: top and bottom rows, the last ones out.
+LEDGES = [(10, 12), (14, 16), (18, 20)]
 ## The path that climbs it, as rectangles of whole tiles: left, top, right and bottom, the last ones out.
 PATHS = [(22, 19, 24, 22), (6, 18, 24, 20), (6, 14, 8, 20), (6, 14, 22, 16), (20, 10, 22, 16), (8, 10, 22, 12), (8, 7, 10, 12)]
 
 
 def hill():
-    """The flanks of the hill of Almodóvar round its flat top, which is left clear for the ground of the map: ochre earth in
-    thin terraces, and the pale path that goes up it from side to side."""
+    """The flanks of the hill of Almodóvar round its flat top, which is left clear for the ground of the map: a wide table
+    of ochre earth cut in level terraces, and the worn path that goes up it from side to side."""
     wide, high = HILL_SIZE[0] * TILE, HILL_SIZE[1] * TILE
     art, d = sheet(wide, high)
     px = art.load()
@@ -468,7 +501,15 @@ def hill():
         t = (flank ** 2.6 + side[2] ** 2.6) ** (1 / 2.6)
         west, east, south = side[0] ** 2, side[1] ** 2, side[2] ** 2
         whole = max(1e-6, west + east + south)
-        return t, (0.3 * west - 0.34 * east) / whole
+        return t, (0.24 * west - 0.22 * east) / whole
+
+    def shelf(x, y):
+        """How far down a terrace a point is, from 0 at its back to 1 at its lip; None on a face."""
+        for y0, y1 in LEDGES:
+            t = (y / TILE - y0 - 0.02 - 0.05 * math.sin(x / 37) - 0.03 * math.sin(x / 11)) / (y1 - y0 - 0.06)
+            if 0 <= t <= 1:
+                return t
+        return None
 
     def off_path(x, y):
         """How far a point is from the path, in pixels; under zero on it."""
@@ -484,25 +525,26 @@ def hill():
             t, facing = down(x, y)
             edge = 0.012 * math.sin(x / 13 + y / 31) + 0.008 * math.sin(x / 5 + y / 7)
             off = off_path(x, y)
-            if off < 0 and t > 0:
-                light = 0.66 + 0.5 * grain[sy // 2 % 32][sx // 2 % 32] + (0.2 if off < -28 else 0)
-                tone = rgba(TRACK[1] if light < 0.68 else TRACK[0])
-                if off > -2:
-                    tone = rgba(TRACK[2])
-                px[sx, sy] = tone
-                continue
             if t <= 0.0 or t + edge <= 0.0 or t + edge >= 1.0:
                 continue
-            step = (t + 0.5 * edge + 0.006 * math.sin(x / 47)) * 17
+            level = shelf(x, y)
+            speck = grain[sy // 2 % 32][sx // 2 % 32]
+            if off < -13 and (level is not None or off > -99):
+                tone = TRACK[1] if speck > -0.036 else mix(TRACK[1], TRACK[2], 0.4)
+                px[sx, sy] = rgba(mix(tone, OCHRE[4], 0.45 if off > -17 else 0.2))
+                continue
+            if level is not None:
+                # flat ground: paler than the faces, a shade under the face behind it and a bright lip
+                light = 0.8 + 1.3 * speck - (0.26 if level < 0.07 else 0.1 if level < 0.14 else 0) + (0.17 if level > 0.94 else 0)
+                px[sx, sy] = toned(ramp, light + 0.3 * facing, sx, sy)
+                continue
+            step = (y / TILE + 0.05 * math.sin(x / 47) + 0.03 * math.sin(x / 13)) * 2.0
             part = step - math.floor(step)
-            light = 0.56 + facing + grain[sy // 2 % 32][sx // 2 % 32]
-            light += 0.17 if part < 0.22 else -0.2 if part > 0.8 else 0.05 - 0.12 * part
-            light -= 0.1 * t
+            light = 0.44 + facing + speck
+            light += 0.16 if part < 0.16 else -0.2 if part > 0.84 else 0.04 - 0.14 * part
             # gullies the rain cut, straight down the slope
-            rill = math.sin(x / 17 + 1.4 * math.sin(x / 61)) if facing == 0 or abs(facing) < 0.1 else math.sin(y / 17)
-            light -= 0.1 * max(0.0, rill - 0.72) / 0.28
-            if off < 5:
-                light -= 0.16
+            rill = math.sin(x / 17 + 1.4 * math.sin(x / 61))
+            light -= 0.12 * max(0.0, rill - 0.72) / 0.28
             if t + edge < 0.03:
                 light += 0.2
             px[sx, sy] = toned(ramp, light, sx, sy)
@@ -674,7 +716,7 @@ def view():
 
 PICTURES = {
     "objects/cantera.png": quarry_face, "objects/monton_blanco.png": clay_heap, "buildings/tortuga_piedra.png": tortoise, "objects/silex.png": flint,
-    "buildings/tendido.png": pylons, "buildings/tolva.png": loader, "buildings/planeador.png": glider,
+    "buildings/tendido.png": pylons, "buildings/tolva.png": loader, "buildings/planeador.png": glider, "buildings/antena_almodovar.png": mast,
     "buildings/iglesia_vicalvaro_8.png": church, "buildings/cuartel_11.png": barracks,
     "buildings/cerro_almodovar.png": hill, "buildings/vista_vicalvaro.png": view,
 }

@@ -100,9 +100,19 @@ func test_the_square_has_its_round_town_hall_and_its_own_paving() -> void:
 
 
 func test_the_woman_looks_up_from_her_roundabout_west_of_the_library() -> void:
-	var woman := Vector2i(4, 7)
-	assert_eq(LillomonMaps.tile("valleaguado", woman), "M")
+	var pieces: Array = LillomonMaps.MAPS.valleaguado.over
+	var statue: Dictionary = pieces.filter(func(p: Dictionary) -> bool: return p.picture == "mujer_coslada")[0]
+	var ring: Dictionary = pieces.filter(func(p: Dictionary) -> bool: return p.picture == "rotonda_mujer")[0]
+	var woman := Vector2i(statue.foot[0], statue.foot[1])
+	assert_true(Rect2i(ring.floor[0], ring.floor[1], 8, 4).has_point(woman), "in the middle of the road that goes round her")
 	assert_lt(woman.x, _building("valleaguado", "biblioteca").at.x + 6)
+	for y in range(5, 9):
+		for x in range(1, 9):
+			var at := Vector2i(x, y)
+			assert_eq(LillomonMaps.walkable("valleaguado", at), at not in [woman, woman + Vector2i.RIGHT, Vector2i(7, 8)], "%s" % at)
+	for exit: Dictionary in LillomonMaps.MAPS.valleaguado.exits:
+		if exit.to == "casco":
+			assert_eq(int(exit.at[0]), 0, "she is the first thing met on leaving the old town")
 	assert_eq(LillomonMaps.sign_at("valleaguado", Vector2i(7, 8)), "sign_mujer")
 
 

@@ -1307,9 +1307,9 @@ DEEP = (40, 34, 48, 255)
 
 
 def church():
-    """Meco's church from its square: a long plain hall of limestone with stepped buttresses, a red box with a low
-    slate pyramid over the crossing, and a tall tower of rose brick with stone corners, two bell arches, a clock
-    and a slate cap with its lantern, 224 x 288. The door is on the fourth tile."""
+    """Meco's church from its square: a long plain hall of rose brick with stone corners and stepped buttresses, a red
+    box with a low slate pyramid over the crossing, and a very tall tower of the same brick and stone, with two bell
+    arches, a clock and a pointed cap of slate with its lantern, 224 x 384. The door is on the fourth tile."""
     art, d = sheet(224, 288)
     foot = 269
     # the crossing, behind the hall's roof: a lime-washed box, a low slate pyramid and a small lantern
@@ -1343,7 +1343,8 @@ def church():
     d.line((15, 142, 164, 142), fill=(214, 152, 112, 255))
     # the hall's wall, its eaves and the shade under them
     d.rectangle((5, 174, 164, foot), fill=INK)
-    ashlar(art, (6, 177, 163, foot), LIMESTONE, "hall")
+    bricks(art, (6, 177, 163, foot), ROSE_BRICK, "hall", course=3, length=7)
+    cornice(d, 6, 163, 236)
     d.rectangle((3, 173, 164, 176), fill=INK)
     d.line((4, 174, 163, 174), fill=L(LIMESTONE))
     d.line((4, 175, 163, 175), fill=D(LIMESTONE))
@@ -1364,11 +1365,10 @@ def church():
             left = max(6, x - (wide - 9) // 2)
             right = left + wide - 1
             d.rectangle((left - 1, y0, right + 1, y1), fill=INK)
-            ashlar(art, (left, y0 + 1, right, y1), LIMESTONE, f"buttress-{x}-{y0}", 7)
+            bricks(art, (left, y0 + 1, right, y1), ROSE_BRICK, f"buttress-{x}-{y0}", course=3, length=7)
+            quoins(art, left, right, y0 + 5, y1, "buttress")
             d.rectangle((left, y0 + 1, right, y0 + 3), fill=L(LIMESTONE))
             d.line((left, y0 + 4, right, y0 + 4), fill=D(LIMESTONE))
-            d.rectangle((right - 2, y0 + 4, right, y1), fill=D(LIMESTONE))
-            d.line((left, y0 + 4, left, y1), fill=L(LIMESTONE))
     # the doorway on the fourth tile: a stone arch between two half columns under a pediment
     door = 112
     d.polygon([(door - 23, 212), (door, 199), (door + 23, 212)], fill=INK)
@@ -1393,54 +1393,61 @@ def church():
         for x in range(door - 11, door + 12, 4):
             d.point((x, y), fill=L(IRON))
     d.point([(door - 3, 254), (door + 3, 254)], fill=B(YELLOW))
-    # the tower: rose brick between pale corners, three heights parted by cornices
+    # the tower: rose brick between pale corners, four heights parted by cornices, on a sheet that gives it room
+    hall, rise = art, 96
+    art, d = sheet(224, 288 + rise)
+    art.alpha_composite(hall, (0, rise))
+    shade = Image.new("RGBA", art.size, CLEAR)
+    foot += rise
     tx0, tx1 = 161, 215
     mid = (tx0 + tx1) // 2
-    d.rectangle((tx0 - 1, 66, tx1 + 1, foot), fill=INK)
-    bricks(art, (tx0, 67, tx1, foot), ROSE_BRICK, "tower", course=3, length=7)
-    ImageDraw.Draw(shade).rectangle((0, 0, 224, 288), fill=CLEAR)
-    ImageDraw.Draw(shade).rectangle((tx1 - 11, 67, tx1, foot), fill=(60, 30, 50, 46))
+    top = 112
+    d.rectangle((tx0 - 1, top - 1, tx1 + 1, foot), fill=INK)
+    bricks(art, (tx0, top, tx1, foot), ROSE_BRICK, "tower", course=3, length=7)
+    ImageDraw.Draw(shade).rectangle((tx1 - 11, top, tx1, foot), fill=(60, 30, 50, 46))
     art.alpha_composite(shade)
-    quoins(art, tx0, tx1, 68, foot - 1, "tower")
-    for y in (136, 204):
+    quoins(art, tx0, tx1, top + 1, foot - 1, "tower")
+    for y in (180, 236, 296):
         cornice(d, tx0, tx1, y)
     for x in (mid - 17, mid + 5):
-        d.rectangle((x - 3, 73, x + 15, 118), outline=D(ROSE_BRICK))
-        arch_opening(d, x, 77, x + 12, 114, DEEP)
-        d.line((x + 1, 86, x + 11, 86), fill=B(WOOD))
-        d.pieslice((x + 2, 88, x + 10, 104), 180, 360, fill=B(METAL))
-        d.rectangle((x + 2, 96, x + 10, 101), fill=B(METAL))
-        d.line((x + 1, 102, x + 11, 102), fill=D(METAL))
-        d.line((x + 3, 93, x + 3, 101), fill=L(METAL))
-        d.rectangle((x + 5, 103, x + 7, 105), fill=B(IRON))
-    d.rectangle((mid - 9, 120, mid + 9, 135), fill=INK)
-    d.rectangle((mid - 8, 120, mid + 8, 135), fill=B(SANDSTONE))
-    clock(d, mid, 127, 5)
-    for y in (166, 236):
+        d.rectangle((x - 3, top + 7, x + 15, top + 58), outline=D(ROSE_BRICK))
+        arch_opening(d, x, top + 11, x + 12, top + 54, DEEP)
+        bell = top + 24
+        d.line((x + 1, bell - 2, x + 11, bell - 2), fill=B(WOOD))
+        d.pieslice((x + 2, bell, x + 10, bell + 16), 180, 360, fill=B(METAL))
+        d.rectangle((x + 2, bell + 8, x + 10, bell + 13), fill=B(METAL))
+        d.line((x + 1, bell + 14, x + 11, bell + 14), fill=D(METAL))
+        d.line((x + 3, bell + 5, x + 3, bell + 13), fill=L(METAL))
+        d.rectangle((x + 5, bell + 15, x + 7, bell + 17), fill=B(IRON))
+    d.rectangle((mid - 13, 194, mid + 13, 222), fill=INK)
+    d.rectangle((mid - 12, 195, mid + 12, 221), fill=B(SANDSTONE))
+    d.line((mid - 12, 195, mid + 12, 195), fill=L(SANDSTONE))
+    clock(d, mid, 208, 9)
+    for y in (266, 328):
         d.ellipse((mid - 7, y - 7, mid + 7, y + 7), fill=INK)
         d.ellipse((mid - 6, y - 6, mid + 6, y + 6), fill=B(SANDSTONE))
         d.arc((mid - 6, y - 6, mid + 6, y + 6), 150, 300, fill=L(SANDSTONE))
         d.ellipse((mid - 3, y - 3, mid + 3, y + 3), fill=DEEP)
-    # its cap of slate: a bell-shaped skirt, a lantern and the vane
-    d.rectangle((tx0 - 4, 61, tx1 + 4, 67), fill=INK)
-    block(d, (tx0 - 3, 62, tx1 + 3, 66), SANDSTONE)
-    spun(art, mid, [(34, 8), (38, 15), (44, 21), (52, 25), (60, 28)], SLATE)
-    d.rectangle((mid - 7, 20, mid + 7, 34), fill=INK)
-    d.rectangle((mid - 6, 21, mid + 6, 33), fill=B(SLATE))
-    d.line((mid - 6, 21, mid - 6, 33), fill=L(SLATE))
-    d.rectangle((mid + 4, 21, mid + 6, 33), fill=D(SLATE))
-    d.rectangle((mid - 2, 23, mid + 2, 32), fill=DEEP)
-    spun(art, mid, [(12, 1), (16, 4), (20, 9)], SLATE)
-    vane(d, mid, 0, 13, 2)
+    # its cap of slate: a steep bell-shaped skirt, a lantern, a needle and the vane
+    d.rectangle((tx0 - 4, top - 6, tx1 + 4, top), fill=INK)
+    block(d, (tx0 - 3, top - 5, tx1 + 3, top - 1), SANDSTONE)
+    spun(art, mid, [(58, 7), (64, 10), (76, 14), (88, 19), (98, 25), (106, 29)], SLATE)
+    d.rectangle((mid - 7, 44, mid + 7, 58), fill=INK)
+    d.rectangle((mid - 6, 45, mid + 6, 57), fill=B(SLATE))
+    d.line((mid - 6, 45, mid - 6, 57), fill=L(SLATE))
+    d.rectangle((mid + 4, 45, mid + 6, 57), fill=D(SLATE))
+    d.rectangle((mid - 2, 47, mid + 2, 56), fill=DEEP)
+    spun(art, mid, [(20, 1), (32, 3), (40, 5), (44, 9)], SLATE)
+    vane(d, mid, 2, 21, 3)
     # the plinth and two steps before the door
-    d.rectangle((0, 270, 223, 287), fill=INK)
+    d.rectangle((0, foot + 1, 223, foot + 18), fill=INK)
     for x in range(1, 223, 10):
-        block(d, (x, 271, min(x + 9, 222), 277), STONE)
+        block(d, (x, foot + 2, min(x + 9, 222), foot + 8), STONE)
     for x in range(-4, 223, 10):
-        block(d, (max(x, 1), 278, min(x + 9, 222), 286), STONE)
-    d.rectangle((door - 25, 272, door + 25, 287), fill=INK)
-    block(d, (door - 22, 273, door + 22, 278), SANDSTONE)
-    block(d, (door - 24, 280, door + 24, 286), SANDSTONE)
+        block(d, (max(x, 1), foot + 9, min(x + 9, 222), foot + 17), STONE)
+    d.rectangle((door - 25, foot + 3, door + 25, foot + 18), fill=INK)
+    block(d, (door - 22, foot + 4, door + 22, foot + 9), SANDSTONE)
+    block(d, (door - 24, foot + 11, door + 24, foot + 17), SANDSTONE)
     return art
 
 

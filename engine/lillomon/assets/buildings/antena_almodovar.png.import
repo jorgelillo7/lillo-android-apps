@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6hd4kgvfo5ip"
-path="res://.godot/imported/barranco_8.png-1738e98f734fcaa5e438e55f0141557e.ctex"
+uid="uid://64074ha35cy0"
+path="res://.godot/imported/antena_almodovar.png-3fc4b008d4566cb207fc5abcccb824bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/barranco_8.png"
-dest_files=["res://.godot/imported/barranco_8.png-1738e98f734fcaa5e438e55f0141557e.ctex"]
+source_file="res://assets/buildings/antena_almodovar.png"
+dest_files=["res://.godot/imported/antena_almodovar.png-3fc4b008d4566cb207fc5abcccb824bc.ctex"]
 
 [params]
 
