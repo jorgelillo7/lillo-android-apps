@@ -731,8 +731,11 @@ func test_the_station_of_the_old_town_sells_its_ticket_too() -> void:
 	game.save.flags["seen_casco"] = true
 	game.save.flags["seen_estacion"] = true
 	game.save.store()
-	game.world.show_map("casco", Vector2i(12, 18), "up")
 	game.save.map = "casco"
+	game.save.at = Vector2i(12, 18)
+	game.screens.close()
+	game._enter_world()
+	game.world.face("up")
 	game.world.interact()
 	await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
 	(game.screens.find_child("Halt_estacion", true, false) as Button).pressed.emit()
