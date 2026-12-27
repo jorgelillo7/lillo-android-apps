@@ -29,7 +29,7 @@ const ENDING_STOPS := 5
 ## Where the player stands in the square for the end, where the row of neighbours begins, who
 ## they are ([map, id]), how many of the old ones cross and how long the first takes.
 const ENDING_AT := Vector2i(14, 9)
-const ENDING_ROW := Vector2i(5, 6)
+const ENDING_ROW := Vector2i(5, 5)
 const ENDING_CROWD := [["granja", "tere"], ["realsitio", "hilaria"], ["taller", "sole"], ["parque", "maximo"], ["control", "amparo"], ["claustro", "fulgencio"], ["yeseria", "casimiro"], ["tahona", "candela"], ["observatorio", "reme"], ["bar", "tabernero"]]
 const ENDING_PERSON := "ending_"
 const ENDING_SHAPES := 6
@@ -364,13 +364,18 @@ func _end_the_way() -> void:
 	await _demo_end()
 
 
+## Where the neighbour number `i` of the ending stands: in two staggered rows, clear of the statue.
+static func ending_spot(i: int) -> Vector2i:
+	return ENDING_ROW + Vector2i(i, i % 2)
+
+
 ## Takes the player down to the square, where the neighbours of the Way stand in a row beside
 ## Luisín while the old ones cross it.
 func _gather_in_the_square() -> void:
 	await _travel(STAGE_REST[0], ENDING_AT, "down")
 	for i in ENDING_CROWD.size():
 		var one: Dictionary = LillomonMaps.npc(ENDING_CROWD[i][0], ENDING_CROWD[i][1])
-		world.add_person(ENDING_PERSON + str(i), one.actor, ENDING_ROW + Vector2i(i * 2, i % 2), "down")
+		world.add_person(ENDING_PERSON + str(i), one.actor, ending_spot(i), "down")
 	world.add_person(ENDING_PERSON + CHAMPION, LillomonMaps.npc("luisin", CHAMPION).actor, ENDING_AT + Vector2i(1, 0), "down")
 	for i in ENDING_SHAPES:
 		_crossing.append(world.cross(LillomonBestiary.OLD_ONES[i], ENDING_AT.y + 3 + i % 2, ENDING_CROSSING, ENDING_GROWN, ENDING_APART * i))
