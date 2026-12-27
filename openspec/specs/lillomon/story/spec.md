@@ -473,12 +473,16 @@ nothing is written brings nothing. Nobody worn out casts.
 
 ### Requirement: The seventh stamp, in Meco
 
-Over the hermitage's bridge a drove road SHALL run north to a railway halt named after Meco and
-far from it, and from the halt a plain sixty tiles wide west to the town. A flock in the drove
+Over the hermitage's bridge the Santos road SHALL run north, under the motorway, to a railway halt
+named after Meco and far from it: its two tracks and two platforms are crossed on arrival, and past
+them stand a hut, a stall that sells food, a roundabout and warehouses. From the halt a plain sixty
+tiles wide runs west to the town, under a second motorway, with ripe wheat to the horizon that nobody
+walks into. The drove road itself is only signposted, at the town's west edge. A flock in the Santos
 road's gap moves for water or plant, and the way round through the pasture needs no technique; a
 sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
 Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
-and a shop, a church, a café one goes into, Pan-Era, two padel courts with an ordinary
+and a shop, the church on its square, with its brick tower and its red crossing, grain silos, a wash
+house, a pelota wall, a café one goes into, Pan-Era, two padel courts with an ordinary
 trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
 leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
 twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
@@ -490,7 +494,7 @@ yes or no, a few lines go by with the Parlotín shown, no fight screen opens, an
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
 #### Scenario: the long walk to Meco
-- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
 - *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
 
@@ -670,7 +674,7 @@ gold; a place the game has not been to is a blank box with no name. A game keeps
 has been to; one saved before they were kept SHALL show every place on the way from the farm to
 where it stands. Every place SHALL have a spot of its own on its sheet and a short name in both
 languages. The Corredor SHALL be drawn on more than one sheet, each with a name: the one opened is
-the player's, a way that runs on to another sheet ends in an arrow toward it, and another sheet
+the player's, a way that runs on to another sheet ends in an arrow on the side of the place it leaves by, and another sheet
 is offered once the game has been to a place on it or is sent to one.
 
 #### Scenario: the corner
@@ -694,6 +698,7 @@ is offered once the game has been to a place on it or is sent to one.
 - *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
   `test_the_atlas_shows_only_the_places_a_game_has_been_to`,
   `test_every_place_has_a_spot_on_the_atlas_and_a_short_name`,
+  `test_a_way_to_another_sheet_leaves_a_place_on_the_side_it_really_does`,
   `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
@@ -1403,9 +1408,12 @@ where the team last rested, or at home, with the team and the coins as they were
 - **WHEN** a fight begins from the boat **THEN** what is kept during the fight is that place
 - **WHEN** the game is closed on the tile of somebody who has left the park **THEN** it opens in the park
 - **WHEN** a saved place is water and the game has no boat **THEN** it opens at home, or where the team last rested, with the team whole
+- **WHEN** a saved place is any tile of the road to Meco that is now a wall, a field or a building **THEN** it opens on the same map, on free ground close by, never shut in behind an obstacle still closed
 - *Verifies:* `test_a_game_kept_in_the_boat_reloads_on_the_water`, `test_a_fight_begun_from_the_boat_holds_the_place`,
   `test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there`,
-  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`
+  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`,
+  `test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_tile_that_is`,
+  `test_a_game_moved_to_free_ground_can_walk_out_of_it`
 
 #### Scenario: the map has changed since
 - **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
@@ -1563,6 +1571,17 @@ any side pushes them in by what it takes, upright or sideways, and a plain scree
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
 the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
 with no way out there SHALL stop the player at the rim and say that it leaves the demo.
+
+What stands higher than the walkers SHALL be drawn over them: a motorway bridge, a platform's canopy.
+It SHALL thin out while it hides the player, and the marks of a fight are drawn over it.
+
+#### Scenario: under the bridge
+- **WHEN** the player walks under the motorway on the plain of Meco **THEN** the bridge is over them and is seen through, and it is whole again once they are past
+- *Verifies:* `test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player`
+
+#### Scenario: open country
+- **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
+- *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
 
 The towns SHALL be told by what they have in reality. In Coslada: a dry meadow with rows of pines in
 the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall

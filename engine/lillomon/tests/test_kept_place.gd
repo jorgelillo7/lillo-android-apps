@@ -241,3 +241,42 @@ func test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested() -> voi
 	d["rest"] = ["granja", LillomonMaps.START.x, LillomonMaps.START.y]
 	again = LillomonSave.from_dict(d)
 	assert_eq([again.map, again.at], ["granja", LillomonMaps.START], "or where the team last rested")
+
+
+func test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_tile_that_is() -> void:
+	var kept := LillomonSave.new()
+	kept.party = [LillomonMonster.new("ciguin", 30)]
+	kept.flags["rival"] = true
+	kept.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	var d := kept.to_dict()
+	for map: String in ["galiana", "apeadero", "llanos", "meco"]:
+		var size := LillomonMaps.size(map)
+		d["map"] = map
+		for y in size.y:
+			for x in size.x:
+				var at := Vector2i(x, y)
+				if LillomonMaps.stands(map, at, kept.flags):
+					continue
+				d["x"] = x
+				d["y"] = y
+				var again := LillomonSave.from_dict(d)
+				if again.map != map or not LillomonMaps.stands(map, again.at, kept.flags) or Vector2(again.at).distance_to(at) > 8.0:
+					fail_test("%s %s goes on at %s %s" % [map, at, again.map, again.at])
+					return
+	d["map"] = "meco"
+	d["x"] = 3
+	d["y"] = 25
+	d["rest"] = ["meco", 3, 25]
+	var woken := LillomonSave.from_dict(d)
+	assert_eq([woken.map, woken.at], ["meco", Vector2i(2, 25)], "beside the wash house, not under it")
+	assert_eq([woken.rest_map, woken.rest_at], ["meco", woken.at], "and so where the team rested")
+
+
+func test_a_game_moved_to_free_ground_can_walk_out_of_it() -> void:
+	var flags := {"rival": true}
+	assert_eq(LillomonMaps.stands("galiana", Vector2i(4, 4), flags), true, "the ground behind the sparrows is open ground")
+	var out := LillomonMaps.nearest_free("galiana", Vector2i(4, 3), [], flags)
+	assert_false(Rect2i(3, 3, 5, 3).has_point(out), "but shut off by them: nobody is put there")
+	flags[LillomonMaps.OPENED + "bandada_galiana"] = true
+	flags[LillomonMaps.FOUND + "find_bandada"] = true
+	assert_eq(LillomonMaps.nearest_free("galiana", Vector2i(4, 3), [], flags), Vector2i(4, 4), "until they are gone")

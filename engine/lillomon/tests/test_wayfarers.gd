@@ -204,6 +204,7 @@ func test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins() 
 	await get_tree().process_frame
 	assert_eq(game.dialog._lines, [game.texts.lines("parada_rite")[0]])
 	assert_true(await _read(), "by night it does")
+	assert_eq(game.world.facing, "down", "and the player turns round to the tracks behind them")
 	var battle: LillomonBattle = game.battle_view.battle
 	assert_eq([battle.foe.species, battle.foe.level, battle.wild, battle.rare], ["travesierpe", LillomonMaps.LEGEND_LEVEL, true, true])
 	var stage_most := 0

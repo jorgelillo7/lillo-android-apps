@@ -76,7 +76,7 @@ const ROAD := [
 	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
 		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
-		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "trashumante", "viajera_apeadero", "izan_apeadero", "corredor_llanos", "ornitologa", "acampado", "ciclista_llanos", "repartidora", "jugador_padel", "amasador", "hornera"]},
+		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "tractorista", "trashumante", "colmenera", "ferroviario", "viajera_apeadero", "izan_apeadero", "carretillera", "corredor_llanos", "cosechadora", "ornitologa", "acampado", "ciclista_llanos", "alondrera", "repartidora", "silera", "jugador_padel", "pelotari", "amasador", "hornera"]},
 	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
 		"trainers": ["piraguista_sur", "pescadora_sur", "remera", "fotografo", "geologa_cantiles", "pastor_cantiles", "escaladora", "anillador", "censista"]},
 	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",

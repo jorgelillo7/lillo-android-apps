@@ -232,6 +232,13 @@ func test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience() 
 	assert_eq(preload("res://main.gd").prize_of([foe]), int(prize * 0.25))
 
 
+func test_a_trainer_who_pays_a_share_still_gives_a_thing() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if person.has("pays"):
+				assert_true(LillomonItems.ORDER.has(person.get("gives", "")), "%s gives something" % person.id)
+
+
 func test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written() -> void:
 	for t: Dictionary in LillomonTrials.TRIALS:
 		if t.foes.size() > 1:

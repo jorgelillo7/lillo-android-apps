@@ -6,7 +6,7 @@
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 ##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
-##   @ the foot of something of `over`: in the way, on the ground to its left
+##   $ ripe wheat, a field nobody walks into   # the bank a bridge stands on   @ the foot of a piece of `over`, in the way
 ##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
@@ -88,11 +88,9 @@ const INSIDE_WALLS := "NZ"
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
-##        over (optional): pictures of assets/buildings/ over the heads of the walkers, seen through while they
-##               hide the player. [{at (its top left tile), picture, tiles (how many it covers, repeating)}] hangs
-##               over everybody, like a bridge; [{foot (its bottom left tile), picture, centred (true: on that
-##               tile)}] stands among them, like a gate: its openings are walked, `@` is where it is in the way,
-##        wild [species], night [species that only come out at night], rare (species, "" for none),
+##        over (optional) [{at, picture, tiles (optional)}]: a picture hung over the walkers, from its top left tile, which
+##               may lie past the edge, repeated to cover `tiles`; with `foot` in place of `at` it stands among them,
+##        ild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max],
 ##        lair (optional: the ground creatures come out of, tall grass when absent),
 ##        one_in (optional: one step in this many on that ground meets one, ENCOUNTER_ONE_IN when absent)}
@@ -1343,25 +1341,25 @@ const MAPS := {
 	"galiana": {
 		"tune": "campo", "scene": "campo", "town": "Meco",
 		"rows": [
-			"TTTTTTTTTTTTT~~TTTTTTTTTTTTT",
-			"T...........~~~~...........T",
-			"T.fffffff.v.~~~~..,,,,,,,,.T",
-			"T.fcccccf...~~~~..,,,,,,,,.T",
-			"T.fM........~~~~b.,,,,,,,,.T",
-			"T.fcccccf...~~~~..,,,,,,,,.T",
-			"T.fffffff...~~~~..,,,,,,,,.T",
-			"T...........~~~~...........T",
-			"To........yw~~~~.O.......v.T",
-			"T.........yw~~~~...........T",
-			"Tffffffffffff~fffffffff..ffT",
-			"T...........~~~~...........T",
-			"T.,,,,,,,...~~~~..,,,,,,,,.T",
-			"T.,,,,,,,...~~~~..,,,,,,,,.T",
-			"T.,,,,,,,.v.~~~~..,,,,,,,,.T",
-			"T.,,,,,,,...~~~~..,,,,,,,,.T",
-			"T.,,,,,,,...~~~~..,,,,,,,,.T",
-			"T........o..~~~~so.........T",
-			"T...........~~~~...........T",
+			"$$$$$$$$$$$$$~~$$$$$$$$$$$$$",
+			"$...........~~~~...........$",
+			"$.fffffff.v.~~~~..,,,,,,,,I$",
+			"$.fcccccf...~~~~..,,,,,,,,.$",
+			"$.fM........~~~~b.,,,,,,,,I$",
+			"$.fcccccf...~~~~..,,,,,,,,.$",
+			"$.fffffff...~~~~..,RRRRR,,.$",
+			"$...........~~~~...RRRRR...$",
+			"$o........yw~~~~.OsBWDWB.v.$",
+			"$.........yw~~~~...........$",
+			"$ffffffffffff~fffffffff..ff$",
+			"$...........~~~~...........$",
+			"$.,,,,,,,...~~~~..,,,,,,,,.$",
+			"$.,,,,,,,...~~~~..,,,,,,,,.$",
+			"$.,,,,,,,.v.~~~~..,,,,,,,,.$",
+			"$.,,,,,,,...~~~~..,,,,,,,,.$",
+			"$.cvcvcvc...~~~~..,,,,,,,,.$",
+			"$.cvcvcvco..~~~~so...P.....$",
+			"$...........~~~~........h.h$",
 			"TTTTTTTTTTTTT~~TTTTTTTTTTTTT",
 		],
 		"exits": [{"at": [13, 19], "to": "ermita", "land": [11, 1]}, {"at": [14, 19], "to": "ermita", "land": [12, 1]}, {"at": [13, 0], "to": "apeadero", "land": [13, 12]}, {"at": [14, 0], "to": "apeadero", "land": [14, 12]}],
@@ -1369,102 +1367,116 @@ const MAPS := {
 			{"id": "pastor_galiana", "at": [22, 11], "actor": "remero", "facing": "left", "team": [["cabrasa", 29], ["barrizal", 29], ["espartin", 30]], "gives": "bocata"},
 			{"id": "segadora", "at": [9, 7], "actor": "hortelana", "facing": "right", "team": [["chicharrin", 29], ["olivarro", 28]], "gives": "cantimplora"},
 			{"id": "trashumante", "at": [16, 14], "actor": "viajero", "facing": "left", "team": [["sedalia", 30], ["raposal", 31]], "gives": "tortilla"},
+			{"id": "colmenera", "at": [26, 3], "actor": "hortelana", "facing": "left", "team": [["espartin", 30], ["sedalia", 30]], "pays": 0.1, "gives": "chupete"},
+			{"id": "tractorista", "at": [19, 17], "actor": "chatarrero", "facing": "left", "team": [["barrizal", 30], ["miliarin", 31]], "pays": 0.1, "gives": "bocata"},
 		],
 		"finds": [{"id": "find_bandada", "at": [4, 4], "item": "tortilla", "gives": {"tortilla": 2, "cantimplora": 2}, "text": "found_bandada"}],
 		"obstacles": [{"id": "rebano_galiana", "at": [13, 10], "kind": "rebano", "elements": ["agua", "planta"], "rank": 2}, {"id": "bandada_galiana", "at": [8, 4], "kind": "bandada", "elements": ["oscuridad", "viento"], "rank": 2}],
-		"signs": [{"at": [16, 17], "text": "sign_galiana"}], "pictures": {},
-		"looks": {"M": "espantapajaros", "y": "abrevadero"},
+		"signs": [{"at": [16, 17], "text": "sign_galiana"}, {"at": [18, 8], "text": "sign_tractor"}], "pictures": {"19,6": "farm_5"},
+		"over": [{"at": [-14, -5], "picture": "autovia", "tiles": [56, 5]}, {"at": [12, -1.25], "picture": "autovia_paso"}],
+		"looks": {"M": "espantapajaros", "y": "abrevadero", "I": "colmenas", "P": "tractor"},
 		"wild": ["chicharrin", "planeon", "barrizal", "espartin"], "night": ["trasnochon"], "rare": "miliarin", "levels": [27, 30],
 	},
 	"apeadero": {
 		"tune": "campo", "scene": "estacion", "town": "Meco",
 		"rows": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"tttttttttttttttttttttttttttt",
-			"tttttttttttttttttttttttttttt",
-			"TpppppyppppppppppppppppppppT",
-			"T...RRRR.....~~.s...RRRRRR.T",
-			"T...RRRR..bl.~~..A..RRRRRR.T",
-			"T...BWDB.....~~...F.BBBBBB.T",
-			"T............~~s...b....M..T",
-			"~~~~~~~~~~~~~~~~~~~~~~~~~~~T",
-			"~~~~~~~~~~~~~~~~~~~........T",
-			"T.,,,,,,,....~~....RRRRRR..T",
-			"T.,,,,,,,..S.~~.oA.RRRRRR..T",
-			"T.,,,,,,,....~~....BBBBBB..T",
-			"TTTTTTTTTTTTT~~TTTTTTTTTTTTT",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
+			"$.RRRRRR..,,,,,,,..RRRRRR$$$",
+			"$.RRRRRR..,,,,,,,..RRRRRR$$$",
+			"$.BBBBBB..,,,,,,,..BBBBBB$$$",
+			"------------------.s.....M$$",
+			"---------------S--.........$",
+			"$A.F..bRRRR..-----....sRRRR$",
+			"$......RRRR..--........RRRR$",
+			"$A....lBWDB.s--.o......BWDB$",
+			"$pppppppppppppppppppypppppp$",
+			"ttttttttttttt--ttttttttttttt",
+			"ttttttttttttt--ttttttttttttt",
+			"$pppppppppppp--pppppppp$$$$$",
+			"$$$$$$$$$$$$$~~$$$$$$$$$$$$$",
 		],
-		"exits": [{"at": [13, 13], "to": "galiana", "land": [13, 1]}, {"at": [14, 13], "to": "galiana", "land": [14, 1]}, {"at": [0, 8], "to": "llanos", "land": [58, 5]}, {"at": [0, 9], "to": "llanos", "land": [58, 6]}],
+		"exits": [{"at": [13, 13], "to": "galiana", "land": [13, 1]}, {"at": [14, 13], "to": "galiana", "land": [14, 1]}, {"at": [0, 4], "to": "llanos", "land": [58, 5]}, {"at": [0, 5], "to": "llanos", "land": [58, 6]}],
 		"npcs": [
-			{"id": "revisor_meco", "at": [6, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "revisor_meco", "with": {"flag": "league_champion", "says": "revisor_tren"}},
-			{"id": "viajera_apeadero", "at": [9, 4], "actor": "exploradora", "facing": "down", "team": [["retrasin", 30], ["extravion", 31]], "gives": "palomitas"},
-			{"id": "izan_apeadero", "at": [12, 3], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 26], ["vencejet", 26], ["incunablo", 27]], "rival": 28},
-			{"id": "abuelo_fuente", "at": [19, 6], "actor": "abuelo", "facing": "left", "name": "abuelo", "says": "abuelo_fuente"},
+			{"id": "revisor_meco", "at": [10, 9], "actor": "revisor", "facing": "down", "name": "revisor", "says": "revisor_meco", "with": {"flag": "league_champion", "says": "revisor_tren"}},
+			{"id": "viajera_apeadero", "at": [4, 9], "actor": "exploradora", "facing": "down", "team": [["retrasin", 30], ["extravion", 31]], "gives": "palomitas"},
+			{"id": "izan_apeadero", "at": [11, 9], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 26], ["vencejet", 26], ["incunablo", 27]], "rival": 28},
+			{"id": "abuelo_fuente", "at": [4, 6], "actor": "abuelo", "facing": "left", "name": "abuelo", "says": "abuelo_fuente"},
+			{"id": "cantinera_apeadero", "at": [21, 7], "actor": "tendera", "facing": "down", "name": "tendero", "shop": ["bocata", "tortilla", "cantimplora"]},
+			{"id": "carretillera", "at": [9, 3], "actor": "soldadora", "facing": "down", "team": [["radiogrillo", 30], ["retrasin", 31]], "pays": 0.1, "gives": "cantimplora"},
+			{"id": "ferroviario", "at": [22, 12], "actor": "revisor", "facing": "up", "team": [["extravion", 31], ["retrasin", 31]], "pays": 0.1, "gives": "palomitas"},
 		],
-		"finds": [{"id": "find_apeadero", "at": [16, 10], "item": "cantimplora"}],
-		"signs": [{"at": [15, 7], "text": "sign_apeadero"}, {"at": [7, 3], "text": "sign_cartel_meco"}, {"at": [22, 6], "text": "sign_naves"}, {"at": [24, 7], "text": "sign_camion"}, {"at": [11, 11], "text": "sign_glorieta"}, {"at": [16, 4], "text": "sign_parada"}], "legends": [{"species": "travesierpe", "sign": "sign_parada", "rite": "parada", "night": true, "shakes": true, "shown": [16, 1], "grown": 1, "rises": "travesierpe_alza", "body": {"picture": "via_viva", "at": [17, 1]}}], "pictures": {"4,4": "apeadero_4", "20,4": "nave_6", "19,10": "nave_6"},
+		"finds": [{"id": "find_apeadero", "at": [19, 7], "item": "cantimplora"}],
+		"signs": [{"at": [12, 8], "text": "sign_apeadero"}, {"at": [20, 9], "text": "sign_cartel_meco"}, {"at": [19, 4], "text": "sign_naves"}, {"at": [25, 4], "text": "sign_camion"}, {"at": [15, 5], "text": "sign_glorieta"}, {"at": [22, 6], "text": "sign_parada"}], "legends": [{"species": "travesierpe", "sign": "sign_parada", "rite": "parada", "night": true, "shakes": true, "shown": [22, 10], "grown": 1, "rises": "travesierpe_alza", "body": {"picture": "via_viva", "at": [23, 10]}}], "pictures": {"7,6": "parada_4", "2,1": "nave_6", "19,1": "nave_6", "23,6": "quiosco_4"},
+		"over": [{"at": [15, 7.75], "picture": "marquesina_4"}, {"at": [3, 10.75], "picture": "marquesina_4"}],
 		"looks": {"M": "camion", "S": "glorieta_vacia", "y": "cartel_meco"},
 		"wild": ["chicharrin", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "", "levels": [28, 31],
 	},
 	"llanos": {
 		"tune": "campo", "scene": "campo", "town": "Meco",
 		"rows": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T...,,,,,,....,,,,,,,.jaaaaaaaa.....,,,,,,,....,,,,,,,.....T",
-			"TOOO,,,,,,..v.,,,,,,,.aaaOaaaaaj....,,,,,,,.v..,,,,,,,...o.T",
-			"T...,,,,,,....,,,,o,,.aaaaaaaaj.....,,,,,,,....,,,,,,,.....T",
-			"TOOO..s..............s..s........s.........s...........s...T",
-			"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-			"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-			"T.......,,,,,,,.............M.,,,,,,..............,,,,,,...T",
-			"T.......,,,,,,,.....v.....b...,,,,,,.....O...o....,,,,,,...T",
-			"T.......,,,,,,,...............,,,,,,..............,,,,,,...T",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####$$$$$$$$$$$$$",
+			"$...,,,,,,....,,,,,,,.$$$$$$$$$$RRRR,,,,,,,####,,,,,,,.$$$$$",
+			"$OOO,,,,,,..v.,,,,,,,.$$$$$$$$$$RRRR,,,,,,,####,,,,,,,.$$$$$",
+			"$...,,,,,,....,,,,o,,.$$$$$$$$$$BWDB,,,,,,,####,,,,,,,.$$$$$",
+			"$OOO..s..............s.........s.s........s####........s.s.$",
+			"------------------------------------------------------------",
+			"------------------------------------------------------------",
+			"$.......,,,,,,,..jaaaaaaaas.M.,,,,,,.......####...,,,,,,...$",
+			"$.RRRRRR,,,,,,,..aaaOaaaajb...,,,,,,.....O.####...,,,,,,...$",
+			"$.RRRRRR,,,,,,,..aaaaaaaaj....,,,,,,.h.h..A####...,,,,,,...$",
+			"$.BBBBBB,,,,,,,..jaaaaaaj.....,,,,,,.......####.P.,,,,,,.v.$",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$####$$$$$$$$$$$$$",
 		],
-		"exits": [{"at": [59, 5], "to": "apeadero", "land": [1, 8]}, {"at": [59, 6], "to": "apeadero", "land": [1, 9]}, {"at": [0, 5], "to": "meco", "land": [28, 8]}, {"at": [0, 6], "to": "meco", "land": [28, 9]}],
+		"exits": [{"at": [59, 5], "to": "apeadero", "land": [1, 4]}, {"at": [59, 6], "to": "apeadero", "land": [1, 5]}, {"at": [0, 5], "to": "meco", "land": [28, 8]}, {"at": [0, 6], "to": "meco", "land": [28, 9]}],
 		"npcs": [
 			{"id": "corredor_llanos", "at": [52, 4], "actor": "corredor", "facing": "down", "team": [["barrizal", 31], ["retrasin", 31]], "gives": "cantimplora"},
 			{"id": "ornitologa", "at": [34, 7], "actor": "exploradora", "facing": "up", "team": [["vencejet", 31], ["campanaria", 32]], "gives": "palomitas"},
 			{"id": "acampado", "at": [29, 7], "actor": "viajero", "facing": "down", "team": [["barrizal", 30], ["charquin", 30]], "gives": "tortilla"},
 			{"id": "caminante_llanos", "at": [27, 8], "actor": "joven", "facing": "left", "name": "caminante", "says": "caminante_llanos"},
 			{"id": "ciclista_llanos", "at": [16, 7], "actor": "ciclista", "facing": "up", "team": [["radiogrillo", 30], ["achicharron", 30]], "gives": "bocata"},
+			{"id": "alondrera", "at": [12, 3], "actor": "exploradora", "facing": "down", "team": [["planeon", 31], ["espartin", 30]], "pays": 0.1, "gives": "pipas"},
+			{"id": "cosechadora", "at": [39, 8], "actor": "aprendiza", "facing": "up", "team": [["garrapinon", 31], ["achicharron", 32]], "pays": 0.1, "gives": "tortilla"},
 		],
-		"finds": [{"id": "find_horno", "at": [1, 3], "item": "tortilla", "gives": {"tortilla": 4, "bocata": 2}, "text": "found_horno"}, {"id": "find_llanos", "at": [28, 2], "item": "palomitas"}],
+		"finds": [{"id": "find_horno", "at": [1, 3], "item": "tortilla", "gives": {"tortilla": 4, "bocata": 2}, "text": "found_horno"}, {"id": "find_llanos", "at": [24, 8], "item": "palomitas"}],
 		"obstacles": [{"id": "horno_llanos", "at": [3, 3], "kind": "horno", "elements": ["fuego"], "rank": 1, "techniques": ["hornada"]}],
-		"signs": [{"at": [55, 4], "text": "sign_llanos_1"}, {"at": [43, 4], "text": "sign_llanos_2"}, {"at": [33, 4], "text": "sign_llanos_3"}, {"at": [21, 4], "text": "sign_llanos_4"}, {"at": [6, 4], "text": "sign_llanos_5"}, {"at": [24, 4], "text": "sign_laguna"}], "pictures": {},
-		"looks": {"M": "tienda_campana"},
+		"signs": [{"at": [55, 4], "text": "sign_llanos_1"}, {"at": [42, 4], "text": "sign_llanos_2"}, {"at": [33, 4], "text": "sign_llanos_3"}, {"at": [21, 4], "text": "sign_llanos_4"}, {"at": [6, 4], "text": "sign_llanos_5"}, {"at": [26, 7], "text": "sign_laguna"}, {"at": [57, 4], "text": "sign_mar"}, {"at": [31, 4], "text": "sign_casa_llanos"}], "pictures": {"32,1": "casa_4", "2,8": "nave_6"},
+		"over": [{"at": [43, -14], "picture": "puente_r2", "tiles": [4.375, 40]}, {"at": [5, -1.9], "picture": "meco_lejos"}],
+		"looks": {"M": "tienda_campana", "P": "tractor"},
 		"wild": ["chicharrin", "planeon", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "charquin", "levels": [28, 31],
 	},
 	"meco": {
 		"tune": "barrio", "scene": "plaza",
 		"rows": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T.RRRRRRR..RRRRR..RRRR..RRRR.T",
-			"T.RRRRRRR..RRRRR..RRRR..RRRR.T",
-			"T.BWWDWWB..BWDWB..BWDB..BWDB.T",
-			"T.......s.....s..............T",
-			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"T...aa..hh...X.....aa..h.aa..T",
-			"T...aa.............aa....aa..T",
-			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"Taaaaaaaaaaaaaaaaaaaasaaaaaaaa",
-			"T........lxxxxxxxxxl.........T",
-			"T.RRRRR...xxxxFxxxx...RRRRR..T",
-			"T.RRRRR...xxxxxxxxx...RRRRR..T",
-			"T.BWDWB...xxxxxxxxx...BWDWB..T",
-			"T.......RRRR..aa........as...T",
-			"Tcccs...RRRR..aa....h...a....T",
-			"T.......BWDBs.aa.............T",
-			"Taaaaaaaaaaaaaaaaaaaaaaaaaaa.T",
-			"T.RRRRRR...o..aa..RRRRRR.....T",
-			"T.RRRRRR......aa..RRRRRR.....T",
-			"T.RRRRRR.S....aa..BBBBBB.b.o.T",
-			"T.BWDWWB......aaaaaaaaaaaa...T",
-			"T...a....o....aa..RRRRRR.....T",
-			"T...aaaaaaaaaaaa..RRRRRR.....T",
-			"T.................BBBBBB.s...T",
-			"T..o...U.....U............o..T",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
+			"$.RRRRRRR..RRRRR..RRRR..RRRR.$",
+			"$.RRRRRRR..RRRRR..RRRR..RRRR.$",
+			"$.BWWDWWB..BWDWB..BWDB..BWDB.$",
+			"$.xxxxxxs.....s..............$",
+			"$~xxxxxxxxxxxxxxxxxaaaaaaaaaaa",
+			"$~xxxxxxCxxxxXxxxxCaa.b.o.aa.$",
+			"$~sxxxxxxxxxxxxxxxxaa.ohCoaa.$",
+			"$~xxxxxxxxxxxxxxxxxaaaaaaaaaaa",
+			"$axxxxxxxxxxxxxxxxxaasaaaaaaaa",
+			"$........lxxxxxxxxxl.........$",
+			"$.RRRRR...xxxxFxxxx...RRRRR..$",
+			"$.RRRRR...xxxxxxxxx...RRRRR..$",
+			"$.BWDWB...bxxxxxxxb...BWDWB..$",
+			"$.......RRRR..aa........as...$",
+			"$.......RRRR..aa....h...a.RRR$",
+			"$.......BWDBs.aa..........BBB$",
+			"$aaaaaaaaaaaaaaaaaaaaaaaaaaa.$",
+			"$.RRRRRR...o..aa..RRRRRR.....$",
+			"$.RRRRRR......aa..RRRRRR..v..$",
+			"$.RRRRRR.S....aa..BBBBBB.b.o.$",
+			"$.BWDWWB......aaaaaaaaaaaa...$",
+			"$...a....o....aa..RRRRRR.....$",
+			"$...aaaaaaaaaaaa..RRRRRR..v..$",
+			"$.................BBBBBB.s...$",
+			"$..RRRR.s..RRRR..............$",
+			"$..BBBBo...BBBB..C.$$$$$$$$$.$",
+			"$.........======...$$$$$$$$$.$",
+			"$.C...b...======.h.$$$$$$$$$.$",
+			"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
 		],
 		"exits": [{"at": [29, 8], "to": "llanos", "land": [1, 5]}, {"at": [29, 9], "to": "llanos", "land": [1, 6]}, {"at": [24, 13], "to": "tahona", "land": [5, 7]}, {"at": [4, 21], "to": "chalet", "land": [5, 7]}, {"at": [13, 3], "to": "pan_era", "land": [5, 7]}],
 		"npcs": [
@@ -1476,6 +1488,8 @@ const MAPS := {
 			{"id": "repartidora", "at": [20, 14], "actor": "patinadora", "facing": "left", "team": [["garrapinon", 31], ["tortillin", 32]], "gives": "bocata"},
 			{"id": "guardia_villanueva", "at": [28, 5], "actor": "guardia", "facing": "left", "name": "guardia", "says": "guardia_villanueva"},
 			{"id": "jugador_padel", "at": [25, 19], "actor": "corredor", "facing": "left", "team": [["miliarin", 31], ["radiogrillo", 32]], "gives": "cantimplora"},
+			{"id": "pelotari", "at": [12, 28], "actor": "corredor", "facing": "up", "team": [["miliarin", 31], ["cabrasa", 31]], "pays": 0.1, "gives": "bocata"},
+			{"id": "silera", "at": [21, 10], "actor": "hortelana", "facing": "left", "team": [["garrapinon", 32], ["chicharrin", 30], ["tortillin", 31]], "pays": 0.1, "gives": "cantimplora"},
 			{"id": "guardia_cuartelillo", "at": [13, 16], "actor": "guardia", "facing": "down", "name": "guardia", "deal": "guard"},
 			{"id": "negociante_meco", "at": [7, 16], "actor": "diego", "facing": "down", "name": "negociante", "deal": "held", "from": "deal_held", "until": "deal_freed"},
 			{"id": "socio_meco_1", "at": [6, 16], "actor": "joven", "facing": "down", "name": "socio", "from": "deal_held", "until": "deal_freed"},
@@ -1483,9 +1497,9 @@ const MAPS := {
 			{"id": "jugadora_padel", "at": [25, 23], "actor": "corredora", "facing": "left", "name": "jugadora_padel", "says": "jugadora_padel"},
 		],
 		"finds": [{"id": "find_meco", "at": [6, 15], "item": "tortilla"}],
-		"signs": [{"at": [8, 4], "text": "sign_asuncion"}, {"at": [12, 16], "text": "sign_cuartelillo"}, {"at": [14, 4], "text": "sign_pan_era"}, {"at": [21, 9], "text": "sign_meco"}, {"at": [25, 14], "text": "sign_tahona"}, {"at": [4, 15], "text": "sign_mar"}, {"at": [9, 20], "text": "sign_chalet"}, {"at": [25, 24], "text": "sign_padel"}],
-		"pictures": {"8,14": "brick_4", "2,1": "iglesia_cupula_7", "11,1": "pan_era_5", "18,1": "shop_4", "24,1": "vet_4", "22,11": "tahona_5", "2,11": "casa_5", "2,18": "casa_6", "18,18": "padel_6", "18,22": "padel_6"},
-		"looks": {"S": "cartel_parlotin"},
+		"signs": [{"at": [8, 4], "text": "sign_asuncion"}, {"at": [12, 16], "text": "sign_cuartelillo"}, {"at": [14, 4], "text": "sign_pan_era"}, {"at": [21, 9], "text": "sign_meco"}, {"at": [25, 14], "text": "sign_tahona"}, {"at": [2, 7], "text": "sign_canada_meco"}, {"at": [8, 25], "text": "sign_lavadero_meco"}, {"at": [9, 20], "text": "sign_chalet"}, {"at": [25, 24], "text": "sign_padel"}],
+		"pictures": {"8,14": "brick_4", "2,1": "iglesia_meco_7", "11,1": "pan_era_5", "18,1": "shop_4", "24,1": "vet_4", "22,11": "tahona_5", "2,11": "casa_5", "2,18": "casa_6", "18,18": "padel_6", "18,22": "padel_6", "26,15": "silos_3", "3,25": "lavadero_4", "11,25": "fronton_4"},
+		"looks": {"S": "cartel_parlotin", "C": "pino"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"tahona": {
@@ -2565,7 +2579,7 @@ const STATIONS := {
 	"estacion": {"sign": "sign_estacion", "at": [6, 8], "look": "up"},
 	"torrejon": {"sign": "sign_estacion_torrejon", "at": [25, 21], "look": "up"},
 	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
-	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
+	"apeadero": {"sign": "sign_apeadero", "at": [12, 9], "look": "up"},
 }
 ## The stamp after which the trains run.
 const TRAINS_FROM := "yeso"
@@ -2714,6 +2728,24 @@ static func _absent(map: String, flags: Dictionary) -> Array:
 ## from, with whatever still lies or blocks the way there left alone: where a game kept on ground that
 ## is no longer ground goes on. (-1, -1) when there is none.
 static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictionary) -> Vector2i:
+	var best := -Vector2i.ONE
+	var least := INF
+	for here: Vector2i in _open_ground(map, stamps, flags):
+		if Vector2(here).distance_squared_to(at) < least:
+			best = here
+			least = Vector2(here).distance_squared_to(at)
+	return best
+
+
+## The last answer of _open_ground and the game it was for: a kept place asks twice for the same one.
+static var _open := {"key": [], "ground": []}
+
+
+## Every tile of `map` but its ways out that can be walked to from one of them, in the order they are reached.
+static func _open_ground(map: String, stamps: Array, flags: Dictionary) -> Array:
+	var key := [map, stamps.hash(), flags.hash()]
+	if _open.key == key:
+		return _open.ground
 	var shut := {}
 	for o: Dictionary in obstacles(map):
 		if not flags.get(OPENED + o.id, false):
@@ -2731,13 +2763,11 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 			seen[way] = true
 			queue.append(way)
 	var ways := seen.duplicate()
-	var best := -Vector2i.ONE
-	var least := INF
+	var ground: Array = []
 	while not queue.is_empty():
 		var here: Vector2i = queue.pop_front()
-		if not ways.has(here) and Vector2(here).distance_squared_to(at) < least:
-			best = here
-			least = Vector2(here).distance_squared_to(at)
+		if not ways.has(here):
+			ground.append(here)
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if not can_step(map, here, here + side, afloat, away):
 				continue
@@ -2745,7 +2775,12 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 			if not seen.has(there) and not shut.has(there):
 				seen[there] = true
 				queue.append(there)
-	return best
+	_open = {"key": key, "ground": ground}
+	return ground
+
+
+## The tiles shut_in has found a way out from, and the map and flags it was for: whoever reaches one gets out.
+static var _outs := {"key": [], "from": {}}
 
 
 ## True when a player on `at` of `map` has no way out but through what still blocks it: no game walks in
@@ -2759,13 +2794,17 @@ static func shut_in(map: String, at: Vector2i, flags: Dictionary) -> bool:
 			shut[Vector2i(o.at[0], o.at[1])] = true
 	if shut.has(at):
 		return true
+	var key := [map, flags.hash()]
+	if _outs.key != key:
+		_outs = {"key": key, "from": {}}
 	var away: Array = MAPS[map].npcs.map(func(who: Dictionary) -> String: return who.id)
 	var seen := {at: true}
 	var queue: Array = [at]
 	var stopped := false
 	while not queue.is_empty():
 		var here: Vector2i = queue.pop_front()
-		if not exit_at(map, here).is_empty():
+		if _outs.from.has(here) or not exit_at(map, here).is_empty():
+			_outs.from[at] = true
 			return false
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if shut.has(here + side):
