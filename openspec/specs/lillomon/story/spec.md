@@ -459,7 +459,7 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
 
 ### Requirement: The sixth stamp, in Los Santos de la Humosa
 
-The galleries SHALL come out on the hills south of the river: a route, the hamlet of Los Hueros
+The galleries SHALL come out on the hills south of the river: a route, the village of Villalbilla
 with a vet and a shop, the gullies, a route on white gypsum whose short way is cut by a crack that
 earth or rock fills and whose long way needs no technique, and Los Santos de la Humosa, a village
 with a vet and a shop. In his workshop the leader, the plasterer, fights only whoever has beaten
@@ -469,19 +469,38 @@ a path goes down to a hermitage by the river and its bridge, which only the hold
 crosses. The goal line SHALL send the holder of the fifth stamp, once in the galleries, to Los
 Santos and there to its stamp.
 
+These hills SHALL be dry country under broom, not a green wood, and each of their places SHALL be
+known by what stands in it: the badlands and the survey pillar of Los Cerros, the church with a
+portico and the wash-house of Villalbilla, the red rock over the white gullies, the tower church and
+the old school of Los Santos, the brick hermitage by the bridge. At the railing of Los Santos the
+screen SHALL climb to show the valley, the river and the towns beyond it, never so far that the
+player leaves the screen. A trainer on the hills outside the main fights pays a tenth and is
+optional.
+
 Water SHALL be fished by facing it and pressing: without the rod it says so; with it, a cast
 where the place has something written to fish brings either nothing or a fight with one of its
 creatures within its levels, never above the level under the player's strongest; a cast where
 nothing is written brings nothing. Nobody worn out casts.
 
 #### Scenario: up to the village and down to the river
-- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as white faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
 - **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
 - **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
 - *Verifies:* `test_los_santos_lies_past_the_galleries_and_its_river_is_fished`,
   `test_water_is_fished_only_with_the_rod_and_by_somebody_on_their_feet`,
   `test_the_goal_follows_the_story`
+
+#### Scenario: the hills are known at a glance
+- **WHEN** each of the five maps is drawn **THEN** its landmarks are on it, its banks are faces of furrowed earth that join from tile to tile, and its new trainers are within reach and speak both languages
+- **WHEN** the player walks up to the railing of Los Santos **THEN** the screen climbs row by row to the valley, and from the square it does not
+- **WHEN** a game saved on any tile of these maps is opened **THEN** the player is on ground they can leave
+- *Verifies:* `test_each_place_has_its_landmark`,
+  `test_a_face_of_the_badlands_joins_its_neighbours_and_shows_the_ground_at_its_foot`,
+  `test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages`,
+  `test_the_screen_climbs_to_the_view_only_at_the_railing`,
+  `test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground`,
+  `test_a_game_saved_on_any_tile_goes_on_where_the_player_can_leave`
 
 ### Requirement: The seventh stamp, in Meco
 
@@ -527,15 +546,18 @@ same day they say so and heal nobody.
 South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
 which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
 the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
-are never crossed, so the way from the north jetty to the south one is the water. Two of
-its trainers sit in kayaks on the water and fight from there, nobody rows over them, and a third
-fishes from an islet; a game saved where one of them is now goes on beside them. A wall of reeds that opens to metal or
+are never crossed, so the way from the north jetty to the south one is the water, past the convent on
+its cliff and under a green railway bridge that hangs over the boat and thins out while it hides the player. Two of
+its trainers sit in kayaks on the water and fight from there, nobody rows over them, a third
+fishes from an islet and two more stand on the banks; a game saved where one of them is now goes on beside them. A wall of reeds that opens to metal or
 plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
-game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
-fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
+game is sailed. Rivas SHALL lie round its lagoon as the real one does: the old town with its church, the
+vet and the shop to the north-west, gypsum cliffs with a steam train at their foot to the north, and to
+the south the visitors' centre with its tower and the elephant with her calf, then the river. The lagoon is looked at and
+fished from its jetty, and in a bird hide the leader fights only whoever has beaten her two
 helpers, leads five different creatures whose strongest stands twenty-eight levels over the first
 leader's, and gives the Reed Stamp, the eighth box of the pass, together with a pair of shears.
-West of the town a road runs under cliffs whose top is climbed by stairs; a gap in the top is
+West of the town a road runs between the Manzanares and gypsum cliffs three tiles high whose top is climbed by stairs; a gap in the top is
 bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line SHALL send the
 holder of the seventh stamp to Rivas and there to its stamp.
 
@@ -548,6 +570,23 @@ upright and sideways.
 - **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, each of its trainers has water beside them that the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
 - **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: Rivas told at a glance
+- **WHEN** the lagoon is looked at **THEN** the cliffs and the church are north of its jetty, and the visitors' centre, the elephants, the hide and the iron bridge south of it
+- **WHEN** the boat goes under the railway bridge **THEN** the bridge is drawn over it and is seen through, and only its two piers stop the boat
+- **WHEN** the cliffs west of the town are looked at **THEN** their face is gypsum from its top to its foot, with its two ends cut
+- *Verifies:* `test_the_lagoon_has_its_cliffs_to_the_north_and_the_centre_and_its_elephants_to_the_south`,
+  `test_the_railway_bridge_hangs_over_the_boat_and_is_seen_through`,
+  `test_the_faces_of_the_cliffs_are_gypsum_from_top_to_foot`,
+  `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`
+
+#### Scenario: a game kept on the older river
+- **WHEN** a game kept on any tile of the river, the lagoon's shore or the cliffs of 0.20 or 0.21 is opened **THEN** it goes on in the same map, on ground or water with a way out, with its stamps, flags and coins as they were
+- **WHEN** it was kept afloat **THEN** it goes on afloat on the same tile while that is still open water
+- *Verifies:* `test_a_game_kept_on_any_tile_of_the_old_river_goes_on_there_also_afloat`,
+  `test_a_game_kept_afloat_stays_on_the_water_it_was_on`,
+  `test_a_game_that_rested_by_the_old_lagoon_wakes_by_the_new_one`,
+  `test_the_goal_is_a_walk_away_from_every_place_of_the_river`
 
 #### Scenario: a shape on every screen
 - **WHEN** the heron of Rivas or the eighth hill of Vallecas shows itself, upright or sideways **THEN** all of it is on the screen, off the box of the words, and the goal's line is away until it goes

@@ -7,16 +7,16 @@ signal interacted(kind: String, id: String)
 ## The player walked into `at` and could not go on.
 signal bumped(at: Vector2i)
 
-## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
-const GYPSUM := Color(1.14, 1.17, 1.26)
-const GYPSUM_TERRAINS := ["sand", "talud"]
+## What gypsum does to the ground of a "pale" map: a floor of pale ochre, and faces whiter than it. No colour of
+## the ground reaches full white, or its grain is lost.
+const GYPSUM := {"sand": Color(0.96, 0.955, 0.88), "talud": Color(1.03, 1.07, 1.18)}
 ## What turns the grass of a "dry" map to a meadow in summer.
 const STRAW := Color(1.3, 0.94, 0.86)
-const STRAW_TERRAINS := ["grass", "tall"]
+const STRAW_TERRAINS := ["grass", "tall", "risco"]
+## Raised ground stays paler than the ground around it.
+const STRAW_RAISED := Color(1.42, 1.03, 0.92)
 ## The same on a slope burnt "gold".
-const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68)}
-## Pictures of bare earth: they bring their own shade, not the straight one of a wall.
-const HILLS := ["loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6"]
+const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68), "risco": Color(1.62, 1.02, 0.88)}
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -792,6 +792,8 @@ func _draw() -> void:
 			var at := Vector2i(x, y)
 			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
 			_draw_tips(at)
+			if inside:
+				_draw_face(at)
 			LillomonTown.paint(self, map, at)
 			if inside:
 				_draw_flat(at)
@@ -803,8 +805,6 @@ func _draw() -> void:
 			elif LillomonTiles.ground(map, at) == "grass":
 				draw_wood(at)
 	for b in LillomonTiles.buildings(map):
-		if LillomonMaps.MAPS[map].get("pictures", {}).get("%d,%d" % [b.at.x, b.at.y], "") in HILLS:
-			continue
 		if b.picture.get_file().get_basename() in LillomonTown.OPEN_GROUND:
 			continue
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
@@ -845,8 +845,23 @@ func _draw_ground(at: Vector2i) -> void:
 	var under := LillomonTiles.under(map, at)
 	if under != "" and under != terrain:
 		_draw_terrain(at, under)
-	if terrain != "grass":
+	if terrain != "grass" and not (terrain == "talud" and _faced()):
 		_draw_terrain(at, terrain)
+
+
+## True when the faces of the map's banks have a picture of their own.
+func _faced() -> bool:
+	return LillomonMaps.look(map, LillomonTiles.FACE, "") != ""
+
+
+## Lays the map's own picture of a bank's face on tile `at`; it rises a little over the tile behind.
+func _draw_face(at: Vector2i) -> void:
+	if LillomonTiles.ground(map, at) != "talud" or not _faced():
+		return
+	var art := _picture("res://assets/objects/%s.png" % LillomonMaps.look(map, LillomonTiles.FACE, ""))
+	var high := art.get_height() / 4
+	draw_texture_rect_region(art, Rect2(at.x * TILE, (at.y + 1) * TILE - high, TILE, high),
+		Rect2(Vector2(LillomonTiles.face_piece(map, at) * Vector2i(TILE, high)), Vector2(TILE, high)), GYPSUM.talud if LillomonMaps.pale(map) else Color.WHITE)
 
 
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
@@ -865,7 +880,9 @@ func _straw(terrain: String) -> Color:
 	var dry: Variant = LillomonMaps.MAPS[map].get("dry", false)
 	if not dry or terrain not in STRAW_TERRAINS:
 		return Color.WHITE
-	return GOLD[terrain] if dry is String else STRAW
+	if dry is String:
+		return GOLD[terrain]
+	return STRAW_RAISED if terrain == "risco" else STRAW
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -873,9 +890,10 @@ func _straw(terrain: String) -> Color:
 func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var spot := Vector2(at * TILE)
 	var same := func(to: Vector2i) -> bool:
-		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
+		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain \
+			or (terrain == "risco" and LillomonTiles.ground(map, to) == "talud" and _faced())
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
-	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else _straw(terrain)
+	var shade: Color = GYPSUM[terrain] if GYPSUM.has(terrain) and LillomonMaps.pale(map) else _straw(terrain)
 	var paving: String = LillomonMaps.MAPS[map].get("paving", "")
 	if terrain == "plaza" and paving != "":
 		draw_texture_rect_region(_picture("res://assets/tiles/%s.png" % paving), Rect2(spot, Vector2(TILE, TILE)),
