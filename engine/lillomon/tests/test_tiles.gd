@@ -319,6 +319,37 @@ func test_a_sheet_keeps_its_full_size_on_a_near_square_screen() -> void:
 		assert_true(Rect2(Vector2.ZERO, Vector2(screen.size)).encloses(screens._sheet.get_global_rect()), "%s is on the screen" % sheet)
 
 
+func test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it() -> void:
+	var size := LillomonMaps.size("llanos")
+	assert_eq(LillomonMaps.tile("llanos", Vector2i.ZERO), "$")
+	assert_eq(LillomonTiles.ground("llanos", Vector2i(-9, -9)), "wheat", "past the corner too")
+	assert_eq(LillomonTiles.ground("llanos", Vector2i(20, size.y + 8)), "wheat")
+	assert_false(LillomonMaps.walkable("llanos", Vector2i(20, 0)))
+
+
+func test_a_bridge_hangs_over_the_walkers_and_thins_out_over_the_player() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("llanos", Vector2i(40, 5))
+	world._process(0.0)
+	var bridge: Sprite2D = world.overhead[0]
+	assert_gt(bridge.z_index, world.standing.z_index, "over everybody")
+	assert_lt(bridge.z_index, 10, "and under the marks on their heads")
+	assert_eq(bridge.modulate.a, 1.0)
+	world.player_at = Vector2i(44, 5)
+	world._place(world.player, world.player_at, "left", 0)
+	world._process(0.0)
+	assert_almost_eq(bridge.modulate.a, LillomonWorld.OVER_HERO, 0.001, "the player is seen through it")
+	world.show_map("meco", Vector2i(28, 8))
+	assert_true(world.overhead.is_empty(), "and stays on its own map")
+
+
+func test_every_picture_hung_over_a_map_exists() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
+			assert_true(ResourceLoader.exists("res://assets/buildings/%s.png" % piece.picture), "%s: %s" % [map, piece.picture])
+
+
 func test_a_thing_in_the_way_never_looks_like_the_scenery_of_its_map() -> void:
 	for map: String in LillomonMaps.MAPS:
 		var scenery: Array = LillomonMaps.MAPS[map].get("looks", {}).values().map(func(look: String) -> String: return "res://assets/objects/%s.png" % look)
