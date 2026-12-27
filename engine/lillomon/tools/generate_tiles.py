@@ -2695,10 +2695,10 @@ def fine_counter():
 ## Things drawn at 32 pixels a tile themselves; the rest are grown from their unit drawing.
 FINE_THINGS = {"tree": fine_tree, "bush": fine_bush, "flowers": fine_flowers, "lamp": fine_lamp, "bench": fine_bench,
     "mailbox": fine_mailbox, "fountain": fine_fountain, "fence": fine_fence, "stairs": fine_stairs, "ledge": fine_ledge, "counter": fine_counter}
-## Things tools/art/buildings.py draws over the unit drawing: this script leaves their pictures alone.
+## Things tools/art/buildings.py and generate_paracuellos.py draw over the unit drawing: this script leaves their pictures alone.
 DRAWN_OVER = ("statue", "mujer", "playground", "cedar", "olive", "poplar", "hay", "sign", "rock", "reeds", "estante", "libreria", "sofa", "mesa",
     "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar",
-    "window", "rug", "alert", "fight")
+    "window", "rug", "alert", "fight", "mailbox")
 ## Pictures the menus and the fight show at their own scale: they keep the unit.
 UNIT_THINGS = ("pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora", "chocolate")
 
