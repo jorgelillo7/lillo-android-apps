@@ -178,7 +178,13 @@ Sun ability name, and names must also read clearly to any player.
 - Every generator drawn by code takes its ink, its shared colours and its finishes from `tools/kit.py`.
 - What stands among the walkers with openings to pass through (a gate, a tower) goes in the map's `over` with its
   `foot`; `@` marks where it is in the way. `tools/generate_torrejon.py [name ...]` draws the monuments of the park,
-  Torrejón's square and station and the iron bridge.
+  Torrejón's square and station and the iron bridge. `tools/generate_paracuellos.py [name ...]` draws Paracuellos,
+  the view from it, El Avalón's dome, the castle hill, the scrub and the Viveros bridge.
+- A map on dry country carries `dry` (its grass turns to straw, or to a burnt slope with "gold"), `around` "scrub"
+  (broom past its edge in place of woods), `paving` (a pattern of `assets/tiles/` on its squares) and `view`
+  (where an upright screen looks further west). `$` is ripe
+  wheat, which carries on to the horizon.
+- A trainer added to a road already in balance carries `pays`, the share of the usual coins and experience they are worth.
 - `tools/generate_coslada.py` draws the landmarks of Coslada.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
@@ -245,6 +251,17 @@ the left) and photographs on Wikimedia Commons:
 | `puente` | the iron bridge of the Soto de Aldovea, 1889, one span of 40 m with a cage of lattice. Its colour is a guess: only black and white photographs were found | on the old Loeches road, south of the town and beside the park | `torrejon` (north) |
 | `torrejon` | Plaza Mayor with the town hall on its north-west side and San Juan Evangelista on its north-east; the station 430 m south | the centre; one step from the square to the tracks in the game | `garena` (east), `parque` (south-east), `avalon` (north) |
 | `parque` | Parque Europa: the tower alone in the south-west, the gate of Berlin in the north-east, the mills north of the lake, the bridge of two towers across it, the gate of Alcalá and the tower of Belém on its west bank, the clock house and the ship on its east | 1.7 km south and 2 km east of the square | `torrejon` (west) |
+
+The fourth stretch, up to Paracuellos and down to the river, by OpenStreetMap, the region's street plan and its
+photograph from the air, and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `avalon` | the Camino Alto by the hamlet of El Avalón: wheat, the M-50 across it, and a radar under a white dome 12 m high. No photograph of the dome was found: its panels are a guess. The aeroplane on the roundabout is the game's joke | between Torrejón and Paracuellos | `torrejon` (south), `paracuellos` (north) |
+| `paracuellos` | Plaza de la Constitución: the town hall on its north side with the gable, clock and bell, San Vicente Mártir at its east with the tower twice its nave, the Calle Real past both; the viewpoint of pines to the west and from it, all the valley: the Jarama, the runways, the terminal, the four towers of Madrid. The round tank over the Calle Real is drawn plain, with no name | the west tip of a dry plateau at 688 m; Paracuellos has no train | `avalon` (south-east), `cuesta` (south-west) |
+| `control` | invented: the retired control room of an airfield | on the square in the game only | `paracuellos` |
+| `cuesta` | the bare slope under the town and the hill of the castle of Malsobaco, its top cut flat | south-west of the town | `berrocales` (south) |
+| `berrocales` | Los Berrocales, an estate among pines, and the Viveros bridge: cut stone and round arches, rebuilt in 1569. Two arches are drawn; how many it has was not checked | east of the Jarama; the bridge is 3 km further south, north-east of the Barrio de la Estación | `estacion` (west, over the bridge) |
 
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.

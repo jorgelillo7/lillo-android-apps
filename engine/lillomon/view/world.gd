@@ -13,6 +13,8 @@ const GYPSUM_TERRAINS := ["sand", "talud"]
 ## What turns the grass of a "dry" map to a meadow in summer.
 const STRAW := Color(1.3, 0.94, 0.86)
 const STRAW_TERRAINS := ["grass", "tall"]
+## The same on a slope burnt "gold".
+const GOLD := {"grass": Color(1.5, 0.93, 0.8), "tall": Color(2.1, 1.02, 0.68)}
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -804,8 +806,19 @@ func _draw() -> void:
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
 
+## What grows on tile `at` past the edge of a map with scrub `around` it, "" for bare ground.
+static func scrub(at: Vector2i) -> String:
+	return ["", "retama", "", "", "bush", "", "retama_seca", "", "", "", "retama"][LillomonTiles.variant(at + Vector2i(5, 2), 11)]
+
+
 ## One tree of the woods past the edge, on tile `at`: each leans a little and takes a shade.
 func draw_wood(at: Vector2i) -> void:
+	if LillomonMaps.MAPS[map].get("around", "") == "scrub":
+		var bush := scrub(at)
+		if bush != "":
+			var grown := _picture("res://assets/objects/%s.png" % bush)
+			draw_texture(grown, Vector2(at.x * TILE + (TILE - grown.get_width()) / 2.0 + (LillomonTiles.variant(at, 7) - 3) * GRAIN, (at.y + 1) * TILE - grown.get_height()))
+		return
 	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2 + (at.y % 2) * 6 - 3, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2) * GRAIN
 	var tree := _picture("res://assets/objects/tree.png")
 	draw_texture(tree, Vector2(at.x * TILE + (TILE - tree.get_width()) / 2.0, (at.y + 1) * TILE - tree.get_height()) + nudge,
@@ -841,11 +854,14 @@ func _draw_tips(at: Vector2i) -> void:
 	var tips := _picture("res://assets/objects/%s.png" % TIPS[terrain])
 	var high := tips.get_height()
 	draw_texture_rect_region(tips, Rect2(at.x * TILE, at.y * TILE + TIPS_ROOTED - high, TILE, high),
-		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high), _straw("tall"))
+		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high), _straw(terrain))
 
 
 func _straw(terrain: String) -> Color:
-	return STRAW if terrain in STRAW_TERRAINS and LillomonMaps.MAPS[map].get("dry", false) else Color.WHITE
+	var dry: Variant = LillomonMaps.MAPS[map].get("dry", false)
+	if not dry or terrain not in STRAW_TERRAINS:
+		return Color.WHITE
+	return GOLD[terrain] if dry is String else STRAW
 
 
 ## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
@@ -876,7 +892,7 @@ func _draw_flat(at: Vector2i) -> void:
 	var tile := LillomonMaps.tile(map, at)
 	var spot := Vector2(at * TILE)
 	if tile == "f":
-		draw_texture_rect_region(_picture("res://assets/objects/fence.png"), Rect2(spot, Vector2(TILE, TILE)),
+		draw_texture_rect_region(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, "f", "fence")), Rect2(spot, Vector2(TILE, TILE)),
 			Rect2(LillomonTiles.fence(map, at) * TILE, 0, TILE, TILE))
 	elif tile == "o":
 		draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(spot, Vector2(TILE, TILE)),
@@ -1166,6 +1182,13 @@ func watch(at: Vector2i) -> void:
 	_follow()
 
 
+## How many tiles to the left of the player at column `x` a tall screen looks on `map`: what its "view" gives, coming on
+## over the two columns before it.
+static func lean(of_map: String, x: float) -> float:
+	var over: Array = LillomonMaps.MAPS[of_map].get("view", [])
+	return 0.0 if over.is_empty() else float(over[1]) * clampf((over[0] + 2.0 - x) / 2.0, 0.0, 1.0)
+
+
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
 ## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
@@ -1173,6 +1196,8 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if view.x < view.y:
+		want.x += lean(map, player.position.x / TILE) * TILE * zoom
 	if watched != Vector2i(-1, -1):
 		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
 		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between

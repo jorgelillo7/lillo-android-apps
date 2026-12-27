@@ -396,23 +396,35 @@ its hint names the creatures that could.
 
 The road north out of Torrejón SHALL open to whoever holds the Model Stamp and turn back whoever
 does not, with its own notice. It SHALL lead through El Avalón, a route with tall grass and
-trainers around a roundabout, up to Paracuellos de Jarama: a town with a vet, a shop and people
-to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
+trainers around a roundabout, under a motorway and past a radar in its dome, up to Paracuellos de
+Jarama: a town over the valley, told by its brick church, its town hall and the runways seen from
+its viewpoint, with a vet, a shop and people to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
 four creatures whose strongest is of the wind and stands twelve levels over the first leader's,
 and gives the Cliff Stamp, the fourth box of the pass, together with a bike. With the bike a step under the sky SHALL take half the time it would on foot, running
 or not, and indoors the same as before; a game continued rides at once.
 
 The Cliff Stamp SHALL open the way down: the slope under the town, with ledges that are only
-jumped downward and the rival half-way with a fourth team, the riverside allotments and the
-Viveros bridge into the Barrio de la Estación, which nobody guards any more; without the stamp
+jumped downward and the rival half-way with a fourth team, the estate and allotments by the river and,
+west over it, the stone bridge of Viveros into the east end of the Barrio de la Estación, which nobody guards any more; without the stamp
 each of those ways turns back with its notice. The goal line SHALL send the holder of the third
 stamp up to Paracuellos, then to its stamp, and with it down to the bridge.
+
+Eight optional trainers stand off the way along those maps and SHALL be worth a tenth of the usual
+coins and experience, so that the leaders after them stay as hard. A game saved on any tile these
+maps had SHALL go on where the player can stand and walk out.
 
 #### Scenario: up to the cliff and home by the bridge
 - **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
 - **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, and with it to the bridge
 - **WHEN** the goal lies past a way the game's stamps do not open **THEN** the minimap's mark points along a way they do open, and a game from before places were kept is shown no place past such a way
 - **WHEN** a game had beaten the fourth leader without the bike **THEN** it is given on loading
+- **WHEN** a game was saved on any tile of the five maps, on foot or with the bike, before they took their present shape **THEN** it wakes on that map, on ground with a way out
+- **WHEN** the player stands at the viewpoint on an upright screen **THEN** the camera looks further west, so that the runways are seen
+- **WHEN** any way between those maps is taken **THEN** it lands beside the way back, and every exit, person, sign and find is reached
+- *Verifies:* `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave_walking_or_riding`,
+  `test_every_way_in_and_out_agrees_with_the_one_back`, `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
+  `test_at_the_viewpoint_a_tall_screen_looks_out_over_the_valley`, `test_the_bridge_goes_west_to_the_east_end_of_the_station`, `test_the_trainers_added_to_the_road_pay_a_tenth_and_speak_both_languages`,
+  `test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience`
 - *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
   `test_the_goal_follows_the_story`, `test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open`
 
