@@ -115,3 +115,28 @@ func test_whoever_was_added_off_the_road_pays_a_tenth_within_the_levels_of_the_p
 				assert_eq(npc.get("pays", 1.0), 0.1, npc.id)
 				for member: Array in npc.team:
 					assert_between(member[1], LillomonMaps.MAPS[map].levels[0], LillomonMaps.MAPS[map].levels[1], npc.id)
+
+
+func _follow(save: LillomonSave, from: String) -> Array:
+	var walked := [from]
+	while walked.size() < 20 and LillomonAtlas.heading(save, walked[-1]).map != walked[-1]:
+		var on: Array = LillomonAtlas.heading(save, walked[-1]).exits
+		if on.is_empty():
+			break
+		walked.append(LillomonMaps.exit_at(walked[-1], on[0]).to)
+	return walked
+
+
+func test_with_nine_stamps_the_mark_takes_the_ring_from_the_home_town_and_the_river_from_san_fernando() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 45)]
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	save.flags = {"rival": true, "rematch": true, "has_barca": true}
+	assert_eq(_leads("humedal"), ["granja", "puerto", "ambroz", "elcerro"], "the Humedal goes west and east")
+	var goal: String = LillomonAtlas.heading(save, "valleaguado").map
+	var ring := _follow(save, "valleaguado")
+	assert_eq(ring.slice(0, 7), ["valleaguado", "elcerro", "humedal", "ambroz", "vicalvaro", "almodovar", "valdecarros"])
+	assert_eq(ring[-1], goal)
+	var river := _follow(save, "realsitio")
+	assert_eq(river.slice(0, 8), ["realsitio", "vega", "lagunas", "mejorada", "riosur", "rivas", "cantiles", "valdecarros"], "one map fewer than back over the ring")
+	assert_eq(river[-1], goal)

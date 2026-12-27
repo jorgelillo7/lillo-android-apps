@@ -1779,6 +1779,11 @@ before SHALL open on the same map, on free ground it can walk out from.
   `test_nobody_new_goes_round_the_first_steps_by_the_pine_hill`,
   `test_the_atlas_shows_only_the_places_a_game_has_been_to`
 
+#### Scenario: the ring closes with the ninth stamp
+- **WHEN** a player with nine stamps follows the mark from Valleaguado **THEN** it leads over El Cerro and the Humedal to Vicálvaro and on to Vallecas
+- **WHEN** they follow it from San Fernando **THEN** it leads down the river, by Mejorada and Rivas, which is one map fewer
+- *Verifies:* `test_with_nine_stamps_the_mark_takes_the_ring_from_the_home_town_and_the_river_from_san_fernando`
+
 #### Scenario: the palace of the storks
 - **WHEN** the player leaves Alcalá by its west side **THEN** they come to the archbishops' palace over its square, with the wall south of it, a nest on every tower and an arch to walk through
 - **WHEN** they walk the tall grass of the orchard **THEN** storks come out, at the levels of the town
