@@ -28,6 +28,8 @@ const HELP_STAGED := 48
 ## Upright, a sign is this wide: three strengths and the four signs fit the screen's width in either language.
 const SIGN_UPRIGHT := 72
 const HELP_UPRIGHT := 60
+## Room a level takes on a plate's first line, at its widest.
+const SEALS_LEVEL := 70.0
 ## Seconds a press is kept on a technique before its card opens.
 const HOLD := 0.45
 ## A technique's button with a second line under its name: how tall it is upright and sideways, and
@@ -699,6 +701,18 @@ func _trainer_figure(tall: float) -> TextureRect:
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
+## A figure wider than most would pass the right edge of the screen: it steps back in.
+func _keep_figure_in() -> void:
+	if not _sides.has("foe"):
+		return
+	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
+	if figure == null:
+		return
+	var over := figure.get_global_rect().end.x - (global_position.x + size.x - EDGE_CLEAR)
+	if over > 0.5:
+		figure.position.x -= over
+
+
 ## False for a wild creature, and on a sideways screen too narrow for a figure beside two plates:
 ## there the plates have the width, and the seals alone say a trainer brings the foes.
 func _figure_shown() -> bool:
@@ -763,6 +777,31 @@ func _count_teams() -> void:
 			if m.fainted():
 				token.set_meta(FALLEN, true)
 			count.add_child(token)
+		_seat_seals("mine" if own else "foe", count)
+
+
+## On a rows screen the seals share the name's line while name, seals and level fit the plate;
+## past that, and on every other screen, they have the row over the name.
+func _seat_seals(who: String, count: HBoxContainer) -> void:
+	if not _sides.has(who) or not _rows():
+		return
+	var top: HBoxContainer = _sides[who].top
+	var inside: VBoxContainer = _sides[who].inside
+	if count.get_parent() != null:
+		count.get_parent().remove_child(count)
+	# The widest name and level a team can show here, whoever is out when the seals are seated.
+	var name: Label = _sides[who].name
+	var written := 0.0
+	for m: LillomonMonster in (battle.party if who == "mine" else battle.foes):
+		written = maxf(written, name.get_theme_font("font").get_string_size(m.name(), HORIZONTAL_ALIGNMENT_LEFT, -1, name.get_theme_font_size("font_size")).x)
+	var needed: float = written + SEALS_LEVEL + count.get_combined_minimum_size().x + 16.0
+	if needed + 2.0 * CARD_PAD <= _seats[who]:
+		top.add_child(count)
+		top.move_child(count, _sides[who].name.get_index() + 1)
+	else:
+		inside.add_child(count)
+		inside.move_child(count, 0)
+	_place_chips(who)
 
 
 ## The picture of `species` on `who`'s side, or its strip of poses (`folder` "poses/"): the
@@ -895,6 +934,7 @@ func _fit_now() -> void:
 	if _settle_depth():
 		_fit_creatures()
 		return
+	_keep_figure_in()
 	var wide := get_viewport().get_visible_rect().size.x
 	var frame := float(SPRITE * PIXEL)
 	var changed := false
@@ -1402,6 +1442,50 @@ func _fill_menu() -> void:
 			if a[3] == "rest":
 				_dress_rest(b)
 		row.add_child(b)
+	if not get_tree().process_frame.is_connected(_wire_focus):
+		get_tree().process_frame.connect(_wire_focus, CONNECT_ONE_SHOT)
+
+
+## Once the choices are laid out, says by hand where the focus goes from each: along its own row to
+## the next one, and up or down to the nearest of the row beside. Left to itself the search jumps
+## rows where the gaps along one are wider than those between two.
+func _wire_focus() -> void:
+	if not is_instance_valid(_menu) or battle == null:
+		return
+	var rows: Array = []
+	for b: Button in _menu.find_children("*", "Button", true, false):
+		if b.is_queued_for_deletion() or not b.is_visible_in_tree() or b.focus_mode == Control.FOCUS_NONE:
+			continue
+		var at := b.get_global_rect()
+		var found := false
+		for row: Array in rows:
+			var first: Rect2 = (row[0] as Button).get_global_rect()
+			if at.position.y < first.end.y - 4.0 and at.end.y > first.position.y + 4.0:
+				row.append(b)
+				found = true
+				break
+		if not found:
+			rows.append([b])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0].global_position.y < b[0].global_position.y)
+	for i in rows.size():
+		var row: Array = rows[i]
+		row.sort_custom(func(a: Button, b: Button) -> bool: return a.global_position.x < b.global_position.x)
+		for j in row.size():
+			var b: Button = row[j]
+			b.focus_neighbor_left = b.get_path_to(row[maxi(0, j - 1)])
+			b.focus_neighbor_right = b.get_path_to(row[mini(row.size() - 1, j + 1)])
+			# Past the first and the last row the search is left alone: a list open over the fight is there.
+			b.focus_neighbor_top = b.get_path_to(_nearest(rows[i - 1], b)) if i > 0 else NodePath("")
+			b.focus_neighbor_bottom = b.get_path_to(_nearest(rows[i + 1], b)) if i < rows.size() - 1 else NodePath("")
+
+
+func _nearest(row: Array, to: Button) -> Button:
+	var x := to.get_global_rect().get_center().x
+	var best: Button = row[0]
+	for b: Button in row:
+		if absf(b.get_global_rect().get_center().x - x) < absf(best.get_global_rect().get_center().x - x):
+			best = b
+	return best
 
 
 ## Upright, one of the small buttons beside the strengths: a sign of the road in its colour, with
@@ -1772,7 +1856,11 @@ func _set_enabled(on: bool) -> void:
 func _say(words: String) -> void:
 	if _stale:
 		_stale = false
+		var resting := _busy
 		_build(words)
+		if resting:
+			# Laid out again in mid turn, the choices wait as they did.
+			_set_enabled(false)
 		_ground()
 		for who: String in ["mine", "foe"]:
 			if _monster(who).fainted():

@@ -109,3 +109,56 @@ func test_full_teams_fit_every_screen_in_spanish() -> void:
 
 func test_full_teams_fit_every_screen_in_english() -> void:
 	await _matrix("en")
+
+
+func _start(shape: Vector2i) -> LillomonBattleView:
+	screen.size = shape
+	game.save.party = _team("relampardal", 3)
+	game.save.bag["pipas"] = 3
+	var view: LillomonBattleView = game.battle_view
+	view.texts = game.texts
+	view.trainer = ""
+	view.start(LillomonBattle.new(game.save.party, _team("relampardal", 1), true, 0, game.save.bag), "")
+	await get_tree().create_timer(0.4).timeout
+	return view
+
+
+func test_a_controller_walks_to_every_choice_by_the_neighbours_set() -> void:
+	for shape: Vector2i in [Vector2i(800, 720), Vector2i(1152, 720), Vector2i(1280, 720), Vector2i(720, 1560)]:
+		var view := await _start(shape)
+		var all: Array = view._menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion())
+		assert_eq(all.size(), 11, "three strengths, three techniques, Rest and four signs at %s" % shape)
+		var reached := {all[0]: true}
+		var walk: Array = [all[0]]
+		while not walk.is_empty():
+			var at: Button = walk.pop_back()
+			for path: NodePath in [at.focus_neighbor_left, at.focus_neighbor_right, at.focus_neighbor_top, at.focus_neighbor_bottom]:
+				if path.is_empty():
+					continue
+				var to := at.get_node(path) as Button
+				if not reached.has(to):
+					reached[to] = true
+					walk.append(to)
+		for b: Button in all:
+			assert_true(reached.has(b), "%s is reached at %s" % [b.text, shape])
+		var third: Button = all.filter(func(b: Button) -> bool: return b.text == "3")[0]
+		var after := third.get_node(third.focus_neighbor_right) as Button
+		assert_almost_eq(after.get_global_rect().get_center().y, third.get_global_rect().get_center().y, 20.0, "right of the last strength stays on its row at %s, at %s" % [shape, after.text])
+		assert_ne(after, third, "and goes on to the next choice at %s" % shape)
+	game.battle_view.visible = false
+
+
+func test_laid_out_again_in_mid_turn_the_choices_stay_resting() -> void:
+	var view := await _start(Vector2i(720, 1560))
+	view._set_enabled(false)
+	screen.size = Vector2i(1560, 720)
+	await get_tree().process_frame
+	view._stale = true
+	view._say("...")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var all: Array = view._menu.find_children("*", "BaseButton", true, false).filter(func(b: BaseButton) -> bool: return not b.is_queued_for_deletion())
+	assert_gt(all.size(), 6)
+	for b: BaseButton in all:
+		assert_true(b.disabled, "%s rests while the turn is told" % (b as Button).text)
+	game.battle_view.visible = false

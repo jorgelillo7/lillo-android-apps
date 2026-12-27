@@ -102,7 +102,7 @@ A status box is a plate on a post, as a sign by the road: the foe's in sign blue
 white edge and white words, the player's on paper with an ink edge. A leader's call is a yellow
 warning sign on the foe's plate (`WARNING`, ink words and edge). Every bar has its mark in front
 (`LillomonWidgets.health_mark`, `breath_mark`), the player's own bars their numbers after, and a team
-its seals beside the level (`team_token`): a gold seal with a paw standing, bitten when under half its
+its seals in a slim row over the name (`team_token`; on a rows screen beside the name while they fit), so the name is never cut: a gold seal with a paw standing, bitten when under half its
 health, with a dot in the state's colour when ailing, grey and split when fallen, ringed when out. A
 foe's seals tell only standing, out and fallen, and its bars carry no numbers.
 
