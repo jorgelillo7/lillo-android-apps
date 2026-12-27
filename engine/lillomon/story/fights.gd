@@ -95,12 +95,12 @@ func _wake() -> void:
 	_wake_says = ""
 
 
-## What the team `foes` pays when beaten: by the level of its strongest.
+## What the team `foes` pays when beaten: by the level of its strongest, and the share it `pays`.
 static func prize_of(foes: Array) -> int:
 	var top := 0
 	for foe: LillomonMonster in foes:
 		top = maxi(top, foe.level)
-	return PRIZE_PER_LEVEL * top
+	return PRIZE_PER_LEVEL * top if foes.is_empty() else int(PRIZE_PER_LEVEL * top * foes[0].pays)
 
 
 ## What a trial's fights are fought with in place of the player's own: `party`, `bag` and `turns`
