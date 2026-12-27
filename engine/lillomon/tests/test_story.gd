@@ -1438,6 +1438,40 @@ func test_waking_at_home_the_first_time_the_mother_tells_the_way_back() -> void:
 		assert_eq(said.has(game.texts.lines("mum_way")[0]), time == 0, "told once")
 
 
+func test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads_on() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.flags["rematch"] = true
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.flags[LillomonAtlas.SEEN + "luisin"] = true
+	game.screens.close()
+	var way := Vector2i(29, 5)
+	game.save.map = "meco"
+	game.save.at = way + Vector2i.LEFT
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game.world.show_map("meco", way + Vector2i.LEFT, "right")
+	game._stepped(way)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("road_needs_camino")], "the shut way says why")
+	await _play(_free)
+	assert_eq([game.world.map, game.world.player_at], ["meco", way + Vector2i.LEFT], "and sends the player back")
+	game.save.flags[LillomonSave.LEAGUE_WON] = true
+	assert_eq(game.save.goal()[0], "goal_villanueva", "with the Lillostela the goal names the town past it")
+	game.world.show_map("meco", way + Vector2i.LEFT, "right")
+	game._stepped(way)
+	await _play(func() -> bool: return game.world.map == "tractores" and _free())
+	assert_eq(game.world.map, "tractores", "and the way leads on")
+	for hop: Array in [["tractores", Vector2i(23, 0), "villanueva"], ["villanueva", Vector2i(33, 20), "alovera"]]:
+		var door := LillomonMaps.exit_at(hop[0], hop[1])
+		game.world.show_map(hop[0], hop[1] + (Vector2i.DOWN if hop[1].y == 0 else Vector2i.LEFT), "up" if hop[1].y == 0 else "right")
+		game._stepped(hop[1])
+		await _play(func() -> bool: return game.world.map == hop[2] and _free())
+		assert_eq([game.world.map, game.world.player_at], [hop[2], Vector2i(door.land[0], door.land[1])], "%s leads to %s" % [hop[0], hop[2]])
+	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "villanueva", false), "walking into Villanueva is kept")
+	assert_ne(game.save.goal()[0], "goal_villanueva", "and the goal moves on")
+
+
 func test_the_road_toward_mejorada_opens_with_the_first_stamp() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true

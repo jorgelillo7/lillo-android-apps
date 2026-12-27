@@ -156,7 +156,9 @@ def pablo():
     swap(sheet, PABLO_SHIRT, rows=(30, 50))
     px = sheet.load()
     red = {c + (255,) for c in PABLO_SHIRT.values()}
-    skin = lambda p: p[3] == 255 and p[0] > 200 and 120 < p[1] < 210 and p[2] < 170 and p[0] - p[2] > 60
+
+    def skin(p):
+        return p[3] == 255 and p[0] > 200 and 120 < p[1] < 210 and p[2] < 170 and p[0] - p[2] > 60
     for facing, frame, x0, y0 in frames(sheet):
         trim = []
         for x in range(FW):

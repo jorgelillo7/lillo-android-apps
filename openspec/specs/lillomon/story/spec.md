@@ -1912,7 +1912,9 @@ been seen the goal SHALL name Villanueva until it has been walked into.
 #### Scenario: the way opens with the ending
 - **WHEN** the way out of Meco is read with nine stamps and the night watchman beaten **THEN** it is shut and nobody is sent east; with the Lillostela won it is open, the map gives the way to Alovera and back through the track and Villanueva, and its notice exists in both languages
 - **WHEN** the guard of Meco is read **THEN** he is always there, beside the way and never on it, the tile before the way is free, and he has other words once the Lillostela is won, in both languages
-- *Verifies:* `test_the_road_east_opens_once_the_story_is_won_and_not_a_step_before`,
+- **WHEN** the player steps on the way in the game with nine stamps **THEN** the notice is told and the player is put back; with the Lillostela the goal names Villanueva, the way leads to the track, the track to Villanueva and Villanueva to Alovera, and having walked into Villanueva the goal moves on
+- *Verifies:* `test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads_on`,
+  `test_the_road_east_opens_once_the_story_is_won_and_not_a_step_before`,
   `test_the_guard_of_meco_stands_beside_the_way_and_says_another_thing_once_it_opens`
 
 #### Scenario: every way of the road and where it ends

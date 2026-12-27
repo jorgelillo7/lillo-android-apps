@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_alcala import nest, opening  # noqa: E402
-from generate_torrejon import ashlar, band, ramp5, three, tiles, toned, under, window  # noqa: E402
-from kit import (BUILDINGS, CLEAR, INK, IRON, OBJECTS, RED, SHADOW, STONE, WOOD, YELLOW, B, D, L, ball, block, bricks,  # noqa: E402
+from generate_torrejon import ashlar, band, ramp5, tiles, toned, under, window  # noqa: E402
+from kit import (BUILDINGS, CLEAR, INK, IRON, OBJECTS, RED, SHADOW, WOOD, YELLOW, B, D, L, bricks,  # noqa: E402
                  clock, grounded, mix, outlined, rgba, sheet, speckle, spun)
 
 EARTH = [(96, 62, 40), (125, 85, 40), (138, 95, 48), (169, 121, 63), (196, 150, 86), (222, 184, 118)]
@@ -386,52 +386,101 @@ def villanueva_town_hall():
     return under(outlined(art), lambda s: s.rectangle((8, foot + 2, 191, 175), fill=SHADOW))
 
 
+def feathered(d, edge, tips, tones, rows=3):
+    """A wing between its leading `edge` and the `tips` of its long feathers, both lists of points from the shoulder
+    out: the small feathers in scales along the edge, the long ones one by one, each ending in its own step."""
+    light, base, dark = (rgba(t) for t in tones)
+    d.polygon(edge + tips[::-1], fill=base)
+    n = len(edge)
+    for i in range(n - 1):
+        (ax, ay), (bx, by) = edge[i], edge[i + 1]
+        (cx, cy), (ex, ey) = tips[i], tips[i + 1]
+        # the long feathers: a fan of four from this stretch of the edge to its stretch of the tips
+        for k in range(4):
+            t = k / 4.0
+            x0, y0 = ax + (bx - ax) * t, ay + (by - ay) * t
+            x1, y1 = cx + (ex - cx) * t, cy + (ey - cy) * t
+            mx, my = x0 + (x1 - x0) * 0.42, y0 + (y1 - y0) * 0.42
+            d.line((mx, my, x1, y1), fill=dark)
+            d.line((mx + 1, my, x1 + 1, y1 - 1), fill=light)
+            d.line((x1, y1, x1 + 2, y1 - 2), fill=dark)
+        # the scales of the small feathers
+        for r in range(1, rows + 1):
+            for k in range(3):
+                t = (k + (r % 2) * 0.5) / 3.0
+                x0, y0 = ax + (bx - ax) * t, ay + (by - ay) * t
+                x1, y1 = cx + (ex - cx) * t, cy + (ey - cy) * t
+                x, y = x0 + (x1 - x0) * 0.13 * r, y0 + (y1 - y0) * 0.13 * r
+                d.arc((x - 3, y - 2, x + 3, y + 3), 0, 180, fill=dark)
+    d.line(edge, fill=light, width=2)
+    d.line(tips, fill=dark)
+
+
 def victory():
-    """The roundabout's statue: a winged figure with no head or arms striding on the prow of a ship, in cream plaster on
-    a low round plinth, a small standing figure at each side, 96 x 124."""
-    art, d = sheet(96, 124)
-    foot = 116
+    """The roundabout's statue, after the ancient one: a figure with no head and no arms striding into the wind on
+    the prow of a ship, her dress pressed to her body and streaming behind, two great wings swept up and back, all in
+    cream plaster on a low round plinth; a small standing figure at each side. 128 x 168."""
+    art, d = sheet(128, 168)
+    foot = 158
     grey = ((226, 222, 212), (190, 184, 174), (140, 134, 132))
-    # the plinth and the prow
-    d.ellipse((6, foot - 16, 89, foot), fill=D(grey))
-    d.rectangle((6, foot - 14, 89, foot - 8), fill=D(grey))
-    d.ellipse((6, foot - 22, 89, foot - 6), fill=B(grey))
-    d.arc((6, foot - 22, 89, foot - 6), 150, 280, fill=L(grey))
-    d.polygon([(30, foot - 14), (30, foot - 34), (56, foot - 34), (72, foot - 40), (66, foot - 24), (60, foot - 14)], fill=B(PLASTER))
-    d.polygon([(30, foot - 34), (56, foot - 34), (72, foot - 40), (50, foot - 38), (32, foot - 38)], fill=L(PLASTER))
-    d.polygon([(56, foot - 34), (72, foot - 40), (66, foot - 24), (60, foot - 14)], fill=D(PLASTER))
-    for y in range(foot - 30, foot - 14, 5):
-        d.line((31, y, 58, y), fill=D(PLASTER))
-    # the wings first, swept back and up from the shoulders: the far one darker
-    far = [(50, foot - 80), (40, foot - 100), (26, foot - 116), (18, foot - 114), (20, foot - 100), (30, foot - 86), (44, foot - 72)]
-    near = [(48, foot - 78), (34, foot - 94), (16, foot - 106), (6, foot - 102), (8, foot - 90), (20, foot - 76), (40, foot - 64)]
-    d.polygon(far, fill=D(PLASTER))
-    d.polygon(near, fill=B(PLASTER))
-    d.line([near[0], near[1], near[2], near[3]], fill=L(PLASTER), width=2)
-    for k in range(6):
-        d.line((10 + k * 5, foot - 99 + k * 3, 14 + k * 5, foot - 84 + k * 4), fill=D(PLASTER))
-    for k in range(4):
-        d.line((24 + k * 5, foot - 110 + k * 5, 27 + k * 5, foot - 100 + k * 5), fill=rgba(mix(PLASTER[2], INK[:3], 0.25)))
-    # the figure, with no head and no arms: a robe pressed to the body by the wind, one leg forward
-    body = [(44, foot - 38), (42, foot - 56), (45, foot - 74), (50, foot - 82), (58, foot - 82), (62, foot - 74), (61, foot - 60), (66, foot - 46), (64, foot - 38)]
-    d.polygon(body, fill=B(PLASTER))
-    d.polygon([(45, foot - 74), (50, foot - 82), (54, foot - 82), (50, foot - 60), (47, foot - 40), (44, foot - 38), (42, foot - 56)], fill=L(PLASTER))
-    d.polygon([(60, foot - 60), (66, foot - 46), (64, foot - 38), (59, foot - 38)], fill=D(PLASTER))
-    for x, y0, y1 in ((52, 70, 40), (56, 64, 40), (59, 56, 42)):
-        d.line((x, foot - y0, x + 3, foot - y1), fill=D(PLASTER))
-    d.line((46, foot - 70, 60, foot - 66), fill=D(PLASTER))
-    d.line((50, foot - 82, 58, foot - 82), fill=D(PLASTER))
-    d.polygon([(40, foot - 44), (34, foot - 40), (44, foot - 38)], fill=B(PLASTER))
+    deep = rgba(mix(PLASTER[2], INK[:3], 0.3))
+
+    def at(points):
+        return [(x, foot - h) for x, h in points]
+
+    # the plinth and the prow of the ship, its bow to the right
+    d.ellipse((6, foot - 16, 121, foot), fill=D(grey))
+    d.rectangle((6, foot - 14, 121, foot - 8), fill=D(grey))
+    d.ellipse((6, foot - 24, 121, foot - 6), fill=B(grey))
+    d.arc((6, foot - 24, 121, foot - 6), 150, 280, fill=L(grey))
+    d.polygon(at([(34, 14), (32, 40), (78, 40), (104, 50), (96, 32), (84, 14)]), fill=B(grey))
+    d.polygon(at([(32, 40), (78, 40), (104, 50), (80, 46), (36, 45)]), fill=L(grey))
+    d.polygon(at([(78, 40), (104, 50), (96, 32), (84, 14), (76, 14)]), fill=D(grey))
+    for h in (22, 30):
+        d.line(at([(34, h), (76, h)]), fill=D(grey))
+    for x in range(40, 76, 9):
+        d.rectangle((x, foot - 37, x + 4, foot - 33), fill=D(grey))
+    # the far wing, behind the body and darker; then the near one
+    feathered(d, at([(74, 104), (72, 126), (62, 144), (48, 155), (34, 156)]), at([(64, 94), (57, 112), (49, 128), (41, 143), (34, 156)]),
+              (PLASTER[1], PLASTER[2], deep[:3]), 2)
+    # the dress blown back from the hips and between the legs
+    d.polygon(at([(58, 80), (40, 72), (24, 58), (14, 44), (26, 46), (34, 52), (42, 43), (52, 45), (54, 40)]), fill=D(PLASTER))
+    for points in ([(56, 76), (38, 64), (22, 48)], [(56, 66), (42, 56), (32, 48)], [(56, 56), (48, 50), (44, 44)]):
+        d.line(at(points), fill=deep)
+        d.line(at([(x, h + 2) for x, h in points]), fill=B(PLASTER))
+    # the body, leaning into its stride: shoulders, chest, the waist tied, the hips, and the right leg forward
+    body = [(50, 40), (52, 56), (56, 72), (60, 84), (58, 96), (60, 104), (68, 108), (70, 112), (77, 112), (78, 108), (86, 104), (88, 96), (84, 86),
+            (82, 78), (88, 68), (90, 58), (86, 48), (84, 40)]
+    d.polygon(at(body), fill=B(PLASTER))
+    d.polygon(at([(70, 78), (88, 68), (90, 58), (86, 42), (76, 42), (72, 60)]), fill=L(PLASTER))
+    d.polygon(at([(50, 40), (52, 56), (56, 72), (62, 76), (62, 56), (64, 40)]), fill=D(PLASTER))
+    d.polygon(at([(66, 104), (70, 108), (78, 108), (86, 104), (88, 96), (80, 92), (70, 94)]), fill=L(PLASTER))
+    d.polygon(at([(58, 96), (60, 104), (66, 104), (66, 90), (60, 86)]), fill=D(PLASTER))
+    d.ellipse((75, foot - 102, 85, foot - 93), fill=rgba(PLASTER[0]))
+    d.arc((74, foot - 102, 86, foot - 92), 20, 160, fill=D(PLASTER))
+    d.line(at([(60, 86), (70, 83), (84, 86)]), fill=deep)
+    d.line(at([(60, 88), (70, 85), (84, 88)]), fill=D(PLASTER))
+    for points in ([(64, 82), (66, 70), (74, 56), (76, 44)], [(70, 82), (76, 70), (82, 60)], [(60, 80), (60, 66), (66, 52), (68, 42)],
+                   [(78, 82), (84, 72)], [(80, 56), (82, 44)]):
+        d.line(at(points), fill=D(PLASTER))
+    d.line(at([(70, 112), (77, 112)]), fill=deep)
+    d.line(at([(86, 104), (89, 99), (88, 95)]), fill=deep)
+    d.polygon(at([(50, 40), (44, 42), (42, 40)]), fill=B(PLASTER))
+    d.polygon(at([(84, 40), (90, 42), (92, 40)]), fill=B(PLASTER))
+    # the near wing from the shoulder: arched, swept back, ending in a point
+    feathered(d, at([(64, 104), (52, 124), (36, 136), (16, 138), (2, 128)]), at([(58, 88), (44, 96), (30, 106), (16, 116), (2, 128)]),
+              (PLASTER[0], PLASTER[1], PLASTER[2]))
     # the two small figures
-    for x in (15, 80):
-        d.rectangle((x - 5, foot - 18, x + 5, foot - 12), fill=B(grey))
-        d.line((x - 5, foot - 18, x + 5, foot - 18), fill=L(grey))
-        d.polygon([(x - 4, foot - 18), (x - 3, foot - 36), (x + 3, foot - 36), (x + 4, foot - 18)], fill=B(PLASTER))
-        d.line((x - 3, foot - 35, x - 4, foot - 19), fill=L(PLASTER))
-        d.line((x + 2, foot - 34, x + 3, foot - 19), fill=D(PLASTER))
-        d.ellipse((x - 3, foot - 43, x + 3, foot - 36), fill=B(PLASTER))
-        d.point((x - 1, foot - 41), fill=L(PLASTER))
-    return under(outlined(art), lambda s: s.ellipse((4, foot - 8, 93, foot + 6), fill=SHADOW))
+    for x in (18, 110):
+        d.rectangle((x - 6, foot - 20, x + 6, foot - 12), fill=B(grey))
+        d.line((x - 6, foot - 20, x + 6, foot - 20), fill=L(grey))
+        d.polygon([(x - 5, foot - 20), (x - 3, foot - 42), (x + 3, foot - 42), (x + 5, foot - 20)], fill=B(PLASTER))
+        d.line((x - 3, foot - 41, x - 5, foot - 21), fill=L(PLASTER))
+        d.line((x + 2, foot - 40, x + 4, foot - 21), fill=D(PLASTER))
+        d.line((x, foot - 34, x, foot - 21), fill=D(PLASTER))
+        d.ellipse((x - 3, foot - 50, x + 3, foot - 42), fill=B(PLASTER))
+        d.point((x - 1, foot - 48), fill=L(PLASTER))
+    return under(outlined(art), lambda s: s.ellipse((4, foot - 8, 125, foot + 7), fill=SHADOW))
 
 
 def lightness(c):
