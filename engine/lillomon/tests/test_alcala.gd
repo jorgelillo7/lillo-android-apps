@@ -51,6 +51,9 @@ func test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open() -
 func test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to_the_ruins() -> void:
 	var town: Dictionary = LillomonMaps.MAPS.alcala
 	var at := func(name: String) -> Vector2i:
+		for piece: Dictionary in town.over:
+			if piece.picture == name:
+				return Vector2i(piece.foot[0], piece.foot[1])
 		var spot: PackedStringArray = str(town.pictures.find_key(name)).split(",")
 		return Vector2i(int(spot[0]), int(spot[1]))
 	var square: int = at.call("quiosco_musica_3").x

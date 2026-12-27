@@ -327,8 +327,9 @@ def cathedral():
     for y in (262, 278, 292):
         for x in range(cx - 10, cx + 12, 4):
             d.point((x, y), fill=B(YELLOW))
-    # the tower
+    # the tower, and the shade of the corner between it and the hall
     x0, x1, mid = 206, 280, 243
+    d.rectangle((198, 186, x0, foot), fill=rgba(CHALK[0]))
     ashlar(art, (x0, 134, x1 - 14, foot), CHALK, "tower", 0.8, 9, 17)
     ashlar(art, (x1 - 13, 134, x1, foot), CHALK, "side", 0.42, 9, 11)
     d = ImageDraw.Draw(art)
