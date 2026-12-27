@@ -89,7 +89,8 @@ const ROAD := [
 		"trainers": ["gruista_valdecarros", "visitante_valdecarros", "aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "frutera_villa", "muralista_villa", "botanica_villa", "repartidor_villa", "mensajero_albufera", "quiosquero_albufera", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"],
 		"beside": ["gruista_valdecarros", "visitante_valdecarros", "frutera_villa", "muralista_villa", "botanica_villa", "mensajero_albufera", "quiosquero_albufera", "pescador_palomeras", "remero_palomeras", "padelista_tiopio", "cometa_tiopio"]},
 	{"gate": "fair", "grass": ["lago", "feria", "bruja"], "walk": 8, "leader": "sereno", "stamp": "",
-		"trainers": ["remero_lago", "pescador_lago", "piraguista_lago", "limpiadora", "feriante", "montador_feria", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
+		"trainers": ["opositor_vicalvaro", "portera_vicalvaro", "panadera_vicalvaro", "pescador_ambroz", "pajarera_ambroz", "maquinista_ambroz", "geologa_almodovar", "ciclista_almodovar", "aeromodelista", "remero_lago", "pescador_lago", "piraguista_lago", "limpiadora", "feriante", "montador_feria", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"],
+		"beside": ["opositor_vicalvaro", "portera_vicalvaro", "panadera_vicalvaro", "pescador_ambroz", "pajarera_ambroz", "maquinista_ambroz", "geologa_almodovar", "ciclista_almodovar", "aeromodelista"]},
 ]
 
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques

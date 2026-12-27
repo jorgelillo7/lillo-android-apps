@@ -3,7 +3,7 @@
 class_name LillomonTown
 extends RefCounted
 
-const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala"]
+const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala", "vicalvaro"]
 ## Squares closed by their own fronts: their paving carries on past the edge, and so do the rows of
 ## houses: the rows of the map their fronts stand on, and the ones above and below it.
 const SQUARES := ["sol"]
@@ -16,6 +16,8 @@ const OPEN_GROUND := ["velodromo_8", "olivo_anillo_3", "grada_lago_3", "barranco
 	"loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6"]
 ## Towns whose east side is open country: past the Jarama there are no streets.
 const OPEN_EAST := ["realsitio"]
+## Towns whose south side is open country: past the railway there are only fields.
+const OPEN_SOUTH := ["vicalvaro"]
 ## Past the edge: this many tiles of the map's own ground, a pavement, the ring road, a pavement, blocks.
 const VERGE := 1
 const RING := [4, 5]
@@ -48,6 +50,8 @@ static func ground(map: String, at: Vector2i, edge: String) -> String:
 	if edge in CARRIES:
 		return edge
 	if at.x >= LillomonMaps.size(map).x and map in OPEN_EAST:
+		return "grass"
+	if at.y >= LillomonMaps.size(map).y and map in OPEN_SOUTH:
 		return "grass"
 	var far := out(map, at)
 	var d := maxi(far.x, far.y)

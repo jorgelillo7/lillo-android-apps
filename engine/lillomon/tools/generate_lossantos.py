@@ -95,11 +95,12 @@ FACE_ACROSS = 8
 FACE_RISE = 14
 
 
-def carcava():
+def carcava(ramp=MARL, seed="carcava", beds=(9, 37)):
+    """The sheet of a furrowed face in the tones of `ramp`, with pale `beds` that far under its top."""
     wide = FACE_ACROSS * TILE
     cell = TILE + FACE_RISE
     art = Image.new("RGBA", (wide * 4, cell * 4), CLEAR)
-    ridges = ribs(wide, "carcava")
+    ridges = ribs(wide, seed)
 
     def crest(x):
         out = max((o * max(0.0, 1 - min(abs(x % wide - a), wide - abs(x % wide - a)) / 9) for a, o in ridges), default=0)
@@ -111,11 +112,11 @@ def carcava():
     for row, tall in enumerate((1, 2, 3, 2)):
         high = FACE_RISE + tall * TILE
         face, _ = sheet(wide, high)
-        earth_face(face, (0, 0, wide - 1, high - 1), ridges, MARL, "marl", crest, lambda x: high - 1 + toe(x), [FACE_RISE + 9] if tall == 1 else [FACE_RISE + 9, FACE_RISE + 37])
+        earth_face(face, (0, 0, wide - 1, high - 1), ridges, ramp, "marl", crest, lambda x: high - 1 + toe(x), [FACE_RISE + bed for bed in beds if bed < tall * TILE])
         px = face.load()
         for x in range(wide):
             y = high + toe(x)
-            px[x, y] = rgba(mix(MARL[0], INK[:3], 0.4))
+            px[x, y] = rgba(mix(ramp[0], INK[:3], 0.4))
             for i in (1, 2):
                 if y + i < high:
                     px[x, y + i] = (*INK[:3], 60 - 20 * i)
@@ -135,7 +136,7 @@ def carcava():
                             if ends & side:
                                 x = tile * TILE + (i if side == 1 else TILE - 1 - i)
                                 if sp[x, y][3] == 255:
-                                    sp[x, y] = CLEAR if i < bite else rgba(mix(MARL[0], INK[:3], 0.4))
+                                    sp[x, y] = CLEAR if i < bite else rgba(mix(ramp[0], INK[:3], 0.4))
             art.paste(shaped, (ends * wide, row * cell))
     return art
 

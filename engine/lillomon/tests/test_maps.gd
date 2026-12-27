@@ -414,9 +414,6 @@ func test_a_closed_road_has_a_guard_and_no_exit() -> void:
 			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				assert_true(LillomonMaps.exit_at(id, Vector2i(n.at[0], n.at[1]) + d).is_empty(), "%s guards no way out" % n.id)
 	assert_gt(guards, 3)
-	for at: Array in [["humedal", "guardia_vicalvaro"]]:
-		var guard := LillomonMaps.npc(at[0], at[1])
-		assert_true(LillomonMaps.closed_way(at[0], Vector2i(guard.at[0] - 1, guard.at[1])), "%s has his road behind him, not a tree over him" % at[1])
 
 
 func test_every_named_building_has_its_picture() -> void:
@@ -605,7 +602,8 @@ func _stood_on(map: String, at: Vector2i) -> bool:
 	return LillomonMaps.walkable(map, at) or (LillomonMaps.sailed(map) and LillomonMaps.tile(map, at) == "w" and LillomonMaps.npc_at(map, at).is_empty())
 
 
-## Every place a game can stand on when the only obstacles that open are those `opens` says yes to.
+## Every place a game can stand on when the only obstacles that open are those `opens` says yes to, by none of
+## the ways that open late.
 func _reached(opens: Callable) -> Dictionary:
 	var blocked := {}
 	for id: String in LillomonMaps.MAPS:
@@ -619,7 +617,7 @@ func _reached(opens: Callable) -> Dictionary:
 		var here: Array = queue.pop_back()
 		var exit := LillomonMaps.exit_at(here[0], here[1])
 		var nexts := []
-		if not exit.is_empty():
+		if not exit.is_empty() and not exit.get("late", false):
 			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			if _stood_on(here[0], here[1] + d):
