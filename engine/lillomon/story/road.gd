@@ -316,6 +316,7 @@ func _challenge(who: Dictionary) -> void:
 func _end_the_way() -> void:
 	var hurried := battle_view._hurried()
 	_staged = true
+	_struck = false
 	pad.release()
 	pad.visible = false
 	team_button.visible = false
@@ -327,6 +328,7 @@ func _end_the_way() -> void:
 	if not hurried:
 		await world.quake()
 	LillomonSound.hush()
+	_struck = true
 	await _say("", "", ENDING[ENDING_STOPS])
 	await _say("", "", "ending_window")
 	await _gather_in_the_square()
@@ -357,6 +359,7 @@ func _end_the_way() -> void:
 	_crossing.clear()
 	_staged = false
 	save.flags.erase(LillomonSave.ENDING_OWED)
+	_struck = false
 	_keep()
 	await _demo_end()
 
