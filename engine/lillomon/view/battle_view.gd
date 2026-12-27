@@ -25,6 +25,9 @@ const ROW_WIDE := 72
 const ROW_STAGED := 72
 const SIGN_STAGED := 64
 const HELP_STAGED := 48
+## Upright, a sign is this wide: three strengths and the four signs fit the screen's width in either language.
+const SIGN_UPRIGHT := 72
+const HELP_UPRIGHT := 60
 ## Seconds a press is kept on a technique before its card opens.
 const HOLD := 0.45
 ## A technique's button with a second line under its name: how tall it is upright and sideways, and
@@ -159,6 +162,7 @@ var _nudge: Tween
 var _rest := Vector2.ZERO
 ## A change of size moves the layout, which is looked at again: this many times at most.
 var _passes := 0
+var _grids := {}
 var _deep := 0.0
 var _deep_tries := 0
 var _between: Control
@@ -308,7 +312,7 @@ func _build(words: String) -> void:
 	add_child(margin)
 	LilloSafeArea.attach(margin)
 	_seats = wide_seats(get_viewport().get_visible_rect().size.x, margin.get_theme_constant("margin_left"),
-		margin.get_theme_constant("margin_right"), _trainer_size().x) if _rows() else {}
+		margin.get_theme_constant("margin_right"), _trainer_size().x if _figure_shown() else 0.0) if _rows() else {}
 	var staged := _staged()
 	var column: BoxContainer = HBoxContainer.new() if staged else VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6 if _rows() else 10)
@@ -414,11 +418,13 @@ func _side(who: String) -> Control:
 	inside.add_child(top)
 	var name := LillomonWidgets.text("", 28, LillomonPalette.INK if who == "mine" else Color.WHITE, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name.clip_text = true
 	top.add_child(name)
+	# The seals of the team have a slim row of their own over the name, so the name is always whole.
 	var count := HBoxContainer.new()
 	count.add_theme_constant_override("separation", -2)
-	top.add_child(count)
+	count.alignment = BoxContainer.ALIGNMENT_END
+	inside.add_child(count)
+	inside.move_child(count, 0)
 	if who == "foe":
 		_team_count = count
 	else:
@@ -435,13 +441,8 @@ func _side(who: String) -> Control:
 	if _rows():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		box.custom_minimum_size.x = _seats[who]
-		top.add_child(chips)
-		top.move_child(chips, 1)
-		top.add_theme_constant_override("separation", 8)
 		name.size_flags_horizontal = Control.SIZE_FILL
-		name.clip_text = false
-	else:
-		inside.add_child(chips)
+	inside.add_child(chips)
 	var stages := HFlowContainer.new()
 	stages.add_theme_constant_override("h_separation", 6)
 	stages.add_theme_constant_override("v_separation", 4)
@@ -507,7 +508,7 @@ func _side(who: String) -> Control:
 	shadow.position.y = -shadow.size.y * 0.55
 	spot.add_child(shadow)
 	side.add_child(spot)
-	if who == "foe" and trainer != "":
+	if who == "foe" and _figure_shown():
 		var figure := _trainer_figure(tall)
 		spot.add_child(figure)
 	if who == "foe" and not _rows():
@@ -698,6 +699,12 @@ func _trainer_figure(tall: float) -> TextureRect:
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
+## False for a wild creature, and on a sideways screen too narrow for a figure beside two plates:
+## there the plates have the width, and the seals alone say a trainer brings the foes.
+func _figure_shown() -> bool:
+	return trainer != "" and not (_rows() and _cramped())
+
+
 func _trainer_size() -> Vector2:
 	if trainer == "":
 		return Vector2.ZERO
@@ -793,7 +800,7 @@ func _full(who: String) -> Vector2:
 ## them given up. A picture on a larger grid is told by its own width.
 func _ladder(who: String, less: int) -> float:
 	var species: String = _monster(who).species
-	var grid := _picture(species).get_width()
+	var grid := _grid(species)
 	var wanted := maxi(2, LillomonSizes.pixels(species, who == "mine", grid) - less)
 	return LillomonSizes.grain(wanted, _unit()) * grid / LillomonSizes.GRID
 
@@ -801,6 +808,13 @@ func _ladder(who: String, less: int) -> float:
 ## Screen pixels a unit of the game takes on this screen.
 func _unit() -> float:
 	return maxf(0.5, get_viewport().get_final_transform().get_scale().x)
+
+
+## The side of `species`' picture: asked for every frame a creature breathes, so kept.
+func _grid(species: String) -> int:
+	if not _grids.has(species):
+		_grids[species] = _picture(species).get_width()
+	return _grids[species]
 
 
 func _picture(species: String) -> Texture2D:
@@ -1065,7 +1079,7 @@ func _place_chips(who: String) -> void:
 	else:
 		chips.size_flags_horizontal = Control.SIZE_FILL
 		inside.add_child(chips)
-		inside.move_child(chips, 1)
+		inside.move_child(chips, top.get_index() + 1)
 
 
 ## Keeps `who`'s creature gently swelling and settling on its feet, the two out of step.
@@ -1393,7 +1407,7 @@ func _fill_menu() -> void:
 ## Upright, one of the small buttons beside the strengths: a sign of the road in its colour, with
 ## its picture over its word.
 func _sign(b: Button, what: String) -> void:
-	b.custom_minimum_size.x = (HELP_STAGED if _staged() else 64) if what == "help" else (SIGN_STAGED if _staged() else 84)
+	b.custom_minimum_size.x = (HELP_STAGED if _staged() else HELP_UPRIGHT) if what == "help" else (SIGN_STAGED if _staged() else SIGN_UPRIGHT)
 	_sign_colour(b, what, 4, 40 if what != "help" else -1)
 	if what == "help":
 		b.add_theme_font_size_override("font_size", roundi(30 * LillomonFonts.BUTTON_SCALE))
