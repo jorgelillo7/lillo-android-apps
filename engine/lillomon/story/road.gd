@@ -33,8 +33,8 @@ const ENDING_ROW := Vector2i(5, 5)
 const ENDING_CROWD := [["granja", "tere"], ["realsitio", "hilaria"], ["taller", "sole"], ["parque", "maximo"], ["control", "amparo"], ["claustro", "fulgencio"], ["yeseria", "casimiro"], ["tahona", "candela"], ["observatorio", "reme"], ["bar", "tabernero"]]
 const ENDING_PERSON := "ending_"
 const ENDING_SHAPES := 6
-## How many times its picture each of the old ones is drawn at as it crosses the square.
-const ENDING_GROWN := 3
+## How wide the picture of each of the old ones is drawn as it crosses the square, whatever its grid.
+const ENDING_ACROSS := 192
 ## Seconds between one of them setting out across the square and the next.
 const ENDING_APART := 2.6
 ## Set once the champion has shown the player who lives at his home now.
@@ -381,7 +381,8 @@ func _gather_in_the_square() -> void:
 		world.add_person(ENDING_PERSON + str(i), one.actor, ending_spot(i), "down")
 	world.add_person(ENDING_PERSON + CHAMPION, LillomonMaps.npc("luisin", CHAMPION).actor, ENDING_AT + Vector2i(1, 0), "down")
 	for i in ENDING_SHAPES:
-		_crossing.append(world.cross(LillomonBestiary.OLD_ONES[i], ENDING_AT.y + 3 + i % 2, ENDING_CROSSING, ENDING_GROWN, ENDING_APART * i))
+		var picture: Texture2D = load("res://assets/creatures/%s.png" % LillomonBestiary.OLD_ONES[i])
+		_crossing.append(world.cross(LillomonBestiary.OLD_ONES[i], ENDING_AT.y + 3 + i % 2, ENDING_CROSSING, ENDING_ACROSS / picture.get_width(), ENDING_APART * i))
 
 
 ## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A

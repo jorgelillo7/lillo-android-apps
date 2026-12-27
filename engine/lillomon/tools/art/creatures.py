@@ -1,4 +1,5 @@
-"""Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, into assets/creatures/.
+"""Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, 96x96 for the legendaries and the Old
+Ones of OLD_SCALE, into assets/creatures/.
 
   .venv/bin/python engine/lillomon/tools/art/creatures.py [--cut] [name...]   (no names: all; from the repo root)
 Billed per image; --cut orders nothing and cuts again the raw pictures still in the temp folder. The mascot (REFERENCE) is the style reference of the others.
@@ -70,11 +71,30 @@ LEGEND_STYLE = ("Pixel art sprite of an original legendary creature for a 16-bit
   "anti-aliasing, no soft gradients, no blur, no glow haze outside the body, no text, no ground shadow, no background scenery, a single creature. "
   "An original design: it must not resemble any character from an existing game, film or series. ")
 LEGEND_GRID = 96
+# The Old Ones as they were first drawn, on the small grid: what the larger picture is drawn from.
+OLD_DRAWN = Path(__file__).parent / "source" / "old_small"
 LEGENDS = {"travesierpe", "mayriton", "cantanoche"}
 ANCIENT = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
   "large calm eyes. Enormous, heavy and very old, kind rather than fierce: a piece of the landscape that woke up, "
   "drawn as a giant with a small head for its huge body. No fangs, no claws shown, no flames, no lightning bolts. ")
 OLD_ONES = ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
+# An Old One is drawn on the legendaries' grid: as large as they are at everyone's pixel size, with
+# one small ordinary thing on it or beside it that says how big it is.
+OLD_STYLE = ("Pixel art sprite of an original colossal creature for a 16-bit handheld monster-collecting RPG, battle front "
+  "view, three-quarter pose facing left-front, whole body in frame and centred with a little empty margin around it. "
+  "It is as big as a building and it must look it: a small head and small eyes for its huge heavy body, broad "
+  "simple masses, and a few very small fine details on it that give its scale. Never the proportions of a baby or a toy. "
+  "Dark one-pixel outline in a deep navy (not black), flat colours with two or three shading steps, light from the "
+  "upper left, a limited palette of about 20 colours, crisp square pixels on a 96 by 96 grid, no anti-aliasing, no "
+  "gradients, no blur, no text, no ground shadow, no background scenery, a single creature. An original design: it "
+  "must not resemble any character from an existing game, film or series. ")
+# The thing that gives each its scale, said after its brief.
+OLD_SCALE = {
+  "teselonte": " For scale: its tiles are very small and very many, at least twelve rows of them down its side, and one tiny terracotta amphora, no bigger than its eye, has stayed stuck among the tiles of its back.",
+  "alcarrion": " For scale: the olive bush on its back is a whole tiny olive tree no taller than its ear, beside it stands one tiny round stone shepherd's hut with a dark doorway, and a thin pale footpath winds up its flank to the hut.",
+  "avutarca": " For scale: on the pale path between the fields of its back stands one tiny red tractor, no bigger than its eye, and one tiny wooden road post stands on the ground by its foot, reaching only to its ankle.",
+  "martinebla": " For scale: it is very tall and narrow, and its one leg stands among three tiny village rooftops of red tile, each with a tiny lit yellow window and one with a tiny chimney, that reach only to its ankle, half hidden in the mist. Much of its lower body is mist: it is made of mist as much as of feathers.",
+}
 SHAPE = {"estelilla": WISP, "cernillo": FALCON} | {name: ANCIENT for name in OLD_ONES}
 ## Their briefs open with LONGLEGS, BIG or SLIM.
 SHAPE |= {name: "" for name in ("pinzarro", "lagarrisco", "chisparron", "acequion", "murallon", "relampardal",
@@ -245,21 +265,24 @@ ON_GRID = {"cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "siet
   "taludin", "abejarrayo"}
 
 ## Coiled creatures: the background shows through their loops.
-HOLLOW = {"bafleton"}
+HOLLOW = {"bafleton", "alcarrion", "avutarca", "teselonte"}
 ## Drawn with loose marks round them (sparks, notes): only the largest joined shape is kept.
 LOOSE = {"altavocin", "sisonazo"}
 INK = (0, 0, 66)
 
-def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False):
+def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False, fine=False):
     """Crop to the subject, fit it on a grid x grid canvas and cut the palette. With `kin`, a finished
     sprite of the same family, its colours lead the palette; with `kin` or `on_grid`, a picture drawn
     on a pixel grid that fits the canvas is read one pixel a cell, and any other is shrunk (with `kin`,
-    its outline drawn again in INK)."""
+    its outline drawn again in INK). With `fine`, the grid looked for is a small one, and a picture
+    read on it that is a little too large for the canvas loses its most repeated rows and columns."""
     im = Image.open(src).convert("RGBA")
     # A faint haze the model leaves on a transparent background is not part of the subject.
     im.putalpha(im.getchannel("A").point(lambda a: a if a > 128 else 0))
     out = Image.new("RGBA", (grid, grid), (0, 0, 0, 0))
-    cells = _cells(im) if kin or on_grid else None
+    cells = _cells(im, *((5.0, 11.0) if fine else ())) if kin or on_grid else None
+    if fine and cells and grid < max(cells.size) <= grid * 1.4:
+        cells = _squeezed(cells, grid - 2)
     if cells and max(cells.size) <= grid:
         if kin:
             cut = _in_family(cells, cells.getchannel("A"), kin, colours * 2 // 3)
@@ -284,6 +307,29 @@ def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_
         cut = Image.merge("RGBA", (*_inked(cut.convert("RGB"), alpha, sq).split(), alpha))
     out.paste(cut, (2, 4))
     out.save(dst)
+
+def _squeezed(cells, most):
+    """`cells` made to fit a square of `most` by taking out, evenly along it, the columns and rows that
+    repeat their neighbour most: the lines of a drawing stay one pixel thick, as shrinking would not leave them."""
+    scale = most / max(cells.size)
+    for turn in range(2):
+        length = cells.width
+        gone = length - round(length * scale)
+        if gone > 0:
+            px = cells.load()
+            same = [sum(px[x, y] == px[x - 1, y] for y in range(cells.height)) for x in range(1, length)]
+            drop = set()
+            for part in range(gone):
+                first, last = 1 + part * (length - 1) // gone, 1 + (part + 1) * (length - 1) // gone
+                drop.add(max(range(first, max(last, first + 1)), key=lambda x: same[x - 1]))
+            kept = [x for x in range(length) if x not in drop]
+            narrow = Image.new("RGBA", (len(kept), cells.height), (0, 0, 0, 0))
+            for to, x in enumerate(kept):
+                narrow.paste(cells.crop((x, 0, x + 1, cells.height)), (to, 0))
+            cells = narrow
+        cells = cells.transpose(Image.TRANSPOSE)
+    return cells
+
 
 def _merged(cells, colours, near=28):
     """`cells` with each colour moved to the most common colour near it, at most `colours` of them:
@@ -405,6 +451,16 @@ def _inked(rgb, alpha, big):
                 px[x, y] = INK
     return rgb
 
+def _sheet(picture: Path, dst: Path, cell=8, side=1024) -> Path:
+    """`picture` enlarged to `cell` pixels a pixel in the middle of a white sheet, written to `dst`."""
+    drawn = Image.open(picture).convert("RGBA")
+    drawn = drawn.resize((drawn.width * cell, drawn.height * cell), Image.NEAREST)
+    sheet = Image.new("RGB", (side, side), "white")
+    sheet.paste(drawn, ((side - drawn.width) // 2, (side - drawn.height) // 2), drawn)
+    sheet.save(dst)
+    return dst
+
+
 def key_blue(path: Path, hollow=False):
     """Turns a flat pure-blue background into alpha, flood-filled from the corners so blue inside the subject
     stays; with `hollow`, for a coiled body with no blue of its own, the background seen through it goes too."""
@@ -463,10 +519,14 @@ def main(names, cut=False):
             sheet = Image.new("RGB", done.size, "white")
             sheet.paste(done, (0, 0), done)
             sheet.save(ref)
-        trial = name in LEGENDS
+        old = name in OLD_SCALE
+        trial = name in LEGENDS or old
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
-        text = LEGEND_STYLE + text if trial else STYLE + SHAPE.get(name, LINE.get(name, CUTE)) + text
+        if old:
+            text = OLD_STYLE + ANCIENT + text + OLD_SCALE[name]
+        else:
+            text = LEGEND_STYLE + text if trial else STYLE + SHAPE.get(name, LINE.get(name, CUTE)) + text
         if key == "blue":
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
@@ -483,6 +543,17 @@ def main(names, cut=False):
                 cmd[5] += (f" Match the first reference image's pixel size, outline colour, shading and palette handling exactly; it shows "
                   "the style only. The second reference image is this creature's own " + ("grown form: draw it younger as described" if name in YOUNGER else "first form") + ": keep its colours, materials, "
                   "markings and face so the two plainly read as one family, but not its proportions or its pose.")
+            elif old and (OLD_DRAWN / f"{name}.png").exists():
+                # Both references at 8 pixels a cell on a 1024 sheet: the new picture keeps that pixel and is half as large again.
+                cmd[cmd.index("--ref") + 1] = str(_sheet(OUT / f"{REFERENCE}.png", RAW / "fine_reference.png"))
+                cmd += ["--ref", str(_sheet(OLD_DRAWN / f"{name}.png", RAW / f"small_{name}.png"))]
+                cmd[5] += (" The first reference image shows only how the game's pixels, outline and flat shading look: match that pixel craft "
+                  "and that exact size of pixel, but nothing of its shape, roundness, face, colours or size. The second reference image is "
+                  "this very creature as it was drawn before, when it was drawn too small and too simple: keep its colours, materials, "
+                  "markings and the look of its face so that it is plainly the same character. Draw it again with pixels of exactly the "
+                  "same size as in the references, but one and a half times as large in the picture: it now spans three quarters of the "
+                  "picture's width, so it is made of many more pixels, with a smaller head for its body, a clean one-pixel outline, "
+                  "more of its detail, and the small things that give its scale drawn crisp, each on the same pixel grid as the body.")
             elif trial:
                 cmd[5] += " The reference image shows only how the game's pixels, outline and flat shading look: match that pixel craft, but nothing of its shape, roundness, face, colours or size; this creature is larger and finer."
             else:
@@ -492,7 +563,7 @@ def main(names, cut=False):
         if key == "blue":
             key_blue(raw, name in HOLLOW)
         if trial:
-            snap(raw, OUT / f"{name}.png", grid=LEGEND_GRID, colours=32)
+            snap(raw, OUT / f"{name}.png", grid=LEGEND_GRID, colours=32, on_grid=old, fine=old)
             plumage.recolour_file(OUT / f"{name}.png", name, "front")
             print("made", name)
             continue
