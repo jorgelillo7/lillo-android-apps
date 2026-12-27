@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqumnc6bnhray"
-path="res://.godot/imported/mini_torre.png-3f1dd565cde02ec176542a8ffaa218fc.ctex"
+uid="uid://g3fqeau3xyos"
+path="res://.godot/imported/tres_gracias.png-1ff54549b60dbf403088d66f44e5f19d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/mini_torre.png"
-dest_files=["res://.godot/imported/mini_torre.png-3f1dd565cde02ec176542a8ffaa218fc.ctex"]
+source_file="res://assets/buildings/tres_gracias.png"
+dest_files=["res://.godot/imported/tres_gracias.png-1ff54549b60dbf403088d66f44e5f19d.ctex"]
 
 [params]
 

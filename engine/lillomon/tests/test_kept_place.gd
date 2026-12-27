@@ -67,10 +67,10 @@ func test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there() -> voi
 	game.save.flags["rival"] = true
 	game.save.flags[LillomonSave.DEAL_HELD] = true
 	game.save.map = "parque"
-	game.save.at = Vector2i(12, 17)
+	game.save.at = Vector2i(37, 21)
 	game._enter_world()
 	assert_false(game.world.people.has("negociante"), "the dealer is gone from the park")
-	assert_true(LillomonMaps.walkable("parque", Vector2i(12, 17), game.world.away()), "and his tile can be walked")
+	assert_true(LillomonMaps.walkable("parque", Vector2i(37, 21), game.world.away()), "and his tile can be walked")
 	game._keep()
 	var again := LillomonSave.load_from()
 	assert_eq(again.map, "parque", "the game opens in the park")

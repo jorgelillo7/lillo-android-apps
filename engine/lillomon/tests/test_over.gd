@@ -56,6 +56,13 @@ func test_the_foot_of_a_piece_is_in_the_way_and_lies_on_the_ground_beside_it() -
 
 
 func test_reeds_beside_a_bridge_grow_on_the_bank() -> void:
-	assert_eq(LillomonMaps.tile("puente", Vector2i(12, 7)), "j")
-	for x in range(12, 21):
-		assert_eq(LillomonTiles.ground("puente", Vector2i(x, 7)), "grass", "no planks under the reeds")
+	var beside := 0
+	for map: String in LillomonMaps.MAPS:
+		var size := LillomonMaps.size(map)
+		for y in size.y:
+			for x in size.x:
+				var at := Vector2i(x, y)
+				if LillomonMaps.tile(map, at) == "j":
+					beside += int(x > 0 and LillomonTiles.ground(map, at + Vector2i.LEFT) == "boards")
+					assert_ne(LillomonTiles.ground(map, at), "boards", "%s %s: no planks under the reeds" % [map, at])
+	assert_gt(beside, 0, "some do stand beside planks")
