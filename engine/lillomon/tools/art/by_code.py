@@ -1,6 +1,6 @@
 """What code changes in a creature's picture after it is drawn: Garabato's lines made about twice as thick with its
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
-Cangrillo and Pinzarro seen from behind, and the closed thistle bud on Cardillo's head, more nest holes down Cortadón's front.
+Cangrillo and Pinzarro seen from behind, and the closed thistle bud on Cardillo's head, more nest holes down Cortadón's front and its bone-white head.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game

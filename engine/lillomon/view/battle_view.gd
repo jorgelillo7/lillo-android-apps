@@ -536,7 +536,7 @@ func _full(who: String) -> Vector2:
 func _tall(species: String) -> bool:
 	if not _heights.has(species):
 		var picture: Texture2D = load("res://assets/creatures/%s.png" % species)
-		_heights[species] = picture.get_image().get_used_rect().size.y
+		_heights[species] = picture.get_image().get_used_rect().size.y * SPRITE / float(picture.get_height())
 	return _heights[species] > LEGEND_TALL
 
 

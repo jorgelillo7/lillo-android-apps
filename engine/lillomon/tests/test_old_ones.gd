@@ -340,3 +340,23 @@ func test_a_wayfarers_pixels_do_not_grow_when_it_moves() -> void:
 	var strip: Texture2D = load("res://assets/creatures/poses/mayriton.png")
 	assert_almost_eq(view._sides.foe.pose.size.y / strip.get_height(), view._sides.foe.sprite.custom_minimum_size.x / 96.0, 0.001)
 	assert_almost_eq(view._sides.foe.pose.position.y + view._sides.foe.pose.size.y, view._sides.foe.sprite.custom_minimum_size.y, 0.001, "its feet stay on the ground")
+
+
+func test_sideways_only_one_that_fills_the_height_of_its_picture_is_drawn_a_little_less() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 40))
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(1440, 720)
+	await get_tree().process_frame
+	for id: String in ["teselonte", "sietelomas", "martinebla", "cortadon"]:
+		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new(id, 40)], false, 0, game.save.bag)
+		game.battle_view.texts = game.texts
+		game.battle_view.start(battle, "")
+		await get_tree().process_frame
+		var view: LillomonBattleView = game.battle_view
+		assert_true(view._wide())
+		var fills: bool = id in ["martinebla", "cortadon"]
+		assert_almost_eq(view._full("foe").x, view.LEGEND_SCALE_TALL if fills else view.LEGEND_SCALE, 0.001, id)
+		game.battle_view.finished.emit()
+		await get_tree().process_frame
+	window.size = size
