@@ -249,6 +249,19 @@ the left) and photographs on Wikimedia Commons:
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
 
+The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `cerros` | the badlands of Los Cerros, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
+| `villalbilla` | the church with its portico of arches; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
+| `carcavas` | gullies of white gypsum and the red rock over them | between the two villages | `lossantos` (north) |
+| `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
+| `ermita` | the hermitage of brick and rubble with its lantern, among holm oaks | below the village, by the bridge over the Henares | `galiana` (north, over the bridge) |
+
+`yeseria`, the plasterer's workshop, is invented. In a photograph of the village the tower stands to the left of
+the nave: the map keeps that side.
+
 The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base map and its aerial photographs:
 
 | Map | Real place | Where it really is | Leads to |

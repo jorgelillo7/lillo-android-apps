@@ -1,0 +1,106 @@
+extends GutTest
+## The hills south of the Henares: Los Cerros, Villalbilla, the gullies, Los Santos and its hermitage.
+
+const HILLS := ["cerros", "villalbilla", "carcavas", "lossantos", "ermita"]
+const NEW := {
+	"cerros": ["ciclista_cerros", "pajarera_cerros"], "villalbilla": ["olivarero", "patinadora_villalbilla"],
+	"carcavas": ["pintora_carcavas", "fosiles_carcavas"], "lossantos": ["actriz_santos", "parapente_santos"],
+	"ermita": ["pastora_ermita", "corredor_ermita"],
+}
+
+
+func test_a_game_saved_on_any_tile_goes_on_where_the_player_can_leave() -> void:
+	for map: String in HILLS:
+		var free := _walked(map)
+		var size := LillomonMaps.size(map)
+		for y in range(size.y):
+			for x in range(size.x):
+				var save := LillomonSave.new()
+				save.party = [LillomonMonster.new("cangrillo", 30)]
+				save.flags["rival"] = true
+				save.map = map
+				save.at = Vector2i(x, y)
+				var again := LillomonSave.from_dict(save.to_dict())
+				if again.map != map or not free.has(again.at):
+					fail_test("%s %d,%d wakes on %s %s" % [map, x, y, again.map, again.at])
+					return
+	pass_test("all of them")
+
+
+func test_every_way_in_and_out_agrees_with_its_neighbour() -> void:
+	for map: String in HILLS:
+		for e: Dictionary in LillomonMaps.MAPS[map].exits:
+			assert_true(LillomonMaps.walkable(e.to, Vector2i(e.land[0], e.land[1])), "%s to %s" % [map, e.to])
+			for back: Dictionary in LillomonMaps.MAPS[e.to].exits.filter(func(b: Dictionary) -> bool: return b.to == map):
+				assert_true(LillomonMaps.walkable(map, Vector2i(back.land[0], back.land[1])), "%s to %s" % [e.to, map])
+
+
+func test_the_road_goes_south_to_the_villages_and_north_to_the_river() -> void:
+	assert_eq(LillomonMaps.exit_at("cerros", Vector2i(22, 17)).get("to", ""), "villalbilla")
+	assert_eq(LillomonMaps.exit_at("villalbilla", Vector2i(25, 7)).get("to", ""), "carcavas")
+	assert_eq(LillomonMaps.exit_at("carcavas", Vector2i(18, 0)).get("to", ""), "lossantos")
+	assert_eq(LillomonMaps.exit_at("lossantos", Vector2i(2, 0)).get("to", ""), "ermita")
+
+
+func test_the_village_is_villalbilla_on_the_maps_and_on_its_sign() -> void:
+	for language: String in LillomonTexts.WORDS:
+		assert_eq(LillomonTexts.WORDS[language].map_villalbilla, "Villalbilla")
+		assert_eq(LillomonTexts.WORDS[language].short_villalbilla, "Villalbilla")
+		assert_true(str(LillomonTexts.WORDS[language].sign_hueros).to_upper().begins_with("VILLALBILLA"))
+
+
+func test_each_place_has_its_landmark() -> void:
+	for spot: Array in [["cerros", "barranco_5"], ["cerros", "barranco_8"], ["villalbilla", "iglesia_portico_7"], ["villalbilla", "lavadero_6"],
+			["carcavas", "pena_bermeja_5"], ["lossantos", "iglesia_santos_7"], ["lossantos", "casa_cultura_6"], ["ermita", "ermita_humosa_7"]]:
+		assert_true(LillomonMaps.MAPS[spot[0]].pictures.values().has(spot[1]), "%s: %s" % spot)
+	assert_eq(LillomonMaps.MAPS.lossantos.get("over", [{}])[0].get("picture", ""), "vista_henares")
+	assert_eq(LillomonMaps.look("cerros", "S", ""), "vertice", "a survey pillar and no statue on the hill")
+
+
+func test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages() -> void:
+	for map: String in NEW:
+		var free := _walked(map)
+		for id: String in NEW[map]:
+			var who := LillomonMaps.npc(map, id)
+			if who.is_empty():
+				fail_test("%s is not in %s" % [id, map])
+				continue
+			assert_eq(who.get("pays", 0.0), 0.1, id)
+			assert_ne(str(who.get("gives", "")), "", id)
+			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(
+				func(side: Vector2i) -> bool: return free.has(Vector2i(who.at[0], who.at[1]) + side)), "%s is within reach" % id)
+			for language: String in LillomonTexts.WORDS:
+				for key: String in ["name_" + id, id, id + "_lost", id + "_after"]:
+					assert_true(LillomonTexts.WORDS[language].has(key), "%s %s" % [language, key])
+
+
+func test_a_face_of_the_badlands_joins_its_neighbours_and_shows_the_ground_at_its_foot() -> void:
+	assert_eq(LillomonTiles.face_piece("cerros", Vector2i(12, 5)), Vector2i(8 + 4, 1), "the top of the left end")
+	assert_eq(LillomonTiles.face_piece("cerros", Vector2i(13, 6)), Vector2i(5, 3), "the foot of the middle")
+	assert_eq(LillomonTiles.face_piece("carcavas", Vector2i(3, 5)), Vector2i(3, 0), "a face alone")
+	assert_eq(LillomonTiles.under("carcavas", Vector2i(3, 5)), "sand")
+	assert_eq(LillomonTiles.under("cerros", Vector2i(13, 5)), "")
+
+
+func test_the_screen_climbs_to_the_view_only_at_the_railing() -> void:
+	assert_eq(LillomonWorld.lookout("lossantos", 2.0, 19.0), 5.0, "upright, the valley shows over the railing")
+	assert_almost_eq(LillomonWorld.lookout("lossantos", 3.0, 9.0), 2.7, 0.001, "a short screen keeps the player in sight")
+	assert_eq(LillomonWorld.lookout("lossantos", 9.0, 19.0), 0.0, "not from the square")
+	assert_eq(LillomonWorld.lookout("cerros", 2.0, 19.0), 0.0)
+
+
+## The tiles of `map` a player reaches from its exits, everybody in their place and every obstacle open.
+func _walked(map: String) -> Dictionary:
+	var seen := {}
+	var queue: Array = []
+	for e: Dictionary in LillomonMaps.MAPS[map].exits:
+		queue.append(Vector2i(e.at[0], e.at[1]))
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_back()
+		if seen.has(here):
+			continue
+		seen[here] = true
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if LillomonMaps.can_step(map, here, here + side, false, []):
+				queue.append(LillomonMaps.landing(map, here + side))
+	return seen

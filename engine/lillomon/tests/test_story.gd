@@ -3640,7 +3640,7 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	game.save.party = [LillomonMonster.new("acequion", 36), LillomonMonster.new("hornazo", 35)]
 	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
-	game.save.rest("lossantos", Vector2i(5, 5))
+	game.save.rest("lossantos", Vector2i(5, 9))
 	game.today = 100
 	game._enter_world()
 	game._travel("pan_era", Vector2i(8, 4), "up")
@@ -3653,7 +3653,7 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	await _play(_free)
 	assert_eq(game.save.party.map(func(m: LillomonMonster) -> int: return m.hp), game.save.party.map(func(m: LillomonMonster) -> int: return m.max_hp()), "the doughnut heals the whole team")
 	assert_eq(game.save.money, money, "it is on the house")
-	assert_eq([game.save.rest_map, game.save.rest_at], ["lossantos", Vector2i(5, 5)], "and the café is no place to wake at")
+	assert_eq([game.save.rest_map, game.save.rest_at], ["lossantos", Vector2i(5, 9)], "and the café is no place to wake at")
 	game.save.party[0].hp = 3
 	game.world.interact()
 	await _play(func() -> bool: return game.dialog.visible)
@@ -4215,3 +4215,17 @@ func test_the_mask_found_in_the_den_is_kept_for_good_and_shown_in_the_bag() -> v
 		for key: String in ["item_antifaz", "item_about_antifaz", "kept", "kept_note", "found_antifaz", "mask_took"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key, "%s in %s" % [key, language])
 
+
+
+func test_an_optional_trainer_met_on_the_road_pays_the_share_written_for_them() -> void:
+	_at_the_station([LillomonMonster.new("murallon", 45)])
+	var who: Dictionary = LillomonMaps.npc("cerros", "ciclista_cerros").duplicate(true)
+	who["agreed"] = true
+	game.save.flags["rival"] = true
+	var held: int = game.save.money
+	game._challenge(who)
+	await _play(func() -> bool: return game.battle_view.visible)
+	for foe: LillomonMonster in game.battle_view.battle.foes:
+		assert_eq(foe.pays, 0.1)
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.money - held, int(game.PRIZE_PER_LEVEL * 25 * 0.1))
