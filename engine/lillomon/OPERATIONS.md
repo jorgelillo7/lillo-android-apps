@@ -213,8 +213,8 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
 | `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the pond and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
-| `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
-| `realsitio` | Plaza de España (the town hall where the Royal Cloth Factory stood, olive trees, the round steps) to the west; Plaza de Fernando VI with the statue among cedars to the east, a pedestrian street between them; then the Paseo de los Chopos and the Jarama | the east | |
+| `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
+| `realsitio` | Plaza de España (the front of the Royal Cloth Factory, today the town hall, cedars, olive trees, the round steps) to the west; Calle de la Libertad with the weavers' houses of brick and flint; Plaza de Fernando VI with the king among cedars; the ring road, the irrigation channel, the Paseo de los Chopos between its plane trees, the Huerta Grande and the Jarama | the east | |
 
 The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN's topographic map and photographs:
 

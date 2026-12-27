@@ -1,0 +1,43 @@
+{
+ "canada": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "TT...,,,,,.RRRRRRR...,,,,,..UT",
+   "T.o.,,,,,,,RRRRRRR.O,,,,,,,UTT",
+   "TT...,,,,,.BWWDWWBU..,,,,,..TT",
+   "T..U.........Xa...s.b...,,...T",
+   "T.o...aaaa...aaaa....aaa..o..T",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "T..aaa..s.o....aaa..........TT",
+   "TT.,,,,..U..jwwwwj.O..,,,,...T",
+   "T.,,,,,,.U..wwwwwwj..,,,,,,.oT",
+   "TT.,,,,,..o.jwwwwj....,,,,,..T",
+   "T.o..O.........o.......r..o..T",
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+ },
+ "realsitio": {
+  "rows": [
+   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "T..RRRRRRRRrRRRR..RRRR.o...T.ajwwT",
+   "T..RRRRRRRRrRRRR..RRRR....O..aawwT",
+   "T.XBWWWDWWBrBWDB.XBWDB.o.....ajwwT",
+   "T.=v=======v=.a..CxxxxxC.o...aawwT",
+   "T.====BBB====.aa.xxoooxx..U..ajwwT",
+   "T.====BBB====aaaxxxoSoxx.....aawwT",
+   "T.====BBB====.aa.xxoooxx.o.U.aawwT",
+   "T.=v=======v=.aa.CxxsxxC....b..wwT",
+   "T.===========slaaxxxxxxx.A.A.AswwT",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwT",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwT",
+   "T.oRRRR.U.aa.o.U...RRRR..o.....wwT",
+   "T..RRRR.Q.aa...U...RRRR.....OaawwT",
+   "T.XBWDB...aa..b...XBDWB..A.A.A.wwT",
+   "T..aaaaaaaaaaaaaaaaaaa.........wwT",
+   "T.,,,..o..aa..U..o.o....O....jawwT",
+   "T.,,,,....aa..o.....r.....o....wwT",
+   "TTTTTTTTTTTaTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+ }
+}
