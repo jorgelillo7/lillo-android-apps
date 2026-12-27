@@ -19,7 +19,7 @@ const PLACES := {
 	"lossantos": {"at": [2, 1], "sheet": 2}, "ermita": {"at": [2, 0], "sheet": 2}, "yeseria": {"in": "lossantos"},
 	"meco": {"at": [0, 0], "sheet": 3}, "llanos": {"at": [1, 0], "sheet": 3}, "apeadero": {"at": [2, 0], "sheet": 3}, "galiana": {"at": [2, 1], "sheet": 3},
 	"riosur": {"at": [1, 0], "sheet": 4}, "rivas": {"at": [1, 1], "sheet": 4}, "cantiles": {"at": [0, 1], "sheet": 4}, "observatorio": {"in": "rivas"},
-	"tiopio": {"at": [0, 0], "sheet": 5}, "albufera": {"at": [0, 1], "sheet": 5}, "palomeras": {"at": [0, 2], "sheet": 5}, "villa": {"at": [1, 1], "sheet": 5}, "valdecarros": {"at": [2, 1], "sheet": 5}, "bar": {"in": "albufera"},
+	"tiopio": {"at": [0, 0], "sheet": 5}, "albufera": {"at": [0, 1], "sheet": 5}, "palomeras": {"at": [0, 2], "sheet": 5}, "villa": {"at": [1, 1], "sheet": 5}, "valdecarros": {"at": [2, 2], "sheet": 5}, "bar": {"in": "albufera"},
 	"rusa": {"at": [0, 0], "sheet": 6}, "noria": {"at": [1, 0], "sheet": 6}, "feria": {"at": [1, 1], "sheet": 6}, "lago": {"at": [2, 1], "sheet": 6}, "bruja": {"in": "feria"},
 	"sol": {"at": [0, 0], "sheet": 7}, "sala_1": {"in": "sol"}, "sala_2": {"in": "sol"}, "sala_3": {"in": "sol"}, "sala_4": {"in": "sol"}, "despacho": {"in": "sol"}, "reloj": {"in": "sol"},
 	"tahona": {"in": "meco"}, "chalet": {"in": "meco"}, "pan_era": {"in": "meco"},

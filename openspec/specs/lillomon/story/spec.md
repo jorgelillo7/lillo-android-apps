@@ -575,11 +575,30 @@ off the board, and the rival's three are drawn from that rival's own hand, one w
 steady, worth the same on average. The first game won gives a prize once; a game lost or tied
 changes nothing.
 
+Each of the five places SHALL be known at a glance: a crane over a block still in concrete among
+empty plots; the church of the old village with its spire, two fountains and a round tree of air; the
+motorway's bridge across the end of the avenue; two brick estates with tall arches; and on the hill
+seven mounds of grass and a railing with Madrid beyond it, which the screen climbs to show. The four
+past the plots have streets past their edges, and only the avenue has stairs underground. Everybody,
+every sign and every find SHALL be reached on foot and hidden by no building. Eleven trainers more
+fight only whoever speaks to them, shut no way, are not asked for by the leaders, pay a tenth of the
+usual coins and experience and hand one thing over.
+
 #### Scenario: past the brush
 - **WHEN** the map is looked at **THEN** the way from Rivas to the bar runs by the cliffs, the unbuilt quarter, the village and the avenue and exists only with the Reed Stamp, the brush is opened by the shears and by no element, the five places are on the sixth sheet of the map, the two of the bar share one stamp, one team and one picture and take turns, and the technician on the hill gives no stamp
 - **WHEN** the helpers are counted **THEN** the first is always fought and the second may be replaced by the darts or by the errand
 - **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it to the fair
 - *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
+
+#### Scenario: Vallecas seen
+- **WHEN** each of the five places is looked at **THEN** what it is known by stands there, the hills are seven, and no other place than the avenue has the stairs
+- **WHEN** the player looks for anybody, any sign or any find of Vallecas **THEN** there is a way to it and no building stands over it
+- **WHEN** the player walks past any of the eleven **THEN** no fight begins, and the leaders fight without them beaten
+- *Verifies:* `test_each_place_has_what_it_is_known_by`,
+  `test_it_is_city_and_only_the_avenue_has_stairs_underground`,
+  `test_the_ways_in_and_out_agree_and_open_onto_ground`,
+  `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`
 
 #### Scenario: the brush
 - **WHEN** the brush is faced without the shears **THEN** only a hint is said, whoever is in the team, and it stays
@@ -1416,7 +1435,7 @@ where the team last rested, or at home, with the team and the coins as they were
   `test_a_game_moved_to_free_ground_can_walk_out_of_it`
 
 #### Scenario: the map has changed since
-- **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
+- **WHEN** a game kept on any tile that could be walked on in the older Cañada, the older San Fernando or any of the five older places of Vallecas is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
 - *Verifies:* `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`
 
 ### Requirement: A game closed half-way
