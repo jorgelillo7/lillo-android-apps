@@ -358,3 +358,42 @@ func test_a_call_is_made_again_for_the_creature_that_comes_in_for_one_that_fell(
 	battle.called = "nothing it could have called"
 	battle.turn(LillomonBattle.SWITCH + "1")
 	assert_true(foe.techniques().has(battle.called) or battle.called == LillomonTechniques.REST, "called again: %s" % battle.called)
+
+
+func _leaders() -> Array:
+	var out: Array = []
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if who.has("stamp"):
+				out.append(who)
+	return out
+
+
+func test_a_leader_made_harder_is_the_same_on_gentle() -> void:
+	var game: GDScript = load("res://main.gd")
+	var harder := 0
+	for who: Dictionary in _leaders():
+		var plain: Dictionary = who.duplicate(true)
+		plain.erase("harder")
+		harder += int(who.has("harder"))
+		for stamps in 10:
+			assert_eq(game.challenge_team(who, "chispin", stamps, "easy"), game.challenge_team(plain, "chispin", stamps, "easy"), "%s on gentle with %d" % [who.id, stamps])
+	assert_gt(harder, 0, "some leader is made harder")
+
+
+func test_a_leader_made_harder_brings_more_levels_on_normal_and_tough() -> void:
+	var game: GDScript = load("res://main.gd")
+	var who := {"id": "somebody", "stamp": "pano", "team": [["vencejin", 19], ["cernillo", 23]],
+		"harder": {"normal": {"levels": 2, "ace": 1}, "hard": {"levels": 3}}}
+	assert_eq(game.challenge_team(who, "chispin", 3, "easy"), [["vencejin", 18, []], ["planeon", 22, []]])
+	assert_eq(game.challenge_team(who, "chispin", 3, "normal"), [["vencejin", 21, []], ["planeon", 26, []]], "two more, and the strongest one more")
+	assert_eq(game.challenge_team(who, "chispin", 3, "hard"), [["vencejet", 22, []], ["planeon", 26, []]], "three more, grown into what they are by then")
+
+
+func test_a_leader_made_harder_can_bring_another_team_and_keeps_the_written_one() -> void:
+	var game: GDScript = load("res://main.gd")
+	var who := {"id": "somebody", "stamp": "pano", "team": [["vencejin", 9], ["cernillo", 11]],
+		"harder": {"team": [["latacol", 9, ["placaje"]], ["cernillo", 11]], "normal": {"levels": 1}}}
+	assert_eq(game.challenge_team(who, "chispin", 0, "normal"), [["latacol", 10, ["placaje"]], ["cernillo", 12, []]])
+	assert_eq(game.challenge_team(who, "chispin", 0, "hard"), [["vencejin", 9, []], ["cernillo", 11, []]], "only where it is made harder")
+	assert_eq(who.team, [["vencejin", 9], ["cernillo", 11]], "the written team is what is fought again")

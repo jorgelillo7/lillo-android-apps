@@ -635,15 +635,20 @@ func _bring(who: Dictionary) -> void:
 
 ## The team trainer `who` brings against a game begun with `starter` that holds `stamps` stamps, on
 ## `difficulty`: each member its species, its level and the techniques planned for it (none: its
-## usual ones). A leader's grows with the stamps, and so does that of whoever fights at a leader's
+## usual ones). A leader's grows with the stamps, and on the difficulties its `harder` names by so
+## many `levels` more, its strongest by `ace` more, with `harder.team` in the place of the written
+## one; so does that of whoever fights at a leader's
 ## grade, GRADE_OVER levels over the leader of the moment plus their own `over`; while the player holds no stamp, that
 ## one leaves at home the first `spares` of the team.
 static func challenge_team(who: Dictionary, starter: String, stamps: int, difficulty: String) -> Array:
 	var written: Array = team_of(who, starter)
+	var more: Dictionary = who.get("harder", {}).get(difficulty, {}) if who.has("stamp") else {}
+	if not more.is_empty():
+		written = who.harder.get("team", written)
 	var team: Array = written
 	if who.has("stamp") or who.get("grade", false):
 		var over: int = int(LillomonBattle.DIFFICULTY[difficulty].leader) + (GRADE_OVER + int(who.get("over", 0)) if who.get("grade", false) else 0)
-		team = LillomonMaps.leader_team(written, stamps, over)
+		team = LillomonMaps.leader_team(written, stamps, over + int(more.get("levels", 0)), int(more.get("ace", 0)))
 	var out: Array = []
 	for i in team.size():
 		out.append([team[i][0], team[i][1], written[i][2] if written[i].size() > 2 else []])

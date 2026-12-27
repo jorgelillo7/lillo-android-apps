@@ -2621,7 +2621,7 @@ func test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game() -> void:
 		var usual: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "normal")
 		var gentle: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "easy")
 		assert_eq(gentle.map(func(member: Array) -> String: return member[0]), usual.map(func(member: Array) -> String: return member[0]), "%s brings the same creatures on easy" % leader[1])
-		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1, "one level lower")
+		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1 - int(who.harder.normal.levels), "one level lower, and none of what normal adds")
 	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("carcavas", "ciclista_carcavas"), "chispin"), 40)
 	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "raposal"), "a beaten trainer's creature grows along its own line by level, whatever the player's own would need")
 

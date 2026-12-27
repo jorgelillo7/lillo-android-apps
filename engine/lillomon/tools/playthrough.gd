@@ -153,6 +153,8 @@ var careless := false
 var opening := false
 ## "second": the route to the second stamp; "few": without the trainers of its road who stand beside it.
 var second := false
+## `to=<stamps>`: the route ends after the leader met with that many stamps.
+var stop_at := 99
 var few := false
 ## "under": the route to the first stamp, then La Subterránea straight after it.
 var under := false
@@ -190,6 +192,8 @@ func _init() -> void:
 	for a: String in args:
 		if a.begins_with("at="):
 			top_level = clampi(int(a.get_slice("=", 1)), 1, LillomonMonster.MAX_LEVEL)
+		if a.begins_with("to="):
+			stop_at = int(a.get_slice("=", 1))
 	if args.has("backroom"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_back_room(int(asked[0]) if not asked.is_empty() else 8, int(asked[1]) if asked.size() > 1 else 24)
@@ -1105,7 +1109,7 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
 		gates[stage.gate] = _mark(save, state)
-		if second:
+		if second or save.stamps.size() >= stop_at:
 			gates["leader"]["to"] = state.to
 			gates["leader"]["met"] = state.met
 			return gates

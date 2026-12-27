@@ -942,7 +942,7 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 	assert_eq(casimiro.needs, ["peon", "enlucidora"])
 	var team: Array = load("res://main.gd").challenge_team(casimiro, "chispin", 5, "normal")
 	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["yesin", "barrizal", "raposin", "espartin", "alpargaton"], "five different creatures")
-	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5)
+	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5 + int(casimiro.harder.normal.levels))
 	for o: Array in [["zanja_carcavas", "barrizal"], ["zanja_carcavas", "lagarrisco"], ["secano_carcavas", "anadon"], ["secano_carcavas", "erizal"]]:
 		var obstacle: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(x: Dictionary) -> bool: return x.id == o[0])[0]
 		assert_false(LillomonField.openers([LillomonMonster.new(o[1], 27)], obstacle).is_empty(), "%s opens %s" % [o[1], o[0]])
@@ -1086,8 +1086,11 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	var game: Script = load("res://main.gd")
 	var reme := LillomonMaps.npc("observatorio", "reme")
 	assert_eq([reme.stamp, reme.key, reme.needs], ["carrizo", "tijeras", ["anillador", "censista"]])
-	var team: Array = game.challenge_team(reme, "chispin", 7, "normal")
+	var written: Dictionary = reme.duplicate(true)
+	written.erase("harder")
+	var team: Array = game.challenge_team(written, "chispin", 7, "normal")
 	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), REME, "five different creatures")
+	assert_eq(int(game.challenge_team(reme, "chispin", 7, "normal").back()[1]), int(REME.back()[1]) + int(reme.harder.normal.levels), "and more levels for the stamp on normal")
 	var names := {}
 	for member: Array in team:
 		names[member[0]] = true
