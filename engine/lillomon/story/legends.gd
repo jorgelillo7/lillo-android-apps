@@ -16,11 +16,18 @@ func _glimpse(at: Vector2i) -> bool:
 		_keep()
 		world.locked = true
 		pad.release()
+		_staged = true
+		_show_goal()
+		if battle_view._wide():
+			world.watch(there)
 		var shape := world.show_shape(sight.picture, there)
 		for line: String in texts.lines(sight.text):
 			await _tell(line)
 		world.locked = true
 		await world.fade_shape(shape)
+		world.watch(Vector2i(-1, -1))
+		_staged = false
+		_show_goal()
 		world.locked = false
 		return true
 	return false

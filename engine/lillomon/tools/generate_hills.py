@@ -4,10 +4,13 @@ casts and the bucket of the plasterer's workshop.
 
   .venv/bin/python engine/lillomon/tools/generate_hills.py   (from the repo root)
 """
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "objects"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import OBJECTS  # noqa: E402
+
 INK = (43, 35, 64, 255)
 WHITE = (240, 238, 228, 255)
 CHALK = (212, 208, 196, 255)
@@ -127,5 +130,5 @@ def bucket():
 if __name__ == "__main__":
     for name, art in (("secano", dry_plot()), ("socavon", washout()), ("antenas", mast()), ("sacos_yeso", sacks()),
             ("moldes_yeso", casts()), ("cubo_llana", bucket())):
-        art.save(OUT / f"{name}.png")
+        art.save(OBJECTS / f"{name}.png")
         print("made", name, art.size)

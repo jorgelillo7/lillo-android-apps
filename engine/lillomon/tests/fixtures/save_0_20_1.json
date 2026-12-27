@@ -1,0 +1,100 @@
+{
+	"bag": {
+		"pipas": 3,
+		"tortilla": 2
+	},
+	"box": [
+		{
+			"aliento": 19,
+			"chosen": [],
+			"hp": 51,
+			"level": 9,
+			"species": "ciguin",
+			"temperament": "madrugador",
+			"xp": 0
+		}
+	],
+	"called": "",
+	"captures": 0,
+	"caught": [],
+	"champion_record": {},
+	"difficulty": "hard",
+	"fast": true,
+	"flags": {
+		"beat_hilaria": true,
+		"beat_remera": true,
+		"has_barca": true,
+		"has_bici": true,
+		"has_cana": true,
+		"has_linterna": true,
+		"opened_zarza_canada": true,
+		"partido": true,
+		"partner_coslada": "bruno",
+		"rematch": true,
+		"rival": true,
+		"sanfer": true,
+		"seen_alcala": true,
+		"seen_estacion": true,
+		"seen_villa": false
+	},
+	"hero": "chico",
+	"map": "riosur",
+	"money": 812,
+	"party": [
+		{
+			"aliento": 54,
+			"chosen": [],
+			"hp": 371,
+			"level": 44,
+			"species": "acequion",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 53,
+			"chosen": [],
+			"hp": 12,
+			"level": 43,
+			"species": "hornazo",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 52,
+			"chosen": [],
+			"hp": 320,
+			"level": 42,
+			"species": "relampardal",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 52,
+			"chosen": [],
+			"hp": 362,
+			"level": 42,
+			"species": "murallon",
+			"temperament": "madrugador",
+			"xp": 0
+		}
+	],
+	"played": 0,
+	"rest": [
+		"mejorada",
+		10,
+		12
+	],
+	"seen": [],
+	"stamps": [
+		"pano",
+		"chatarra",
+		"maqueta",
+		"cantil",
+		"claustro",
+		"yeso",
+		"hogaza"
+	],
+	"version": 6,
+	"x": 17,
+	"y": 6
+}

@@ -54,7 +54,7 @@ const NIGHT := [20, 6]
 ## The walls of a room and of the cathedral: a map closed by them is the inside of a building.
 const INSIDE_WALLS := "NZ"
 
-## id -> {rows, exits [{at, to, land}], signs [{at, text}],
+## id -> {tune (what plays there), scene (the picture of assets/battle behind its fights), rows, exits [{at, to, land}], signs [{at, text}],
 ##        npcs [{id, at, actor, facing; optional: name and says (text keys, the id when absent),
 ##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
 ##               stamp (the stamp won from them), needs [ids to beat first],
@@ -103,6 +103,7 @@ const OPENED := "opened_"
 const CROSSED := "crossed_"
 const MAPS := {
 	"granja": {
+		"tune": "campo", "scene": "campo", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTT",
 			"T.occcccc..RRRRR.hhT",
@@ -128,6 +129,7 @@ const MAPS := {
 		"wild": ["liebarro", "cardillo", "latacol"], "night": [], "rare": "chivasco", "levels": [3, 5],
 	},
 	"humedal": {
+		"tune": "campo", "scene": "humedal", "town": "Coslada",
 		"rows": [
 			"TaaTTTTTTTaaTTTTTTTTTT",
 			"TaaT.o....aa..O.,,,,,T",
@@ -161,6 +163,7 @@ const MAPS := {
 		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
 	},
 	"puerto": {
+		"tune": "barrio", "scene": "barrio", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTT",
 			"T.RRRR.RRRRR.RRRRRR....T",
@@ -193,6 +196,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"casco": {
+		"tune": "barrio", "scene": "barrio", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T.RRRRRR.RRRRR.RRRR.RRRR.T",
@@ -236,6 +240,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"valleaguado": {
+		"tune": "barrio", "scene": "barrio", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTaaTTTTTTTTTT",
 			"T.RRRR.RRRR.RRRRRR..aa.RRRRRRR.T",
@@ -274,6 +279,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"estacion": {
+		"tune": "barrio", "scene": "estacion", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTT",
 			"TffffffffffffffffffffT",
@@ -304,6 +310,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"canada": {
+		"tune": "campo", "scene": "campo", "town": "Coslada",
 		"rows": [
 			"TTTTTTTTTTaaaaTTTTTTTTTTTTTTTT",
 			"TRRRRRRU..aaaa.oRRRRURRRR...UT",
@@ -343,6 +350,7 @@ const MAPS := {
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio", "mapillo"], "rare": "lucerna", "levels": [6, 9],
 	},
 	"realsitio": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT=--=TTTTTTTTTTTTTTTT",
 			"=URRRRRRRRRRRrRRRRRRrRRRRrRRRR=--=wocccc.ccccvjwwT",
@@ -390,6 +398,7 @@ const MAPS := {
 		"wild": ["cardillo", "liebarro"], "night": ["mapillo"], "rare": "", "levels": [7, 9],
 	},
 	"subterranea": {
+		"tune": "barrio", "scene": "subterranea",
 		"rows": [
 			"NNNNNNNNNNNNNNN",
 			"NY4Y5Y6Y4YYY5YN",
@@ -413,6 +422,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"subterranea_fondo": {
+		"tune": "barrio", "scene": "subterranea",
 		"rows": [
 			"NNNNNNNNNNNNNNNNNNNN",
 			"NYY4YYY5YYYY6YYY4YYN",
@@ -443,6 +453,7 @@ const MAPS := {
 		"wild": ["mapillo", "callejin", "latacol"], "night": [], "rare": "muellin", "levels": [12, 14],
 	},
 	"guarida": {
+		"tune": "barrio", "scene": "subterranea",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NYY4YYY5YYN",
@@ -460,6 +471,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"vega": {
+		"tune": "campo", "scene": "vega", "town": "San Fernando de Henares",
 		"rows": [
 			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTTTT",
 			"TT.o..,,,,,...aa.s..o...aawwwwwT",
@@ -500,6 +512,7 @@ const MAPS := {
 		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
 	},
 	"olivar": {
+		"tune": "campo", "scene": "campo", "town": "Mejorada del Campo",
 		"rows": [
 			"TTTTTTTTTTaaTTTTTTTTTTTT",
 			"T.v..v...aaa...v..,,,,,T",
@@ -511,7 +524,7 @@ const MAPS := {
 			"T..,,,,...aaaaaaaaaab..T",
 			"T.v....o..aaa.....s.v..T",
 			"T.....v...aaa..cccccc..T",
-			"TUUUUUUUU.aaa..cccccc.vT",
+			"TUUUU..UU.aaa..cccccc.vT",
 			"T.o...v.U.aaa..cccccc..T",
 			"T..v......aaa.o........T",
 			"T.....o.U.aaaa..,,,,,..T",
@@ -527,12 +540,15 @@ const MAPS := {
 			{"id": "senderista", "at": [15, 12], "actor": "exploradora", "facing": "left", "team": [["liebarro", 12], ["muellin", 12], ["torrejin", 13]], "gives": "pipas"},
 			{"id": "peregrina_olivar", "at": [21, 7], "actor": "peregrino", "facing": "left", "name": "peregrino", "says": "peregrina_olivar"},
 		],
-		"finds": [{"id": "find_olivar", "at": [3, 11], "item": "tortilla", "gives": {"tortilla": 1, "palomitas": 2}, "text": "found_olivar"}],
-		"obstacles": [{"id": "zanja_olivar", "at": [8, 12], "kind": "zanja", "elements": ["tierra", "roca"], "rank": 1}],
+		"finds": [{"id": "find_olivar", "at": [3, 11], "item": "tortilla", "gives": {"tortilla": 1, "palomitas": 2}, "text": "found_olivar"},
+			{"id": "find_rama", "at": [6, 10], "item": "tortilla", "gives": {"tortilla": 2, "bocata": 1}, "text": "found_rama"}],
+		"obstacles": [{"id": "zanja_olivar", "at": [8, 12], "kind": "zanja", "elements": ["tierra", "roca"], "rank": 1},
+			{"id": "rama_olivar", "at": [5, 10], "kind": "rama", "elements": ["planta"], "rank": 1, "techniques": ["vareo"]}],
 		"signs": [{"at": [18, 8], "text": "sign_olivar"}], "pictures": {},
 		"wild": ["aceitun", "cardillo", "torrejin", "chivasco"], "night": ["nocturcio"], "rare": "tortillin", "levels": [11, 13],
 	},
 	"mejorada": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"TTTTTTTTTTaaTTTTTTTTTTTTTTTTTT",
 			"T.RRRR...aaa..RRRRRR.RRRR..v.T",
@@ -574,6 +590,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"lagunas": {
+		"tune": "campo", "scene": "humedal", "town": "Mejorada del Campo",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTaaTTTTTT",
 			"T.,,,,..jwwwwwwj...aaa..o..T",
@@ -609,6 +626,7 @@ const MAPS := {
 		"wild": ["patuco", "barbillo", "antenillo", "muellin"], "night": ["nocturcio", "lucerna"], "rare": "chatarraca", "levels": [12, 14],
 	},
 	"cripta": {
+		"tune": "barrio", "scene": "catedral",
 		"rows": [
 			"ZZZZZZZZZZZZZ",
 			"ZZZVZZZZZVZZZ",
@@ -635,6 +653,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"taller": {
+		"tune": "barrio", "scene": "catedral",
 		"rows": [
 			"ZZZZZZZZZZZZ",
 			"ZZVZZZZZZVZZ",
@@ -657,6 +676,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"puente": {
+		"tune": "campo", "scene": "humedal", "town": "San Fernando de Henares",
 		"rows": [
 			"TTTTTTTTTTaaTTTTTTTTTT",
 			"T.A..,,,..aa...A....AT",
@@ -698,6 +718,7 @@ const MAPS := {
 		"wild": ["vencejin", "patuco", "barbillo", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "lucerna", "levels": [14, 16],
 	},
 	"avalon": {
+		"tune": "campo", "scene": "campo", "town": "Paracuellos de Jarama",
 		"rows": [
 			"TTTTTTTTTTTTaaTTTTTTTTTTTT",
 			"TT.......T..aa.o.........T",
@@ -731,6 +752,7 @@ const MAPS := {
 		"wild": ["cernillo", "antenillo", "liebarro", "vencejin"], "night": ["nocturcio"], "rare": "maletin", "levels": [15, 18],
 	},
 	"paracuellos": {
+		"tune": "barrio", "scene": "plaza",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T^^f..RRRRRR..RRRRRRR..RRRR..T",
@@ -747,7 +769,7 @@ const MAPS := {
 			"T^^fba.....xxxxxxxxx..aa.....T",
 			"T^^faaaaaaaaaaaaaaaaasaa.....T",
 			"T^^faa..RRRRR.........aa...U.T",
-			"T^^faa..RRRRR...o.....aa...U.T",
+			"T^..aa..RRRRR...o.....aa...U.T",
 			"T^^faa..BWDWB.....v...aa.....T",
 			"T^^faaU.......o.......aa..o..T",
 			"T^^faa................aa.....T",
@@ -763,11 +785,13 @@ const MAPS := {
 			{"id": "peregrino_paracuellos", "at": [18, 13], "actor": "peregrino", "facing": "left", "name": "peregrino", "says": "peregrino_paracuellos"},
 			{"id": "mirona", "at": [6, 15], "actor": "exploradora", "facing": "left", "team": [["maletin", 18], ["torrejin", 19]], "gives": "bocata"},
 		],
-		"finds": [{"id": "find_paracuellos", "at": [27, 16], "item": "palomitas"}],
+		"finds": [{"id": "find_paracuellos", "at": [27, 16], "item": "palomitas"}, {"id": "find_cometas", "at": [2, 15], "item": "cantimplora", "gives": {"cantimplora": 2, "tortilla": 1}, "text": "found_cometas"}],
+		"obstacles": [{"id": "cometas_paracuellos", "at": [3, 15], "kind": "cometas", "elements": ["viento"], "rank": 1, "techniques": ["rasante"]}],
 		"signs": [{"at": [4, 10], "text": "sign_mirador"}, {"at": [21, 13], "text": "sign_paracuellos"}, {"at": [18, 4], "text": "sign_control"}], "pictures": {"6,1": "ayuntamiento_6", "14,1": "central_7", "23,1": "shop_4", "22,9": "vet_4", "8,14": "casa_5"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"control": {
+		"tune": "barrio", "scene": "control",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y7Y4YN",
@@ -790,6 +814,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"cuesta": {
+		"tune": "campo", "scene": "carcavas", "town": "Paracuellos de Jarama",
 		"rows": [
 			"TTTTaaTTTTTTTTTTTTTTTTTT",
 			"T...aa..,,,,,,....T....T",
@@ -824,6 +849,7 @@ const MAPS := {
 		"wild": ["cernillo", "vencejin", "chivasco", "antenillo"], "night": ["maletin"], "rare": "estelilla", "levels": [16, 19],
 	},
 	"berrocales": {
+		"tune": "campo", "scene": "humedal", "town": "Paracuellos de Jarama",
 		"rows": [
 			"TTTTTTTTTTaaTTTTTTTTTTTTTTTT",
 			"Twwwwj....aa.....w.........T",
@@ -854,6 +880,7 @@ const MAPS := {
 		"wild": ["patuco", "liebarro", "aceitun", "antenillo"], "night": ["maletin", "nocturcio"], "rare": "lucerna", "levels": [16, 19],
 	},
 	"garena": {
+		"tune": "campo", "scene": "campo", "town": "Alcalá de Henares",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"tttttttttttttttttttttttttttttttttttt",
@@ -880,6 +907,7 @@ const MAPS := {
 		"wild": ["almendrin", "vencejin", "antenillo", "barrizal"], "night": ["nocturcio", "maletin"], "rare": "cuartillo", "levels": [19, 22],
 	},
 	"alcala": {
+		"tune": "barrio", "scene": "plaza",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"tttttttttttttttttttttttttttttttttttttt",
@@ -926,6 +954,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"claustro": {
+		"tune": "barrio", "scene": "claustro",
 		"rows": [
 			"NNNNNNNNNNNNN",
 			"NY4YYY5YYY4YN",
@@ -952,6 +981,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"complutum": {
+		"tune": "campo", "scene": "campo", "town": "Alcalá de Henares",
 		"rows": [
 			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
 			"T.............aa......fffffffT",
@@ -985,6 +1015,7 @@ const MAPS := {
 		"wild": ["legionin", "almendrin", "callejin", "lucerna"], "night": ["nocturcio"], "rare": "castasca", "levels": [20, 23],
 	},
 	"galerias": {
+		"tune": "barrio", "scene": "galeria",
 		"rows": [
 			"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
 			"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
@@ -1026,6 +1057,7 @@ const MAPS := {
 		"wild": ["legionin", "callejin", "nocturcio", "farolera"], "night": [], "rare": "birretin", "levels": [21, 24],
 	},
 	"isla": {
+		"tune": "campo", "scene": "humedal", "town": "Alcalá de Henares",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTT",
 			"T.....www.........wwwwwT",
@@ -1054,6 +1086,7 @@ const MAPS := {
 		"wild": ["cigona", "patuco", "cuartillo"], "night": ["nocturcio"], "rare": "tortillin", "levels": [20, 23],
 	},
 	"cerros": {
+		"tune": "campo", "scene": "carcavas", "town": "Alcalá de Henares",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"TOOOO......................T",
@@ -1085,6 +1118,7 @@ const MAPS := {
 		"wild": ["raposin", "espartin", "barrizal", "olivarro"], "night": ["trasnochon"], "rare": "miliarin", "levels": [23, 26],
 	},
 	"villalbilla": {
+		"tune": "barrio", "scene": "plaza",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T........................T",
@@ -1117,6 +1151,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"carcavas": {
+		"tune": "campo", "scene": "carcavas", "town": "Los Santos de la Humosa",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTaaTTTTTTTTTT",
 			"Ta,,,,,,aa^aaaaaaaaaaaaaaaTaaT",
@@ -1152,9 +1187,10 @@ const MAPS := {
 		"wild": ["yesin", "raposin", "espartin", "barrizal"], "night": ["trasnochon", "tejagato"], "rare": "miliarin", "levels": [24, 27],
 	},
 	"lossantos": {
+		"tune": "barrio", "scene": "plaza",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTaaTTTTTT",
-			"TfffffffffffffffffffaafffffT",
+			"Tfff..ffffffffffffffaafffffT",
 			"T...b.s..b.....b....aa.....T",
 			"To..................aa...O.T",
 			"T...................aa.....T",
@@ -1181,12 +1217,14 @@ const MAPS := {
 			{"id": "peregrino_santos", "at": [16, 3], "actor": "peregrino", "facing": "up", "name": "peregrino", "says": "peregrino_santos"},
 			{"id": "chaval_santos", "at": [20, 12], "actor": "corredor", "facing": "left", "team": [["espartin", 27], ["raposin", 28]], "gives": "palomitas"},
 		],
-		"finds": [{"id": "find_santos", "at": [24, 15], "item": "cantimplora"}],
+		"finds": [{"id": "find_santos", "at": [24, 15], "item": "cantimplora"}, {"id": "find_penasco", "at": [4, 1], "item": "bocata", "gives": {"bocata": 2, "palomitas": 3}, "text": "found_penasco"}],
+		"obstacles": [{"id": "penasco_santos", "at": [5, 1], "kind": "penasco", "elements": ["roca"], "rank": 1, "techniques": ["cantazo"]}],
 		"signs": [{"at": [6, 2], "text": "sign_visera"}, {"at": [15, 15], "text": "sign_santos"}, {"at": [19, 10], "text": "sign_yeseria"}, {"at": [23, 12], "text": "sign_antenas"}], "pictures": {"2,7": "iglesia_6", "10,7": "shop_4", "16,7": "casa_5", "23,7": "vet_4"},
 		"looks": {"M": "antenas"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"yeseria": {
+		"tune": "barrio", "scene": "yeseria",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4YY5YY4YN",
@@ -1209,6 +1247,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"ermita": {
+		"tune": "campo", "scene": "humedal", "town": "Los Santos de la Humosa",
 		"rows": [
 			"TTTTTTTTTTTaaTTTTTTTTTTT",
 			"T..........aa..........T",
@@ -1244,6 +1283,7 @@ const MAPS := {
 		"wild": ["espartin", "anadon", "raposin", "sedalia"], "night": ["trasnochon"], "rare": "tortillin", "levels": [24, 27],
 	},
 	"galiana": {
+		"tune": "campo", "scene": "campo", "town": "Meco",
 		"rows": [
 			"TTTTTTTTTTTTT~~TTTTTTTTTTTTT",
 			"T...........~~~~...........T",
@@ -1279,6 +1319,7 @@ const MAPS := {
 		"wild": ["chicharrin", "planeon", "barrizal", "espartin"], "night": ["trasnochon"], "rare": "miliarin", "levels": [27, 30],
 	},
 	"apeadero": {
+		"tune": "campo", "scene": "estacion", "town": "Meco",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"tttttttttttttttttttttttttttt",
@@ -1308,6 +1349,7 @@ const MAPS := {
 		"wild": ["chicharrin", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "", "levels": [28, 31],
 	},
 	"llanos": {
+		"tune": "campo", "scene": "campo", "town": "Meco",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T...,,,,,,....,,,,,,,.jaaaaaaaa.....,,,,,,,....,,,,,,,.....T",
@@ -1336,6 +1378,7 @@ const MAPS := {
 		"wild": ["chicharrin", "planeon", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "charquin", "levels": [28, 31],
 	},
 	"meco": {
+		"tune": "barrio", "scene": "plaza",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T.RRRRRRR..RRRRR..RRRR..RRRR.T",
@@ -1388,6 +1431,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"tahona": {
+		"tune": "barrio", "scene": "tahona",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Y4YN",
@@ -1410,6 +1454,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"pan_era": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY7Y5Y6Y4YN",
@@ -1432,6 +1477,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"chalet": {
+		"tune": "barrio", "scene": "salon",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y7YY5YYN",
@@ -1456,6 +1502,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"riosur": {
+		"tune": "campo", "scene": "humedal", "town": "Mejorada del Campo",
 		"rows": [
 			"TTTTTTTTTTTaaTTTTTTTTTTT",
 			"T..........aa..........T",
@@ -1484,8 +1531,8 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 0], "to": "mejorada", "land": [19, 18]}, {"at": [12, 0], "to": "mejorada", "land": [20, 18]}, {"at": [11, 23], "to": "rivas", "land": [14, 1]}, {"at": [12, 23], "to": "rivas", "land": [15, 1]}],
 		"npcs": [
-			{"id": "piraguista_sur", "at": [12, 10], "actor": "piraguista", "facing": "down", "team": [["gravilla", 34], ["libelin", 34]], "gives": "cantimplora"},
-			{"id": "remera", "at": [3, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
+			{"id": "piraguista_sur", "at": [17, 6], "actor": "piraguista", "facing": "left", "team": [["gravilla", 34], ["libelin", 34]], "gives": "cantimplora"},
+			{"id": "remera", "at": [7, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
 			{"id": "pescadora_sur", "at": [19, 10], "actor": "pescador", "facing": "left", "team": [["gravilla", 35], ["acequion", 35]], "gives": "tortilla"},
 		],
 		"finds": [{"id": "find_remanso", "at": [18, 16], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 1}, "text": "found_remanso"}, {"id": "find_isla_sur", "at": [13, 11], "item": "cantimplora"}],
@@ -1496,6 +1543,7 @@ const MAPS := {
 		"wild": ["juncalin", "libelin", "anadon", "gravilla"], "night": ["trasnochon"], "rare": "alcionin", "levels": [31, 34],
 	},
 	"rivas": {
+		"tune": "barrio", "scene": "humedal",
 		"rows": [
 			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
 			"TU............aa.............T",
@@ -1535,6 +1583,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"observatorio": {
+		"tune": "barrio", "scene": "mirador",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Y4YN",
@@ -1557,6 +1606,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"cantiles": {
+		"tune": "campo", "scene": "carcavas", "town": "Rivas-Vaciamadrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"TiiiiiiiiOiiiiiiiiiiiiiiiiiT",
@@ -1593,6 +1643,7 @@ const MAPS := {
 		"wild": ["gravilla", "vencejet", "raposal", "juncalin"], "night": ["trasnochon"], "rare": "miliarin", "levels": [32, 35],
 	},
 	"valdecarros": {
+		"tune": "campo", "scene": "campo", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"Tccc.f..aa.....UU.....aa.......T",
@@ -1627,6 +1678,7 @@ const MAPS := {
 		"wild": ["garabato", "achicharron", "raposal", "radiogrillo"], "night": ["trasnochon"], "rare": "atardecin", "levels": [35, 38],
 	},
 	"villa": {
+		"tune": "barrio", "scene": "barrio", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"tttttttttttttttttttttttttttttttttttt",
@@ -1665,6 +1717,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"albufera": {
+		"tune": "barrio", "scene": "barrio", "town": "Puente de Vallecas, Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
 			"T.RRRRR.......aaRRRRR........T",
@@ -1696,6 +1749,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"bar": {
+		"tune": "barrio", "scene": "bar",
 		"rows": [
 			"NNNNNNNNNNNNN",
 			"NY4Y5Y6Y7YYYN",
@@ -1722,6 +1776,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"palomeras": {
+		"tune": "barrio", "scene": "barrio", "town": "Puente de Vallecas, Madrid",
 		"rows": [
 			"TTTTTTTTTTTTaaTTTTTTTTTTTT",
 			"T.RRRRR.....aa..RRRRR....T",
@@ -1757,6 +1812,7 @@ const MAPS := {
 		"wild": ["barrenon", "altavocin", "tejagato", "garabato"], "night": ["trasnochon"], "rare": "", "levels": [35, 38],
 	},
 	"tiopio": {
+		"tune": "campo", "scene": "campo", "town": "Puente de Vallecas, Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"TiiiiijiiiiiiiiiiiiiiiiiiiiiiT",
@@ -1796,6 +1852,7 @@ const MAPS := {
 		"wild": ["altavocin", "garabato", "vencejet", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [36, 39],
 	},
 	"lago": {
+		"tune": "campo", "scene": "humedal", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"tttttttttttttttttttttttttt",
@@ -1832,6 +1889,7 @@ const MAPS := {
 		"wild": ["anadon", "espadanon", "tejagato", "raposal"], "night": ["trasnochon"], "rare": "alcionin", "levels": [39, 41],
 	},
 	"feria": {
+		"tune": "barrio", "scene": "feria", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTxxTTTTTTTTTTTTTTTT",
 			"T...............xx...............T",
@@ -1872,6 +1930,7 @@ const MAPS := {
 		"wild": ["churrin", "caballitin", "altavocin", "tejagato"], "night": ["trasnochon"], "rare": "", "levels": [39, 41],
 	},
 	"bruja": {
+		"tune": "barrio", "scene": "galeria",
 		"rows": [
 			"NNNNNNNNNNNNNNNNNNNNNNNNNN",
 			"N,,,,,nnnnnNNnnnnnnnnNNnnN",
@@ -1905,6 +1964,7 @@ const MAPS := {
 		"wild": ["trasnochon", "extravion", "grafiton"], "night": ["trasnochon"], "rare": "escobruja", "levels": [40, 42],
 	},
 	"rusa": {
+		"tune": "barrio", "scene": "feria", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"TkkkkkkkkkkkkHkkkkkHkkkkkkkkkT",
@@ -1940,6 +2000,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"noria": {
+		"tune": "barrio", "scene": "feria", "town": "Madrid",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTT",
 			"T......................T",
@@ -1972,6 +2033,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"sol": {
+		"tune": "barrio", "scene": "barrio", "town": "Madrid",
 		"rows": [
 			"ffffffffffffffffffffffffffffff",
 			"f..........RRRRRRRRR.........f",
@@ -2007,6 +2069,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"sala_1": {
+		"tune": "barrio", "scene": "etapa",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Q4YN",
@@ -2027,6 +2090,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"sala_2": {
+		"tune": "barrio", "scene": "etapa",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Q4YN",
@@ -2047,6 +2111,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"sala_3": {
+		"tune": "barrio", "scene": "etapa",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Q4YN",
@@ -2067,6 +2132,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"sala_4": {
+		"tune": "barrio", "scene": "etapa",
 		"rows": [
 			"NNNNNNNNNNN",
 			"NY4Y5Y5Q4YN",
@@ -2087,6 +2153,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"despacho": {
+		"tune": "barrio", "scene": "etapa",
 		"rows": [
 			"NNNNNNNNNNNNN",
 			"NY4Y5YYY5Q4YN",
@@ -2107,6 +2174,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"reloj": {
+		"tune": "barrio", "scene": "reloj",
 		"rows": [
 			"NNNNNNNNNNNNN",
 			"NY4Y5Y5Y5Y4YN",
@@ -2129,6 +2197,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"torrejon": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
 			"TTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTT",
@@ -2180,6 +2249,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"parque": {
+		"tune": "campo", "scene": "campo", "town": "Torrejón de Ardoz",
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 			"T,,,,,,,,,C.....,,,,TTTTTTTTwwTTTTTTTTTTTTTT",
@@ -2268,6 +2338,7 @@ const MAPS := {
 		"wild": ["torrejin", "vencejin", "aceitun", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "castasca", "levels": [15, 17],
 	},
 	"casa": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"NNNNNNNNNN",
 			"NY4Y5YY3YN",
@@ -2286,6 +2357,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"luisin": {
+		"tune": "barrio", "scene": "barrio",
 		"rows": [
 			"NNNNNNNNNNNN",
 			"NYGY4Y5Y7YYN",
@@ -2310,6 +2382,7 @@ const MAPS := {
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"catedral": {
+		"tune": "barrio", "scene": "catedral", "town": "Mejorada del Campo",
 		"rows": [
 			"ZZZZZZZZZZZZ",
 			"ZZZVZZZZVZZZ",
@@ -2352,6 +2425,26 @@ static func champion_team(npc: Dictionary, after := false) -> Array:
 
 static func rows(map: String) -> Array:
 	return MAPS[map].rows
+
+
+## The tune that plays on `map`, and the picture of assets/battle behind its fights.
+static func tune(map: String) -> String:
+	return MAPS[map].tune if MAPS.has(map) else "campo"
+
+
+## The town `map` lies in: its own `town`, or that of the place its building stands in; "" when
+## nothing says it, or when the place's `name` already does.
+static func town(map: String, name := "", outside_name := "") -> String:
+	var outside := LillomonAtlas.outdoors(map)
+	var at := map
+	while not MAPS.get(at, {}).has("town") and LillomonAtlas.PLACES.get(at, {}).has("in"):
+		at = LillomonAtlas.PLACES[at]["in"]
+	var said: String = MAPS.get(at, {}).get("town", outside_name.get_slice(" · ", 0) if outside != map else "")
+	return "" if said != "" and name.contains(said) else said
+
+
+static func scene(map: String) -> String:
+	return MAPS[map].scene if MAPS.has(map) else "campo"
 
 
 ## True for a map with no light of its own: only the round a lantern lights is seen.
@@ -2408,11 +2501,13 @@ static func tile(map: String, at: Vector2i) -> String:
 ## The halts the train joins: map -> the panel that sells the ticket there, the square the train
 ## leaves the player on, and the way they look, at the panel.
 const STATIONS := {
+	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
+	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
+	"casco": {"sign": "sign_central", "at": [12, 18], "look": "up"},
 	"estacion": {"sign": "sign_estacion", "at": [15, 8], "look": "up"},
+	"torrejon": {"sign": "sign_estacion_torrejon", "at": [25, 21], "look": "up"},
 	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
 	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
-	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
-	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
 }
 ## The stamp after which the trains run.
 const TRAINS_FROM := "yeso"
@@ -2546,13 +2641,15 @@ static func scout_request(day: int, stamps: int, around: Dictionary) -> Dictiona
 static func stands(map: String, at: Vector2i, flags: Dictionary) -> bool:
 	if not MAPS.has(map):
 		return false
+	var away := _absent(map, flags)
 	if tile(map, at) == WATER and sailed(map) and flags.get("has_barca", false):
-		return true
-	var away: Array = []
-	for who: Dictionary in MAPS[map].get("npcs", []):
-		if not present(who, flags):
-			away.append(who.id)
+		return npc_at(map, at, away).is_empty()
 	return walkable(map, at, away)
+
+
+## The ids of those `map` has a place for and who, by `flags`, are not there.
+static func _absent(map: String, flags: Dictionary) -> Array:
+	return MAPS[map].get("npcs", []).filter(func(who: Dictionary) -> bool: return not present(who, flags)).map(func(who: Dictionary) -> String: return who.id)
 
 
 ## The tile nearest to `at` on `map` where a player holding `stamps` and `flags` can stand and walk out
@@ -2566,7 +2663,8 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 	for f: Dictionary in finds(map):
 		if not flags.get(FOUND + f.id, false):
 			shut[Vector2i(f.at[0], f.at[1])] = true
-	var away: Array = MAPS[map].npcs.filter(func(who: Dictionary) -> bool: return not present(who, flags)).map(func(who: Dictionary) -> String: return who.id)
+	var away := _absent(map, flags)
+	var afloat: bool = flags.get("has_barca", false)
 	var seen := {}
 	var queue: Array = []
 	for exit: Dictionary in MAPS[map].exits:
@@ -2583,7 +2681,7 @@ static func nearest_free(map: String, at: Vector2i, stamps: Array, flags: Dictio
 			best = here
 			least = Vector2(here).distance_squared_to(at)
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if not can_step(map, here, here + side, false, away):
+			if not can_step(map, here, here + side, afloat, away):
 				continue
 			var there := landing(map, here + side)
 			if not seen.has(there) and not shut.has(there):
