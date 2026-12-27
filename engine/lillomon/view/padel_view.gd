@@ -265,7 +265,7 @@ func _draw() -> void:
 	_draw_net(on)
 	if not far_ball:
 		_draw_ball(ball, on)
-	_draw_person(1, Vector2(_spots[1], NEAR + 0.12), "up", pixels)
+	_draw_person(1, Vector2(_spots[1], NEAR + 0.03), "up", pixels)
 	_draw_person(0, Vector2(_spots[0], NEAR + 0.12), "up", pixels)
 	_draw_glass(on, on.end.y - on.size.y * 0.01)
 

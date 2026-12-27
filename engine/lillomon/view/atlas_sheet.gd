@@ -90,6 +90,8 @@ func _draw() -> void:
 			var toward := Vector2(side(mine, pair[1] if mine == pair[0] else pair[0]))
 			var from := middle(LillomonAtlas.spot(mine))
 			var to := Vector2(size.x - 6.0 if toward.x > 0.0 else 6.0, from.y)
+			if toward.x != 0.0 and _neighbour(mine, int(toward.x)):
+				to.x = from.x + toward.x * (box.x / 2.0 + 10.0)
 			if toward.y < 0.0:
 				to = Vector2(from.x, from.y - box.y / 2.0 - 10.0)
 			elif toward.y > 0.0:
@@ -122,11 +124,32 @@ func _draw() -> void:
 		if known or map == goal:
 			# The name sits on a strip of paper, so a way that runs down to the next place passes behind it.
 			var name := texts.t("short_" + map)
-			var wide := minf(face.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, room.x)
+			var letters := name_size(name, room.x)
+			var wide := minf(face.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x, room.x)
 			var line := frame.end.y + 6.0
 			draw_rect(Rect2(at.x - wide / 2.0 - 3.0, line, wide + 6.0, NAME_SIZE + 2.0), LillomonPalette.PAPER)
 			draw_string(face, Vector2(at.x - room.x / 2.0, line + NAME_SIZE - 3.0), name,
-				HORIZONTAL_ALIGNMENT_CENTER, room.x, NAME_SIZE, LillomonPalette.GOLD_INK if map == goal else LillomonPalette.INK)
+				HORIZONTAL_ALIGNMENT_CENTER, room.x, letters, LillomonPalette.GOLD_INK if map == goal else LillomonPalette.INK)
+
+
+## The size of letter at which `name` fits whole in the `wide` room of its place.
+static func name_size(name: String, wide: float) -> int:
+	var letters := NAME_SIZE
+	while letters > 10 and LillomonFonts.title().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > wide:
+		letters -= 1
+	return letters
+
+
+## Whether another place of the sheet stands on the row of `map`, on the side the way runs to.
+func _neighbour(map: String, toward: int) -> bool:
+	var mine := LillomonAtlas.spot(map)
+	for other: String in LillomonAtlas.PLACES:
+		if LillomonAtlas.PLACES[other].has("in") or LillomonAtlas.sheet_of(other) != page:
+			continue
+		var spot := LillomonAtlas.spot(other)
+		if spot.y == mine.y and signi(spot.x - mine.x) == toward:
+			return true
+	return false
 
 
 ## The place itself, shrunk into its box.

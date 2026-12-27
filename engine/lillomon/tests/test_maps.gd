@@ -1368,3 +1368,67 @@ func test_nobody_in_la_subterranea_says_what_it_was_meant_to_be() -> void:
 			for word: String in banned:
 				assert_false(said.contains(word), "%s says “%s” in %s" % [key, word, language])
 
+
+func test_every_drawn_sign_speaks_and_no_sign_is_bare_ground() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var rows := LillomonMaps.rows(map)
+		for y in rows.size():
+			for x in str(rows[y]).length():
+				if str(rows[y])[x] == "s":
+					assert_ne(LillomonMaps.sign_at(map, Vector2i(x, y)), "", "the sign at %d, %d of %s has words" % [x, y, map])
+		for sign: Dictionary in LillomonMaps.MAPS[map].get("signs", []):
+			assert_false(LillomonMaps.walkable(map, Vector2i(sign.at[0], sign.at[1])), "%s in %s stands on something" % [sign.text, map])
+
+
+func test_the_sluice_of_the_berrocales_keeps_the_field_until_it_opens() -> void:
+	var shut := [Vector2i(17, 13)]
+	var seen := {Vector2i(10, 1): true}
+	var next := [Vector2i(10, 1)]
+	while not next.is_empty():
+		var at: Vector2i = next.pop_back()
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not seen.has(at + side) and not shut.has(at + side) and LillomonMaps.walkable("berrocales", at + side):
+				seen[at + side] = true
+				next.append(at + side)
+	assert_true(seen.has(Vector2i(25, 4)), "the street of the houses is open")
+	assert_false(seen.has(Vector2i(24, 9)), "the field with the find is not")
+	assert_true(LillomonMaps.walkable("berrocales", Vector2i(18, 13)), "and the sluice leads into it")
+
+
+func test_two_people_of_different_places_do_not_share_a_first_name() -> void:
+	# A trade said in place of a name, and the people who are the same in two places.
+	var shared := ["abuela", "abuela_tortilla", "nino", "nino_chocolate", "obrero", "obrero_puente", "vecina", "vecina_muro", "izan_puente", "rival", "primo_ruben", "ruben"]
+	var words: Dictionary = LillomonTexts.WORDS.es
+	var taken := {}
+	for key: String in words:
+		if not key.begins_with("name_") or shared.has(key.trim_prefix("name_")):
+			continue
+		assert_false(taken.has(words[key]), "%s and %s are both %s" % [taken.get(words[key], ""), key, words[key]])
+		taken[words[key]] = key
+
+
+func test_the_ending_puts_nobody_on_somebody_or_behind_a_building() -> void:
+	var people := {}
+	for npc: Dictionary in LillomonMaps.MAPS.sol.npcs:
+		if not npc.get("until", "") == "ending_owed":
+			people[Vector2i(npc.at[0], npc.at[1])] = npc.id
+	var road: Script = load("res://story/road.gd")
+	for i in road.ENDING_CROWD.size():
+		var at: Vector2i = road.ending_spot(i)
+		assert_true(LillomonMaps.walkable("sol", at), "%s stands on ground" % at)
+		assert_false(people.has(at), "%s is not where %s is" % [at, people.get(at, "")])
+		for built: Dictionary in LillomonTiles.buildings("sol"):
+			var drawn: Vector2 = load(built.picture).get_size()
+			var over := ceili(drawn.y / drawn.x * built.size.x - built.size.y)
+			var covers := Rect2i(built.at - Vector2i(0, over), built.size + Vector2i(0, over))
+			assert_false(covers.has_point(at), "%s is not hidden by %s" % [at, built.picture])
+
+
+func test_the_names_of_the_atlas_fit_their_room() -> void:
+	for map: String in LillomonAtlas.PLACES:
+		if LillomonAtlas.PLACES[map].has("in"):
+			continue
+		for language: String in ["es", "en"]:
+			var name := LillomonTexts.for_language(language).t("short_" + map)
+			var letters := LillomonAtlasSheet.name_size(name, 72.0)
+			assert_lte(LillomonFonts.title().get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x, 72.0, name)
