@@ -459,7 +459,7 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
 
 ### Requirement: The sixth stamp, in Los Santos de la Humosa
 
-The galleries SHALL come out on the hills south of the river: a route, the hamlet of Los Hueros
+The galleries SHALL come out on the hills south of the river: a route, the village of Villalbilla
 with a vet and a shop, the gullies, a route on white gypsum whose short way is cut by a crack that
 earth or rock fills and whose long way needs no technique, and Los Santos de la Humosa, a village
 with a vet and a shop. In his workshop the leader, the plasterer, fights only whoever has beaten
@@ -469,19 +469,38 @@ a path goes down to a hermitage by the river and its bridge, which only the hold
 crosses. The goal line SHALL send the holder of the fifth stamp, once in the galleries, to Los
 Santos and there to its stamp.
 
+These hills SHALL be dry country under broom, not a green wood, and each of their places SHALL be
+known by what stands in it: the badlands and the survey pillar of Los Cerros, the church with a
+portico and the wash-house of Villalbilla, the red rock over the white gullies, the tower church and
+the old school of Los Santos, the brick hermitage by the bridge. At the railing of Los Santos the
+screen SHALL climb to show the valley, the river and the towns beyond it, never so far that the
+player leaves the screen. A trainer on the hills outside the main fights pays a tenth and is
+optional.
+
 Water SHALL be fished by facing it and pressing: without the rod it says so; with it, a cast
 where the place has something written to fish brings either nothing or a fight with one of its
 creatures within its levels, never above the level under the player's strongest; a cast where
 nothing is written brings nothing. Nobody worn out casts.
 
 #### Scenario: up to the village and down to the river
-- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as white faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
 - **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
 - **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
 - *Verifies:* `test_los_santos_lies_past_the_galleries_and_its_river_is_fished`,
   `test_water_is_fished_only_with_the_rod_and_by_somebody_on_their_feet`,
   `test_the_goal_follows_the_story`
+
+#### Scenario: the hills are known at a glance
+- **WHEN** each of the five maps is drawn **THEN** its landmarks are on it, its banks are faces of furrowed earth that join from tile to tile, and its new trainers are within reach and speak both languages
+- **WHEN** the player walks up to the railing of Los Santos **THEN** the screen climbs row by row to the valley, and from the square it does not
+- **WHEN** a game saved on any tile of these maps is opened **THEN** the player is on ground they can leave
+- *Verifies:* `test_each_place_has_its_landmark`,
+  `test_a_face_of_the_badlands_joins_its_neighbours_and_shows_the_ground_at_its_foot`,
+  `test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages`,
+  `test_the_screen_climbs_to_the_view_only_at_the_railing`,
+  `test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground`,
+  `test_a_game_saved_on_any_tile_goes_on_where_the_player_can_leave`
 
 ### Requirement: The seventh stamp, in Meco
 

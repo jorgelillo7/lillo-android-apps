@@ -1417,13 +1417,13 @@ The archaeologist says `arqueologa` until the lantern is held, then `arqueologa_
 ## 4. Stamp 6: Los Santos de la Humosa
 
 The galleries come out on the hills south of the Henares. The road crosses Villalbilla's tableland
-(Los Hueros and its wash-house), climbs through gullies of white gypsum that the tremors have
+(the village and its wash-house), climbs through gullies of white gypsum that the tremors have
 cracked, and reaches a village at 912 metres hung over the valley, the river three hundred metres
 below. The leader is the village plasterer. The stamp gives the rod, because he owns one and the
 river is three hundred metres away, downwards. The first place to use it is the hermitage by the
 river, at the bottom of the path, where the bridge to Meco waits for the stamp.
 
-Kept from the study: Los Hueros and the seventeenth-century wash-house, the hills (Ecce Homo), the
+Kept from the study: Villalbilla and the seventeenth-century wash-house, the hills (Ecce Homo), the
 village on the edge of the tableland with its viewpoints (La Visera) and the hill of antennas, the
 hermitage by the river and the path between it and the village. The plan's caves went to Hita;
 the gullies stand in for them, as the owner decided. **Not used**: the images, the brotherhoods or
@@ -1436,7 +1436,7 @@ could not confirm the ground of these hills; the plan says gypsum).
 | Id | Real place | Size | What is on it | Exits |
 |---|---|---|---|---|
 | `cerros` | Los Cerros, Ecce Homo | 28×18 | route: the mouth of the galleries among rocks, a flat-topped hill with stairs and a find, four patches of grass, 2 trainers | down `galerias`, E `villalbilla` |
-| `villalbilla` | Los Hueros | 26×16 | hamlet: shop, vet, the wash-house (water under a roof on pillars), 1 trainer | W `cerros`, E `carcavas` |
+| `villalbilla` | Villalbilla | 26×16 | village: shop, vet, the wash-house (water under a roof on pillars), 1 trainer | W `cerros`, E `carcavas` |
 | `carcavas` | the gullies below Los Santos | 30×20 | route on white ground: walls of gypsum make the walker go round by the south; a crack (`zanja`: tierra or roca, rank 1) is the short cut; a dry plot (`secano`: agua or planta, rank 1) closes a pen with grass and a find; a washed-out path only Atasco fills (side reward); the glimpse of Alcarrión; 3 trainers | W `villalbilla`, N `lossantos` |
 | `lossantos` | the village: square, church, La Visera | 28×18 | town: a railing with benches over the valley, church, shop, vet, the plasterer's door, the antennas, 1 trainer | S `carcavas`, door `yeseria`, N `ermita` |
 | `yeseria` | invented: a plasterer's workshop | 11×9 | Casimiro after his two hands | `lossantos` |
@@ -1655,7 +1655,7 @@ could not confirm the ground of these hills; the plan says gypsum).
 
 1. Daylight after the galleries. Behind, Alcalá's towers; ahead, hills. A goatherd whose goats all
    have the same name. Goal: `goal_santos`.
-2. Los Hueros: at the wash-house a woman who washes by hand "because the machine does not
+2. Villalbilla: at the wash-house a woman who washes by hand "because the machine does not
    gossip". The road east turns white.
 3. The gullies: the tremors have opened a crack across the short way. Deep in, **Alcarrión** stands
    up out of the hillside, shakes off a bush and lies down again as a hill (`saw_alcarrion`).
@@ -1732,7 +1732,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 
 ```gdscript
 	# es
-	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "Las Cárcavas",
+	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla", "map_carcavas": "Las Cárcavas",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Yesería de Casimiro", "map_ermita": "Camino de la Ermita",
 	"stamp_yeso": "Sello del Yeso", "item_cana": "Caña",
 	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
@@ -1830,7 +1830,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 
 ```gdscript
 	# en
-	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "The Gullies",
+	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla", "map_carcavas": "The Gullies",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Casimiro's Plasterworks", "map_ermita": "Hermitage Path",
 	"stamp_yeso": "Gypsum Stamp", "item_cana": "Rod",
 	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
