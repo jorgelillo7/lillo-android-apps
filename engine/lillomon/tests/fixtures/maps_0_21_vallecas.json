@@ -1,0 +1,114 @@
+{
+"valdecarros": {
+"rows": [
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"Tccc.f..aa.....UU.....aa.......T",
+"T....f.laa...........laa.,,,,,.T",
+"T....f..aaaaaaaaaaaaaaaa.,,,,,.T",
+"T.......aa.,,,,,,,,,,.aa.,,,,,.T",
+"Tc.U.f..aal,,,,,,,,,,.aa.,,,,,.T",
+"Tfffff..aa.,,,,,,,,,,.aa.,,,,,.T",
+"T....f..aa............aa..s.O..T",
+"aaaaafaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"T.S..fs.aas...........aa.......T",
+"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
+"T.,,,f,.aal,,,,,,,,,,.aal,,,,,.T",
+"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
+"T.,,,f,.aaaaaaaaaaaaaaaa.,,,,,.T",
+"T.,,,f,.aa............aa.,,,,,.T",
+"T....fo.aa....b.......aa..o....T",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+]
+},
+"villa": {
+"rows": [
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"tttttttttttttttttttttttttttttttttttt",
+"tttttttttttttttttttttttttttttttttttt",
+"TpppppppppRRRRRRRTTTTTTTTTTTTTTTTTTT",
+"T..RRRR...RRRRRRR..................T",
+"T..RRRR...RRRRRRR...RRRR...RRRR..o.T",
+"T..BWDB...RRRRRRR...RRRR...RRRR....T",
+"T...aa..s.RRRRRRR...BWDB...BWDB....T",
+"T...aa..hhRRRRRRR....aa..h..aa.....T",
+"T...aa....BWWBWWB.s..aa.....aa.....T",
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"T..........lxxxxxxxxxxl............T",
+"T..RRRRR....xxxxxxxxxx....RRRRR....T",
+"T..RRRRR....xxxxFxxxxx....RRRRR..v.T",
+"T..BWDWB....xxxxxxxxxx....BWDWB....T",
+"T..........bxxxxxxxxxxb............T",
+"T.o......UU.............v..........T",
+"T......................s...........T",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+]
+},
+"albufera": {
+"rows": [
+"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
+"T.RRRRR.......aaRRRRR........T",
+"T.RRRRR..RRRRRaaRRRRR........T",
+"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
+"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
+"T.BWWWB..BWDWBaaBWWWB..BWWWB.T",
+"T.sQMxxlxxxxxsaasxxxxlxxxxxxxT",
+"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"TxxxxxxxbxxxxxxlxxxxxxxxxxxxxT",
+"T.RRRRR..aaaaa..RRRRR..RRRRR.T",
+"T.RRRRR..aaaaa..RRRRR..RRRRR.T",
+"T.BWDWB..aaaaa..BWDWB..BWDWB.T",
+"T........aaaaas.............oT",
+"T..v.....aaaaa........U......T",
+"TTTTTTTTTTTaaTTTTTTTTTTTTTTTTT"
+]
+},
+"palomeras": {
+"rows": [
+"TTTTTTTTTTTTaaTTTTTTTTTTTT",
+"T.RRRRR.....aa..RRRRR....T",
+"T.RRRRR...h.aa..RRRRR....T",
+"T.BWDWB.v...aa..BWDWB.cccT",
+"T...........aas..........T",
+"TaaaaaaaaaaaaaaaaaaaaaaaaT",
+"TaaaaaaaaaaaaaaaaaaaaaaaaT",
+"TRRRRR...........s..RRRRRT",
+"TRRRRR.lxxxxxxxxxxl.RRRRRT",
+"TRRRRR..xxxxxxxxxx..RRRRRT",
+"TRRRRR..xxxxFxxxxx..RRRRRT",
+"TBWWWB..xxxxxxxxxx..BWWWBT",
+"T.......xxxxxxxxxx.......T",
+"T......bxxxxxxxxxxb.fffffT",
+"T,,,,,........BBBB..,,,,,T",
+"T,.,,,........BBBBsf,,.,,T",
+"T,,,,,...UU....o...f,,,,,T",
+"TTTTTTTTTTTTTTTTTTTTTTTTTT"
+]
+},
+"tiopio": {
+"rows": [
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TiiiiijiiiiiiiiiiiiiiiiiiiiiiT",
+"TiiiiijiiOil::::::liiiiiiiiOiT",
+"TiiiiiiiiiiH::::::HiiiiiiiiiiT",
+"TiiiiijiiiiiiiiiiiiiiiiiiiiiiT",
+"TjjjjjjiiiiiiiiiiiiiiiiiiOiiiT",
+"TiiiiiiiiiiiiiiiiiiiiiiiiiiiiT",
+"TiiiiiiiiiiiiiiiiiiiiiiiiiiiiT",
+"TiiiiiiiiiiisiiiiiiiiiiiiiiiiT",
+"T^^^^^^^Q^^^^^^^^^^^^Q^^^^^^^T",
+"T.,,,....,,,........,,,...,,,T",
+"T.,,,....,,,........,,,...,,,T",
+"T......................s.....T",
+"TaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+"TaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+"T.............aas............T",
+"T.....b.......aa......b......T",
+"T..v......v...aa...o......v..T",
+"T.............aa.............T",
+"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT"
+]
+}
+}

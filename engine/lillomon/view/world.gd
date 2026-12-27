@@ -10,6 +10,8 @@ signal bumped(at: Vector2i)
 ## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
 const GYPSUM := Color(1.14, 1.17, 1.26)
 const GYPSUM_TERRAINS := ["sand", "talud"]
+## Pictures of bare earth: they bring their own shade, not the straight one of a wall.
+const HILLS := ["loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6"]
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -794,6 +796,8 @@ func _draw() -> void:
 			elif LillomonTiles.ground(map, at) == "grass":
 				draw_wood(at)
 	for b in LillomonTiles.buildings(map):
+		if LillomonMaps.MAPS[map].get("pictures", {}).get("%d,%d" % [b.at.x, b.at.y], "") in HILLS:
+			continue
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
 
