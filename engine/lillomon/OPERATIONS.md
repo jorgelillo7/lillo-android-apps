@@ -307,7 +307,7 @@ the left) and photographs on Wikimedia Commons:
 
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
-| `puente` | the iron bridge of the Soto de Aldovea, 1889, one span of 40 m with a cage of lattice. It is painted rust red today; it was grey before | on the old Loeches road, south of the town and beside the park | `torrejon` (north) |
+| `puente` | the iron bridge of the Soto de Aldovea (its date was not confirmed and is not told), one span of 40 m with a cage of lattice. It is painted rust red today; it was grey before | on the old Loeches road, south of the town and beside the park | `torrejon` (north) |
 | `torrejon` | Plaza Mayor with the town hall on its north-west side and San Juan Evangelista on its north-east; the station 430 m south; streets past its west and south edges, country past the other two | the centre; one step from the square to the tracks in the game | `garena` (east), `parque` (south-east), `avalon` (north) |
 | `parque` | Parque Europa: the tower alone in the south-west, the gate of Berlin in the north-east, the mills north of the lake, the bridge of two towers across it, the gate of Alcalá and the tower of Belém on its west bank, the clock house and the ship on its east | 1.7 km south and 2 km east of the square | `torrejon` (west) |
 
@@ -343,7 +343,7 @@ The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photo
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `cerros` | the badlands of Los Cerros, their steep hill of brick-red earth, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
-| `villalbilla` | the church with its portico of arches; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
+| `villalbilla` | the church, one plain gable front of pale stone with a single door and a belfry set back to its left; the wash-house, one slope of tiles beside a stone fountain. Los Hueros is another village, 5 km away, only named | south of the hills | `carcavas` (east) |
 | `carcavas` | banks of ochre clay cut by clefts and the great gully that branches uphill, among broom and olives. The great gully is no one gully of the place | between the two villages | `lossantos` (north) |
 | `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
 | `ermita` | the hermitage of brick and rubble with its lantern, among holm oaks | below the village, by the bridge over the Henares | `galiana` (north, over the bridge) |
@@ -358,7 +358,7 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
 | `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
-| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west, and a street of twin houses along the south, the side where most of the town's estates lie. The chalet, the café, the guard post and the padel courts' place are invented | the town | `tractores`, once the Lillostela is won |
+| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, seen whole against the wheat north of the town, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west, and a street of twin houses along the south, the side where most of the town's estates lie. The chalet, the café, the guard post and the padel courts' place are invented | the town | `tractores`, once the Lillostela is won |
 
 The road east of Meco, open after the Lillostela, by OpenStreetMap, Wikipedia and photographs on Wikimedia Commons:
 
@@ -373,7 +373,7 @@ The eighth stretch, down the Jarama and then west, by the region's green-route g
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `riosur` | the Jarama below Mejorada: the convent of the Cristo de Rivas on its cliff, on the west bank; the fields of El Piul; the green lattice railway bridge of La Poveda | between Mejorada and the lagoon, north to south | `rivas`, `velilla` (east bank, by boat) |
-| `velilla` | Laguna El Raso with its reeds and a white rock on its shore, and the town's square with a church of cream plaster and a porch on red posts (which of the town's churches it is was not checked). The hide and the houses are made up | on the east bank, half way between Mejorada and the railway bridge | `riosur` (west) |
+| `velilla` | Laguna El Raso with its reeds and a white rock on its shore, and the town's square with a church of cream plaster and a porch on red posts (which of the town's churches it is was not checked). The ochre town hall with its clock tower stands south-east of the square, smaller than it is. The hide and the house beside it are made up | on the east bank, half way between Mejorada and the railway bridge | `riosur` (west) |
 | `rivas` | the lagoon of El Campillo, a flooded gravel pit: the old town with its brick church to the north-west, the cliffs and the steam railway to the north, the visitors' centre with its straight-tusked elephants to the south; the Jarama south of that under the old iron road bridge, whose colour is a guess | south-east of the town of today | `cantiles` (west) |
 | `cantiles` | Los Cortados, the gypsum cliffs over the Manzanares, with the survey pillar and the log rail of their path. A continuous path on to Vallecas is not verified | west of the old town | `valdecarros` (west) |
 | `observatorio` | invented hide on stilts; the real ones by the water are low | the south shore | |

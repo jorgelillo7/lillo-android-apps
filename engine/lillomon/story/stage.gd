@@ -95,7 +95,7 @@ const APOLOGY_GIVEN := "apology_given"
 const STALL_DAY := "stall_day"
 
 ## Where the match is played, and what winning it pays besides the trophy and the racket.
-const BIG_MATCH_COURT := ["meco", Vector2i(24, 21)]
+const BIG_MATCH_COURT := ["meco", Vector2i(24, 29)]
 const BIG_MATCH_PRIZE := 1500
 
 ## Javi at the court: `over` levels from the leader of the moment, each creature with his call.

@@ -288,7 +288,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_true(game.world.people.has("negociante"), "the day of the last deal they are still at their table")
 	assert_eq(LillomonMaps.tile("parque", game.DEAL_TABLE_AT), "9", "which stands where the game says")
 	assert_string_contains(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "mesa_negocios")
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._announce()
 	assert_false(game.world.people.has("negociante_meco"), "and nobody is held at Meco")
@@ -306,7 +306,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	await _play(_free)
 	assert_eq(str(game.save.flags[LillomonSave.DEAL_KIND]), "", "the note on the table settles the deal that waited")
 	assert_eq(game.save.money, before, "which gave nothing back")
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._announce()
 	for id: String in ["negociante_meco", "socio_meco_1", "socio_meco_2", "guardia_cuartelillo"]:
@@ -830,6 +830,7 @@ func test_the_road_to_san_fernando_waits_for_the_rematch() -> void:
 		game.save.map = from[0]
 		game.save.at = from[1] + Vector2i.LEFT
 		game._enter_world()
+		game.world.show_map(from[0], from[1] + Vector2i.LEFT, "right")
 		game._stepped(from[1])
 		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 		assert_eq([game.world.map, game.world.player_at], [from[0], from[1] + Vector2i.LEFT], "not yet from %s" % from[0])
@@ -1447,7 +1448,7 @@ func test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads
 	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 	game.save.flags[LillomonAtlas.SEEN + "luisin"] = true
 	game.screens.close()
-	var way := Vector2i(29, 5)
+	var way := Vector2i(29, 13)
 	game.save.map = "meco"
 	game.save.at = way + Vector2i.LEFT
 	game._enter_world()
@@ -3860,7 +3861,7 @@ func test_a_deal_still_waiting_is_paid_when_the_three_are_let_go() -> void:
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
 	game.save.money = 100
 	game.save.deal("libros", 100, 200)
-	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.world.show_map("meco", Vector2i(9, 25), "up")
 	game.save.map = "meco"
 	game._free_dealers(LillomonMaps.npc("meco", "guardia_cuartelillo"))
 	await _play(_free)

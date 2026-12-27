@@ -38,7 +38,7 @@ func _picture_of(map: String, name: String) -> Dictionary:
 
 
 func test_the_road_east_opens_once_the_story_is_won_and_not_a_step_before() -> void:
-	var door := LillomonMaps.exit_at("meco", Vector2i(29, 5))
+	var door := LillomonMaps.exit_at("meco", Vector2i(29, 13))
 	assert_eq([door.to, door.flag, door.notice], ["tractores", WON, "road_needs_camino"])
 	assert_false(LillomonMaps.exit_open(door, NINE, {"beat_sereno": true}), "nine stamps and the night watchman beaten are not the ending")
 	assert_true(LillomonMaps.exit_open(door, NINE, {WON: true}))
@@ -55,7 +55,7 @@ func test_the_guard_of_meco_stands_beside_the_way_and_says_another_thing_once_it
 	assert_false(guard.has("until") or guard.has("from"), "he is always there")
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		assert_true(LillomonMaps.exit_at("meco", Vector2i(guard.at[0], guard.at[1]) + side).is_empty(), "and never on the way itself")
-	assert_true(LillomonMaps.walkable("meco", Vector2i(28, 5)), "the tile before the way out is free")
+	assert_true(LillomonMaps.walkable("meco", Vector2i(28, 13)), "the tile before the way out is free")
 	for language: String in ["es", "en"]:
 		assert_true(_has(language, "guardia_paso") and _has(language, "guardia_paso_2"), language)
 
@@ -233,9 +233,9 @@ func test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them
 	assert_eq(twins.size(), 3, "three pairs of twins")
 	for at: String in twins:
 		var foot := Vector2i(int(at.get_slice(",", 0)), int(at.get_slice(",", 1)) + 3)
-		assert_gt(foot.y, 28, "south of the town that was there")
+		assert_gt(foot.y, 36, "south of the town that was there")
 		for x in 6:
 			assert_true(LillomonMaps.walkable("meco", foot + Vector2i(x, 0)), "the street runs before every door")
 			assert_true(LillomonMaps.exit_at("meco", foot + Vector2i(x, -1)).is_empty(), "and none of them opens")
 	assert_eq(LillomonMaps.MAPS.meco.signs.filter(func(s: Dictionary) -> bool: return s.text == "sign_urbanizacion").size(), 1)
-	assert_true(LillomonMaps.walkable("meco", Vector2i(26, 33)), "and the sign is read from the street")
+	assert_true(LillomonMaps.walkable("meco", Vector2i(26, 41)), "and the sign is read from the street")

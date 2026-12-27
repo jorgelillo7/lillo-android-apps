@@ -5,7 +5,9 @@ extends RefCounted
 
 ## The format a game is written in. 6 added the time played and the champion's record; an older
 ## game is read with what it lacks at its defaults.
-const VERSION := 6
+const VERSION := 7
+## Maps that grew at the top or the left: [the version that first writes the new shape, how far its tiles moved].
+const GROWN := {"meco": [7, Vector2i(0, 8)]}
 const KEY := "game"
 const LAST := "game_slot"
 ## How many games are kept side by side.
@@ -564,12 +566,13 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			s.stamps.append(str(stamp))
 	var rest: Variant = d.get("rest", [])
 	if rest is Array and rest.size() == 3 and LillomonMaps.MAPS.has(str(rest[0])):
-		var slept := s._good(str(rest[0]), Vector2i(int(rest[1]), int(rest[2])))
+		var slept := s._good(str(rest[0]), _grown(d, str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))))
 		if slept != -Vector2i.ONE:
 			s.rest_map = str(rest[0])
 			s.rest_at = slept
 	var where := str(d.get("map", LillomonMaps.START_MAP))
 	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	spot = _grown(d, where, spot)
 	var good := s._good(where, spot) if LillomonMaps.MAPS.has(where) else -Vector2i.ONE
 	if good != -Vector2i.ONE:
 		s.map = where
@@ -577,6 +580,13 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	elif d.has("map") and s.started():
 		s.wake_place()
 	return s
+
+
+## `at` of `map` as the game `d` wrote it, on the map as it is now.
+static func _grown(d: Dictionary, map: String, at: Vector2i) -> Vector2i:
+	if GROWN.has(map) and int(d.get("version", 1)) < int(GROWN[map][0]):
+		return at + GROWN[map][1]
+	return at
 
 
 ## `spot` when the player can stand there and it is no doorway, else the nearest tile of `where` that is good; (-1, -1) on

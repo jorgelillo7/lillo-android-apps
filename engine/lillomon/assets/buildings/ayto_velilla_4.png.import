@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hj0fmyh4wcf0"
-path="res://.godot/imported/iglesia_portico_7.png-8949e99cee4f5fd9d046eaa99b9380d0.ctex"
+uid="uid://tff5tn46lne6"
+path="res://.godot/imported/ayto_velilla_4.png-652e16fd050393f1596e072763f8f4de.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/iglesia_portico_7.png"
-dest_files=["res://.godot/imported/iglesia_portico_7.png-8949e99cee4f5fd9d046eaa99b9380d0.ctex"]
+source_file="res://assets/buildings/ayto_velilla_4.png"
+dest_files=["res://.godot/imported/ayto_velilla_4.png-652e16fd050393f1596e072763f8f4de.ctex"]
 
 [params]
 

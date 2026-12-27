@@ -1915,7 +1915,7 @@ func test_a_game_saved_before_the_time_played_was_kept_loads_with_none_and_no_re
 	assert_eq([save.difficulty, save.money, save.party[0].level], ["hard", 42, 11])
 	var written := save.to_dict()
 	assert_eq(written.version, LillomonSave.VERSION)
-	assert_eq(LillomonSave.VERSION, 6, "a change to what is written takes a new number and a test like this one")
+	assert_eq(LillomonSave.VERSION, 7, "a change to what is written takes a new number and a test like this one")
 	assert_eq([written.played, written.champion_record], [0, {}])
 
 

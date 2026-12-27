@@ -265,10 +265,10 @@ func test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_
 					return
 	d["map"] = "meco"
 	d["x"] = 3
-	d["y"] = 25
-	d["rest"] = ["meco", 3, 25]
+	d["y"] = 33
+	d["rest"] = ["meco", 3, 33]
 	var woken := LillomonSave.from_dict(d)
-	assert_eq([woken.map, woken.at], ["meco", Vector2i(2, 25)], "beside the wash house, not under it")
+	assert_eq([woken.map, woken.at], ["meco", Vector2i(2, 33)], "beside the wash house, not under it")
 	assert_eq([woken.rest_map, woken.rest_at], ["meco", woken.at], "and so where the team rested")
 
 

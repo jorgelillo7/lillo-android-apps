@@ -862,7 +862,7 @@ TRAIN = ((255, 176, 84), (240, 132, 44), (176, 84, 36))
 
 def coaster_track():
     """The line of the ride from left to right, a point every pixel or so: the station, the lift hill, the first
-    drop, the loop, a hump and the brake run."""
+    drop, the loop and the brake run."""
     line = []
 
     def run(points):
@@ -876,19 +876,19 @@ def coaster_track():
     for i in range(0, 721):
         a = math.radians(90 + i / 2)
         line.append((348 + i / 24 - 60 * math.cos(a), 98 + 60 * math.sin(a)))
-    run([(378, 158), (408, 158), (440, 156), (512, 70), (530, 64), (548, 70), (616, 150), (648, 154), (696, 154)])
+    run([(378, 158), (408, 158), (440, 152), (504, 152)])
     return line
 
 
 def coaster():
-    """The ride that hangs over the top deck: a red rail that climbs, drops, turns a whole loop and takes a hump, on
-    grey lattice towers, with an orange train of three cars near the top of the climb, 704 x 192. Its foot is the
+    """The ride that hangs over the top deck: a red rail that climbs, drops and turns a whole loop, on grey lattice
+    towers, with an orange train of three cars near the top of the climb, 512 x 192. Its foot is the
     scaffold under the deck, so it is seen through and walked under."""
-    art, d = sheet(704, 192)
+    art, d = sheet(512, 192)
     track = coaster_track()
     foot = 190
     # the towers stand under the outer run of the track, never inside the loop
-    for x in list(range(20, 300, 34)) + list(range(424, 700, 34)):
+    for x in list(range(20, 300, 34)) + list(range(424, 500, 34)):
         top = min(y for tx, y in track if abs(tx - x) < 3) + 5
         if foot - top < 10:
             continue
@@ -913,10 +913,10 @@ def coaster():
         if oy > 0:
             ox, oy = -ox, -oy
         for off, tone in ((3.2, RAIL[2]), (2.2, RAIL[2]), (0.0, RAIL[1]), (-1.0, RAIL[0]), (-3.0, RAIL[1]), (-4.0, RAIL[0])):
-            art.putpixel((max(0, min(703, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(tone))
+            art.putpixel((max(0, min(511, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(tone))
         if i % 9 == 0:
             for off in (-2.0, 1.0):
-                art.putpixel((max(0, min(703, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(RAIL[2]))
+                art.putpixel((max(0, min(511, round(x + ox * off))), max(0, min(191, round(y + oy * off)))), rgba(RAIL[2]))
     # the train, on the climb
     at = [i for i, (x, y) in enumerate(track) if 120 < x < 190 and i < 300]
     for car in range(3):
