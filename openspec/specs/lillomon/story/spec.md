@@ -1899,8 +1899,9 @@ landmark is a hump of the track's own earth, ten tiles long and from verge to ve
 car resting on its crest and Alberto, whose car it is, standing under it; the way round is one tile
 wide along its foot. Villanueva has its church, its town hall, a
 roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
-the door of a chalet painted blue, white and red under a flag of the same three. Alovera is where the road ends for now: to the east are the fenced
-works of a beach, the lane south is behind a combine stopped across it, somebody beside
+the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by an avenue to the north; the road east, which is
+Azuqueca's, is fenced with a sign and leads nowhere. Alovera is where the road ends for now: the lane
+south is behind a combine stopped across it, the fenced works of a beach lie beside that lane, somebody beside
 each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
 does not exist.
 
@@ -1918,7 +1919,7 @@ been seen the goal SHALL name Villanueva until it has been walked into.
   `test_the_guard_of_meco_stands_beside_the_way_and_says_another_thing_once_it_opens`
 
 #### Scenario: every way of the road and where it ends
-- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back
+- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its north rim and nothing on its east rim leads anywhere, with a sign that says so
 - **WHEN** Alovera is walked from its ways in **THEN** it leads only back to Villanueva, nobody can stand on the sand of the works or on the lane beyond the combine, no rim tile without a way out is reached in any of the three, and the worker, the farmer and their two signs can be reached
 - *Verifies:* `test_every_way_of_the_road_lands_on_open_ground_and_leads_back`,
   `test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on`

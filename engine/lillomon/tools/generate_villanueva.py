@@ -214,6 +214,9 @@ def dry_reeds():
 PALE = ramp5((246, 236, 212), (150, 128, 108))
 WHITEWASH = ramp5((250, 246, 234), (168, 160, 158))
 TOWER_BRICK = ((214, 160, 122), (185, 142, 104), (136, 98, 78))
+GOLD = ramp5((246, 232, 196), (156, 126, 88))
+COBBLE = ((226, 208, 172), (205, 180, 142), (160, 134, 102))
+HALL_BRICK = ((208, 120, 100), (181, 88, 74), (130, 58, 54))
 SALMON = ((226, 168, 142), (201, 139, 115), (150, 96, 84))
 ALOVERA_BRICK = ((214, 142, 98), (184, 115, 74), (143, 84, 54))
 DARK = (52, 44, 60, 255)
@@ -275,51 +278,78 @@ def door_leaf(d, x0, y0, x1, y1):
     d.point([(mid - 2, (y0 + y1) // 2 + 2), (mid + 2, (y0 + y1) // 2 + 2)], fill=B(YELLOW))
 
 
+def cobbles(art, box, seed):
+    """A panel of river cobbles set in mortar inside `box`."""
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(art)
+    d.rectangle(box, fill=B(COBBLE))
+    r = random.Random(seed)
+    for y in range(y0 + 1, y1 - 1, 4):
+        for x in range(x0 + 1 + (y // 4 % 2) * 2, x1 - 2, 5):
+            tone = r.choice((COBBLE[0], COBBLE[0], COBBLE[1], COBBLE[2]))
+            d.rectangle((x, y, x + 2, y + 1), fill=rgba(tone))
+            d.point((x + 3, y + 2), fill=D(COBBLE))
+
+
 def villanueva_church():
-    """Villanueva's church from the south: a square tower at its left, twice as tall as the nave, of pale stone below and
-    brick at the bells under a low cap of tiles; a long low white nave and before it six round arches on slim columns,
-    224 x 276. The door is on the fifth tile, inside the arcade."""
+    """Villanueva's church from the south: a square tower at its left, twice as tall as the nave, in three stages of
+    brick bands and panels of river cobbles, one round bell arch and a low cap of tiles; a nave of the same brick and
+    cobble, and before it a low porch of golden stone with five round arches on slim columns, 224 x 276. The door is
+    on the fifth tile, inside the porch."""
     art, d = sheet(224, 276)
     foot = 262
-    # the nave: its roof, its white wall
+    # the nave: its roof, its wall of brick with cobble panels
     tiles(art, [(66, 150), (214, 150), (220, 180), (58, 180)], 2)
+    bricks(art, (58, 180, 219, foot), TOWER_BRICK, "nave", 3, 7)
+    for x in range(64, 212, 38):
+        cobbles(art, (x, 186, x + 30, 210), f"nave{x}")
     d = ImageDraw.Draw(art)
-    d.rectangle((58, 180, 219, foot), fill=rgba(WHITEWASH[4]))
-    ashlar(art, (58, 181, 219, 214), WHITEWASH, "nave", 0.86, 9, 20, 0.12)
-    d = ImageDraw.Draw(art)
-    band(d, 56, 221, 178, PALE, 3)
-    for x in (84, 122, 160, 196):
-        window(d, x, 190, 7, 14, PALE, "round")
-    d.rectangle((214, 181, 219, foot), fill=rgba(WHITEWASH[2]))
-    # the lean-to over the arcade and the six arches
+    band(d, 56, 221, 178, GOLD, 3)
+    for x in (112, 168):
+        d.rectangle((x - 1, 190, x + 8, 201), fill=rgba(GOLD[3]))
+        d.rectangle((x + 1, 192, x + 6, 200), fill=DARK)
+    shaded(art, (214, 181, 219, foot))
+    # the lean-to over the porch and its five arches of golden stone
     tiles(art, [(62, 214), (216, 214), (220, 226), (58, 226)], 5)
     d = ImageDraw.Draw(art)
-    d.line((58, 227, 220, 227), fill=rgba(PALE[0]))
-    arches(art, 60, 217, 228, foot, 6, PALE)
+    d.line((58, 227, 220, 227), fill=rgba(GOLD[0]))
+    arches(art, 60, 217, 228, foot, 5, GOLD)
     d = ImageDraw.Draw(art)
-    span = (217 - 60 + 1) / 6
-    a = round(60 + 3 * span) + 6
+    span = (217 - 60 + 1) / 5
+    for i in range(1, 5):
+        x = round(60 + i * span)
+        d.ellipse((x - 2, 231, x + 2, 235), fill=rgba(GOLD[1]))
+        d.point((x - 1, 232), fill=rgba(GOLD[4]))
+    for i in (0, 1, 3, 4):
+        a = round(60 + i * span) + 4
+        for x in range(a, round(60 + (i + 1) * span) - 3, 3):
+            d.line((x, foot - 12, x, foot - 1), fill=B(IRON))
+        d.line((a, foot - 12, round(60 + (i + 1) * span) - 4, foot - 12), fill=B(IRON))
+    a = round(60 + 2 * span) + 9
     door_leaf(d, a, 242, a + 13, foot - 3)
-    # the tower
+    # the tower: three stages between thin bands of stone
     x0, x1 = 6, 56
     mid = (x0 + x1) // 2
-    ashlar(art, (x0, 96, x1, foot), PALE, "tower", 0.74, 8, 15, 0.22)
-    bricks(art, (x0, 40, x1, 96), TOWER_BRICK, "bells", 3, 7)
+    bricks(art, (x0, 40, x1, foot), TOWER_BRICK, "tower", 3, 7)
+    for top, low in ((158, 200), (210, 254)):
+        cobbles(art, (x0 + 6, top, x1 - 6, low), f"tower{top}")
+    cobbles(art, (x0 + 6, 102, x1 - 6, 146), "tower mid")
     d = ImageDraw.Draw(art)
+    for k in range(4):
+        cx, cy = mid, 124
+        d.line((cx - 12 + k * 2, cy, cx, cy - 14 + k * 2), fill=B(TOWER_BRICK))
+        d.line((cx, cy - 14 + k * 2, cx + 12 - k * 2, cy), fill=D(TOWER_BRICK))
+        d.line((cx - 12 + k * 2, cy, cx, cy + 14 - k * 2), fill=D(TOWER_BRICK))
+        d.line((cx, cy + 14 - k * 2, cx + 12 - k * 2, cy), fill=B(TOWER_BRICK))
     for y in (40, 94, 150, 204):
-        band(d, x0 - 2, x1 + 2, y, PALE, 4)
-    for y in range(46, 92, 8):
-        for x in (x0, x1 - 4):
-            d.rectangle((x, y, x + 4, y + 4), fill=rgba(PALE[3 if x == x0 else 2]))
-    opening(d, mid - 8, 52, mid + 8, 90, PALE, DARK, 2)
+        band(d, x0 - 2, x1 + 2, y, GOLD, 4)
+    opening(d, mid - 8, 52, mid + 8, 90, GOLD, DARK, 2)
     d.line((mid - 7, 62, mid + 7, 62), fill=B(WOOD))
     d.pieslice((mid - 6, 64, mid + 6, 84), 180, 360, fill=B(IRON))
     d.rectangle((mid - 6, 74, mid + 6, 80), fill=B(IRON))
     d.line((mid - 7, 81, mid + 7, 81), fill=D(IRON))
     d.line((mid - 4, 68, mid - 4, 79), fill=L(IRON))
     d.rectangle((mid - 1, 82, mid + 1, 85), fill=D(IRON))
-    window(d, mid - 3, 112, 7, 16, PALE, "round")
-    window(d, mid - 3, 166, 7, 12, PALE)
     shaded(art, (x1 - 8, 44, x1, foot))
     d = ImageDraw.Draw(art)
     # its low cap of tiles and the cross
@@ -328,9 +358,9 @@ def villanueva_church():
     d.line((mid, 4, mid, 18), fill=INK, width=2)
     d.line((mid - 4, 9, mid + 5, 9), fill=INK, width=2)
     # the step along the front
-    d.rectangle((2, foot + 1, 221, foot + 6), fill=rgba(PALE[2]))
-    d.line((2, foot + 1, 221, foot + 1), fill=rgba(PALE[4]))
-    d.line((2, foot + 6, 221, foot + 6), fill=rgba(PALE[0]))
+    d.rectangle((2, foot + 1, 221, foot + 6), fill=rgba(GOLD[2]))
+    d.line((2, foot + 1, 221, foot + 1), fill=rgba(GOLD[4]))
+    d.line((2, foot + 6, 221, foot + 6), fill=rgba(GOLD[0]))
     return under(outlined(art), lambda s: s.rectangle((8, foot + 2, 223, 275), fill=SHADOW))
 
 
@@ -340,7 +370,7 @@ def villanueva_town_hall():
     art, d = sheet(192, 176)
     foot = 164
     tiles(art, [(44, 44), (182, 44), (188, 70), (38, 70)], 3)
-    bricks(art, (40, 70, 187, foot), SALMON, "ayto", 3, 7)
+    bricks(art, (40, 70, 187, foot), HALL_BRICK, "ayto", 3, 7)
     d = ImageDraw.Draw(art)
     band(d, 38, 189, 68, WHITEWASH, 3)
     band(d, 38, 189, 112, WHITEWASH, 4)
@@ -369,8 +399,10 @@ def villanueva_town_hall():
     d = ImageDraw.Draw(art)
     band(d, 4, 44, 34, WHITEWASH, 3)
     band(d, 4, 44, 112, WHITEWASH, 4)
+    bricks(art, (11, 72, 37, 108), HALL_BRICK, "turret panel", 3, 7)
+    d = ImageDraw.Draw(art)
     clock(d, 24, 58, 9)
-    window(d, 20, 84, 8, 16, WHITEWASH)
+    window(d, 20, 82, 8, 16, WHITEWASH)
     window(d, 20, 130, 8, 18, WHITEWASH)
     roof = [(80, 52, 44), (112, 76, 58), (140, 98, 72), (170, 124, 92), (196, 150, 112)]
     px = art.load()
@@ -600,32 +632,71 @@ def alovera_church():
 
 
 def needle_fountain():
-    """The fountain of the square: a tapering needle of pale stone over a stepped round basin, a thread of water down
-    each side, 48 x 92."""
-    art, d = sheet(48, 92)
-    foot = 86
+    """The fountain of Alovera's square: a plain obelisk of pale stone on a square pedestal, a low curved wall to each
+    side ending in a short pillar with a stone ball on top, a half-round basin at the front, all on a round platform
+    of two steps, 112 x 96."""
+    art, d = sheet(112, 96)
+    foot = 88
     stone = ((232, 226, 212), (207, 200, 184), (154, 146, 138))
+    rubble = ((190, 178, 160), (168, 156, 138), (128, 118, 106))
     water = ((176, 226, 240), (106, 178, 214), (62, 122, 170))
-    d.ellipse((2, foot - 14, 45, foot), fill=D(stone))
-    d.ellipse((2, foot - 18, 45, foot - 4), fill=B(stone))
-    d.arc((2, foot - 18, 45, foot - 4), 150, 290, fill=L(stone))
-    d.ellipse((6, foot - 16, 41, foot - 7), fill=B(water))
-    d.arc((6, foot - 16, 41, foot - 7), 180, 300, fill=D(water))
-    d.line((14, foot - 11, 22, foot - 11), fill=L(water))
-    d.line((28, foot - 9, 34, foot - 9), fill=L(water))
-    d.ellipse((14, foot - 22, 33, foot - 10), fill=D(stone))
-    d.ellipse((14, foot - 25, 33, foot - 14), fill=B(stone))
-    d.rectangle((18, foot - 34, 29, foot - 20), fill=B(stone))
-    d.line((18, foot - 34, 18, foot - 20), fill=L(stone))
-    d.rectangle((27, foot - 34, 29, foot - 20), fill=D(stone))
-    d.rectangle((16, foot - 37, 31, foot - 34), fill=L(stone))
-    d.polygon([(19, foot - 37), (22, 8), (24, 4), (26, 8), (28, foot - 37)], fill=B(stone))
-    d.polygon([(19, foot - 37), (22, 8), (24, 4), (23, foot - 37)], fill=L(stone))
-    d.polygon([(26, 8), (28, foot - 37), (26, foot - 37), (25, 10)], fill=D(stone))
-    for x, s in ((16, -1), (31, 1)):
-        d.line((x, foot - 30, x + 2 * s, foot - 12), fill=L(water))
-        d.point((x + 2 * s, foot - 11), fill=(250, 252, 255, 255))
-    return grounded(outlined(art), (1, foot - 6, 47, foot + 5))
+    mid = 56
+    # the platform of two steps
+    d.ellipse((4, foot - 14, 107, foot + 2), fill=D(stone))
+    d.ellipse((4, foot - 18, 107, foot - 2), fill=B(stone))
+    d.ellipse((12, foot - 20, 99, foot - 7), fill=D(stone))
+    d.ellipse((12, foot - 23, 99, foot - 10), fill=B(stone))
+    d.arc((12, foot - 23, 99, foot - 10), 150, 290, fill=L(stone))
+    # the curved wing walls, their pillars and balls
+    for s_ in (-1, 1):
+        for k in range(0, 30):
+            x = mid + s_ * (10 + k)
+            top = foot - 34 + round(8 * (k / 29.0) ** 1.6)
+            d.line((x, top, x, foot - 16 + round(2 * (k / 29.0))), fill=B(rubble) if (k // 3) % 2 else L(rubble))
+            d.point((x, top), fill=L(stone))
+            d.point((x, top + 1), fill=B(stone))
+        px_ = mid + s_ * 42
+        d.rectangle((px_ - 4, foot - 32, px_ + 4, foot - 15), fill=B(stone))
+        d.line((px_ - 4, foot - 32, px_ - 4, foot - 15), fill=L(stone))
+        d.line((px_ + 4, foot - 32, px_ + 4, foot - 15), fill=D(stone))
+        d.rectangle((px_ - 5, foot - 34, px_ + 5, foot - 32), fill=L(stone))
+        d.ellipse((px_ - 4, foot - 42, px_ + 4, foot - 34), fill=B(stone))
+        d.arc((px_ - 4, foot - 42, px_ + 4, foot - 34), 150, 290, fill=L(stone))
+        d.arc((px_ - 4, foot - 42, px_ + 4, foot - 34), 330, 90, fill=D(stone))
+    # the pedestal and the obelisk
+    d.rectangle((mid - 9, foot - 40, mid + 9, foot - 18), fill=B(stone))
+    d.line((mid - 9, foot - 40, mid - 9, foot - 18), fill=L(stone))
+    d.rectangle((mid + 6, foot - 40, mid + 9, foot - 18), fill=D(stone))
+    d.rectangle((mid - 11, foot - 43, mid + 11, foot - 40), fill=L(stone))
+    d.rectangle((mid - 11, foot - 21, mid + 11, foot - 18), fill=L(stone))
+    d.polygon([(mid - 6, foot - 43), (mid - 2, 8), (mid, 3), (mid + 2, 8), (mid + 6, foot - 43)], fill=B(stone))
+    d.polygon([(mid - 6, foot - 43), (mid - 2, 8), (mid, 3), (mid - 1, foot - 43)], fill=L(stone))
+    d.polygon([(mid + 2, 8), (mid + 6, foot - 43), (mid + 3, foot - 43), (mid + 1, 10)], fill=D(stone))
+    # the half-round basin at the front, a spout over it
+    d.pieslice((mid - 14, foot - 26, mid + 14, foot - 8), 0, 180, fill=D(stone))
+    d.rectangle((mid - 14, foot - 19, mid + 14, foot - 17), fill=L(stone))
+    d.pieslice((mid - 11, foot - 25, mid + 11, foot - 11), 0, 180, fill=B(water))
+    d.line((mid - 8, foot - 16, mid + 2, foot - 16), fill=L(water))
+    d.line((mid, foot - 28, mid, foot - 18), fill=L(water))
+    d.rectangle((mid - 1, foot - 30, mid + 1, foot - 28), fill=D(IRON))
+    return grounded(outlined(art), (2, foot - 6, 110, foot + 6))
+
+
+def road_tile(lane):
+    """One tile of the tarmac road seen beyond the stream, where nobody walks: plain with its side line, or the red
+    bike lane painted down one side. 32 x 32."""
+    art, d = sheet(32, 32)
+    tar, red = ((150, 152, 162), (132, 134, 146), (112, 114, 128)), ((204, 108, 96), (184, 84, 74), (150, 62, 60))
+    tone = red if lane else tar
+    d.rectangle((0, 0, 31, 31), fill=B(tone))
+    r = random.Random(f"road{lane}")
+    for _ in range(26):
+        d.point((r.randrange(32), r.randrange(32)), fill=r.choice((L(tone), D(tone))))
+    if lane:
+        d.line((30, 0, 30, 31), fill=(240, 238, 230, 255))
+        d.line((31, 0, 31, 31), fill=B(tar))
+        d.line((0, 0, 0, 31), fill=D(red))
+    return art
 
 
 COMBINE = ((120, 190, 96), (72, 148, 70), (44, 100, 58))
@@ -805,6 +876,8 @@ PICTURES = {
     "monton_arena": (OBJECTS, sand_heap),
     "arena_obra": (OBJECTS, works_sand),
     "camino_cortado": (OBJECTS, shut_lane),
+    "asfalto_lejos": (OBJECTS, lambda: road_tile(False)),
+    "carril_bici": (OBJECTS, lambda: road_tile(True)),
 }
 
 

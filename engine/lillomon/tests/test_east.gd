@@ -72,7 +72,11 @@ func test_every_way_of_the_road_lands_on_open_ground_and_leads_back() -> void:
 			assert_true(LillomonMaps.MAPS[exit.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s leads back to %s" % [exit.to, map])
 			assert_true(LillomonMaps.walkable(map, Vector2i(exit.at[0], exit.at[1])), "%s %s is a tile to step on" % [map, exit.at])
 	assert_eq(LillomonMaps.MAPS.tractores.exits.map(func(e: Dictionary) -> String: return e.to), ["meco", "meco", "meco", "villanueva", "villanueva", "villanueva"])
-	assert_eq(LillomonMaps.MAPS.villanueva.exits.map(func(e: Dictionary) -> String: return e.to), ["tractores", "tractores", "tractores", "alovera", "alovera"])
+	assert_eq(LillomonMaps.MAPS.villanueva.exits.map(func(e: Dictionary) -> String: return e.to), ["tractores", "tractores", "tractores", "alovera"])
+	assert_eq(LillomonMaps.exit_at("villanueva", Vector2i(26, 0)).to, "alovera", "the way to Alovera leaves by the avenue, north-east of the roundabout")
+	for y in LillomonMaps.size("villanueva").y:
+		assert_true(LillomonMaps.exit_at("villanueva", Vector2i(33, y)).is_empty(), "the road east is Azuqueca's and leads nowhere yet")
+	assert_true(LillomonMaps.MAPS.villanueva.signs.any(func(s: Dictionary) -> bool: return s.text == "sign_azuqueca_cortada"), "and a sign says so")
 
 
 func test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on() -> void:
