@@ -1002,8 +1002,8 @@ func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 	assert_eq(LillomonBestiary.grown("chicharrin", 35), "achicharron")
 	var izan := LillomonMaps.npc("apeadero", "izan_apeadero")
 	assert_eq(game.team_of(izan, "chispin").size(), 4, "Izan waits at the halt with four")
-	assert_true(LillomonMaps.exit_at("meco", Vector2i(29, 5)).is_empty(), "the street to the next province leaves the map with no way out")
-	assert_eq(LillomonMaps.npc("meco", "guardia_villanueva").at, [28, 5], "and a guard stands before it")
+	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("meco", Vector2i(29, 5)), ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"], {"beat_sereno": true}), "the street to the next province is shut for the whole story")
+	assert_eq(LillomonMaps.npc("meco", "guardia_villanueva").at, [28, 6], "and a guard stands beside it")
 	for o: Array in [["galiana", "rebano_galiana", "acequion", true], ["galiana", "rebano_galiana", "sedalia", true], ["galiana", "rebano_galiana", "hornazo", false],
 			["galiana", "bandada_galiana", "trasnochon", true], ["galiana", "bandada_galiana", "campanaria", true], ["galiana", "bandada_galiana", "acequion", false],
 			["llanos", "horno_llanos", "hornazo", true], ["llanos", "horno_llanos", "castanazo", false]]:

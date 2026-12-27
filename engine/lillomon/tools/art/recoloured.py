@@ -125,6 +125,53 @@ def paqui():
     return sheet
 
 
+ALBERTO_SHIRT = {(250, 143, 52): (150, 184, 220), (231, 143, 57): (128, 164, 208), (209, 111, 42): (100, 136, 186), (195, 93, 31): (84, 116, 168),
+                 (138, 69, 26): (58, 84, 134), (175, 66, 35): (70, 98, 150)}
+ALBERTO_HAIR = {(60, 49, 53): (124, 88, 60), (43, 39, 34): (90, 62, 46), (79, 73, 81): (156, 116, 82)}
+PABLO_SHIRT = {(244, 231, 193): (218, 44, 50), (228, 211, 174): (200, 38, 46), (215, 188, 145): (178, 30, 44), (195, 164, 128): (156, 26, 42),
+               (154, 134, 111): (128, 22, 38), (142, 110, 95): (110, 20, 36), (133, 95, 75): (96, 18, 34), (219, 188, 172): (200, 38, 46)}
+PABLO_TRIM = (250, 204, 40)
+PABLO_HAIR = {(73, 52, 55): (62, 60, 70), (45, 36, 33): (38, 36, 46), (61, 32, 47): (48, 46, 58), (101, 79, 86): (96, 94, 108), (31, 14, 26): (26, 24, 34)}
+
+
+def alberto():
+    """Alberto, a grown-up: vecino's sheet with brown hair and a pale blue shirt."""
+    sheet = Image.open(ACTORS / "vecino.png").convert("RGBA")
+    swap(sheet, ALBERTO_HAIR, rows=(0, 30))
+    swap(sheet, ALBERTO_SHIRT, rows=(28, 50))
+    blues = set(ALBERTO_SHIRT.values())
+
+    def seam(px, x, y):
+        beside = [px[x + dx, y + dy][:3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < sheet.width and 0 <= y + dy < sheet.height]
+        return sum(c in blues for c in beside) >= 2
+    swap(sheet, {(148, 58, 44): (58, 84, 134), (148, 48, 72): (58, 84, 134), (163, 75, 61): (70, 98, 150)}, rows=(28, 50), test=seam)
+    return sheet
+
+
+def pablo():
+    """Pablo, a grown-up: primo_ruben's sheet with dark grey hair and a plain red shirt, yellow at the collar and at the
+    end of each sleeve."""
+    sheet = Image.open(ACTORS / "primo_ruben.png").convert("RGBA")
+    swap(sheet, PABLO_HAIR, rows=(0, 30))
+    swap(sheet, PABLO_SHIRT, rows=(30, 50))
+    px = sheet.load()
+    red = {c + (255,) for c in PABLO_SHIRT.values()}
+    skin = lambda p: p[3] == 255 and p[0] > 200 and 120 < p[1] < 210 and p[2] < 170 and p[0] - p[2] > 60
+    for facing, frame, x0, y0 in frames(sheet):
+        trim = []
+        for x in range(FW):
+            column = [y for y in range(28, 52) if px[x0 + x, y0 + y] in red]
+            if not column:
+                continue
+            if skin(px[x0 + x, y0 + column[-1] + 1]) and column[-1] < 44:
+                trim.append((x, column[-1]))
+            if skin(px[x0 + x, y0 + column[0] - 1]) and 11 <= x <= 20:
+                trim.append((x, column[0]))
+        for x, y in trim:
+            px[x0 + x, y0 + y] = PABLO_TRIM + (255,)
+    return sheet
+
+
 # ---------------------------------------------------------------- fight figures
 
 
@@ -262,7 +309,7 @@ def figures(out):
     print("made trainers/paqui.png", made["paqui"].size)
 
 
-SHEETS = {"paqui": paqui, "tabernero": tabernero}
+SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo}
 
 
 def main(names, out=None):

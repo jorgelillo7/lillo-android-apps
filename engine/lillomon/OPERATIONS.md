@@ -358,7 +358,15 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
 | `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
-| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
+| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | `tractores`, once the Lillostela is won |
+
+The road east of Meco, open after the Lillostela, by OpenStreetMap, Wikipedia and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `tractores` | the farm tracks between Meco and Villanueva de la Torre, across the line between the two provinces. The hump, the car and the fenced road are invented | north-east of Meco, never across the toll motorway | `meco`, `villanueva` |
+| `villanueva` | Villanueva de la Torre: the church with its tall square tower and an arcade, the town hall, streets of semi-detached houses and a roundabout with a copy of a winged statue. The chalet and its colours are invented; where each building stands in the town is not to scale | 1.4 km north-west of the toll motorway | `tractores`, `alovera` |
+| `alovera` | Alovera: the brick church of San Miguel with its arcade on the main square and the needle fountain before it, the Henares canal west of the town and the toll motorway beyond it. The town hall is the game's ordinary one, the real one was not looked up. A beach has been announced for the town; its works, its place east of the centre and its name are invented, and so is the combine | 1.2 km south-east of the toll motorway | `villanueva`; the ways on are shut until the next stretch |
 
 The eighth stretch, down the Jarama and then west, by the region's green-route guides, OpenStreetMap and photographs on Wikimedia Commons:
 

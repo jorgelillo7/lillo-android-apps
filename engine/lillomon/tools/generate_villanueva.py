@@ -1,0 +1,720 @@
+"""The road east of Meco, drawn by code on the pixel of the world (assets/buildings/, assets/objects/): the hump of the
+tractor track with the car left on it, Villanueva de la Torre and Alovera. Needs Pillow.
+
+    python engine/lillomon/tools/generate_villanueva.py [name ...]        (no names: all; the noise is seeded)
+
+The car, the semi-detached houses and the chalet start from pictures already in assets/; nothing is read from outside
+the repo.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_alcala import nest, opening  # noqa: E402
+from generate_torrejon import ashlar, band, ramp5, three, tiles, toned, under, window  # noqa: E402
+from kit import (BUILDINGS, CLEAR, INK, IRON, OBJECTS, RED, SHADOW, STONE, WOOD, YELLOW, B, D, L, ball, block, bricks,  # noqa: E402
+                 clock, grounded, mix, outlined, rgba, sheet, speckle, spun)
+
+EARTH = [(96, 62, 40), (125, 85, 40), (138, 95, 48), (169, 121, 63), (196, 150, 86), (222, 184, 118)]
+RUT = (112, 74, 36)
+TUFT = ((226, 208, 122), (201, 178, 90), (150, 128, 62))
+
+
+# ---------------------------------------------------------------- the track
+
+
+def stranded_car():
+    """The small blue car of assets/objects, turned to face east, with one paler door, a dent and no shadow: 64 x 42."""
+    car = Image.open(OBJECTS / "coche_azul.png").convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT)
+    px = car.load()
+    for y in range(car.height):
+        for x in range(car.width):
+            r, g, b, a = px[x, y]
+            if a < 255:
+                px[x, y] = CLEAR
+            elif (r, g, b) == (82, 124, 196) and 26 <= x <= 37 and 16 <= y <= 30:
+                px[x, y] = (104, 146, 210, 255)
+    d = ImageDraw.Draw(car)
+    d.line((47, 24, 50, 26), fill=(52, 82, 142, 255))
+    d.point((48, 26), fill=(140, 180, 232, 255))
+    return car
+
+
+def tilted(art, drop):
+    """`art` with each column lowered a little more toward the right, `drop` pixels in all: a nose pointing down."""
+    out = Image.new("RGBA", (art.width, art.height + drop), CLEAR)
+    for x in range(art.width):
+        out.alpha_composite(art.crop((x, 0, x + 1, art.height)), (x, round(drop * x / (art.width - 1))))
+    return out
+
+
+def hump_with_car():
+    """The hump of the tractor track seen from its side: a bank of dry earth eight tiles long and taller than a house,
+    ruts up both faces, and on its crest a small blue car resting on its belly with no wheel on the ground, 256 x 190."""
+    art, d = sheet(256, 190)
+    r = random.Random("resalto")
+    foot, crest, mid = 182, 62, 128
+
+    def top(x):
+        t = abs(x - mid) / 124.0
+        if t >= 1:
+            return foot
+        flat = 0.06
+        rise = 1.0 if t < flat else 0.5 + 0.5 * math.cos(math.pi * ((t - flat) / (1 - flat)) ** 0.92)
+        return foot - (foot - crest) * rise + 1.8 * math.sin(x / 9.0) * (1 - rise) * 2
+
+    px = art.load()
+    for x in range(4, 252):
+        y0 = round(top(x))
+        for y in range(y0, foot + 1):
+            depth = (y - y0) / max(1.0, foot - crest)
+            side = (x - mid) / 124.0
+            light = 0.78 - 0.36 * side - 0.5 * depth + r.uniform(-0.07, 0.07)
+            if y - y0 < 3:
+                light += 0.2
+            px[x, y] = toned([rgba(c) for c in EARTH], light, x, y)
+    # beds of the earth, a little darker, following the bank's own line
+    for lift, tone in ((0.34, EARTH[2]), (0.58, EARTH[1]), (0.8, EARTH[2])):
+        for x in range(8, 248):
+            y = round(foot - (foot - top(x)) * (1 - lift))
+            if top(x) + 6 < y < foot - 2 and r.random() < 0.8:
+                px[x, y] = rgba(tone)
+    # the paired ruts of the tractors, up one face, over the crest and down the other
+    for off in (7, 17):
+        for x in range(10, 247):
+            y = round(top(x)) + off + round(3 * abs(x - mid) / 124.0)
+            if y < foot - 1:
+                px[x, y] = rgba(RUT)
+                px[x, y + 1] = rgba(mix(RUT, EARTH[0], 0.5))
+                if r.random() < 0.35:
+                    px[x, y - 1] = rgba(EARTH[4])
+    # stones and dry tufts
+    for _ in range(26):
+        x = r.randrange(14, 242)
+        y = r.randrange(round(top(x)) + 26, foot) if top(x) + 28 < foot else foot - 2
+        d.rectangle((x, y, x + 2, y + 1), fill=rgba(EARTH[5]))
+        d.line((x, y + 2, x + 2, y + 2), fill=rgba(EARTH[0]))
+    for _ in range(30):
+        x = r.randrange(8, 248)
+        y = min(foot, r.randrange(round(top(x)) + 4, foot + 1) if top(x) + 5 < foot else foot)
+        for k, h in ((-2, 3), (0, 5), (2, 4)):
+            d.line((x + k, y, x + k + (k // 2), y - h), fill=rgba(TUFT[1 if k else 0]))
+        d.point((x + 1, y), fill=rgba(TUFT[2]))
+    # the fresh scrape where the car's floor touches the crest
+    d.line((mid - 13, crest, mid + 14, crest), fill=rgba(EARTH[5]))
+    d.line((mid - 9, crest + 1, mid + 10, crest + 1), fill=rgba((244, 222, 168)))
+    art = outlined(art, rgba(mix(EARTH[0], INK[:3], 0.5)))
+    car = outlined(tilted(stranded_car(), 4))
+    art.alpha_composite(car, (mid - 31, crest - 39))
+    return under(art, lambda s: s.ellipse((2, foot - 5, 254, foot + 7), fill=SHADOW))
+
+
+def warning_triangle():
+    """A red warning triangle on its two feet, as left behind a stopped car, 32 x 32."""
+    art, d = sheet(32, 32)
+    d.polygon([(16, 5), (28, 26), (4, 26)], fill=B(RED))
+    d.polygon([(16, 7), (26, 25), (6, 25)], fill=L(RED))
+    d.polygon([(16, 12), (22, 23), (10, 23)], fill=(250, 248, 240, 255))
+    d.line((17, 7, 27, 25), fill=D(RED))
+    d.line((8, 27, 6, 29), fill=B(IRON))
+    d.line((24, 27, 26, 29), fill=B(IRON))
+    return grounded(outlined(art), (3, 27, 29, 31))
+
+
+def boundary_stone():
+    """A province marker: a squat stone with a rounded head and a red band, 24 x 34."""
+    art, d = sheet(24, 34)
+    stone = ((236, 230, 214), (204, 196, 180), (150, 142, 134))
+    d.rectangle((6, 10, 17, 30), fill=B(stone))
+    d.pieslice((6, 4, 17, 16), 180, 360, fill=B(stone))
+    d.line((6, 10, 6, 30), fill=L(stone))
+    d.arc((6, 4, 17, 16), 180, 270, fill=L(stone))
+    d.rectangle((15, 9, 17, 30), fill=D(stone))
+    d.rectangle((6, 11, 17, 15), fill=B(RED))
+    d.line((6, 11, 6, 15), fill=L(RED))
+    d.rectangle((15, 11, 17, 15), fill=D(RED))
+    for x, y in ((9, 19), (12, 19), (9, 22), (11, 22), (13, 22)):
+        d.point((x, y), fill=D(stone))
+    speckle(art, (7, 16, 14, 29), [stone[0], stone[2]], 0.08, "mojon")
+    return grounded(outlined(art), (3, 28, 21, 33))
+
+
+def dry_reeds():
+    """The reeds of assets/objects gone to straw: what is left of a stream in summer, 32 x 32."""
+    art = Image.open(OBJECTS / "reeds.png").convert("RGBA")
+    px = art.load()
+    straw = [(120, 96, 58), (166, 138, 78), (201, 178, 100), (226, 208, 134)]
+    for y in range(art.height):
+        for x in range(art.width):
+            r, g, b, a = px[x, y]
+            if a == 255 and g > r and g > b:
+                light = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+                px[x, y] = rgba(straw[max(0, min(3, int((light - 0.25) * 6.5)))])
+    return art
+
+
+# ---------------------------------------------------------------- Villanueva de la Torre
+
+PALE = ramp5((246, 236, 212), (150, 128, 108))
+WHITEWASH = ramp5((250, 246, 234), (168, 160, 158))
+TOWER_BRICK = ((214, 160, 122), (185, 142, 104), (136, 98, 78))
+SALMON = ((226, 168, 142), (201, 139, 115), (150, 96, 84))
+ALOVERA_BRICK = ((214, 142, 98), (184, 115, 74), (143, 84, 54))
+DARK = (52, 44, 60, 255)
+SLATE = ((112, 118, 138), (59, 63, 77), (40, 42, 56))
+PLASTER = ((244, 240, 226), (232, 226, 210), (185, 176, 154))
+LEAN_TO = ((176, 122, 88), (140, 92, 66), (100, 64, 50))
+
+
+def shaded(art, box, tone=(60, 34, 50, 48)):
+    """Darkens `box` of `art` with a veil of `tone`."""
+    veil = Image.new("RGBA", art.size, CLEAR)
+    ImageDraw.Draw(veil).rectangle(box, fill=tone)
+    px, src = veil.load(), art.load()
+    for y in range(box[1], box[3] + 1):
+        for x in range(box[0], box[2] + 1):
+            if src[x, y][3] < 255:
+                px[x, y] = CLEAR
+    art.alpha_composite(veil)
+
+
+def arches(art, x0, x1, top, foot, count, ramp, column=3, back=DARK, brick=None):
+    """A row of `count` round arches on slim columns between x0 and x1: the wall over them in `ramp`, or of `brick`."""
+    d = ImageDraw.Draw(art)
+    if brick:
+        bricks(art, (x0, top, x1, foot), brick, f"arches{x0}", 3, 7)
+        d = ImageDraw.Draw(art)
+    else:
+        d.rectangle((x0, top, x1, foot), fill=rgba(ramp[3]))
+    span = (x1 - x0 + 1) / count
+    for i in range(count):
+        a = round(x0 + i * span) + column
+        b = round(x0 + (i + 1) * span) - column
+        r = (b - a) // 2
+        d.pieslice((a, top + 3, b, top + 3 + 2 * r), 180, 360, fill=back)
+        d.rectangle((a, top + 3 + r, b, foot), fill=back)
+        d.arc((a - 1, top + 2, b + 1, top + 4 + 2 * r), 180, 270, fill=rgba(ramp[4]))
+        d.arc((a - 1, top + 2, b + 1, top + 4 + 2 * r), 270, 360, fill=rgba(ramp[1]))
+        # the shade the arch throws inside, and the floor catching the sun
+        d.line((a, foot - 2, b, foot - 2), fill=(104, 90, 96, 255))
+        d.line((a, foot - 1, b, foot), fill=(134, 118, 116, 255))
+    for i in range(count + 1):
+        x = round(x0 + i * span)
+        left, right = max(x0, x - column + 1), min(x1, x + column - 1)
+        d.rectangle((left, top + 3 + r, right, foot), fill=rgba(ramp[3]))
+        d.line((left, top + 3 + r, left, foot), fill=rgba(ramp[4]))
+        d.line((right, top + 3 + r, right, foot), fill=rgba(ramp[1]))
+        d.rectangle((left - 1, top + 2 + r, right + 1, top + 4 + r), fill=rgba(ramp[4]))
+        d.rectangle((left - 1, foot - 2, right + 1, foot), fill=rgba(ramp[2]))
+
+
+def door_leaf(d, x0, y0, x1, y1):
+    """A wooden door of two leaves with its studs."""
+    d.rectangle((x0, y0, x1, y1), fill=B(WOOD))
+    d.line((x0, y0, x0, y1), fill=L(WOOD))
+    for x in range(x0 + 3, x1, 4):
+        d.line((x, y0 + 1, x, y1), fill=D(WOOD))
+    mid = (x0 + x1) // 2
+    d.line((mid, y0, mid, y1), fill=INK)
+    d.point([(mid - 2, (y0 + y1) // 2 + 2), (mid + 2, (y0 + y1) // 2 + 2)], fill=B(YELLOW))
+
+
+def villanueva_church():
+    """Villanueva's church from the south: a square tower at its left, twice as tall as the nave, of pale stone below and
+    brick at the bells under a low cap of tiles; a long low white nave and before it six round arches on slim columns,
+    224 x 276. The door is on the fifth tile, inside the arcade."""
+    art, d = sheet(224, 276)
+    foot = 262
+    # the nave: its roof, its white wall
+    tiles(art, [(66, 150), (214, 150), (220, 180), (58, 180)], 2)
+    d = ImageDraw.Draw(art)
+    d.rectangle((58, 180, 219, foot), fill=rgba(WHITEWASH[4]))
+    ashlar(art, (58, 181, 219, 214), WHITEWASH, "nave", 0.86, 9, 20, 0.12)
+    d = ImageDraw.Draw(art)
+    band(d, 56, 221, 178, PALE, 3)
+    for x in (84, 122, 160, 196):
+        window(d, x, 190, 7, 14, PALE, "round")
+    d.rectangle((214, 181, 219, foot), fill=rgba(WHITEWASH[2]))
+    # the lean-to over the arcade and the six arches
+    tiles(art, [(62, 214), (216, 214), (220, 226), (58, 226)], 5)
+    d = ImageDraw.Draw(art)
+    d.line((58, 227, 220, 227), fill=rgba(PALE[0]))
+    arches(art, 60, 217, 228, foot, 6, PALE)
+    d = ImageDraw.Draw(art)
+    span = (217 - 60 + 1) / 6
+    a = round(60 + 3 * span) + 6
+    door_leaf(d, a, 242, a + 13, foot - 3)
+    # the tower
+    x0, x1 = 6, 56
+    mid = (x0 + x1) // 2
+    ashlar(art, (x0, 96, x1, foot), PALE, "tower", 0.74, 8, 15, 0.22)
+    bricks(art, (x0, 40, x1, 96), TOWER_BRICK, "bells", 3, 7)
+    d = ImageDraw.Draw(art)
+    for y in (40, 94, 150, 204):
+        band(d, x0 - 2, x1 + 2, y, PALE, 4)
+    for y in range(46, 92, 8):
+        for x in (x0, x1 - 4):
+            d.rectangle((x, y, x + 4, y + 4), fill=rgba(PALE[3 if x == x0 else 2]))
+    opening(d, mid - 8, 52, mid + 8, 90, PALE, DARK, 2)
+    d.line((mid - 7, 62, mid + 7, 62), fill=B(WOOD))
+    d.pieslice((mid - 6, 64, mid + 6, 84), 180, 360, fill=B(IRON))
+    d.rectangle((mid - 6, 74, mid + 6, 80), fill=B(IRON))
+    d.line((mid - 7, 81, mid + 7, 81), fill=D(IRON))
+    d.line((mid - 4, 68, mid - 4, 79), fill=L(IRON))
+    d.rectangle((mid - 1, 82, mid + 1, 85), fill=D(IRON))
+    window(d, mid - 3, 112, 7, 16, PALE, "round")
+    window(d, mid - 3, 166, 7, 12, PALE)
+    shaded(art, (x1 - 8, 44, x1, foot))
+    d = ImageDraw.Draw(art)
+    # its low cap of tiles and the cross
+    tiles(art, [(mid - 3, 18), (mid + 3, 18), (x1 + 5, 40), (x0 - 5, 40)], 1)
+    d = ImageDraw.Draw(art)
+    d.line((mid, 4, mid, 18), fill=INK, width=2)
+    d.line((mid - 4, 9, mid + 5, 9), fill=INK, width=2)
+    # the step along the front
+    d.rectangle((2, foot + 1, 221, foot + 6), fill=rgba(PALE[2]))
+    d.line((2, foot + 1, 221, foot + 1), fill=rgba(PALE[4]))
+    d.line((2, foot + 6, 221, foot + 6), fill=rgba(PALE[0]))
+    return under(outlined(art), lambda s: s.rectangle((8, foot + 2, 223, 275), fill=SHADOW))
+
+
+def villanueva_town_hall():
+    """The town hall: two floors of salmon brick, a white gallery of columns below and a balcony all along above, and at
+    its left a squat white turret with a clock under a brown roof, 192 x 176. The door is on the fourth tile."""
+    art, d = sheet(192, 176)
+    foot = 164
+    tiles(art, [(44, 44), (182, 44), (188, 70), (38, 70)], 3)
+    bricks(art, (40, 70, 187, foot), SALMON, "ayto", 3, 7)
+    d = ImageDraw.Draw(art)
+    band(d, 38, 189, 68, WHITEWASH, 3)
+    band(d, 38, 189, 112, WHITEWASH, 4)
+    # the upper floor: tall windows on a long balcony
+    for x in (58, 86, 114, 142, 168):
+        d.rectangle((x - 2, 78, x + 11, 111), fill=rgba(WHITEWASH[4]))
+        d.rectangle((x, 80, x + 9, 111), fill=(74, 96, 130, 255))
+        d.line((x + 1, 82, x + 1, 108), fill=(150, 186, 214, 255))
+        d.line((x + 5, 80, x + 5, 111), fill=rgba(WHITEWASH[3]))
+    d.rectangle((44, 104, 186, 105), fill=DARK)
+    for x in range(44, 187, 3):
+        d.line((x, 105, x, 111), fill=DARK)
+    # the gallery: five bays between white columns, the wall in shade behind
+    arches(art, 44, 187, 118, foot, 5, WHITEWASH, 3, (92, 70, 78, 255))
+    d = ImageDraw.Draw(art)
+    span = (187 - 44 + 1) / 5
+    for i in (0, 1, 3, 4):
+        a = round(44 + i * span) + 9
+        d.rectangle((a, 138, a + 10, 152), fill=(66, 80, 110, 255))
+        d.rectangle((a, 138, a + 10, 139), fill=rgba(WHITEWASH[3]))
+    a = round(44 + 2 * span) + 7
+    door_leaf(d, a, 136, a + 14, foot - 3)
+    # the turret
+    d.rectangle((6, 34, 42, foot), fill=rgba(WHITEWASH[4]))
+    ashlar(art, (6, 34, 42, foot), WHITEWASH, "turret", 0.84, 9, 16, 0.2)
+    d = ImageDraw.Draw(art)
+    band(d, 4, 44, 34, WHITEWASH, 3)
+    band(d, 4, 44, 112, WHITEWASH, 4)
+    clock(d, 24, 58, 9)
+    window(d, 20, 84, 8, 16, WHITEWASH)
+    window(d, 20, 130, 8, 18, WHITEWASH)
+    roof = [(80, 52, 44), (112, 76, 58), (140, 98, 72), (170, 124, 92), (196, 150, 112)]
+    px = art.load()
+    for y in range(12, 34):
+        half = round(3 + (y - 12) * 21 / 21)
+        for x in range(24 - half, 24 + half + 1):
+            light = 0.75 - 0.5 * (x - 24 + half) / max(1, 2 * half) - 0.2 * (y % 4 == 3)
+            px[x, y] = toned([rgba(c) for c in roof], light, x, y)
+    d.line((24, 4, 24, 12), fill=INK)
+    d.ellipse((22, 2, 26, 6), fill=B(YELLOW))
+    d.rectangle((2, foot + 1, 189, foot + 5), fill=rgba(PALE[2]))
+    d.line((2, foot + 1, 189, foot + 1), fill=rgba(PALE[4]))
+    return under(outlined(art), lambda s: s.rectangle((8, foot + 2, 191, 175), fill=SHADOW))
+
+
+def victory():
+    """The roundabout's statue: a winged figure with no head or arms striding on the prow of a ship, in cream plaster on
+    a low round plinth, a small standing figure at each side, 96 x 124."""
+    art, d = sheet(96, 124)
+    foot = 116
+    grey = ((226, 222, 212), (190, 184, 174), (140, 134, 132))
+    # the plinth and the prow
+    d.ellipse((6, foot - 16, 89, foot), fill=D(grey))
+    d.rectangle((6, foot - 14, 89, foot - 8), fill=D(grey))
+    d.ellipse((6, foot - 22, 89, foot - 6), fill=B(grey))
+    d.arc((6, foot - 22, 89, foot - 6), 150, 280, fill=L(grey))
+    d.polygon([(30, foot - 14), (30, foot - 34), (56, foot - 34), (72, foot - 40), (66, foot - 24), (60, foot - 14)], fill=B(PLASTER))
+    d.polygon([(30, foot - 34), (56, foot - 34), (72, foot - 40), (50, foot - 38), (32, foot - 38)], fill=L(PLASTER))
+    d.polygon([(56, foot - 34), (72, foot - 40), (66, foot - 24), (60, foot - 14)], fill=D(PLASTER))
+    for y in range(foot - 30, foot - 14, 5):
+        d.line((31, y, 58, y), fill=D(PLASTER))
+    # the wings first, swept back and up from the shoulders: the far one darker
+    far = [(50, foot - 80), (40, foot - 100), (26, foot - 116), (18, foot - 114), (20, foot - 100), (30, foot - 86), (44, foot - 72)]
+    near = [(48, foot - 78), (34, foot - 94), (16, foot - 106), (6, foot - 102), (8, foot - 90), (20, foot - 76), (40, foot - 64)]
+    d.polygon(far, fill=D(PLASTER))
+    d.polygon(near, fill=B(PLASTER))
+    d.line([near[0], near[1], near[2], near[3]], fill=L(PLASTER), width=2)
+    for k in range(6):
+        d.line((10 + k * 5, foot - 99 + k * 3, 14 + k * 5, foot - 84 + k * 4), fill=D(PLASTER))
+    for k in range(4):
+        d.line((24 + k * 5, foot - 110 + k * 5, 27 + k * 5, foot - 100 + k * 5), fill=rgba(mix(PLASTER[2], INK[:3], 0.25)))
+    # the figure, with no head and no arms: a robe pressed to the body by the wind, one leg forward
+    body = [(44, foot - 38), (42, foot - 56), (45, foot - 74), (50, foot - 82), (58, foot - 82), (62, foot - 74), (61, foot - 60), (66, foot - 46), (64, foot - 38)]
+    d.polygon(body, fill=B(PLASTER))
+    d.polygon([(45, foot - 74), (50, foot - 82), (54, foot - 82), (50, foot - 60), (47, foot - 40), (44, foot - 38), (42, foot - 56)], fill=L(PLASTER))
+    d.polygon([(60, foot - 60), (66, foot - 46), (64, foot - 38), (59, foot - 38)], fill=D(PLASTER))
+    for x, y0, y1 in ((52, 70, 40), (56, 64, 40), (59, 56, 42)):
+        d.line((x, foot - y0, x + 3, foot - y1), fill=D(PLASTER))
+    d.line((46, foot - 70, 60, foot - 66), fill=D(PLASTER))
+    d.line((50, foot - 82, 58, foot - 82), fill=D(PLASTER))
+    d.polygon([(40, foot - 44), (34, foot - 40), (44, foot - 38)], fill=B(PLASTER))
+    # the two small figures
+    for x in (15, 80):
+        d.rectangle((x - 5, foot - 18, x + 5, foot - 12), fill=B(grey))
+        d.line((x - 5, foot - 18, x + 5, foot - 18), fill=L(grey))
+        d.polygon([(x - 4, foot - 18), (x - 3, foot - 36), (x + 3, foot - 36), (x + 4, foot - 18)], fill=B(PLASTER))
+        d.line((x - 3, foot - 35, x - 4, foot - 19), fill=L(PLASTER))
+        d.line((x + 2, foot - 34, x + 3, foot - 19), fill=D(PLASTER))
+        d.ellipse((x - 3, foot - 43, x + 3, foot - 36), fill=B(PLASTER))
+        d.point((x - 1, foot - 41), fill=L(PLASTER))
+    return under(outlined(art), lambda s: s.ellipse((4, foot - 8, 93, foot + 6), fill=SHADOW))
+
+
+def lightness(c):
+    return (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255
+
+
+def french_chalet():
+    """The mayor's chalet: the chalet of assets/buildings with its front painted in three upright bands, blue, white and
+    red, and a flag of the same three on a pole in the garden, 128 x 150."""
+    house = Image.open(BUILDINGS / "chalet_4.png").convert("RGBA")
+    art, d = sheet(128, 150)
+    art.alpha_composite(house, (0, 22))
+    px = art.load()
+    bands = ([(22, 44, 110), (38, 74, 158), (62, 108, 196), (104, 150, 226)], [(176, 178, 190), (214, 216, 224), (240, 240, 240), (255, 255, 252)],
+             [(120, 30, 40), (170, 44, 50), (212, 62, 62), (238, 104, 96)])
+    for y in range(22, 150):
+        for x in range(128):
+            r, g, b, a = px[x, y]
+            cream = a == 255 and r > 200 and g > 180 and 120 < b < 235 and r - b > 14 and r - b < 90
+            if cream and y > 70:
+                tones = bands[0 if x < 46 else 1 if x < 86 else 2]
+                px[x, y] = rgba(tones[max(1, min(3, int((lightness((r, g, b)) - 0.72) * 14)))])
+    # the pole and the flag, flying to the right
+    d.rectangle((6, 6, 7, 138), fill=B(IRON))
+    d.line((6, 6, 6, 138), fill=L(IRON))
+    d.ellipse((4, 2, 9, 7), fill=B(YELLOW))
+    for i, tones in enumerate(bands):
+        x = 9 + i * 8
+        for k in range(8):
+            wave = round(1.4 * math.sin((x + k) / 3.2))
+            d.line((x + k, 9 + wave, x + k, 24 + wave), fill=rgba(tones[2]))
+            d.point((x + k, 9 + wave), fill=rgba(tones[3]))
+            d.point((x + k, 24 + wave), fill=rgba(tones[1]))
+    out = outlined(art)
+    out.alpha_composite(house.crop((0, 0, 1, 1)), (0, 0))
+    return out
+
+
+def cream_semis():
+    """The semi-detached pair of assets/buildings with its upper floor rendered in cream over the brick, 192 x 136."""
+    art = Image.open(BUILDINGS / "adosados_6.png").convert("RGBA")
+    px = art.load()
+    cream = [(176, 150, 118), (214, 192, 156), (236, 220, 188), (250, 240, 214)]
+    for y in range(40, 86):
+        for x in range(art.width):
+            r, g, b, a = px[x, y]
+            if a == 255 and r > g + 28 and g > b and 90 < r < 235 and b > 40:
+                px[x, y] = rgba(cream[max(0, min(3, int((lightness((r, g, b)) - 0.3) * 9)))])
+    return art
+
+
+# ---------------------------------------------------------------- Alovera
+
+
+def alovera_church():
+    """Alovera's San Miguel from its square, all of warm brick: a square tower at the left under a dark pyramid of slate
+    with a spike and a stork's nest on its shoulder, a long arcade of eight round arches under a lean-to roof, and a
+    taller plain block at the right, 224 x 268. The door is on the fifth tile, inside the arcade."""
+    art, d = sheet(224, 268)
+    foot = 254
+    # the nave behind the arcade
+    tiles(art, [(62, 150), (176, 150), (180, 176), (58, 176)], 4)
+    bricks(art, (58, 176, 180, foot), ALOVERA_BRICK, "nave", 3, 7)
+    d = ImageDraw.Draw(art)
+    band(d, 56, 182, 174, PALE, 3)
+    for x in (78, 112, 146):
+        window(d, x, 184, 7, 13, PALE, "round")
+    # the block at the right, taller and plain
+    tiles(art, [(182, 122), (214, 122), (220, 140), (176, 140)], 6)
+    bricks(art, (178, 140, 218, foot), ALOVERA_BRICK, "block", 3, 7)
+    d = ImageDraw.Draw(art)
+    band(d, 176, 220, 138, PALE, 3)
+    window(d, 194, 156, 9, 18, PALE, "round")
+    d.ellipse((193, 196, 205, 208), fill=rgba(PALE[3]))
+    d.ellipse((195, 198, 203, 206), fill=DARK)
+    shaded(art, (211, 141, 218, foot))
+    d = ImageDraw.Draw(art)
+    # the lean-to and the eight arches of brick
+    px = art.load()
+    for y in range(206, 222):
+        for x in range(56 - (y - 206) // 4, 180):
+            light = 0.8 - 0.035 * (y - 206) - 0.25 * ((x + y // 3) % 5 == 0) - 0.2 * (y % 5 == 4)
+            px[x, y] = toned([rgba(c) for c in (LEAN_TO[2], mix(LEAN_TO[2], LEAN_TO[1], 0.5), LEAN_TO[1], mix(LEAN_TO[1], LEAN_TO[0], 0.5), LEAN_TO[0])], light, x, y)
+    d = ImageDraw.Draw(art)
+    d.line((54, 222, 179, 222), fill=rgba(LEAN_TO[2]))
+    arches(art, 58, 179, 223, foot, 8, PALE, 2, DARK, ALOVERA_BRICK)
+    d = ImageDraw.Draw(art)
+    span = (179 - 58 + 1) / 8
+    a = round(58 + 5 * span) + 3
+    door_leaf(d, a, 238, a + 9, foot - 3)
+    # the tower
+    x0, x1 = 8, 56
+    mid = (x0 + x1) // 2
+    bricks(art, (x0, 74, x1, foot), ALOVERA_BRICK, "tower", 3, 7)
+    d = ImageDraw.Draw(art)
+    for y in (74, 126, 176):
+        band(d, x0 - 2, x1 + 2, y, PALE, 3)
+    for x in (mid - 14, mid + 3):
+        opening(d, x, 86, x + 11, 122, PALE, DARK, 1)
+        d.pieslice((x + 2, 98, x + 9, 112), 180, 360, fill=B(IRON))
+        d.rectangle((x + 2, 105, x + 9, 109), fill=B(IRON))
+        d.line((x + 1, 110, x + 10, 110), fill=D(IRON))
+    window(d, mid - 3, 144, 7, 16, PALE, "round")
+    clock(d, mid, 196, 8)
+    shaded(art, (x1 - 8, 77, x1, foot))
+    d = ImageDraw.Draw(art)
+    # the slate pyramid, its spike, and the nest on its shoulder
+    spun(art, mid, [(30, 1), (44, 8), (58, 17), (72, 27)], SLATE)
+    d = ImageDraw.Draw(art)
+    d.line((mid, 8, mid, 30), fill=INK, width=2)
+    d.ellipse((mid - 2, 12, mid + 2, 16), fill=B(IRON))
+    d.line((mid - 3, 21, mid + 4, 21), fill=INK)
+    nest(d, x1 - 8, 60, 1, "alovera")
+    d.rectangle((2, foot + 1, 221, foot + 6), fill=rgba(PALE[2]))
+    d.line((2, foot + 1, 221, foot + 1), fill=rgba(PALE[4]))
+    return under(outlined(art), lambda s: s.rectangle((10, foot + 2, 223, 267), fill=SHADOW))
+
+
+def needle_fountain():
+    """The fountain of the square: a tapering needle of pale stone over a stepped round basin, a thread of water down
+    each side, 48 x 92."""
+    art, d = sheet(48, 92)
+    foot = 86
+    stone = ((232, 226, 212), (207, 200, 184), (154, 146, 138))
+    water = ((176, 226, 240), (106, 178, 214), (62, 122, 170))
+    d.ellipse((2, foot - 14, 45, foot), fill=D(stone))
+    d.ellipse((2, foot - 18, 45, foot - 4), fill=B(stone))
+    d.arc((2, foot - 18, 45, foot - 4), 150, 290, fill=L(stone))
+    d.ellipse((6, foot - 16, 41, foot - 7), fill=B(water))
+    d.arc((6, foot - 16, 41, foot - 7), 180, 300, fill=D(water))
+    d.line((14, foot - 11, 22, foot - 11), fill=L(water))
+    d.line((28, foot - 9, 34, foot - 9), fill=L(water))
+    d.ellipse((14, foot - 22, 33, foot - 10), fill=D(stone))
+    d.ellipse((14, foot - 25, 33, foot - 14), fill=B(stone))
+    d.rectangle((18, foot - 34, 29, foot - 20), fill=B(stone))
+    d.line((18, foot - 34, 18, foot - 20), fill=L(stone))
+    d.rectangle((27, foot - 34, 29, foot - 20), fill=D(stone))
+    d.rectangle((16, foot - 37, 31, foot - 34), fill=L(stone))
+    d.polygon([(19, foot - 37), (22, 8), (24, 4), (26, 8), (28, foot - 37)], fill=B(stone))
+    d.polygon([(19, foot - 37), (22, 8), (24, 4), (23, foot - 37)], fill=L(stone))
+    d.polygon([(26, 8), (28, foot - 37), (26, foot - 37), (25, 10)], fill=D(stone))
+    for x, s in ((16, -1), (31, 1)):
+        d.line((x, foot - 30, x + 2 * s, foot - 12), fill=L(water))
+        d.point((x + 2 * s, foot - 11), fill=(250, 252, 255, 255))
+    return grounded(outlined(art), (1, foot - 6, 47, foot + 5))
+
+
+COMBINE = ((120, 190, 96), (72, 148, 70), (44, 100, 58))
+
+
+def big_wheel(d, cx, cy, r, hub):
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(42, 42, 50, 255))
+    d.arc((cx - r, cy - r, cx + r, cy + r), 180, 300, fill=(86, 86, 98, 255), width=2)
+    for a in range(0, 360, 30):
+        t = math.radians(a)
+        d.line((cx + (r - 3) * math.cos(t), cy + (r - 3) * math.sin(t), cx + r * math.cos(t), cy + r * math.sin(t)), fill=(24, 24, 32, 255))
+    h = r // 2
+    d.ellipse((cx - h, cy - h, cx + h, cy + h), fill=B(hub))
+    d.arc((cx - h, cy - h, cx + h, cy + h), 150, 280, fill=L(hub))
+    d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=D(hub))
+
+
+def combine():
+    """A combine harvester stopped across a lane, seen from its side: the reel and the cutter bar ahead at the left, the
+    cab of glass, the green body with its grain tank and unloading pipe, an engine cover left open, 192 x 112."""
+    art, d = sheet(192, 112)
+    foot = 104
+    # the header: the cutter bar, the reel and its feeder
+    d.polygon([(4, foot - 6), (4, foot - 22), (40, foot - 30), (46, foot - 6)], fill=B(RED))
+    d.polygon([(4, foot - 22), (40, foot - 30), (40, foot - 26), (4, foot - 18)], fill=L(RED))
+    d.rectangle((2, foot - 6, 48, foot - 2), fill=D(RED))
+    for x in range(4, 48, 4):
+        d.line((x, foot - 2, x - 2, foot + 1), fill=B(IRON))
+    cx, cy = 22, foot - 34
+    for a in range(0, 360, 60):
+        t = math.radians(a + 12)
+        x, y = cx + 17 * math.cos(t), cy + 14 * math.sin(t)
+        d.line((cx, cy, x, y), fill=D(YELLOW))
+        d.rectangle((x - 2, y - 1, x + 2, y + 1), fill=B(YELLOW))
+        d.line((x, y + 1, x, y + 5), fill=B(IRON))
+    d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=B(IRON))
+    d.polygon([(40, foot - 28), (66, foot - 44), (66, foot - 22), (46, foot - 8)], fill=D(COMBINE))
+    d.line((40, foot - 28, 66, foot - 44), fill=B(COMBINE))
+    # the body and the grain tank
+    d.rounded_rectangle((60, foot - 58, 178, foot - 16), 5, fill=B(COMBINE))
+    d.rectangle((62, foot - 58, 176, foot - 54), fill=L(COMBINE))
+    d.rectangle((60, foot - 24, 178, foot - 16), fill=D(COMBINE))
+    d.rectangle((166, foot - 54, 178, foot - 18), fill=D(COMBINE))
+    d.rectangle((98, foot - 74, 160, foot - 58), fill=B(COMBINE))
+    d.line((98, foot - 74, 160, foot - 74), fill=L(COMBINE))
+    d.rectangle((152, foot - 72, 160, foot - 58), fill=D(COMBINE))
+    for x in range(102, 150, 4):
+        d.point((x, foot - 76), fill=B(YELLOW))
+        d.point((x + 2, foot - 77), fill=L(YELLOW))
+    d.rectangle((60, foot - 40, 178, foot - 37), fill=B(YELLOW))
+    d.line((60, foot - 40, 178, foot - 40), fill=L(YELLOW))
+    # the unloading pipe, folded back along the top
+    d.rectangle((104, foot - 84, 186, foot - 79), fill=B(COMBINE))
+    d.line((104, foot - 84, 186, foot - 84), fill=L(COMBINE))
+    d.rectangle((182, foot - 84, 188, foot - 72), fill=D(COMBINE))
+    # the cab
+    d.rectangle((66, foot - 86, 96, foot - 52), fill=D(COMBINE))
+    d.rectangle((69, foot - 83, 93, foot - 58), fill=(150, 206, 232, 255))
+    d.polygon([(69, foot - 83), (80, foot - 83), (69, foot - 66)], fill=(206, 236, 248, 255))
+    d.line((82, foot - 83, 82, foot - 58), fill=D(COMBINE))
+    d.rectangle((64, foot - 89, 98, foot - 86), fill=B(COMBINE))
+    d.line((64, foot - 89, 98, foot - 89), fill=L(COMBINE))
+    d.rectangle((72, foot - 94, 78, foot - 90), fill=B(YELLOW))
+    # the engine cover left open, and what is under it
+    d.rectangle((122, foot - 52, 152, foot - 30), fill=(54, 50, 62, 255))
+    for x in (127, 134, 141, 147):
+        d.line((x, foot - 50, x, foot - 32), fill=B(IRON))
+    d.ellipse((130, foot - 46, 140, foot - 36), fill=D(IRON))
+    d.point((133, foot - 43), fill=L(IRON))
+    d.polygon([(122, foot - 52), (152, foot - 52), (160, foot - 66), (130, foot - 66)], fill=L(COMBINE))
+    d.line((152, foot - 52, 160, foot - 66), fill=D(COMBINE))
+    # ladder, wheels
+    for y in range(foot - 50, foot - 8, 6):
+        d.line((100, y, 108, y), fill=B(IRON))
+    d.line((100, foot - 52, 100, foot - 8), fill=D(IRON))
+    d.line((108, foot - 52, 108, foot - 8), fill=D(IRON))
+    big_wheel(d, 84, foot - 20, 20, YELLOW)
+    big_wheel(d, 158, foot - 12, 12, YELLOW)
+    # the toolbox on the ground
+    d.rectangle((116, foot - 7, 130, foot), fill=B(RED))
+    d.line((116, foot - 7, 130, foot - 7), fill=L(RED))
+    d.rectangle((121, foot - 10, 125, foot - 8), fill=B(IRON))
+    return under(outlined(art), lambda s: s.ellipse((4, foot - 6, 190, foot + 7), fill=SHADOW))
+
+
+def works_fence():
+    """Sixteen pieces of a site fence, in the order LillomonTiles.fence asks for them (1 joins left, 2 right, 4 up,
+    8 down): grey posts and red and white boards, 512 x 32."""
+    art = Image.new("RGBA", (512, 32), CLEAR)
+    white, red = (246, 244, 236, 255), B(RED)
+    for mask in range(16):
+        im, d = sheet(32, 32)
+        for bit, (a, b) in ((1, (0, 14)), (2, (17, 31))):
+            if mask & bit:
+                for y0 in (8, 18):
+                    for x in range(a, b + 1):
+                        d.line((x, y0, x, y0 + 5), fill=red if ((x + y0) // 5) % 2 == 0 else white)
+                    d.line((a, y0 + 5, b, y0 + 5), fill=(170, 160, 160, 255))
+        if mask & 4:
+            d.rectangle((14, 0, 17, 12), fill=red)
+            d.rectangle((14, 4, 17, 8), fill=white)
+        if mask & 8:
+            d.rectangle((14, 18, 17, 31), fill=white)
+            d.rectangle((14, 22, 17, 27), fill=red)
+        d.rectangle((13, 3, 18, 28), fill=B(IRON))
+        d.line((13, 3, 13, 28), fill=L(IRON))
+        d.line((18, 3, 18, 28), fill=D(IRON))
+        d.rectangle((12, 2, 19, 4), fill=B(YELLOW))
+        im = outlined(im)
+        ImageDraw.Draw(im).line((11, 30, 22, 30), fill=SHADOW)
+        art.paste(im, (mask * 32, 0))
+    return art
+
+
+def ground_tile(base, dark, light, seed, ruts=False):
+    """One tile of bare ground to lay where nobody walks, 32 x 32: `base` with a few grains of `dark` and `light`."""
+    art, d = sheet(32, 32)
+    d.rectangle((0, 0, 31, 31), fill=rgba(base))
+    r = random.Random(seed)
+    for _ in range(22):
+        x, y = r.randrange(32), r.randrange(32)
+        d.point((x, y), fill=rgba(r.choice((dark, light))))
+    for _ in range(3):
+        x, y = r.randrange(2, 24), r.randrange(3, 29)
+        d.line((x, y, x + r.randrange(3, 7), y), fill=rgba(light))
+    if ruts:
+        for x in (7, 23):
+            for y in range(0, 32, 2):
+                d.point((x + (y // 6) % 2, y), fill=rgba(dark))
+    return art
+
+
+def works_sand():
+    """The sand already spread inside the works, crossed by a digger's tracks."""
+    return ground_tile((230, 211, 164), (208, 186, 136), (246, 232, 194), "arena obra", True)
+
+
+def shut_lane():
+    """The lane beyond what blocks it: the same earth as any track, which nobody reaches."""
+    return ground_tile((226, 192, 142), (208, 172, 122), (238, 210, 164), "camino cortado")
+
+
+def sand_heap():
+    """A heap of pale sand with a spade stuck in it, for a beach that is not there yet, 52 x 44."""
+    art, d = sheet(52, 44)
+    r = random.Random("arena")
+    sand = [(196, 170, 116), (222, 198, 140), (240, 222, 170), (252, 242, 204)]
+    px = art.load()
+    for x in range(3, 49):
+        rise = 28 * max(0.0, 1 - abs(x - 24) / (22 if x < 24 else 25)) ** 0.8 + 1.2 * math.sin(x / 2.3)
+        for y in range(round(38 - rise), 40):
+            light = 0.9 - 0.5 * (x - 10) / 38 - 0.012 * (y - 38 + rise) + r.uniform(-0.1, 0.1)
+            px[x, y] = toned([rgba(c) for c in sand], light, x, y)
+    art = outlined(art, rgba((132, 108, 84)))
+    d = ImageDraw.Draw(art)
+    d.line((36, 4, 31, 22), fill=B(WOOD), width=2)
+    d.rectangle((34, 2, 40, 4), fill=D(WOOD))
+    d.polygon([(27, 21), (35, 23), (33, 31), (26, 28)], fill=B(IRON))
+    d.line((27, 21, 35, 23), fill=L(IRON))
+    return grounded(art, (1, 34, 51, 43))
+
+
+PICTURES = {
+    "resalto_coche_8": (BUILDINGS, hump_with_car),
+    "triangulo": (OBJECTS, warning_triangle),
+    "mojon_linde": (OBJECTS, boundary_stone),
+    "carrizo_seco": (OBJECTS, dry_reeds),
+    "iglesia_villanueva_7": (BUILDINGS, villanueva_church),
+    "ayto_villanueva_6": (BUILDINGS, villanueva_town_hall),
+    "victoria_3": (BUILDINGS, victory),
+    "chalet_frances_4": (BUILDINGS, french_chalet),
+    "adosados_crema_6": (BUILDINGS, cream_semis),
+    "iglesia_alovera_7": (BUILDINGS, alovera_church),
+    "fuente_obelisco": (OBJECTS, needle_fountain),
+    "cosechadora_6": (BUILDINGS, combine),
+    "valla_playa": (OBJECTS, works_fence),
+    "monton_arena": (OBJECTS, sand_heap),
+    "arena_obra": (OBJECTS, works_sand),
+    "camino_cortado": (OBJECTS, shut_lane),
+}
+
+
+def main(names):
+    for name, (folder, draw) in PICTURES.items():
+        if names and name not in names:
+            continue
+        picture = draw()
+        picture.save(folder / f"{name}.png", optimize=True)
+        print("made", name, picture.size)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
