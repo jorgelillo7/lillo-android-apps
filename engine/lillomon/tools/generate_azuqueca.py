@@ -1,6 +1,6 @@
 """The pictures of Azuqueca de Henares and its bird ponds, drawn by code: the church with its porch of five arches
 and its palm, the town hall, the church that was moved stone by stone and the stone ball before it, the hermitage,
-the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant and the islets of the ponds.
+the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant, the islets and birds of the ponds, the level crossing and the wake in the wheat.
 
   python3 engine/lillomon/tools/generate_azuqueca.py [name ...]   (no names: all)
 
@@ -401,11 +401,108 @@ def round_tank():
     return art
 
 
+def wake():
+    """Wheat pressed flat in one wide curved wake, as something big and low leaves it: laid over a field, 448 x 192."""
+    art, d = sheet(448, 192)
+    r = random.Random("estela")
+    px = art.load()
+
+    def middle(x):
+        return 62 + 54 * math.sin((448 - x) / 448 * math.pi * 0.9) + (448 - x) * 0.1
+
+    for x in range(448):
+        half = 20 + (448 - x) * 0.022 + 3 * math.sin(x / 23)
+        mid = middle(x)
+        for y in range(int(mid - half), int(mid + half) + 1):
+            if not 0 <= y < 192:
+                continue
+            edge = abs(y - mid) / half
+            if edge > 0.86:
+                tone = (176, 128, 52)
+            else:
+                lay = (x * 3 + int((y - mid) * (2 if y < mid else -2))) % 9
+                tone = (242, 212, 138) if lay < 5 else (228, 190, 108)
+                if r.random() < 0.06:
+                    tone = (250, 228, 168)
+            px[x, y] = rgba(tone)
+    for x in range(6, 448, 14):
+        mid = middle(x)
+        d.line((x, mid - 9, x - 7, mid), fill=rgba((196, 150, 70)))
+        d.line((x - 7, mid, x, mid + 9), fill=rgba((196, 150, 70)))
+    return art
+
+
+def level_crossing():
+    """One side of a level crossing: a post with its white cross, two red lamps and the barrier standing raised,
+    44 x 96."""
+    art, d = sheet(44, 96)
+    d.rectangle((9, 30, 13, 90), fill=rgba((150, 150, 160)))
+    d.line((13, 30, 13, 90), fill=rgba((96, 96, 110)))
+    d.rectangle((6, 86, 16, 92), fill=rgba((84, 82, 96)))
+    for i in range(0, 60, 1):
+        x, y = 14 + i * 0.42, 74 - i * 1.2
+        tone = (226, 70, 60) if i // 8 % 2 == 0 else (250, 248, 240)
+        d.rectangle((x, y, x + 4, y + 3), fill=rgba(tone))
+    d.rectangle((2, 70, 20, 80), fill=rgba((84, 82, 96)))
+    d.line((2, 26, 20, 40), fill=rgba((250, 248, 240)), width=4)
+    d.line((20, 26, 2, 40), fill=rgba((250, 248, 240)), width=4)
+    d.rectangle((1, 46, 21, 58), fill=rgba((52, 50, 62)))
+    for x in (6, 16):
+        d.ellipse((x - 4, 48, x + 4, 56), fill=rgba((226, 70, 60)), outline=rgba(INK[:3]))
+        d.point((x - 1, 50), fill=rgba((255, 190, 180)))
+    return under(outlined(art), lambda sh: sh.ellipse((2, 86, 24, 95), fill=SHADOW))
+
+
+def coots():
+    """Two coots on the water, black with a white bill and brow, 36 x 22."""
+    art, d = sheet(36, 22)
+    for x, y in ((4, 8), (20, 4)):
+        d.ellipse((x - 2, y + 9, x + 14, y + 13), fill=rgba((150, 196, 214)))
+        d.ellipse((x, y + 3, x + 12, y + 11), fill=rgba((46, 46, 58)), outline=rgba(INK[:3]))
+        d.ellipse((x + 8, y, x + 14, y + 6), fill=rgba((46, 46, 58)), outline=rgba(INK[:3]))
+        d.rectangle((x + 13, y + 1, x + 15, y + 3), fill=rgba((250, 248, 240)))
+        d.point((x + 11, y + 2), fill=rgba((214, 70, 60)))
+    return art
+
+
+def heron():
+    """A grey heron standing in the shallows, 28 x 50."""
+    art, d = sheet(28, 50)
+    d.ellipse((2, 40, 24, 48), fill=rgba((150, 196, 214)))
+    d.line((11, 30, 11, 44), fill=rgba((196, 170, 96)))
+    d.line((15, 30, 15, 44), fill=rgba((196, 170, 96)))
+    d.ellipse((4, 18, 20, 32), fill=rgba((158, 166, 180)), outline=rgba(INK[:3]))
+    d.polygon([(4, 24), (1, 33), (9, 30)], fill=rgba((96, 104, 124)))
+    d.line((17, 20, 19, 8), fill=rgba((236, 236, 236)), width=3)
+    d.ellipse((15, 3, 23, 10), fill=rgba((240, 240, 240)), outline=rgba(INK[:3]))
+    d.line((16, 4, 12, 6), fill=rgba((40, 40, 52)))
+    d.polygon([(23, 6), (28, 8), (23, 9)], fill=rgba((236, 170, 60)))
+    d.point((20, 6), fill=rgba(INK[:3]))
+    return outlined(art)
+
+
+def swamphen():
+    """A purple swamphen among the reeds: blue-violet, red bill and shield, long red legs, 26 x 32."""
+    art, d = sheet(26, 32)
+    d.line((10, 20, 9, 29), fill=rgba((214, 70, 60)))
+    d.line((14, 20, 16, 29), fill=rgba((214, 70, 60)))
+    d.line((7, 29, 12, 29), fill=rgba((214, 70, 60)))
+    d.line((14, 29, 19, 29), fill=rgba((214, 70, 60)))
+    d.ellipse((3, 9, 19, 22), fill=rgba((72, 84, 176)), outline=rgba(INK[:3]))
+    d.ellipse((5, 11, 13, 17), fill=rgba((96, 132, 210)))
+    d.polygon([(3, 14), (0, 18), (5, 19)], fill=rgba((250, 248, 240)))
+    d.ellipse((14, 2, 22, 11), fill=rgba((72, 84, 176)), outline=rgba(INK[:3]))
+    d.polygon([(20, 3), (25, 7), (20, 9)], fill=rgba((214, 70, 60)))
+    d.point((18, 5), fill=rgba((250, 248, 240)))
+    return under(outlined(art), lambda sh: sh.ellipse((4, 26, 22, 31), fill=SHADOW))
+
+
 PICTURES = {
     "iglesia_azuqueca_7": (BUILDINGS, church), "ayto_azuqueca_7": (BUILDINGS, town_hall), "santa_teresa_5": (BUILDINGS, moved_church),
     "ermita_soledad_3": (BUILDINGS, hermitage), "estacion_azuqueca_6": (BUILDINGS, station), "vidriera_12": (BUILDINGS, glassworks),
     "bola_piedra": (BUILDINGS, stone_ball), "tanque_redondo": (BUILDINGS, round_tank),
-    "carroza_2": (BUILDINGS, parade_float),
+    "carroza_2": (BUILDINGS, parade_float), "estela_trigo": (BUILDINGS, wake),
+    "paso_nivel": (OBJECTS, level_crossing), "fochas": (OBJECTS, coots), "garza_real": (OBJECTS, heron), "calamon": (OBJECTS, swamphen),
     "palmera": (OBJECTS, palm), "lapices": (OBJECTS, pencils), "islote": (OBJECTS, islet),
 }
 

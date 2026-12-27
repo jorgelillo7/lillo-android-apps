@@ -320,8 +320,10 @@ func goal() -> Array:
 		return ["goal_tere", 0, 0]
 	if stamps.has("barrio"):
 		if won_league():
-			if flags.get(LillomonAtlas.SEEN + "luisin", false) and not flags.get(LillomonAtlas.SEEN + "alovera", false):
-				return ["goal_alovera" if flags.get(LillomonAtlas.SEEN + "villanueva", false) else "goal_villanueva", 0, 0]
+			if flags.get(LillomonAtlas.SEEN + "luisin", false):
+				for town: String in ["villanueva", "alovera", "azuqueca", "carrizal"]:
+					if not flags.get(LillomonAtlas.SEEN + town, false):
+						return ["goal_" + town, 0, 0]
 			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
 		if flags.get("beat_sereno", false):
 			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
