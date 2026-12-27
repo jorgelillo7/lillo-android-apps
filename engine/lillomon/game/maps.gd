@@ -666,8 +666,8 @@ const MAPS := {
 		"exits": [{"at": [10, 19], "to": "lagunas", "land": [20, 1]}, {"at": [11, 19], "to": "lagunas", "land": [21, 1]},
 			{"at": [10, 0], "to": "torrejon", "land": [15, 23]}, {"at": [11, 0], "to": "torrejon", "land": [16, 23]}],
 		"npcs": [
-			{"id": "izan_puente", "at": [10, 9], "actor": "rival", "facing": "down", "name": "rival", "team": [["nocturcio", 15], ["vencejin", 15]], "rival": 16},
-			{"id": "ciclista_puente", "at": [13, 14], "actor": "ciclista", "facing": "left", "team": [["patuco", 14], ["aceitun", 15], ["chivasco", 15]], "gives": "bocata"},
+			{"id": "izan_puente", "at": [10, 10], "actor": "rival", "facing": "down", "name": "rival", "team": [["nocturcio", 15], ["vencejin", 15]], "rival": 16},
+			{"id": "ciclista_puente", "at": [15, 14], "actor": "ciclista", "facing": "left", "team": [["patuco", 14], ["aceitun", 15], ["chivasco", 15]], "gives": "bocata"},
 			{"id": "exploradora_puente", "at": [8, 4], "actor": "exploradora", "facing": "right", "team": [["torrejin", 15], ["liebarro", 15], ["cigona", 16]], "gives": "tortilla"},
 			{"id": "pescador_puente", "at": [7, 12], "actor": "pescador", "facing": "up", "team": [["barbillo", 15], ["patuco", 15]], "gives": "pipas"},
 			{"id": "pintora_puente", "at": [8, 7], "actor": "soldadora", "facing": "right", "team": [["latacol", 15], ["lagarroca", 15]], "gives": "palomitas"},
