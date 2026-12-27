@@ -267,6 +267,7 @@ Sun ability name, and names must also read clearly to any player.
   `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
   same from behind, for the player's side of a fight (`assets/creatures/back/`): the creatures a
   player can have before the first stamp have one, and any other shows its front there.
+  `both_sheets.py` draws both sheets, front and behind, in one image at the price of one.
   `trainers.py` draws the people who fight whole, from their portraits, into `assets/trainers/`
   under the name of their walking sheet. `scenes.py` keeps the backdrops and both covers as drawn
   in `tools/art/source/`. A prompt never names an existing character; every new creature is checked by

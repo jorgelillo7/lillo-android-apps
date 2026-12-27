@@ -1100,7 +1100,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 122)
+	assert_eq(LillomonBestiary.SPECIES.size(), 132)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1361,7 +1361,7 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 46)
+	assert_eq(finals.size(), 51)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -2892,3 +2892,19 @@ func test_mangazo_takes_the_foe_s_breath_and_keeps_it() -> void:
 	assert_eq(LillomonMaps.MAPS.realsitio.night, ["mapillo"])
 	assert_true(LillomonMaps.MAPS.canada.night.has("mapillo"))
 
+
+func test_the_lines_of_the_drove_road_and_the_wheat_live_grow_and_hit_as_written() -> void:
+	for line: Array in [["vellocin", "trashumon", 33, "trashumancia"], ["mastuelo", "carlancon", 32, "carlancazo"], ["duquin", "granducon", 32, "ojosdebrasa"],
+			["sisillo", "sisonazo", 28, "pedorreta"], ["taludin", "abejarrayo", 30, "avispero"]]:
+		assert_eq(LillomonBestiary.grown(line[0], line[2] - 1), line[0])
+		assert_eq(LillomonBestiary.grown(line[0], line[2]), line[1])
+		assert_eq(LillomonTechniques.signature(line[1]), line[3])
+	for home: Array in [["galiana", "vellocin"], ["avalon", "sisillo"], ["cuesta", "taludin"], ["llanos", "sisonazo"], ["riosur", "abejarrayo"]]:
+		assert_true(LillomonMaps.MAPS[home[0]].wild.has(home[1]), "%s lives in %s" % [home[1], home[0]])
+	for home: Array in [["galiana", "duquin"], ["cerros", "duquin"], ["carcavas", "duquin"], ["cantiles", "granducon"]]:
+		assert_true(LillomonMaps.MAPS[home[0]].night.has(home[1]), "%s comes out by night in %s" % [home[1], home[0]])
+	assert_eq(LillomonMaps.npc("galiana", "pastor_galiana").brings, "mastuelo")
+	assert_false(LillomonBackRoom.met_wild().has("mastuelo"), "the mastiff is given, never met")
+	var wild := LillomonBackRoom.met_wild().keys()
+	for species: String in wild:
+		assert_lte(int(LillomonBestiary.SPECIES[species].hp), int(LillomonBestiary.SPECIES.trashumon.hp), "nobody of the grass outlasts the ewe")

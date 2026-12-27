@@ -874,7 +874,7 @@ const MAPS := {
 		"signs": [{"at": [14, 15], "text": "sign_avalon"}, {"at": [11, 6], "text": "sign_avion"}, {"at": [5, 6], "text": "sign_radomo"}], "pictures": {"19,1": "nave_6", "2,16": "casa_5", "18,16": "casa_4"},
 		"looks": {"M": "radomo", "S": "avion_glorieta"}, "dry": true,
 		"over": [{"at": [-14, 20], "picture": "autovia", "tiles": [54, 5]}, {"at": [11, 23.75], "picture": "autovia_paso"}],
-		"wild": ["cernillo", "antenillo", "liebarro", "vencejin"], "night": ["nocturcio"], "rare": "maletin", "levels": [15, 18],
+		"wild": ["cernillo", "antenillo", "liebarro", "sisillo"], "night": ["nocturcio"], "rare": "maletin", "levels": [15, 18],
 	},
 	"paracuellos": {
 		"tune": "barrio", "scene": "plaza",
@@ -986,7 +986,7 @@ const MAPS := {
 		"signs": [{"at": [7, 2], "text": "sign_cuesta"}, {"at": [12, 18], "text": "sign_malsobaco"}], "pictures": {},
 		"looks": {"T": "retama", "e": "escarpe"}, "dry": "gold", "around": "scrub",
 		"over": [{"foot": [14, 18], "picture": "malsobaco"}],
-		"wild": ["cernillo", "vencejin", "chivasco", "antenillo"], "night": ["maletin"], "rare": "estelilla", "levels": [16, 19],
+		"wild": ["cernillo", "taludin", "chivasco", "antenillo"], "night": ["maletin"], "rare": "estelilla", "levels": [16, 19],
 	},
 	"berrocales": {
 		"tune": "campo", "scene": "humedal", "town": "Paracuellos de Jarama",
@@ -1350,7 +1350,7 @@ const MAPS := {
 		"finds": [{"id": "find_cerros", "at": [19, 3], "item": "tortilla"}],
 		"signs": [{"at": [10, 2], "text": "sign_cerros"}, {"at": [17, 7], "text": "sign_eccehomo"}], "pictures": {"2,4": "barranco_5", "11,11": "cerro_rojo_8"},
 		"looks": {"T": "retama", "C": "pino", "S": "vertice", "^": "carcava", "m": "esparto"}, "dry": true, "around": "scrub",
-		"wild": ["raposin", "espartin", "barrizal", "olivarro"], "night": ["trasnochon"], "rare": "miliarin", "levels": [23, 26],
+		"wild": ["raposin", "espartin", "barrizal", "olivarro"], "night": ["trasnochon", "duquin"], "rare": "miliarin", "levels": [23, 26],
 	},
 	"villalbilla": {
 		"tune": "barrio", "scene": "plaza",
@@ -1424,7 +1424,7 @@ const MAPS := {
 		"signs": [{"at": [20, 1], "text": "sign_anchuelo"}, {"at": [2, 8], "text": "sign_carcavas"}, {"at": [22, 9], "text": "sign_pena_bermeja"}], "pictures": {"23,7": "pena_bermeja_5"},
 		"looks": {"T": "retama", "^": "carcava", "m": "esparto"}, "dry": "gold", "around": "scrub",
 		"pale": true,
-		"wild": ["yesin", "raposin", "espartin", "barrizal"], "night": ["trasnochon", "tejagato"], "rare": "miliarin", "levels": [24, 27],
+		"wild": ["yesin", "raposin", "espartin", "barrizal"], "night": ["trasnochon", "duquin"], "rare": "miliarin", "levels": [24, 27],
 	},
 	"lossantos": {
 		"tune": "barrio", "scene": "plaza",
@@ -1554,7 +1554,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [13, 19], "to": "ermita", "land": [11, 1]}, {"at": [14, 19], "to": "ermita", "land": [12, 1]}, {"at": [13, 0], "to": "apeadero", "land": [13, 12]}, {"at": [14, 0], "to": "apeadero", "land": [14, 12]}],
 		"npcs": [
-			{"id": "pastor_galiana", "at": [22, 11], "actor": "remero", "facing": "left", "team": [["cabrasa", 29], ["barrizal", 29], ["espartin", 30]], "gives": "bocata"},
+			{"id": "pastor_galiana", "at": [22, 11], "actor": "remero", "facing": "left", "team": [["cabrasa", 29], ["barrizal", 29], ["espartin", 30]], "gives": "bocata", "brings": "mastuelo"},
 			{"id": "segadora", "at": [9, 7], "actor": "hortelana", "facing": "right", "team": [["chicharrin", 29], ["olivarro", 28]], "gives": "cantimplora"},
 			{"id": "trashumante", "at": [16, 14], "actor": "viajero", "facing": "left", "team": [["sedalia", 30], ["raposal", 31]], "gives": "tortilla"},
 			{"id": "colmenera", "at": [26, 3], "actor": "hortelana", "facing": "left", "team": [["espartin", 30], ["sedalia", 30]], "pays": 0.1, "gives": "chupete"},
@@ -1565,7 +1565,7 @@ const MAPS := {
 		"signs": [{"at": [16, 17], "text": "sign_galiana"}, {"at": [18, 8], "text": "sign_tractor"}], "pictures": {"19,6": "farm_5"},
 		"over": [{"at": [-14, -5], "picture": "autovia", "tiles": [56, 5]}, {"at": [12, -1.25], "picture": "autovia_paso"}],
 		"looks": {"M": "espantapajaros", "y": "abrevadero", "I": "colmenas", "P": "tractor"},
-		"wild": ["chicharrin", "planeon", "barrizal", "espartin"], "night": ["trasnochon"], "rare": "miliarin", "levels": [27, 30],
+		"wild": ["chicharrin", "planeon", "barrizal", "vellocin"], "night": ["trasnochon", "duquin"], "rare": "miliarin", "levels": [27, 30],
 	},
 	"apeadero": {
 		"tune": "campo", "scene": "estacion", "town": "Meco",
@@ -1632,7 +1632,7 @@ const MAPS := {
 		"signs": [{"at": [55, 4], "text": "sign_llanos_1"}, {"at": [42, 4], "text": "sign_llanos_2"}, {"at": [33, 4], "text": "sign_llanos_3"}, {"at": [21, 4], "text": "sign_llanos_4"}, {"at": [6, 4], "text": "sign_llanos_5"}, {"at": [26, 7], "text": "sign_laguna"}, {"at": [57, 4], "text": "sign_mar"}, {"at": [31, 4], "text": "sign_casa_llanos"}], "pictures": {"32,1": "casa_4", "2,8": "nave_6"},
 		"over": [{"at": [43, -14], "picture": "puente_r2", "tiles": [4.375, 40]}, {"at": [5, -1.9], "picture": "meco_lejos"}],
 		"looks": {"M": "tienda_campana", "P": "tractor"},
-		"wild": ["chicharrin", "planeon", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "charquin", "levels": [28, 31],
+		"wild": ["chicharrin", "planeon", "barrizal", "radiogrillo", "sisonazo"], "night": ["retrasin"], "rare": "charquin", "levels": [28, 31],
 	},
 	"meco": {
 		"tune": "barrio", "scene": "plaza",
@@ -1809,7 +1809,7 @@ const MAPS := {
 		"over": [{"at": [4, 19], "picture": "puente_poveda"}],
 		"boat": true,
 		"fish": {"wild": ["barbazo", "gravilla", "pinzarro"], "rare": "alcionin", "levels": [31, 34]},
-		"wild": ["juncalin", "libelin", "anadon", "gravilla"], "night": ["trasnochon", "mapachorro"], "rare": "alcionin", "levels": [31, 34],
+		"wild": ["juncalin", "libelin", "anadon", "abejarrayo"], "night": ["trasnochon", "mapachorro"], "rare": "alcionin", "levels": [31, 34],
 	},
 	"velilla": {
 		"tune": "campo", "scene": "humedal",
@@ -1966,7 +1966,7 @@ const MAPS := {
 		"looks": {"^": "cortado_yeso", "T": "retama", "S": "vertice", "m": "esparto", "M": "cabras", "C": "aguja_yeso"}, "dry": true, "around": "scrub",
 		"over": [{"at": [12, 4], "picture": "baranda_troncos", "tiles": [7, 1]}],
 		"fish": {"wild": ["barbazo", "gravilla"], "rare": "alcionin", "levels": [33, 35]},
-		"wild": ["gravilla", "vencejet", "raposal", "alpargaton"], "night": ["trasnochon"], "rare": "miliarin", "levels": [32, 35],
+		"wild": ["gravilla", "vencejet", "raposal", "alpargaton"], "night": ["trasnochon", "granducon"], "rare": "miliarin", "levels": [32, 35],
 	},
 	"ambroz": {
 		"tune": "campo", "scene": "carcavas", "town": "Madrid",
