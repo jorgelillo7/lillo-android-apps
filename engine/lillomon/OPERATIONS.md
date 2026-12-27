@@ -358,7 +358,7 @@ The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base 
 | `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
 | `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
 | `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
-| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | `tractores`, once the Lillostela is won |
+| `meco` | the church of the Asunción, of brick with stone corners and a tall tower with a slate spire, with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west, and a street of twin houses along the south, the side where most of the town's estates lie. The chalet, the café, the guard post and the padel courts' place are invented | the town | `tractores`, once the Lillostela is won |
 
 The road east of Meco, open after the Lillostela, by OpenStreetMap, Wikipedia and photographs on Wikimedia Commons:
 

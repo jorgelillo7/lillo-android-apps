@@ -1910,6 +1910,8 @@ between levels 44 and 46, and those who fight carry between 45 and 49 and pay a 
 in the two towns. The three places have a sheet of their own on the map, and once Luisín's house has
 been seen the goal SHALL name Villanueva until it has been walked into, and then Alovera until it has.
 In Alovera the square SHALL lie between the church's arcade and the town hall, with the fountain in it.
+Meco SHALL have a street of three pairs of twin houses along its south, none of which opens, and one sign
+for them.
 
 #### Scenario: the way opens with the ending
 - **WHEN** the way out of Meco is read with nine stamps and the night watchman beaten **THEN** it is shut and nobody is sent east; with the Lillostela won it is open, the map gives the way to Alovera and back through the track and Villanueva, and its notice exists in both languages
@@ -1918,6 +1920,10 @@ In Alovera the square SHALL lie between the church's arcade and the town hall, w
 - *Verifies:* `test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads_on`,
   `test_the_road_east_opens_once_the_story_is_won_and_not_a_step_before`,
   `test_the_guard_of_meco_stands_beside_the_way_and_says_another_thing_once_it_opens`
+
+#### Scenario: the estate of Meco
+- **WHEN** Meco is read **THEN** three pictures of twin houses stand south of the old town, a paved street runs before every one of their doors, none of the doors is a way out, and one sign names the estate and can be read from the street
+- *Verifies:* `test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them`
 
 #### Scenario: every way of the road and where it ends
 - **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its north rim and nothing on its east rim leads anywhere, with a sign that says so

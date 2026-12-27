@@ -893,7 +893,77 @@ def valley():
     return art
 
 
+CLAY = [(98, 66, 46), (138, 98, 64), (176, 132, 86), (204, 166, 112), (226, 198, 150), (240, 224, 186)]
+BROOM = [(70, 84, 44), (104, 120, 54), (150, 158, 66), (214, 196, 76)]
+
+
+def rills(art, starts, seed, reach=None):
+    """Furrows cut by water down a face of earth: each starts thin near the top at one of `starts` (x, y), wanders
+    down, takes in two short branches from either side and widens to its foot; dark in its bed, lit on one lip."""
+    r = random.Random(seed)
+    px = art.load()
+    wide, high = art.size
+
+    def cut(x, y, deep):
+        for i in range(-(deep // 2), deep - deep // 2):
+            if 0 <= x + i < wide and 0 <= y < high and px[x + i, y][3] == 255:
+                px[x + i, y] = rgba(mix(px[x + i, y][:3], CLAY[0], 0.62 if i <= 0 else 0.4))
+        if 0 <= x + deep < wide and 0 <= y < high and px[x + deep, y][3] == 255:
+            px[x + deep, y] = rgba(mix(px[x + deep, y][:3], CLAY[5], 0.45))
+    for x0, y0 in starts:
+        x, long = float(x0), (reach or high) - y0
+        forks = sorted(r.sample(range(4, max(6, long // 2)), 2)) if long > 14 else []
+        for step in range(long):
+            y = y0 + step
+            x += r.choice((-0.6, -0.3, 0.0, 0.3, 0.6))
+            cut(round(x), y, 1 + (step > long // 3) + (step > 2 * long // 3))
+            for fork in forks:
+                if step <= fork:
+                    side = -1 if fork == forks[0] else 1
+                    cut(round(x + side * (fork - step) * 0.8 + side), y, 1)
+
+
+def carcava_ocre():
+    """The face of a gully in ochre clay, with no bed of gypsum: the sheet `carcava` lays, cut by branching rills."""
+    art = carcava(CLAY, "carcava ocre", ())
+    cell = TILE + FACE_RISE
+    wide = FACE_ACROSS * TILE
+    r = random.Random("regueros")
+    along = [x for x in range(5, wide - 4, 11)]
+    for row in range(4):
+        for ends in range(4):
+            piece = art.crop((ends * wide, row * cell, ends * wide + wide, row * cell + cell))
+            top = 2 if row >= 2 else FACE_RISE - 6
+            rills(piece, [(x + r.randint(-2, 2), top + (x * 7) % 5) for x in along], "reguero %d" % row)
+            art.paste(piece, (ends * wide, row * cell))
+    return art
+
+
+def carcava_grande():
+    """The great gully: a long eroded slope of pale clay and ochre with three uneven crests, cut from top to foot by
+    branching furrows, broom along its top and an olive on one shoulder, 160 x 124."""
+    art = hill(160, 124, [(40, 44, 74), (92, 50, 100), (134, 32, 62)], CLAY, "carcava grande", (), 0)
+    px = art.load()
+    tops = {x: min((y for y in range(124) if px[x, y][3] == 255), default=None) for x in range(160)}
+    rills(art, [(x, tops[x] + 4 + (x * 5) % 9) for x in range(8, 154, 9) if tops[x] is not None and tops[x] < 104], "carcava grande", 116)
+    r = random.Random("retama de la carcava")
+    for x in range(10, 150, 13):
+        if tops[x] is not None and tops[x] < 100:
+            bush(art, x + r.randint(-2, 2), tops[x] + 5, r.choice((3, 4)), r, BROOM)
+    crown = Image.new("RGBA", art.size, CLEAR)
+    d = ImageDraw.Draw(crown)
+    x, foot = 126, tops[126] + 4
+    d.line((x, foot - 12, x, foot), fill=rgba((92, 62, 52)), width=2)
+    for dx, dy, half in ((-6, 0, 6), (5, 1, 6), (0, -5, 7)):
+        cy = foot - 16 + dy
+        d.ellipse((x + dx - half, cy - 4, x + dx + half, cy + 4), fill=rgba((104, 124, 96)))
+        d.ellipse((x + dx - half, cy - 4, x + dx + half - 3, cy + 1), fill=rgba((146, 164, 128)))
+    art.alpha_composite(outlined(crown))
+    return laid(art, mix(CLAY[0], INK[:3], 0.6))
+
+
 DRAWN = {
+    "carcava_ocre": (OBJECTS, carcava_ocre), "carcava_grande_5": (BUILDINGS, carcava_grande),
     "carcava": (OBJECTS, carcava), "barranco_5": (BUILDINGS, barranco_5), "cerro_rojo_8": (BUILDINGS, red_pyramid),
     "esparto": (OBJECTS, esparto), "vertice": (OBJECTS, vertice), "encina": (OBJECTS, encina),
     "pena_bermeja_5": (BUILDINGS, pena_bermeja), "iglesia_santos_7": (BUILDINGS, santos_church), "casa_cultura_6": (BUILDINGS, culture_house),

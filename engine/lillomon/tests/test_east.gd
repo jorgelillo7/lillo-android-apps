@@ -224,3 +224,17 @@ func test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it() -> void:
 	save.flags[LillomonAtlas.SEEN + "alovera"] = true
 	assert_eq(save.goal()[0], "goal_done" if save.beat_old_ones() else "goal_casa_luisin", "until the road has been walked whole")
 	assert_eq([LillomonAtlas.GOALS.goal_villanueva[0], LillomonAtlas.GOALS.goal_alovera[0]], ["villanueva", "alovera"])
+
+
+func test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them() -> void:
+	var pictures: Dictionary = LillomonMaps.MAPS.meco.pictures
+	var twins := pictures.keys().filter(func(at: String) -> bool: return String(pictures[at]).begins_with("adosados"))
+	assert_eq(twins.size(), 3, "three pairs of twins")
+	for at: String in twins:
+		var foot := Vector2i(int(at.get_slice(",", 0)), int(at.get_slice(",", 1)) + 3)
+		assert_gt(foot.y, 28, "south of the town that was there")
+		for x in 6:
+			assert_true(LillomonMaps.walkable("meco", foot + Vector2i(x, 0)), "the street runs before every door")
+			assert_true(LillomonMaps.exit_at("meco", foot + Vector2i(x, -1)).is_empty(), "and none of them opens")
+	assert_eq(LillomonMaps.MAPS.meco.signs.filter(func(s: Dictionary) -> bool: return s.text == "sign_urbanizacion").size(), 1)
+	assert_true(LillomonMaps.walkable("meco", Vector2i(26, 33)), "and the sign is read from the street")
