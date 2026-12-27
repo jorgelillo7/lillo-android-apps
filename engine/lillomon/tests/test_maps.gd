@@ -11,7 +11,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -897,7 +897,7 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 
 func test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern() -> void:
 	var four := ["pano", "chatarra", "maqueta", "cantil"]
-	var lane := LillomonMaps.exit_at("torrejon", Vector2i(29, 15))
+	var lane := LillomonMaps.exit_at("torrejon", Vector2i(31, 8))
 	assert_eq(lane.get("to", ""), "garena")
 	assert_false(LillomonMaps.exit_open(lane, ["pano", "chatarra", "maqueta"]), "the lane asks for the bike, which comes with the fourth stamp")
 	assert_true(LillomonMaps.exit_open(lane, four))

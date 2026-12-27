@@ -167,6 +167,9 @@ Sun ability name, and names must also read clearly to any player.
 
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
   letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
+- What stands among the walkers with openings to pass through (a gate, a tower) goes in the map's `over` with its
+  `foot`; `@` marks where it is in the way. `tools/generate_torrejon.py [name ...]` draws the monuments of the park,
+  Torrejón's square and station and the iron bridge.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
   close-up, `assets/icons/source/parlotin_bust.png` (`tools/art/icon.py`, Gemini; the folder has a `.gdignore`, so it
@@ -207,6 +210,18 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
 | `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
 | `realsitio` | Plaza de España (the town hall where the Royal Cloth Factory stood, olive trees, the round steps) to the west; Plaza de Fernando VI with the statue among cedars to the east, a pedestrian street between them; then the Paseo de los Chopos and the Jarama | the east | |
+
+The third stretch, south to north and then east, by OpenStreetMap, the park's own plan (drawn with north on
+the left) and photographs on Wikimedia Commons:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `puente` | the iron bridge of the Soto de Aldovea, 1889, one span of 40 m with a cage of lattice. Its colour is a guess: only black and white photographs were found | on the old Loeches road, south of the town and beside the park | `torrejon` (north) |
+| `torrejon` | Plaza Mayor with the town hall on its north-west side and San Juan Evangelista on its north-east; the station 430 m south | the centre; one step from the square to the tracks in the game | `garena` (east), `parque` (south-east), `avalon` (north) |
+| `parque` | Parque Europa: the tower alone in the south-west, the gate of Berlin in the north-east, the mills north of the lake, the bridge of two towers across it, the gate of Alcalá and the tower of Belém on its west bank, the clock house and the ship on its east | 1.7 km south and 2 km east of the square | `torrejon` (west) |
+
+In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
+30 m tall, at half. Its shed, its vine and the dealers' table are invented.
 
 ## Controller
 

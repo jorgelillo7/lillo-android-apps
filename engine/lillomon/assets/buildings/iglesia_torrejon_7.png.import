@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnfh6qr5m5n10"
-path="res://.godot/imported/mini_arco.png-791a5121122d1e98eba1e011f81f99e9.ctex"
+uid="uid://c4jpt0dds88cp"
+path="res://.godot/imported/iglesia_torrejon_7.png-d0ff134a6d3acdb782194f381e979f7a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/mini_arco.png"
-dest_files=["res://.godot/imported/mini_arco.png-791a5121122d1e98eba1e011f81f99e9.ctex"]
+source_file="res://assets/buildings/iglesia_torrejon_7.png"
+dest_files=["res://.godot/imported/iglesia_torrejon_7.png-d0ff134a6d3acdb782194f381e979f7a.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hqngbd3k4agt"
-path="res://.godot/imported/mini_molino.png-d5b9dd0ebfa268178c28c5e045263700.ctex"
+uid="uid://bi3hitd4kayxs"
+path="res://.godot/imported/brandeburgo.png-48b0c5b0184b945e2f6357a71cd62c87.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/mini_molino.png"
-dest_files=["res://.godot/imported/mini_molino.png-d5b9dd0ebfa268178c28c5e045263700.ctex"]
+source_file="res://assets/buildings/brandeburgo.png"
+dest_files=["res://.godot/imported/brandeburgo.png-48b0c5b0184b945e2f6357a71cd62c87.ctex"]
 
 [params]
 

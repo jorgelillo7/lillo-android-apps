@@ -282,7 +282,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 			game.save.settle_deal()
 	game.today = 202
 	game._enter_world()
-	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.world.show_map("parque", Vector2i(38, 20), "down")
 	game.save.map = "parque"
 	game._announce()
 	assert_true(game.world.people.has("negociante"), "the day of the last deal they are still at their table")
@@ -294,7 +294,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_false(game.world.people.has("negociante_meco"), "and nobody is held at Meco")
 	assert_false(await game._refund_word(LillomonMaps.npc("meco", "vecina_meco")), "nor has a neighbour a ticket to speak of")
 	game.today = 203
-	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.world.show_map("parque", Vector2i(38, 20), "down")
 	game.save.map = "parque"
 	game._announce()
 	assert_true(game.save.dealers_held(), "a day later they have been taken")
@@ -345,7 +345,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_true(all.any(func(m: LillomonMonster) -> bool: return m.species == "huchin"), "the jar is handed over")
 	assert_false(game.world.people.has("negociante_meco"), "and the three leave Meco")
 	assert_false(game.goal.text.contains(game.texts.t("deal_goal")))
-	game.world.show_map("parque", Vector2i(13, 16), "down")
+	game.world.show_map("parque", Vector2i(38, 20), "down")
 	game.save.map = "parque"
 	game._announce()
 	assert_true(game.world.people.has("negociante"), "back at the park")

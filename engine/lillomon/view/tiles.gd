@@ -13,7 +13,9 @@ const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "wate
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
 	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto"}
 ## Things that stand on whatever ground is to their left.
-const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOX"
+const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOX@"
+## Reeds grow on a bank: never on the bridge to their left.
+const REEDS := "j"
 ## Terrains that wall a place in: past the map's corner they carry on, where another place has grass.
 const WALLS := ["muro", "pared"]
 ## Small things drawn flat on the ground.
@@ -56,7 +58,8 @@ static func ground(map: String, at: Vector2i) -> String:
 	if GROUND.has(tile):
 		return GROUND[tile]
 	if tile in ON_NEIGHBOUR or (tile in BUILDING and LillomonMaps.MAPS[map].get("rides", false)):
-		return ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
+		var beside := ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
+		return "grass" if tile == REEDS and beside == "boards" else beside
 	return "grass"
 
 
