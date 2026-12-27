@@ -805,9 +805,52 @@ def stepped_tower(d, x, foot):
     d.line((x, foot - 76, x, foot - 70), fill=INK)
 
 
+def slab_tower(d, x, foot):
+    """A wide old block of pale stone and brick: a broad front with rows of windows, stepping up to its middle."""
+    stone = ((246, 226, 200), (208, 164, 140), (158, 112, 104))
+    for half, y0, y1 in ((38, 0, 30), (25, 30, 43), (12, 43, 54)):
+        d.rectangle((x - half - 1, foot - y1 - 1, x + half + 1, foot - y0), fill=INK)
+        d.rectangle((x - half, foot - y1, x + half, foot - y0), fill=B(stone))
+        d.rectangle((x - half, foot - y1, x + half, foot - y1 + 1), fill=L(stone))
+        d.rectangle((x + half - 5, foot - y1, x + half, foot - y0), fill=D(stone))
+        for yy in range(foot - y1 + 5, foot - y0 - 2, 5):
+            for xx in range(x - half + 3, x + half - 7, 5):
+                d.rectangle((xx, yy, xx + 1, yy + 2), fill=rgba((104, 92, 124)))
+    d.rectangle((x - 5, foot - 58, x + 5, foot - 55), fill=INK)
+    d.rectangle((x - 4, foot - 57, x + 4, foot - 55), fill=B(stone))
+
+
+def plain_roofs(d, wide, foot, taken, r):
+    """The nameless outlines between the landmarks: blocks of any height with a flat, hipped or stepped-back roof.
+    `taken` holds the stretches [from, to] that belong to a landmark."""
+    tones = [(216, 180, 162), (204, 164, 150), (226, 200, 184), (192, 152, 146), (212, 186, 180)]
+    x = 0
+    while x < wide:
+        w, h = r.randrange(13, 34), r.choice((10, 12, 14, 16, 18, 21, 24, 28))
+        clash = [b for a, b in taken if x < b and x + w > a]
+        if clash:
+            x = max(clash) + 1
+            continue
+        tone, top = r.choice(tones), foot - h
+        dark, edge = mix(tone, (112, 92, 124), 0.32), rgba(mix(tone, (80, 64, 98), 0.62))
+        kind = r.randrange(4)
+        if kind == 1:
+            d.polygon([(x - 1, top), (x + 5, top - 6), (x + w - 5, top - 6), (x + w + 1, top)], fill=rgba((186, 116, 98)), outline=edge)
+        elif kind == 2:
+            d.rectangle((x + 4, top - 6, x + w - 5, top), fill=rgba(tone), outline=edge)
+        elif kind == 3:
+            d.rectangle((x + w // 2, top - 4, x + w // 2 + 4, top), fill=rgba(dark), outline=edge)
+        d.rectangle((x, top, x + w, foot), fill=rgba(tone), outline=edge)
+        d.rectangle((x + w - 4, top + 1, x + w - 1, foot), fill=rgba(dark))
+        for yy in range(top + 4, foot - 3, 5):
+            for xx in range(x + 3, x + w - 6, 4):
+                d.rectangle((xx, yy, xx + 1, yy + 1), fill=rgba(mix(dark, (92, 84, 124), 0.4)))
+        x += w + r.choice((1, 1, 2, 5, 11))
+
+
 def madrid():
-    """Madrid from the top of the hill at the end of the afternoon: sky, sierra, the four towers, the needle of the
-    television, the domes of the old city and a sea of brick and roofs down to the first blocks and the park's trees,
+    """Madrid from the top of the hill at the end of the afternoon: sky, sierra, each landmark once, all of them
+    over the width of the map, with plain roofs between them, and a sea of brick and roofs down to the first blocks and the park's trees,
     1856 x 480. Its last 24 rows are clear, for the railing's own ground."""
     wide, high = 1856, 480
     art, d = sheet(wide, high)
@@ -824,8 +867,8 @@ def madrid():
                     px[x, y] = rgba(mix(ca, cb, k))
                     break
     for _ in range(30):
-        x, y, long = r.randrange(wide), r.randrange(16, 262), r.randrange(50, 130)
-        low = y / 262
+        x, y, long = r.randrange(wide), r.randrange(16, 212), r.randrange(50, 130)
+        low = y / 212
         shadow, light = mix((206, 220, 236), (232, 160, 142), low), mix((252, 252, 250), (255, 226, 190), low)
         puffs = [(x + r.randrange(long), r.randrange(8, 20)) for _ in range(r.randrange(5, 10))]
         for a, half in puffs:
@@ -843,8 +886,9 @@ def madrid():
                 d.line((x, top, x, top + 3 + (x * 7 // 3) % 4), fill=rgba((236, 236, 244)))
     # the city, row behind row, warmer and larger as it comes near
     tones = [(228, 184, 150), (206, 140, 108), (240, 220, 190), (196, 118, 90), (222, 200, 178), (184, 104, 82)]
-    marks = [(four_towers, 852), (needle, 976), (dome_church, 790), (stepped_tower, 1062), (dome_church, 1160), (leaning_pair, 690),
-             (stepped_tower, 588), (dome_church, 480), (stepped_tower, 1290), (dome_church, 1400), (dome_church, 240), (stepped_tower, 1620)]
+    # each picture, where it stands and how far it reaches to the left and to the right
+    marks = [(leaning_pair, 545, 36, 36), (dome_church, 690, 30, 30), (four_towers, 806, 4, 74), (needle, 944, 14, 14),
+             (stepped_tower, 1072, 23, 23), (slab_tower, 1222, 41, 41)]
     for y in range(skyline, 470):
         d.line((0, y, wide, y), fill=rgba(mix((214, 178, 168), (150, 96, 84), min(1, (y - skyline) / 90))))
     y = skyline + 6
@@ -860,7 +904,8 @@ def madrid():
                 d.rectangle((x - 1, y + round(near * 8) - h - 2, x + w + 1, y + round(near * 8) - h), fill=rgba(mix((190, 92, 62), (224, 206, 200), max(0, 0.4 - near * 0.4))))
             x += w + (1 if r.random() < 0.8 else 4)
         if row == 0:
-            for draw, at in marks:
+            plain_roofs(d, wide, y + 4, [(at - left, at + right) for _, at, left, right in marks], r)
+            for draw, at, _, _ in marks:
                 draw(d, at, y + 4)
         if row in (2, 4):
             for _ in range(60):

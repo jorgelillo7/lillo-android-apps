@@ -140,3 +140,21 @@ func test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing() -> voi
 			assert_false(lead.needs.has(id))
 			for exit: Dictionary in LillomonMaps.MAPS[map].exits:
 				assert_ne(Vector2i(n.at[0], n.at[1]), Vector2i(exit.at[0], exit.at[1]))
+
+
+func _under(map: String, picture: String) -> String:
+	for b: Dictionary in LillomonTiles.buildings(map):
+		if b.picture.get_file().get_basename() == picture:
+			return LillomonTiles.ground(map, b.at)
+	return "no %s in %s" % [picture, map]
+
+
+func test_a_building_stands_on_the_street_only_with_street_on_both_sides() -> void:
+	assert_eq(_under("villa", "medianera_mural_3"), "pavement", "between two pavements")
+	assert_eq(_under("albufera", "bloque_ropa_6"), "pavement")
+	assert_eq(_under("puerto", "velodromo_8"), "grass", "a hedge on one side and a lawn on the other")
+	for map: String in LillomonTown.MAPS:
+		for b: Dictionary in LillomonTiles.buildings(map):
+			var sides: Array = [b.at + Vector2i.LEFT, b.at + Vector2i(b.size.x, 0)].map(func(at: Vector2i) -> String: return LillomonTiles.ground(map, at))
+			if "grass" in sides:
+				assert_eq(LillomonTiles.ground(map, b.at), "grass", "%s of %s keeps its lawn" % [b.picture.get_file(), map])

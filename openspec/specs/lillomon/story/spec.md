@@ -590,7 +590,8 @@ changes nothing.
 Each of the five places SHALL be known at a glance: a crane over a block still in concrete among
 empty plots; the church of the old village with its spire, two fountains and a round tree of air; the
 motorway's bridge across the end of the avenue; two brick estates with tall arches; and on the hill
-seven mounds of grass and a railing with Madrid beyond it, which the screen climbs to show. The four
+seven mounds of grass and a railing with Madrid beyond it, which the screen climbs to show. Each
+landmark of that skyline is there once, with nameless roofs between them. The four
 past the plots have streets past their edges, and only the avenue has stairs underground. Everybody,
 every sign and every find SHALL be reached on foot and hidden by no building. Eleven trainers more
 fight only whoever speaks to them, shut no way, are not asked for by the leaders, pay a tenth of the
@@ -604,12 +605,14 @@ usual coins and experience and hand one thing over.
 
 #### Scenario: Vallecas seen
 - **WHEN** each of the five places is looked at **THEN** what it is known by stands there, the hills are seven, and no other place than the avenue has the stairs
+- **WHEN** a building of any town has street on both sides **THEN** it stands on street, and with a lawn on either side it keeps its lawn
 - **WHEN** the player looks for anybody, any sign or any find of Vallecas **THEN** there is a way to it and no building stands over it
 - **WHEN** the player walks past any of the eleven **THEN** no fight begins, and the leaders fight without them beaten
 - *Verifies:* `test_each_place_has_what_it_is_known_by`,
   `test_it_is_city_and_only_the_avenue_has_stairs_underground`,
   `test_the_ways_in_and_out_agree_and_open_onto_ground`,
   `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_a_building_stands_on_the_street_only_with_street_on_both_sides`,
   `test_everybody_everything_and_every_sign_is_reached_and_seen`
 
 #### Scenario: the brush
