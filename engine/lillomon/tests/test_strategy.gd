@@ -29,8 +29,10 @@ func test_the_mask_is_spent_by_the_hit_that_knocks_the_first_foe_out() -> void:
 
 func test_the_mask_says_so_when_the_foe_has_no_breath_to_take() -> void:
 	var mine := LillomonMonster.new("lagarroca", 30)
-	var foe := LillomonMonster.new("latacol", 30)
-	foe.aliento = 0
+	var foe := LillomonMonster.new("ciguin", 30)
+	assert_true(foe.choose(["picotazo"]))
+	foe.aliento = LillomonTechniques.cost("picotazo", 0)
+	assert_gt(foe.fighting("speed"), mine.fighting("speed"), "the foe spends its last breath before the hit lands")
 	var battle := LillomonBattle.new([mine], foe, false, 4)
 	battle.mask = true
 	var move := _sure_hit(mine)
@@ -340,3 +342,28 @@ func test_a_night_owl_left_alone_of_its_team_hits_harder() -> void:
 		var texts := LillomonTexts.for_language(language)
 		for key: String in ["early", "napped", "last_awake"]:
 			assert_ne(texts.t(key), key)
+
+
+func test_the_jaleo_starts_on_the_seventh_turn_and_grows_for_both() -> void:
+	var mine := LillomonMonster.new("cangrillo", 40)
+	var foe := LillomonMonster.new("murallon", 60)
+	var battle := LillomonBattle.new([mine], [foe], false, 3)
+	var plain := battle.hit(mine, foe, "pinza", 1.0, 1)
+	assert_eq(plain, LillomonBattle.damage(mine, foe, "pinza", 1.0, 1), "nothing before it starts")
+	var started: Array = []
+	for i in LillomonBattle.JALEO_FROM:
+		assert_eq(battle.jaleo(), 1.0, "turn %d" % i)
+		mine.hp = mine.max_hp()
+		started = battle.turn(LillomonTechniques.REST).filter(func(e: Dictionary) -> bool: return e.type == "jaleo")
+	assert_eq(started.size(), 1, "the turn before it starts says so")
+	assert_almost_eq(battle.jaleo(), 1.0 + LillomonBattle.JALEO_STEP, 0.001)
+	battle.turns += 4
+	assert_almost_eq(battle.jaleo(), 1.0 + LillomonBattle.JALEO_STEP * 5, 0.001, "a step more each turn")
+	assert_gt(battle.hit(mine, foe, "pinza", 1.0, 1), LillomonBattle.damage(mine, foe, "pinza", 1.0, 1))
+	assert_gt(battle.hit(foe, mine, "pedrada", 1.0, 1), LillomonBattle.damage(foe, mine, "pedrada", 1.0, 1), "the foe's too")
+	battle.turns = 200
+	assert_eq(battle.jaleo(), LillomonBattle.JALEO_MOST, "and it has a top")
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		assert_ne(texts.t("jaleo_starts"), "jaleo_starts")
+		assert_string_contains(texts.t("jaleo") % 20, "20")

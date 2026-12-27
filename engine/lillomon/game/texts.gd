@@ -2215,7 +2215,7 @@ const WORDS := {
 		"mask_nothing": "El antifaz no encuentra aliento que quitarle a %s.",
 		"reacted": "¡Reacción! Ya no está %s.",
 		"tip_reaction": "Tía Tere siempre dice: «¿Ves la chispa en la técnica? Gana al elemento del estado del rival: pega más fuerte y se lo quita.»",
-		"state_of": "Cada estado es de un elemento. Lo que gana a ese elemento reacciona: pega más y lo quita.",
+		"state_of": "Un estado es del elemento de su color: lo que gana a ese elemento pega más y lo quita.",
 		"state_despeinado": "despeinado",
 		"state_acorralado": "acorralado",
 		"state_abollado": "abollado",
@@ -2231,6 +2231,8 @@ const WORDS := {
 		"early": "¡%s madruga y se adelanta!",
 		"napped": "%s se echa una siesta: recupera aliento y algo de vida.",
 		"last_awake": "Trasnocha",
+		"jaleo_starts": "¡Se arma el jaleo! Desde ahora los golpes de los dos pegan más cada turno.",
+		"jaleo": "Jaleo +%d %%",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4438,7 +4440,7 @@ const WORDS := {
 		"mask_nothing": "The mask finds no breath to take from %s.",
 		"reacted": "Reaction! No longer %s.",
 		"tip_reaction": "Aunt Tere always says: “See the spark on a technique? It beats the element of the foe's state: it hits harder and ends it.”",
-		"state_of": "Every state belongs to an element. What beats that element reacts: it hits harder and ends it.",
+		"state_of": "A state is of the element whose colour it wears: what beats that element hits harder and ends it.",
 		"state_despeinado": "ruffled",
 		"state_acorralado": "cornered",
 		"state_abollado": "dented",
@@ -4454,6 +4456,8 @@ const WORDS := {
 		"early": "%s is up early and gets in first!",
 		"napped": "%s takes a nap: breath back, and some health.",
 		"last_awake": "Up late",
+		"jaleo_starts": "The Jaleo kicks off! From now on both sides hit harder every turn.",
+		"jaleo": "Jaleo +%d%%",
 	},
 }
 
