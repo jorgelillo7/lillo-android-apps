@@ -2411,11 +2411,12 @@ static func tile(map: String, at: Vector2i) -> String:
 ## The halts the train joins: map -> the panel that sells the ticket there, the square the train
 ## leaves the player on, and the way they look, at the panel.
 const STATIONS := {
+	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
+	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
+	"casco": {"sign": "sign_central", "at": [12, 18], "look": "up"},
 	"estacion": {"sign": "sign_estacion", "at": [15, 8], "look": "up"},
 	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
 	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
-	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
-	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
 }
 ## The stamp after which the trains run.
 const TRAINS_FROM := "yeso"

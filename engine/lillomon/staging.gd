@@ -267,7 +267,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_interacted("sign", "sign_incidents")
 		elif screen == "halts":
 			_cover_world()
-			screens.show_halts(LillomonMaps.halts({"seen_estacion": true, "seen_alcala": true, "seen_apeadero": true, "seen_villa": true, "seen_lago": true}, save.map))
+			screens.show_halts(LillomonMaps.halts(LillomonMaps.STATIONS.keys().reduce(func(seen: Dictionary, halt: String) -> Dictionary: return seen.merged({LillomonAtlas.SEEN + halt: true}), {}), save.map))
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)

@@ -1517,8 +1517,8 @@ rematch with one of them SHALL bring the six once they have come back.
 
 ### Requirement: The train between halts already walked
 
-Five places are halts of the train: the station quarter, Alcalá, Meco's halt, Villa de Vallecas and the
-lake. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Six places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Coslada's old town, the station quarter, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.
@@ -1531,7 +1531,8 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
 - **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
 - *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
-  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`
+  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`,
+  `test_the_station_of_the_old_town_sells_its_ticket_too`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 
