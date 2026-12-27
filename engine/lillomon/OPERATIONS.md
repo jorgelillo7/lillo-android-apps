@@ -110,6 +110,7 @@ says; a change to that setting changes the page too.
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- hard naive 20 # one difficulty, one bot, so many games a starter
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- second few normal hard 60   # the route to Sole and how often she is beaten; "few" walks past whoever stands off that road
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- partidazo     # the Big Match, as a team arrives and at 38 to 44
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- andariegos    # the three legendaries against a team as the story leaves it
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
@@ -125,7 +126,9 @@ uses its hardest hit; `thinker` changes creature on a bad matchup, spends only t
 knock-out needs, works on the figures and eats when hurt. The gap between them is what thinking is
 worth, and a change to a fight rule is judged by it. The route prints the level each trainer is met
 at; `MEETS` in the tool, the teams `duel` and `audit` use, is kept near those. A trainer added to a
-map goes into the tool's `TRAINERS`, in the order the map gives them.
+map goes into the tool's `TRAINERS` (or its stamp's list in `ROAD`), in the order the map gives them.
+One added to a road already in balance carries `"pays": 0.1`: a road with eight more of them at the
+whole prize lifts its leader's win rate by up to thirty points, and at a tenth by no more than six, so compare the route with and without them.
 
 - **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
   fights, coins and levels at each gate. On normal the naive bot reaches the stamp after about
@@ -169,17 +172,20 @@ Sun ability name, and names must also read clearly to any player.
 ## Maps and art
 
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
-  letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
+  letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`. A map's `looks` gives a letter
+  another picture there, `paving` lays a pattern of its own on its squares (`assets/tiles/`), and `dry`
+  turns its grass to straw.
 - Every generator drawn by code takes its ink, its shared colours and its finishes from `tools/kit.py`.
 - What stands among the walkers with openings to pass through (a gate, a tower) goes in the map's `over` with its
   `foot`; `@` marks where it is in the way. `tools/generate_torrejon.py [name ...]` draws the monuments of the park,
   Torrejón's square and station and the iron bridge. `tools/generate_paracuellos.py [name ...]` draws Paracuellos,
   the view from it, El Avalón's dome, the castle hill, the scrub and the Viveros bridge.
 - A map on dry country carries `dry` (its grass turns to straw, or to a burnt slope with "gold"), `around` "scrub"
-  (broom past its edge in place of woods) `paving` (a pattern of `assets/tiles/` on its squares) and `view`
+  (broom past its edge in place of woods), `paving` (a pattern of `assets/tiles/` on its squares) and `view`
   (where an upright screen looks further west). `$` is ripe
   wheat, which carries on to the horizon.
 - A trainer added to a road already in balance carries `pays`, the share of the usual coins and experience they are worth.
+- `tools/generate_coslada.py` draws the landmarks of Coslada.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
   close-up, `assets/icons/source/parlotin_bust.png` (`tools/art/icon.py`, Gemini; the folder has a `.gdignore`, so it
@@ -190,7 +196,11 @@ Sun ability name, and names must also read clearly to any player.
   the three).
   `generate_actors.py --sheet out.png` shows the whole cast side by side.
 - Town maps (`LillomonTown.MAPS`) end in a ring road and blocks of flats past their edge, and their
-  roads get lines and crossings by themselves; a country map ends in woods.
+  roads get lines and crossings by themselves; a country map ends in woods, or in ripe wheat (`$`) that
+  goes on to the horizon.
+- What hangs over the walkers (a bridge, a canopy) goes in the map's `over`, read by `view/world.gd`; it may
+  start past the map's edge and blocks nothing. `#` is the bank under a bridge, which nobody climbs.
+  `tools/generate_street.py` draws what several places share.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
@@ -213,13 +223,25 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `granja` | invented farm | north of the Humedal in the game only | `humedal` |
-| `humedal` | Parque del Humedal | the south-west | `puerto` (north-west) |
-| `puerto` | Barrio del Puerto | north-west of the Humedal, west of the station | `casco` (east) |
-| `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
-| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the pond and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
-| `estacion` | Barrio de la Estación | the far north-east | `canada` |
+| `humedal` | Parque del Humedal: a dry meadow, a pine plantation in rows and a pool that comes and goes | the south-west | `puerto` (north-west) |
+| `puerto` | Barrio del Puerto; south of its street the Parque del Olivo, with its lake and the old olive, and the velodrome | north-west of the Humedal, west of the station | `casco` (east) |
+| `casco` | Plaza Mayor, bare, with the round town hall and its arcades; south of it the church of San Pedro y San Pablo (really west of the square) and Coslada Central | the centre-west | `valleaguado` (east) |
+| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the lake of La Rambla with its deck and its steps and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
+| `estacion` | Barrio de la Estación: the station called San Fernando, which stands in Coslada, the old station house, the warehouses to the west | the far north-east | `canada` (east), `berrocales` over the Viveros bridge (north-east) |
 | `canada` | Cañada Real, a drove road (its milestones and its pond are made up), with flats on Coslada's side and the Hospital del Henares to the south | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
 | `realsitio` | Plaza de España (the front of the Royal Cloth Factory, today the town hall, cedars, olive trees, the round steps) to the west; Calle de la Libertad with the weavers' houses of brick and flint; Plaza de Fernando VI with the king among cedars; the ring road, the irrigation channel, the Paseo de los Chopos between its plane trees, the Huerta Grande and the Jarama | the east | |
+
+The second stretch, from San Fernando over the Jarama, by OpenStreetMap, the IGN's topographic map and photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `vega` | the Vega del Jarama where the Henares joins it, with the footbridge and the high-speed viaduct. The river is crossed above the meeting in truth and below it here | between San Fernando (west bank) and Mejorada (east bank) | `lagunas` (east) |
+| `lagunas` | Lagunas de la Presa del Henares and the picnic ground beside them: weir, bird hide | north of the town, by the Henares | `mejorada` (south), `puente` (north) |
+| `mejorada` | Plaza de España with the old town hall, the parish church and the yellow fountain; the scrap cathedral at the top of its red steps, some 330 m south of the square | the town | `olivar` (east), `catedral` (its door), `riosur` (south-west, the jetty) |
+| `olivar` | the Olivar Grande. Its tool shed and the ditch are invented | about 1.2 km east-south-east of the square | `mejorada` |
+
+`catedral` is entered from the town; its inside, the crypt and the workshop are invented. The game never names
+who built the real one.
 
 The third stretch, south to north and then east, by OpenStreetMap, the park's own plan (drawn with north on
 the left) and photographs on Wikimedia Commons:
@@ -243,6 +265,15 @@ photograph from the air, and photographs on Wikimedia Commons:
 
 In the park a tile is about 1.13 m: a monument is drawn at 0.65 to 0.95 of its height there, but the tower,
 30 m tall, at half. Its shed, its vine and the dealers' table are invented.
+
+The seventh stretch, south-east to north-west, by OpenStreetMap, the IGN's base map and its aerial photographs:
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `galiana` | Camino de los Santos, the farm road from Los Santos de la Humosa; the A-2 at its north end. The Cañada Real Galiana, which gives the map its id, runs on the far side of the town and is signposted there | between the Henares and the railway | `apeadero` |
+| `apeadero` | Meco's station: two platforms, its roundabout and the warehouses, all north-west of the tracks. The hut and the stall are invented | 3 km south-east of the town | `llanos` |
+| `llanos` | the station road (M-116) under the R-2, the field called El Mar at its east end. The lagoon of El Listón is really south-west of the town | the open plain | `meco` |
+| `meco` | the church of the Asunción with the Plaza de la Constitución at the foot of its tower, the silos to the east, the wash house and the pelota wall to the south-west. The chalet, the café, the guard post and the padel courts' place are invented | the town | Villanueva de la Torre, shut |
 
 ## Controller
 

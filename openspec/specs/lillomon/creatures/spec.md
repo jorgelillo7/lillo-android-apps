@@ -19,6 +19,8 @@ a middle form (Parlanchón) at level 16 whatever its temperament, and that one i
 temperament at level 32: Pregonal for an early bird, Siestal for a napper, Chulapal for a night owl (its id stays `verbenal`, so saved games and its pictures are untouched).
 A game saved before the middle form existed SHALL load as it was: a Parlotín already past 16 grows
 at its next level, and a form that grew at 16 stays grown.
+A trainer MAY be worth a share of the usual coins and experience (`pays`), so that one added to a road
+already in balance keeps the walk alive without making its leader easier.
 One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
 first leader's team SHALL hold none of that line's grown forms.
 
@@ -39,6 +41,10 @@ before, and a beaten trainer's creature still grows by level along its line.
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
 - *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: a trainer worth a share
+- **WHEN** a trainer who pays a share is beaten **THEN** the coins and the experience are that share of what their team would give
+- *Verifies:* `test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience`
 
 #### Scenario: the curve bends
 - **WHEN** the experience each level asks for is listed **THEN** it rises with the square of the level below level 32 and by one same step from there to the highest level

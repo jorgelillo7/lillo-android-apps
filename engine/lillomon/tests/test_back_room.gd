@@ -58,8 +58,19 @@ func _back_room(answers: Array, groups: Array, how := "win") -> void:
 	await _through(answers, groups, how)
 
 
+## One turn of a fight that goes `how`: the loser is left at its last breath and the other whole before
+## every one, so no roll turns it round.
+func _blow(how: String) -> void:
+	var battle: LillomonBattle = game.battle_view.battle
+	var loser: LillomonMonster = battle.foe if how == "win" else battle.mine
+	var winner: LillomonMonster = battle.mine if how == "win" else battle.foe
+	loser.hp = 1
+	loser.aliento = 0
+	winner.hp = winner.max_hp()
+	game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
+
+
 func _through(answers: Array, groups: Array, how: String) -> void:
-	var fixed := false
 	for i in 4000:
 		if _done:
 			return
@@ -76,13 +87,7 @@ func _through(answers: Array, groups: Array, how: String) -> void:
 		elif game.screens.visible and board != null and not board.is_queued_for_deletion():
 			game.screens.back_room_picked.emit(groups.pop_front() if not groups.is_empty() else [])
 		elif game.battle_view.visible and not game.battle_view._busy:
-			var battle: LillomonBattle = game.battle_view.battle
-			if not fixed:
-				fixed = true
-				var loser: LillomonMonster = battle.foe if how == "win" else battle.mine
-				loser.hp = 1
-				loser.aliento = 0
-			game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
+			_blow(how)
 		await get_tree().process_frame
 	fail_test("the back room did not end")
 
@@ -305,7 +310,6 @@ func test_the_second_question_names_them_and_waits_on_the_no() -> void:
 		_done = true
 	run.call()
 	var asked: Array = []
-	var fixed := false
 	for i in 4000:
 		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
 			asked.append([game.dialog._lines[-1], game.dialog._refusal])
@@ -317,11 +321,7 @@ func test_the_second_question_names_them_and_waits_on_the_no() -> void:
 		elif game.screens.visible and game.screens.find_child("BackRoom", true, false) != null:
 			game.screens.back_room_picked.emit([game.save.party[0]])
 		elif game.battle_view.visible and not game.battle_view._busy:
-			if not fixed:
-				fixed = true
-				game.battle_view.battle.foe.hp = 1
-				game.battle_view.battle.foe.aliento = 0
-			game.battle_view._choose(LillomonBattle.best_choice(game.battle_view.battle.mine, game.battle_view.battle.foe))
+			_blow("win")
 		await get_tree().process_frame
 	assert_eq(asked.size(), 3)
 	assert_eq(asked[1][1], -1, "going back from the choice takes neither answer")
@@ -380,7 +380,6 @@ func test_closed_at_the_choice_the_win_is_kept_and_asked_again() -> void:
 		await game._back_room(DEALER)
 		_done = true
 	run.call()
-	var fixed := false
 	var questions := 0
 	for i in 4000:
 		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
@@ -393,11 +392,7 @@ func test_closed_at_the_choice_the_win_is_kept_and_asked_again() -> void:
 		elif game.screens.visible and game.screens.find_child("BackRoom", true, false) != null:
 			game.screens.back_room_picked.emit([game.save.party[0]])
 		elif game.battle_view.visible and not game.battle_view._busy:
-			if not fixed:
-				fixed = true
-				game.battle_view.battle.foe.hp = 1
-				game.battle_view.battle.foe.aliento = 0
-			game.battle_view._choose(LillomonBattle.best_choice(game.battle_view.battle.mine, game.battle_view.battle.foe))
+			_blow("win")
 		await get_tree().process_frame
 	var read := LillomonSave.load_from()
 	assert_eq(int(read.flags.get(LillomonBackRoom.WON, 0)), LEVEL, "the file knows the fight was won, and at what level")

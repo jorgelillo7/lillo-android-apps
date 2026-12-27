@@ -36,8 +36,7 @@ func test_every_way_in_and_out_agrees_with_the_one_back() -> void:
 			assert_false(back.is_empty(), "%s has a way back to %s" % [e.to, map])
 			for b: Dictionary in back:
 				assert_true(LillomonMaps.walkable(map, Vector2i(b.land[0], b.land[1])), "%s comes back to ground in %s" % [e.to, map])
-			if e.to != "estacion":
-				assert_true(back.any(func(b: Dictionary) -> bool: return (Vector2i(b.at[0], b.at[1]) - land).length() < 2.0), "%s: the way back is one step from %s" % [e.to, land])
+			assert_true(back.any(func(b: Dictionary) -> bool: return (Vector2i(b.at[0], b.at[1]) - land).length() < 2.0), "%s: the way back is one step from %s" % [e.to, land])
 
 
 func test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open() -> void:
@@ -64,6 +63,7 @@ func test_the_bridge_goes_west_to_the_east_end_of_the_station() -> void:
 		assert_eq(bridge.get("land", []), [20, 4])
 		assert_false(LillomonMaps.exit_open(bridge, ["pano", "chatarra", "maqueta"]))
 		assert_true(LillomonMaps.exit_open(bridge, STAMPS))
+		assert_eq(LillomonMaps.exit_at("estacion", Vector2i(21, 4)).get("land", []), [1, 13])
 
 
 func test_the_town_has_its_own_buildings_and_looks_over_the_valley() -> void:

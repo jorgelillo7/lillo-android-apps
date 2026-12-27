@@ -801,6 +801,8 @@ func _draw() -> void:
 			elif LillomonTiles.ground(map, at) == "grass":
 				draw_wood(at)
 	for b in LillomonTiles.buildings(map):
+		if b.picture.get_file().get_basename() in LillomonTown.OPEN_GROUND:
+			continue
 		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
 
 

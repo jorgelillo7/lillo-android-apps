@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvm15nkb6xij3"
-path="res://.godot/imported/iglesia_cupula_7.png-12d5e14ac2eb569443a907ed8e965906.ctex"
+uid="uid://dylpbb4fwul4n"
+path="res://.godot/imported/pilar_1.png-f93decb3af73488f1959da4c77dfc29e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/iglesia_cupula_7.png"
-dest_files=["res://.godot/imported/iglesia_cupula_7.png-12d5e14ac2eb569443a907ed8e965906.ctex"]
+source_file="res://assets/buildings/pilar_1.png"
+dest_files=["res://.godot/imported/pilar_1.png-f93decb3af73488f1959da4c77dfc29e.ctex"]
 
 [params]
 
