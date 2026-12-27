@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 S = 16
 SIZE = 32
 K = SIZE // S
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto", "wheat"]
 
 INK = (44, 40, 62, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -801,6 +801,88 @@ def fine_tall_tips():
     return strip
 
 
+## Ripe wheat, from the dark between its stalks to the light on an ear, and the bed it stands on.
+WHEAT = [(150, 100, 48, 255), (188, 136, 58, 255), (218, 172, 78, 255), (240, 204, 112, 255), (252, 232, 164, 255)]
+WHEAT_BED = (198, 148, 64, 255)
+
+
+def ear(px, x, y, lean, wrap):
+    """One stalk rooted at (x, y) with its ear bent to one side: a beaded head, lit on its left, with two whiskers."""
+    def dot(ax, ay, tone):
+        at = (ax % SIZE if wrap[0] else ax, ay % SIZE if wrap[1] else ay)
+        if 0 <= at[0] < SIZE and 0 <= at[1] < SIZE:
+            px[at] = tone
+    for step in range(6):
+        dot(x, y - step, WHEAT[0] if step < 2 else WHEAT[1])
+        dot(x + 1, y - step, WHEAT[2] if step > 1 else WHEAT[1])
+    for step in range(7):
+        bend = lean if step > 3 else 0
+        top = step == 6
+        dot(x + bend, y - 6 - step, WHEAT[4] if step % 2 == 0 or top else WHEAT[3])
+        if not top:
+            dot(x + 1 + bend, y - 6 - step, WHEAT[3] if step % 2 == 0 else WHEAT[2])
+            dot(x + 2 + bend, y - 6 - step, WHEAT[1])
+            if step % 2 == 1:
+                dot(x - 1 + bend, y - 6 - step, WHEAT[3])
+    dot(x + lean * 2, y - 14, WHEAT[3])
+
+
+def wheat_rows(r):
+    """Where a tile's stalks stand: four close-drilled rows, each stalk a little out of line."""
+    return [((i * 5 + row * 3 + r.randrange(0, 2)), row * 8 + 6 + r.randrange(0, 2)) for row in range(4) for i in range(6)]
+
+
+def fine_wheat(seed):
+    """A field of ripe wheat: sown in rows and all in ear. Nobody walks into it."""
+    im = Image.new("RGBA", (SIZE, SIZE), WHEAT_BED)
+    px = im.load()
+    r = random.Random(900 + seed)
+    for _ in range(90):
+        px[r.randrange(SIZE), r.randrange(SIZE)] = WHEAT[r.choice((0, 1, 1))]
+    lean = 1 if seed % 2 else -1
+    for x, y in sorted(wheat_rows(r), key=lambda at: at[1]):
+        ear(px, x, y, lean, (True, True))
+    return im
+
+
+def fine_wheat_edge(kind):
+    """The wheat where it ends: a clean sown border, its stalks standing on a strip of dark earth."""
+    if kind == "inner":
+        return fine_wheat(1)
+    rows, columns = kind in ("rows", "outer"), kind in ("columns", "outer")
+    wrap = (not columns, not rows)
+    im = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+    px = im.load()
+    r = random.Random(940 + ("rows", "columns", "outer").index(kind))
+    last = SIZE - 1
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if (rows and (y < 6 or y > last - 2)) or (columns and (x < 2 + y % 3 // 2 or x > last - 2 - y % 3 // 2)):
+                continue
+            rim = (rows and y > last - 5) or (columns and (x < 4 or x > last - 4))
+            px[x, y] = WHEAT[0] if rim else (WHEAT_BED if r.random() > 0.1 else WHEAT[1])
+    spots = [(x, y) for x, y in wheat_rows(r) if (not columns or 3 <= x <= last - 5) and (not rows or y >= 14)]
+    if rows:
+        spots += [(i * 5 + 1, last - 4) for i in range(6) if not columns or 0 < i]
+    for x, y in sorted(spots, key=lambda at: at[1]):
+        ear(px, x, y, 1, wrap)
+    return im
+
+
+def fine_wheat_tips():
+    """The ears that rise over the tile behind a field: four strips, on the measure of the tall grass's."""
+    strip = Image.new("RGBA", (4 * SIZE, TIPS + TIPS_ROOTED), CLEAR)
+    top = SIZE - TIPS_ROOTED
+    for seed in range(4):
+        im = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+        r = random.Random(980 + seed)
+        spots = [(i * 5 + r.randrange(0, 2), top + 2) for i in range(6)] + [(i * 5 + 2 + r.randrange(0, 2), top + 8) for i in range(6)]
+        for x, y in spots:
+            ear(im.load(), x, y, 1 if seed % 2 else -1, (True, False))
+        strip.alpha_composite(im.crop((0, top - TIPS, SIZE, SIZE)), (seed * SIZE, 0))
+    return strip
+
+
 def fine_sand(seed, tones=None):
     """Sand with a grain: scattered grains, soft ripples the wind left, a damp patch, a pebble or a shell."""
     base, lit, dark, deep = tones or SAND
@@ -1133,7 +1215,7 @@ def fine_fountain():
 
 
 FINE = {"grass": fine_grass, "risco": fine_grass, "tall": fine_tall, "sand": fine_sand, "dirt": lambda seed: fine_sand(seed + 4, DIRT),
-    "soil": fine_soil, "water": fine_water, "pavement": fine_paving, "road": fine_road, "plaza": fine_plaza, "seto": fine_seto}
+    "soil": fine_soil, "water": fine_water, "pavement": fine_paving, "road": fine_road, "plaza": fine_plaza, "seto": fine_seto, "wheat": fine_wheat}
 
 
 def tiles(name):
@@ -1458,7 +1540,7 @@ def fine_wall_edge(name, face):
     return edge
 
 
-FINE_EDGES = {"tall": fine_tall_edge, "seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face),
+FINE_EDGES = {"tall": fine_tall_edge, "wheat": fine_wheat_edge, "seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face),
     "talud": fine_talud_edge, "tarima": fine_shaded("tarima"), "chapa": fine_shaded("chapa"), "frente": lambda kind: fine_frente(0)}
 
 
@@ -2642,6 +2724,7 @@ def main():
     }
     fine_bushes().save(out / "objects" / "bushes.png")
     fine_tall_tips().save(out / "objects" / "tall_tips.png")
+    fine_wheat_tips().save(out / "objects" / "wheat_tips.png")
     for name, im in objects.items():
         if name in DRAWN_OVER:
             continue

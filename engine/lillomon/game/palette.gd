@@ -41,7 +41,7 @@ const MAP_GROUND := {
 	"pavement": Color("c9c6bd"), "road": Color("7d8194"), "plaza": Color("e3d3ad"), "platform": Color("b9b4a6"), "track": Color("5d5a66"),
 	"colour": Color("e39a6a"), "boards": Color("b98a55"), "sand": Color("ecd29a"), "chapa": Color("a8a39b"), "muro": Color("4a3f4f"),
 	"tarima": Color("c99a63"), "pared": Color("4a3f4f"), "risco": Color("8fcb78"), "frente": Color("6b5a66"), "talud": Color("9a6a3c"),
-	"seto": Color("2f7a3c"),
+	"seto": Color("2f7a3c"), "wheat": Color("d2a24a"),
 }
 const MAP_WOODS := Color("2c6a3a")
 const MAP_BUILDING := Color("b8553f")

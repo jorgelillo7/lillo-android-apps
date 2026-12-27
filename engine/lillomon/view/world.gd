@@ -120,9 +120,10 @@ const FIND_INKS := {"#": Color("2b2340"), "p": Color("f0dcae"), "P": Color("d9bd
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
 ## One plain grass tile in this many has wild flowers.
 const WILD_FLOWER_ONE_IN := 17
-## The ground tall grass lifts its blades over, on the tile behind it.
+## Terrains whose blades rise over the tile behind them, their pictures, and the ground they rise over.
+const TIPS := {"tall": "tall_tips", "wheat": "wheat_tips"}
 const TIPS_OVER := ["grass", "sand", "dirt", "soil"]
-## The rows at the foot of tall_tips.png that lie on the grass's own tile.
+## The rows at the foot of those pictures that lie on the grass's own tile.
 const TIPS_ROOTED := 10
 ## Tiles of woods drawn round every map.
 const BORDER := 14
@@ -803,9 +804,10 @@ func _draw_ground(at: Vector2i) -> void:
 ## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
 ## are ground: whoever stands on that tile is drawn over them.
 func _draw_tips(at: Vector2i) -> void:
-	if LillomonTiles.ground(map, at) != "tall" or not TIPS_OVER.has(LillomonTiles.ground(map, at + Vector2i.UP)):
+	var terrain := LillomonTiles.ground(map, at)
+	if not TIPS.has(terrain) or not TIPS_OVER.has(LillomonTiles.ground(map, at + Vector2i.UP)):
 		return
-	var tips := _picture("res://assets/objects/tall_tips.png")
+	var tips := _picture("res://assets/objects/%s.png" % TIPS[terrain])
 	var high := tips.get_height()
 	draw_texture_rect_region(tips, Rect2(at.x * TILE, at.y * TILE + TIPS_ROOTED - high, TILE, high),
 		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high))
