@@ -35,51 +35,55 @@ BANK = ((204, 166, 116), (180, 140, 94), (150, 112, 74), (120, 86, 58))
 
 
 def small_car():
-    """A small blue hatchback seen from its side, nose to the right, three tiles long: old, clean, one rear door a
-    shade paler and a dent on the front wing; no badge and no plate. 96 x 54, the wheels its lowest pixels."""
+    """A blue five-door hatchback seen from its side, nose to the right, three tiles long: a short sloping bonnet, a
+    laid-back windscreen, the roof falling gently to an upright tailgate under a small spoiler, the window line rising
+    to the back; well kept, with no badge and no plate. 96 x 54, the wheels its lowest pixels."""
     art, d = sheet(96, 54)
-    # the body and the cabin
-    d.polygon([(4, 40), (3, 28), (8, 22), (22, 21), (33, 6), (64, 6), (77, 21), (90, 24), (93, 30), (93, 40)], fill=B(CAR))
-    d.polygon([(8, 22), (22, 21), (33, 6), (64, 6), (66, 8), (34, 8), (24, 23), (9, 24)], fill=L(CAR))
-    d.line((77, 21, 90, 24), fill=L(CAR))
-    d.rectangle((4, 34, 93, 40), fill=D(CAR))
-    d.line((5, 33, 92, 33), fill=rgba(mix(CAR[1], CAR[2], 0.5)))
-    # the glass: two side windows with the sky on them
-    for pane in ([(27, 21), (35, 9), (48, 9), (48, 21)], [(51, 9), (63, 9), (73, 21), (51, 21)]):
+    # the body: tailgate, spoiler, roof, windscreen, bonnet, nose
+    body = [(3, 40), (3, 30), (5, 20), (8, 10), (5, 8), (12, 7), (38, 5), (50, 6), (68, 20), (86, 24), (92, 28), (93, 33), (93, 40)]
+    d.polygon(body, fill=B(CAR))
+    d.polygon([(12, 7), (38, 5), (50, 6), (52, 8), (38, 7), (13, 9)], fill=L(CAR))
+    d.line((5, 8, 12, 7), fill=D(CAR))
+    d.line((68, 20, 86, 24), fill=L(CAR))
+    d.line((69, 21, 85, 25), fill=L(CAR))
+    d.rectangle((3, 34, 93, 40), fill=D(CAR))
+    d.line((4, 33, 92, 33), fill=rgba(mix(CAR[1], CAR[2], 0.5)))
+    # the crease along the doors, rising to the back like the window line
+    d.line((12, 24, 80, 28), fill=L(CAR))
+    # the glass: a quarter light and two door windows, the sky on them
+    panes = ([(12, 10), (25, 9), (25, 18), (11, 17)], [(28, 9), (44, 8), (44, 19), (28, 18)], [(47, 8), (51, 8), (66, 20), (47, 19)])
+    for pane in panes:
         d.polygon(pane, fill=B(GLASS))
-        d.line((pane[0], pane[1]), fill=D(GLASS))
-    d.polygon([(36, 10), (41, 10), (33, 20), (29, 20)], fill=L(GLASS))
-    d.polygon([(53, 10), (57, 10), (55, 20), (52, 20)], fill=L(GLASS))
-    # the doors: the rear one a shade paler, as from another car of the same colour
-    px = art.load()
-    for y in range(22, 34):
-        for x in range(27, 49):
-            if px[x, y] == B(CAR):
-                px[x, y] = rgba(mix(CAR[1], CAR[0], 0.45))
-    for x in (26, 49, 74):
-        d.line((x, 22, x, 37), fill=D(CAR))
-    d.rectangle((43, 25, 46, 26), fill=rgba((214, 220, 228)))
-    d.rectangle((68, 25, 71, 26), fill=rgba((214, 220, 228)))
-    # the dent on the front wing, lights and bumpers
-    d.line((81, 27, 85, 29), fill=D(CAR))
-    d.line((81, 28, 84, 30), fill=L(CAR))
-    d.rectangle((90, 27, 93, 30), fill=rgba((250, 232, 150)))
-    d.point((93, 27), fill=rgba((255, 250, 214)))
-    d.rectangle((3, 26, 5, 30), fill=rgba((206, 58, 54)))
-    d.rectangle((1, 36, 6, 40), fill=rgba((150, 154, 166)))
-    d.rectangle((89, 36, 95, 40), fill=rgba((150, 154, 166)))
-    d.line((1, 36, 6, 36), fill=rgba((200, 204, 214)))
-    d.line((89, 36, 95, 36), fill=rgba((200, 204, 214)))
-    d.line((76, 20, 79, 17), fill=D(CAR))
-    d.rectangle((77, 15, 80, 17), fill=D(CAR))
-    # the wheels, under their arches
+        d.line(pane + [pane[0]], fill=D(GLASS))
+    d.polygon([(30, 10), (35, 10), (31, 17), (29, 17)], fill=L(GLASS))
+    d.polygon([(49, 9), (52, 10), (50, 18), (48, 18)], fill=L(GLASS))
+    d.line((15, 11, 13, 16), fill=L(GLASS))
+    # two doors, their handles, the mirror
+    for x in (26, 45, 67):
+        d.line((x, 19 if x < 67 else 21, x, 37), fill=D(CAR))
+    d.rectangle((39, 22, 43, 23), fill=L(CAR))
+    d.rectangle((60, 23, 64, 24), fill=L(CAR))
+    d.polygon([(66, 17), (70, 16), (71, 19), (67, 20)], fill=D(CAR))
+    # a long headlight swept back over the wing, rear lights high and wide
+    d.polygon([(93, 30), (92, 27), (80, 24), (79, 25), (88, 30)], fill=rgba((236, 240, 248)))
+    d.line((82, 25, 91, 28), fill=rgba((255, 252, 224)))
+    d.polygon([(4, 21), (11, 20), (13, 23), (11, 26), (4, 27)], fill=rgba((206, 48, 50)))
+    d.line((5, 22, 10, 21), fill=rgba((244, 120, 110)))
+    d.rectangle((1, 36, 6, 40), fill=D(CAR))
+    d.rectangle((89, 36, 95, 40), fill=D(CAR))
+    d.line((90, 36, 94, 36), fill=rgba((30, 34, 48)))
+    # alloy wheels, under their arches
     for cx in (21, 75):
         d.pieslice((cx - 13, 28, cx + 13, 54), 180, 360, fill=rgba((24, 34, 56)))
         d.ellipse((cx - 10, 33, cx + 10, 53), fill=rgba(TYRE))
         d.arc((cx - 10, 33, cx + 10, 53), 190, 300, fill=rgba((84, 84, 96)))
-        d.ellipse((cx - 5, 38, cx + 5, 48), fill=rgba((190, 194, 204)))
-        d.ellipse((cx - 2, 41, cx + 2, 45), fill=rgba((120, 124, 138)))
-        d.point((cx - 3, 40), fill=rgba((240, 242, 246)))
+        d.ellipse((cx - 7, 36, cx + 7, 50), fill=rgba((206, 210, 220)))
+        for spoke in range(5):
+            a = math.radians(spoke * 72 - 90 + 36)
+            d.polygon([(cx, 43), (cx + 7 * math.cos(a - 0.3), 43 + 7 * math.sin(a - 0.3)), (cx + 7 * math.cos(a + 0.3), 43 + 7 * math.sin(a + 0.3))],
+                      fill=rgba((66, 70, 84)))
+        d.ellipse((cx - 2, 41, cx + 2, 45), fill=rgba((150, 154, 166)))
+        d.arc((cx - 7, 36, cx + 7, 50), 0, 360, fill=rgba((240, 242, 246)))
     return outlined(art)
 
 

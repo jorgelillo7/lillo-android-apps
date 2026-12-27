@@ -102,6 +102,17 @@ func test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on() -> v
 	assert_eq([LillomonMaps.MAPS.alovera.looks.m, LillomonMaps.MAPS.alovera.looks.u], ["arena_obra", "camino_cortado"])
 	assert_false(_picture_of("alovera", "cosechadora_6").is_empty(), "a combine stands across the lane")
 	assert_eq(LillomonMaps.MAPS.alovera.looks.get("f", ""), "valla_playa")
+	var church := Vector2i(-1, -1)
+	var hall := Vector2i(-1, -1)
+	for key: String in LillomonMaps.MAPS.alovera.pictures:
+		var at := Vector2i(int(key.get_slice(",", 0)), int(key.get_slice(",", 1)))
+		if LillomonMaps.MAPS.alovera.pictures[key] == "iglesia_alovera_7":
+			church = at
+		elif LillomonMaps.MAPS.alovera.pictures[key] == "ayuntamiento_6":
+			hall = at
+	assert_gt(hall.y - 2 - (church.y + 3), 4, "the square lies between the church's arcade and the roof of the town hall")
+	for y in range(church.y + 3, hall.y - 2):
+		assert_eq(str(rows[y]).substr(church.x, 7).replace("S", "x").replace("s", "x"), "xxxxxxx", "paving before the arcade, row %d" % y)
 	for id: String in ["obrero_playa", "banista_playa", "cosechero"]:
 		var who := LillomonMaps.npc("alovera", id)
 		assert_true(reached.keys().any(func(at: Vector2i) -> bool: return absi(at.x - who.at[0]) + absi(at.y - who.at[1]) == 1), "%s can be asked why" % id)
@@ -131,7 +142,7 @@ func test_the_hump_lies_across_the_track_with_the_car_on_it_and_its_owner_beside
 	assert_true(LillomonMaps.MAPS.tractores.signs.any(func(s: Dictionary) -> bool: return s.text == "sign_coche_resalto"))
 	assert_true(LillomonTown.OPEN_GROUND.has("resalto_coche_10"), "it is ground, not a wall: it throws no wall's shade")
 	var alberto := LillomonMaps.npc("tractores", "alberto")
-	assert_eq([alberto.actor, alberto.facing, alberto.has("team")], ["alberto", "up", false], "Alberto looks up at his car and does not fight")
+	assert_eq([alberto.actor, alberto.facing, alberto.has("team")], ["alberto", "down", false], "Alberto stands under his car, turned to whoever comes, and does not fight")
 	assert_true(alberto.at[0] > 10 and alberto.at[0] < 16 and alberto.at[1] == 23, "under the crest, off the way round")
 	assert_true(reached.has(Vector2i(alberto.at[0], 22)), "and is spoken to from it")
 
@@ -200,7 +211,7 @@ func test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it() -> void:
 	for map: String in MAPS:
 		assert_eq(LillomonAtlas.sheet_of(map), 8, map)
 	for language: String in ["es", "en"]:
-		assert_true(_has(language, "atlas_sheet_8") and _has(language, "goal_villanueva"), language)
+		assert_true(_has(language, "atlas_sheet_8") and _has(language, "goal_villanueva") and _has(language, "goal_alovera"), language)
 	var save := LillomonSave.new()
 	save.party = [LillomonMonster.new("cangrillo", 50)]
 	save.stamps = NINE.duplicate()
@@ -209,5 +220,7 @@ func test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it() -> void:
 	save.flags[LillomonAtlas.SEEN + "luisin"] = true
 	assert_eq(save.goal()[0], "goal_villanueva", "then the road that has opened")
 	save.flags[LillomonAtlas.SEEN + "villanueva"] = true
-	assert_ne(save.goal()[0], "goal_villanueva", "until it has been walked")
-	assert_eq(LillomonAtlas.GOALS.goal_villanueva[0], "villanueva")
+	assert_eq(save.goal()[0], "goal_alovera", "then the town at the end of the avenue")
+	save.flags[LillomonAtlas.SEEN + "alovera"] = true
+	assert_eq(save.goal()[0], "goal_done" if save.beat_old_ones() else "goal_casa_luisin", "until the road has been walked whole")
+	assert_eq([LillomonAtlas.GOALS.goal_villanueva[0], LillomonAtlas.GOALS.goal_alovera[0]], ["villanueva", "alovera"])

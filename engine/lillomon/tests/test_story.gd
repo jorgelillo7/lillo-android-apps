@@ -1469,7 +1469,7 @@ func test_the_street_east_of_meco_sends_back_until_the_lillostela_and_then_leads
 		await _play(func() -> bool: return game.world.map == hop[2] and _free())
 		assert_eq([game.world.map, game.world.player_at], [hop[2], Vector2i(door.land[0], door.land[1])], "%s leads to %s" % [hop[0], hop[2]])
 	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "villanueva", false), "walking into Villanueva is kept")
-	assert_ne(game.save.goal()[0], "goal_villanueva", "and the goal moves on")
+	assert_false(game.save.goal()[0] in ["goal_villanueva", "goal_alovera"], "and the goal moves on past both towns")
 
 
 func test_the_road_toward_mejorada_opens_with_the_first_stamp() -> void:

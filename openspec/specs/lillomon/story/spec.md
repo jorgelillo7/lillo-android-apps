@@ -1908,7 +1908,8 @@ does not exist.
 Nobody on the road gives a stamp and the highest level stays as it was: what is wild on the track is
 between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. Nothing is wild
 in the two towns. The three places have a sheet of their own on the map, and once Luisín's house has
-been seen the goal SHALL name Villanueva until it has been walked into.
+been seen the goal SHALL name Villanueva until it has been walked into, and then Alovera until it has.
+In Alovera the square SHALL lie between the church's arcade and the town hall, with the fountain in it.
 
 #### Scenario: the way opens with the ending
 - **WHEN** the way out of Meco is read with nine stamps and the night watchman beaten **THEN** it is shut and nobody is sent east; with the Lillostela won it is open, the map gives the way to Alovera and back through the track and Villanueva, and its notice exists in both languages
