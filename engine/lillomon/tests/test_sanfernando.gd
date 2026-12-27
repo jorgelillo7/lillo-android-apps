@@ -131,3 +131,14 @@ func test_the_new_fights_can_be_walked_past() -> void:
 			continue
 		assert_true(LillomonMaps.trainers().has(n.id))
 		assert_false(LillomonMaps.npc("realsitio", "hilaria").needs.has(n.id))
+
+
+func test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp() -> void:
+	for pair: Array in [["hortelana_espera", "hortelana_huerta"], ["patinadora_espera", "patinadora_libertad"]]:
+		var waits: Dictionary = LillomonMaps.npc("realsitio", pair[0])
+		var fights: Dictionary = LillomonMaps.npc("realsitio", pair[1])
+		assert_eq(waits.at, fights.at, "the same person on the same tile")
+		assert_true(LillomonMaps.present(waits, {}))
+		assert_false(LillomonMaps.present(fights, {}), "%s only talks before the stamp" % pair[1])
+		assert_false(LillomonMaps.present(waits, {"beat_hilaria": true}))
+		assert_true(LillomonMaps.present(fights, {"beat_hilaria": true}))

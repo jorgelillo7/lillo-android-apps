@@ -246,18 +246,21 @@ canopy on tall columns. San Fernando SHALL run from west to east as the town doe
 the long front of the Royal Factory, a street with the weavers' houses, the round garden with its king
 among cedars, the ring road, a channel, and the promenade between two rows of trees to the Jarama.
 Everybody who stands there, every sign and every find SHALL be reached on foot and hidden by no
-building. The way into La Subterránea keeps its place. Two trainers on each map SHALL fight only
-whoever speaks to them, shut no way and are not asked for by the leader.
+building. The way into La Subterránea keeps its place. Two trainers more on each map SHALL fight only
+whoever speaks to them, shut no way and are not asked for by the leader; San Fernando's two only
+talk until the first leader is beaten.
 
 #### Scenario: the walk from the station to the river
 - **WHEN** La Cañada is looked at **THEN** the drove road reaches both edges and the hospital is south of the street
 - **WHEN** San Fernando is looked at **THEN** the factory, the king and the trees of the promenade follow each other eastwards and an open street joins the two squares
 - **WHEN** the player looks for anybody, any sign or any find of either map **THEN** there is a way to it and no building stands over it
 - **WHEN** the player walks past the drover, the runner, the gardener or the skater **THEN** no fight begins, and the leader fights without them beaten
+- **WHEN** the gardener or the skater is spoken to before the first stamp **THEN** they talk, and with it they fight
 - *Verifies:* `test_the_drove_road_runs_north_to_south_with_the_hospital_south_of_the_street`,
   `test_the_real_site_goes_from_the_factory_to_the_river`,
   `test_everybody_everything_and_every_sign_is_reached_and_seen`,
-  `test_the_new_fights_can_be_walked_past`, `test_the_way_into_the_cave_stays_as_it_was`
+  `test_the_new_fights_can_be_walked_past`,
+  `test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp`, `test_the_way_into_the_cave_stays_as_it_was`
 
 ### Requirement: The road toward Mejorada
 
