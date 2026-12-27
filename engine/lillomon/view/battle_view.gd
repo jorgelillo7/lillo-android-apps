@@ -1279,6 +1279,9 @@ func _on_item(e: Dictionary) -> void:
 
 
 func _on_drain(e: Dictionary) -> void:
+	if int(e.get("amount", 1)) <= 0:
+		await _say(texts.t("mask_nothing") % _monster(e.who).name())
+		return
 	_show_aliento()
 	LillomonSound.play("down")
 	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)

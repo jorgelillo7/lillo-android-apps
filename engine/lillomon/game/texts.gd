@@ -2212,6 +2212,7 @@ const WORDS := {
 		],
 		"madre": ["¡Pero bueno, qué pinta traéis! Venga, a descansar un rato."],
 		"mum_way": ["¿Vuelves a la granja? Sigue la calle hacia la izquierda: pasas el Casco y llegas al Puerto.", "Desde el Puerto baja al Humedal, y allí el camino sube hasta la granja de tía Tere."],
+		"mask_nothing": "El antifaz no encuentra aliento que quitarle a %s.",
 	},
 	"en": {
 			"map_puerto": "Barrio del Puerto",
@@ -4416,6 +4417,7 @@ const WORDS := {
 		],
 		"madre": ["Look at the state of you two! Come on, rest a while."],
 		"mum_way": ["Going back to the farm? Follow the street to the left: past the Casco you get to the Puerto.", "From the Puerto go down to the Humedal, and there the path climbs to Aunt Tere's farm."],
+		"mask_nothing": "The mask finds no breath to take from %s.",
 	},
 }
 

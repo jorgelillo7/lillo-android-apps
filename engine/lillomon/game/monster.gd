@@ -28,6 +28,9 @@ var stages := {}
 var stun_rest := 0
 ## The techniques its trainer picked, at most LillomonTechniques.KNOWN; empty for the last it learnt.
 var chosen: Array = []
+## The techniques it used, in the order shown, before it last grew or was told which to use: empty
+## for one that has done neither.
+var places: Array = []
 ## In this fight: whether it has rested, whether it has used a technique, and whether its last
 ## turn was a rest, which its next hit pays back.
 var rested := false
@@ -90,13 +93,30 @@ func learnt() -> Array:
 	return known
 
 
-## The techniques it uses: those chosen for it that it still knows, else its usual ones.
+## The techniques it uses: those chosen for it that it still knows, else its usual ones. Each one
+## it used before it last grew stays where it was, and a new one takes the place left free.
 func techniques() -> Array:
 	var known := learnt()
 	var picked: Array = chosen.filter(func(t: String) -> bool: return known.has(t))
-	if picked.is_empty():
-		return usual()
-	return picked.slice(0, LillomonTechniques.KNOWN)
+	return in_place(usual() if picked.is_empty() else picked.slice(0, LillomonTechniques.KNOWN), places)
+
+
+## `used` with each technique that is in `before` at the place it had there, when that place still
+## exists, and the others in the places left, in their order.
+static func in_place(used: Array, before: Array) -> Array:
+	var out: Array = []
+	out.resize(used.size())
+	var rest: Array = []
+	for t: String in used:
+		var at := before.find(t)
+		if at >= 0 and at < out.size() and out[at] == null:
+			out[at] = t
+		else:
+			rest.append(t)
+	for i in out.size():
+		if out[i] == null:
+			out[i] = rest.pop_front()
+	return out
 
 
 ## What it uses when nobody has picked: its newest hit of its own element, its newest other hit,
@@ -157,6 +177,7 @@ func choose(picked: Array) -> bool:
 			or not picked.any(func(t: String) -> bool: return LillomonTechniques.hits(t)):
 		return false
 	chosen = picked.duplicate()
+	places = chosen.duplicate()
 	return true
 
 
@@ -234,6 +255,7 @@ static func xp_to_leave(at: int) -> int:
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
 	var down := fainted()
+	var used := techniques()
 	xp += amount
 	while level < MAX_LEVEL and xp >= xp_to_next():
 		xp -= xp_to_next()
@@ -247,6 +269,8 @@ func gain(amount: int) -> Dictionary:
 		xp = 0
 	if down:
 		hp = 0
+	if out.levels > 0:
+		places = used
 	return out
 
 
@@ -256,6 +280,7 @@ func grow() -> bool:
 	if next == "":
 		return false
 	var share := float(hp) / max_hp()
+	places = techniques()
 	species = next
 	hp = 0 if share <= 0.0 else maxi(1, int(round(max_hp() * share)))
 	return true
@@ -263,7 +288,7 @@ func grow() -> bool:
 
 func to_dict() -> Dictionary:
 	return {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament,
-		"chosen": chosen}
+		"chosen": chosen, "places": places}
 
 
 static func from_dict(d: Dictionary) -> LillomonMonster:
@@ -277,4 +302,7 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	var picked: Variant = d.get("chosen", [])
 	if picked is Array:
 		m.choose(picked.map(func(t: Variant) -> String: return str(t)))
+	var placed: Variant = d.get("places", [])
+	if placed is Array:
+		m.places = placed.map(func(t: Variant) -> String: return str(t))
 	return m

@@ -139,7 +139,8 @@ var teaches := true
 ## when they run out is lost.
 var turn_limit := 0
 ## True while the player keeps the mask: the first hit to land of the creature that opens the fight
-## takes MASK_SHARE of the foe's whole breath, and never under MASK_DRAIN.
+## takes MASK_SHARE of the foe's whole breath, and never under MASK_DRAIN. That hit spends it, whatever
+## it found: a foe it knocks out loses nothing, and one with no breath gets a "drain" of 0.
 var mask := false
 const MASK_DRAIN := 4
 const MASK_SHARE := 0.25
@@ -465,7 +466,7 @@ func treats() -> Array:
 ## user_fainted when the user's own health moved}, "rest" {who},
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by (what it moved), limit (it can go no further now)}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
-## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount, mask (true when the mask took it)} (aliento lost), "capture"
+## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount (0 when the mask found none), mask (true when the mask took it)} (aliento lost), "capture"
 ## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
 ## "left" {}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
@@ -613,6 +614,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	actor.primed = false
 	var family: Dictionary = LillomonTechniques.FAMILIES[technique]
 	var hits: bool = LillomonTechniques.hits(technique)
+	var masks := false
 	var event := {"type": "technique", "who": who, "technique": technique, "rank": r, "damage": 0, "effect": 1.0,
 		"left": target.hp, "crit": false, "missed": false, "fainted": false}
 	events.append(event)
@@ -620,6 +622,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if rng.randi() % 100 >= LillomonTechniques.accuracy(technique):
 			event.missed = true
 			return
+		masks = who == "mine" and mask and not _mask_spent and actor == _opener
+		_mask_spent = _mask_spent or masks
 		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
 		if who == "foe":
 			dealt = maxi(1, int(dealt * float(rules.get("foe_hits", 1.0))))
@@ -665,12 +669,10 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			actor.aliento = mini(actor.max_aliento(), actor.aliento + back)
 		if target.fainted() or actor.fainted():
 			return
-	if who == "mine" and mask and not _mask_spent and actor == _opener and LillomonTechniques.hits(technique):
-		_mask_spent = true
+	if masks:
 		var masked := mini(target.aliento, mask_takes(target))
-		if masked > 0:
-			target.aliento -= masked
-			events.append({"type": "drain", "who": other, "amount": masked, "mask": true})
+		target.aliento -= masked
+		events.append({"type": "drain", "who": other, "amount": masked, "mask": true})
 	var drained := mini(target.aliento, LillomonTechniques.by_rank(technique, "drain", r))
 	if drained > 0:
 		target.aliento -= drained
