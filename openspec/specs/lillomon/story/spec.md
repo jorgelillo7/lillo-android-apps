@@ -237,6 +237,31 @@ other common ones; the sign at La Cañada SHALL name it and what its element bea
 - **WHEN** the player reads the sign of La Cañada **THEN** it names the Chivasco and what fire beats
 - *Verifies:* `test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so`
 
+### Requirement: La Cañada and San Fernando told at a glance
+
+La Cañada SHALL be the drove road it is named after: a sand road four tiles wide from the north edge
+to the south one, with its milestones, its trough and a flock, crossed by the street that joins
+Coslada and San Fernando. The Hospital del Henares SHALL stand south of that street, with its white
+canopy on tall columns. San Fernando SHALL run from west to east as the town does: the square with
+the long front of the Royal Factory, a street with the weavers' houses, the round garden with its king
+among cedars, the ring road, a channel, and the promenade between two rows of trees to the Jarama.
+Everybody who stands there, every sign and every find SHALL be reached on foot and hidden by no
+building. The way into La Subterránea keeps its place. Two trainers more on each map SHALL fight only
+whoever speaks to them, shut no way and are not asked for by the leader; San Fernando's two only
+talk until the first leader is beaten.
+
+#### Scenario: the walk from the station to the river
+- **WHEN** La Cañada is looked at **THEN** the drove road reaches both edges and the hospital is south of the street
+- **WHEN** San Fernando is looked at **THEN** the factory, the king and the trees of the promenade follow each other eastwards and an open street joins the two squares
+- **WHEN** the player looks for anybody, any sign or any find of either map **THEN** there is a way to it and no building stands over it
+- **WHEN** the player walks past the drover, the runner, the gardener or the skater **THEN** no fight begins, and the leader fights without them beaten
+- **WHEN** the gardener or the skater is spoken to before the first stamp **THEN** they talk, and with it they fight
+- *Verifies:* `test_the_drove_road_runs_north_to_south_with_the_hospital_south_of_the_street`,
+  `test_the_real_site_goes_from_the_factory_to_the_river`,
+  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_the_new_fights_can_be_walked_past`,
+  `test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp`, `test_the_way_into_the_cave_stays_as_it_was`
+
 ### Requirement: The road toward Mejorada
 
 The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
@@ -1359,10 +1384,10 @@ stick or a thumb that was on the pad walks the player, and no step or talk under
 
 A game SHALL reopen where the player stood whenever the game itself let them stand there: on the water
 of a sailed map once they have the boat, and on ground that somebody who has left the map used to hold.
-The copy kept while a fight lasts holds the same place. A place that is no longer ground
-SHALL open on the nearest tile of the same map the player can stand on and walk out from, and so SHALL
-the place the team rested at; water without the boat, or a map with no such tile, SHALL wake the player
-where the team last rested, or at home, with the team and the coins as they were.
+The copy kept while a fight lasts holds the same place. Ground that a newer version of the map has
+filled SHALL open on the nearest free tile of that map from which the player can walk out, and so does
+the place where the team last rested. A place that is no longer good at all SHALL wake the
+player where the team last rested, or at home, with the team and the coins as they were.
 
 #### Scenario: closed in the boat or where somebody stood
 - **WHEN** the game is closed on the water of the river or of the lake, in the boat **THEN** it opens there
@@ -1375,6 +1400,10 @@ where the team last rested, or at home, with the team and the coins as they were
   `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`,
   `test_a_game_kept_on_ground_that_is_no_longer_ground_goes_on_at_the_nearest_tile_that_is`,
   `test_a_game_moved_to_free_ground_can_walk_out_of_it`
+
+#### Scenario: the map has changed since
+- **WHEN** a game kept on any tile that could be walked on in the older Cañada or the older San Fernando is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
+- *Verifies:* `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`
 
 ### Requirement: A game closed half-way
 

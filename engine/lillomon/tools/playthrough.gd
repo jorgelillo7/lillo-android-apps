@@ -35,7 +35,7 @@ const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
 ## Everybody who fights before the leader, in the order the map gives them.
-const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "aprendiz_1", "aprendiza_2"]
+const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "trashumante_novato", "corredor_urgencias", "aprendiz_1", "aprendiza_2"]
 
 ## How many of TRAINERS are met before the rival's second fight.
 const REMATCH_AFTER := 5
@@ -48,19 +48,20 @@ const MARKERS := ["builder", "cheese"]
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
 const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
-	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
-	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
+	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "trashumante_novato": [9, WITH_THREE], "corredor_urgencias": [9, WITH_THREE],
+	"aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
+	"hilaria": [10, WITH_THREE], "hortelana_huerta": [12, WITH_THREE], "patinadora_libertad": [12, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
 ## The leader met by a player who caught the fire creature of La Cañada on the way: `duel` adds it.
 const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]}
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
-const BEYOND := ["remero", "hortelana", "chatarrero"]
+const BEYOND := ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "chatarrero"]
 
 ## The road past the first stamp, a stamp at a time: the grass walked, how many wild fights the walk
 ## through it brings at the least, who fights on the way in the order the map gives them, and the
 ## leader with the stamp won.
 const ROAD := [
 	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
-		"trainers": ["remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+		"trainers": ["hortelana_huerta", "patinadora_libertad", "remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
 	{"gate": "stamp 3", "grass": ["puente", "parque"], "walk": 8, "leader": "maximo", "stamp": "maqueta",
 		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "pescador_puente", "pintora_puente", "patinadora_torrejon", "campanero_torrejon", "cartero_torrejon", "hostelero_torrejon",
 			"jardinera", "guarda_parque", "patinadora_parque", "remero_parque", "corredor_parque", "guia_parque", "fotografo_parque"]},
