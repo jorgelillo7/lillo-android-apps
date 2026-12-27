@@ -750,7 +750,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 10)
+	assert_eq(sides, 13)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)

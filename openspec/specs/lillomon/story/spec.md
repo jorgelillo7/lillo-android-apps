@@ -323,9 +323,11 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the nine is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the thirteen is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
-- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+- **WHEN** each is walked to from the edge of its map with the creature that opens it **THEN** it opens, breath is paid, a find that was out of reach is taken, the way out is clear, and the saved game keeps it open and the find taken
+- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`,
+  `test_every_side_way_is_walked_opened_and_kept`
 
 ### Requirement: The fourth stamp, on the cliff
 
