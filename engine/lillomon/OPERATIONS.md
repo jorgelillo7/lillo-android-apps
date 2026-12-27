@@ -172,27 +172,30 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   | Leader | Added, normal | Normal: whole, short | Added, tough | Tough: whole, short |
   |---|---|---|---|---|
   | Hilaria | nothing | 100, 100 | nothing | 100, 100 |
-  | Sole | 2 | 100, 86 (77) | 2 | 100, 77 (62) |
+  | Sole | nothing | 100, not run | nothing | 100, not run |
   | Máximo | 3, a tin snail for the alley cat | 91 (77), 83 (62) | 4, his strongest 3, the snail | 79 (56), 61 (37) |
-  | Amparo | 2, her strongest 3 | 94 (91), 79 (67) | 2, her strongest 3 | 52 (36), 48 (38) |
-  | Fulgencio | 3 | 88 (77), 91 (83) | 3, his strongest 4 | 88 (83), 81 (77) |
-  | Casimiro | 3 | 77 (67), 77 (62) | 3 | 75 (59), 71 (62) |
+  | Amparo | 2, her strongest 3 | 94 (91), 79 (67) | 2, her strongest 3 | 56 (42), 48 (38) |
+  | Fulgencio | 3 | 88 (77), 91 (83) | 3, his strongest 4 | 86 (77), 81 (77) |
+  | Casimiro | 3 | 79 (67), 77 (62) | 3 | 71 (50), 71 (62) |
   | Candela | nothing | 94 (91), 94 (83) | nothing | 94 (83), 91 (83) |
-  | Reme | 1 | 94 (83), 97 (91) | 1 | 73 (59), 67 (48) |
-  | Rubén and Fabio | 1 | 91 (83), 88 (77) | 1 | 64 (48), 61 (45) |
-  | Sereno | as written | 81 (67) | as written | 70 (53) |
-  | Elvira | as written | 58 (37) | as written | 64 (53) |
-  | The President | as written | 88 (83) | as written | 58 (43) |
-  | Luisín | as written | 42 (33) | as written | 43 (33) |
+  | Reme | 1 | 94 (83), 97 (91) | 1 | 73 (56), 67 (48) |
+  | Rubén and Fabio | 1 | 91 (83), 88 (77) | 1 | 67 (56), 61 (45) |
+  | Sereno | as written | 83 (67) | as written | 71 (56) |
+  | Elvira | as written | 56 (38) | as written | 62 (53) |
+  | The President | as written | 88 (83) | as written | 61 (45) |
+  | Luisín | as written | 43 (36) | as written | 41 (32) |
 
   The starter moves a leader more than the difficulty does (Amparo on tough: rock 100, lightning
-  36), and a level is not a small step: the step is the form it brings. Amparo's team three up
+  42), and a level is not a small step: the step is the form it brings. Amparo's team three up
   gives 55 where two up gives 100, when her swift becomes a jet; Máximo's tower grown at 23 leaves a
   lightning starter at 29 on tough, so his strongest is held at 22. Where the next step fell
   through the aim (75 to 90 on normal, 50 to 75 on tough, no starter under 55 and 28) the softer
-  one was kept: Sole and Reme on normal, Fulgencio on tough. Hilaria is as she was: `duel`
-  gives her to a team of three at level 10, where two more levels left the bot that thinks 1 fight
-  of 100, and four more for Sole left the short road 56 and 41. Thirty games move a cell about ten.
+  one was kept: Amparo and Reme on normal, Fulgencio on tough. Hilaria and Sole are as they were,
+  and stay at 100 for a team that has fought the whole road: a small team reaches them (`grade`:
+  three creatures at 10 and at 14), and for it two levels more on Hilaria left the bot that thinks
+  1 fight of 100, and one more on Sole took it from 49 to 24 on normal and from 27 to 4 on tough
+  while the short road still read 94. The short road's figures were taken with Sole two levels up.
+  Thirty games move a cell about ten.
   What is fought again (the trials of the board, the Last Stage) keeps the written team.
 
 - **What the bots do with the fight's later rules.** Every bot picks by `LillomonBattle.damage`,
