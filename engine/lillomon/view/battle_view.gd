@@ -2396,6 +2396,12 @@ func _pay(shares: Array, line_key: String) -> void:
 			# It can take no more, from this fight (LillomonBattle.LEVELS_A_FIGHT) or at all: only the win is told.
 			if m == battle.mine and line_key == "won":
 				await _say(texts.t("won_top" if m.level >= LillomonMonster.MAX_LEVEL else "won_full") % was)
+			if grown.evolved_to != "":
+				if m == battle.mine:
+					await _evolve()
+				else:
+					await _say(texts.t("evolved") % m.name())
+				await _tell_learnt(m, knew, used)
 			continue
 		if m != battle.mine:
 			if line_key == "gains" and grown.levels == 0:

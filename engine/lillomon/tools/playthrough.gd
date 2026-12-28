@@ -118,11 +118,11 @@ static func unknown_places() -> Array:
 
 
 const CHALLENGERS := {
-	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["barrizal"]],
+	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["praderon"]],
 	"rock": [["murallon"], ["cardonal"], ["campanaria"], ["siestal"], ["bidoncol"]],
 	"lightning": [["relampardal"], ["hornazo"], ["acequion"], ["verbenal"], ["sedalia"]],
 	"cheese": [["murallon", [], "trasnochador"], ["acequion", [], "trasnochador"], ["relampardal", ["tormenton", "picotazo", "soplido"], "trasnochador"],
-		["hornazo", ["hornada", "parapeto", "amago"], "trasnochador"], ["barrizal", ["atolladero", "soplido", "brio"], "trasnochador"]],
+		["hornazo", ["hornada", "parapeto", "amago"], "trasnochador"], ["praderon", ["atolladero", "soplido", "brio"], "trasnochador"]],
 }
 ## The levels those teams come at: the highest a player's creature reaches, and his own.
 const CHALLENGER_LEVELS := [50, 60]

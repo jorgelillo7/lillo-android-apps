@@ -161,3 +161,30 @@ func test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader() ->
 		for one: Array in n.team:
 			assert_lte(int(one[1]), int(who[2]))
 			assert_lt(int(one[1]), leader)
+
+
+func test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way() -> void:
+	var adela := LillomonMaps.npc("puerto", "adela")
+	var at := Vector2i(adela.at[0], adela.at[1])
+	assert_eq(at, Vector2i(9, 15))
+	assert_eq(LillomonMaps.tile("puerto", at), "x", "the paved corner south-east of the pond")
+	assert_eq(LillomonMaps.MAPS.puerto.npcs.filter(func(n: Dictionary) -> bool: return n.at == adela.at or n.get("walks", []) == adela.at).size(), 1, "nobody else's tile")
+	var gabriel := LillomonMaps.npc("puerto", "gabriel")
+	assert_lte(absi(at.x - int(gabriel.at[0])) + absi(at.y - int(gabriel.at[1])), 4, "a few steps from the first of them")
+	assert_false(LillomonMaps.MAPS.puerto.has("over"), "nothing hangs over her")
+	assert_eq(LillomonMaps.tile("puerto", at + Vector2i.DOWN), ".", "nothing tall stands in front of her")
+	var reached := _reached("puerto")
+	var size := LillomonMaps.size("puerto")
+	for y in size.y:
+		for x in size.x:
+			if LillomonMaps.walkable("puerto", Vector2i(x, y)):
+				assert_true(reached.has(Vector2i(x, y)), "%d,%d is still walked to with her there" % [x, y])
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.UP]:
+		assert_true(reached.has(at + side), "she is walked up to from the paving")
+	assert_true(ResourceLoader.exists("res://assets/actors/adela.png") and ResourceLoader.exists("res://assets/portraits/adela.png"))
+	var sheet: Texture2D = load("res://assets/actors/adela.png")
+	var arturo: Texture2D = load("res://assets/actors/arturo.png")
+	assert_eq(sheet.get_size(), arturo.get_size())
+	var stands := sheet.get_image().get_region(Rect2i(0, 0, 32, 64)).get_used_rect()
+	assert_eq(stands.size.y, arturo.get_image().get_region(Rect2i(0, 0, 32, 64)).get_used_rect().size.y, "as small as the smallest of them")
+

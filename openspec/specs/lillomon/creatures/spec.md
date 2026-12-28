@@ -130,6 +130,41 @@ for it left as it was. A creature that grows into nothing and from nothing has n
   `test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say`,
   `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
 
+### Requirement: A form added to a line that was whole
+
+The hare's line SHALL have three forms: Liebarro grows into Barrizal at 19 and Barrizal into the meadow
+hare (`praderon`) at 36. Its figures SHALL follow the other lines of three: the middle form worth what
+their middle forms are, the last what their last forms are, grown as many levels after the first time
+as they are, and no figure nor its metres falling along the line. The line's own technique (Atasco)
+SHALL be its last form's alone, so the washed-out path of the gullies is filled by the last form and
+no longer by the one before it.
+
+A game saved before the form existed SHALL load as it was. A Barrizal already past 36 SHALL grow at its
+next level, and one at the highest level, which earns no more experience, at the end of the next fight
+it earns from, shown as any growth is; this holds for any creature that stands at the highest level in a
+form its line has grown past by level. What had been chosen for it stays chosen: the technique that is
+now the last form's is left out until it grows and is back, where it was, once it has.
+
+The name the game shows for the last form SHALL be written in one place, the bestiary: no line of text
+spells it, and the hint before the washed-out path takes it from there.
+
+#### Scenario: the third form
+- **WHEN** the line is grown **THEN** it is Liebarro, Barrizal at 19 and the meadow hare at 36, each figure and the metres rising, the middle and last forms within what the other lines of three give theirs, and the last form is drawn from the front and from behind with its poses
+- **WHEN** the techniques are read **THEN** Atasco is the last form's and Barrizal has none of its own
+- *Verifies:* `test_the_meadow_hare_is_a_third_form_on_the_curve_of_the_lines_of_three`,
+  `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
+
+#### Scenario: a Barrizal kept from before
+- **WHEN** a saved Barrizal past 36 with Atasco among its chosen techniques is loaded **THEN** it is a Barrizal still, fights with the others it had chosen, grows at its next level and then uses all three again
+- **WHEN** a saved Barrizal at the highest level earns from a fight **THEN** it grows with no experience, once, keeping its share of health
+- **WHEN** a last form, a form under its level, or a creature that grows another way stands at any level **THEN** it owes no form and does not grow
+- *Verifies:* `test_a_barrizal_kept_from_before_grows_at_its_next_level_and_at_the_top_after_its_next_win`
+
+#### Scenario: the name in one place
+- **WHEN** every text of both languages is read **THEN** none spells the last form's name, its page is written in both, and the hint before the washed-out path names it and its technique from the bestiary
+- **WHEN** a Barrizal and a meadow hare stand before the washed-out path **THEN** only the hare fills it
+- *Verifies:* `test_the_meadow_hare_s_shown_name_is_written_in_one_place`
+
 ### Requirement: A line that is given, not met
 
 The line of Regalín (Lazadín at 16, Navileón at 34) SHALL be met in no grass: its first form is
@@ -194,7 +229,8 @@ from. The numbers SHALL be the same whether or not the Old Ones are shown, and a
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 122 and 123 the two of the bar, 124 to 129 the Old Ones and 130 to 132 the legendaries, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones and 131 to 133 the legendaries, each species once
+- **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
 - *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,

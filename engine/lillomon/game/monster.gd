@@ -253,7 +253,7 @@ static func xp_to_leave(at: int) -> int:
 
 
 ## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level. At
-## MAX_LEVEL none is kept.
+## MAX_LEVEL none is kept, and one that stands there in a form its line has since grown past grows now.
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
 	var down := fainted()
@@ -269,11 +269,18 @@ func gain(amount: int) -> Dictionary:
 			out.evolved_to = species
 	if level >= MAX_LEVEL:
 		xp = 0
+		if out.evolved_to == "" and owes_a_form() and grow():
+			out.evolved_to = species
 	if down:
 		hp = 0
 	if out.levels > 0:
 		places = used
 	return out
+
+
+## True when it grows by level and already stands at the level its next form comes at.
+func owes_a_form() -> bool:
+	return LillomonBestiary.way(species) == "" and LillomonBestiary.next_of(species, temperament) != "" and level >= int(data().at)
 
 
 ## Turns it into its next form, keeping the share of health it had. False when it has none.

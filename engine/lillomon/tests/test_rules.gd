@@ -2908,3 +2908,78 @@ func test_the_lines_of_the_drove_road_and_the_wheat_live_grow_and_hit_as_written
 	var wild := LillomonBackRoom.met_wild().keys()
 	for species: String in wild:
 		assert_lte(int(LillomonBestiary.SPECIES[species].hp), int(LillomonBestiary.SPECIES.trashumon.hp), "nobody of the grass outlasts the ewe")
+
+
+
+func test_the_meadow_hare_is_a_third_form_on_the_curve_of_the_lines_of_three() -> void:
+	var sum := func(id: String) -> int:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		return d.hp + d.attack + d.defence + d.speed
+	assert_eq(LillomonBestiary.line_of("liebarro"), ["liebarro", "barrizal", "praderon"])
+	assert_eq([LillomonBestiary.grown("liebarro", 18), LillomonBestiary.grown("liebarro", 19), LillomonBestiary.grown("liebarro", 35), LillomonBestiary.grown("liebarro", 36)],
+		["liebarro", "barrizal", "barrizal", "praderon"])
+	var seconds: Array = []
+	var lasts: Array = []
+	var gaps: Array = []
+	for first: String in LillomonBestiary.SPECIES:
+		var line: Array = LillomonBestiary.line_of(first)
+		if LillomonBestiary.base_of(first) != first or line.size() != 3 or LillomonBestiary.SPECIES[first].has("branches") or LillomonBestiary.STARTERS.has(first) or first == "liebarro":
+			continue
+		if LillomonBestiary.SPECIES[line[1]].has("branches"):
+			continue
+		seconds.append(sum.call(line[1]))
+		lasts.append(sum.call(line[2]))
+		gaps.append(int(LillomonBestiary.SPECIES[line[1]].at) - int(LillomonBestiary.SPECIES[line[0]].at))
+	assert_gte(seconds.size(), 8, "the lines it is measured against")
+	assert_between(sum.call("barrizal"), seconds.min(), seconds.max() + 2, "a middle form is worth what the other middle forms are")
+	assert_between(sum.call("praderon"), lasts.min(), lasts.max(), "and the last what the other last forms are")
+	assert_between(int(LillomonBestiary.SPECIES.barrizal.at) - int(LillomonBestiary.SPECIES.liebarro.at), gaps.min(), gaps.max(), "grown as many levels after the first time as they are")
+	for figure: String in ["hp", "attack", "defence", "speed", "m"]:
+		assert_gt(float(LillomonBestiary.SPECIES.barrizal[figure]), float(LillomonBestiary.SPECIES.liebarro[figure]), figure)
+		assert_gt(float(LillomonBestiary.SPECIES.praderon[figure]), float(LillomonBestiary.SPECIES.barrizal[figure]), figure)
+	assert_eq(LillomonTechniques.signature("praderon"), "atolladero", "the line's own technique is its last form's")
+	assert_eq(LillomonTechniques.signature("barrizal"), "")
+	assert_eq(LillomonBestiary.SPECIES.praderon.don, LillomonBestiary.SPECIES.liebarro.don)
+	assert_eq(LillomonSizes.named("praderon"), "L")
+	for folder: String in ["", "poses/", "back/", "back/poses/"]:
+		assert_true(ResourceLoader.exists("res://assets/creatures/%spraderon.png" % folder), "drawn: %s" % folder)
+
+
+func test_a_barrizal_kept_from_before_grows_at_its_next_level_and_at_the_top_after_its_next_win() -> void:
+	var kept := LillomonMonster.from_dict({"species": "barrizal", "level": 44, "hp": 20, "aliento": 10, "xp": 0, "temperament": "madrugador",
+		"chosen": ["atolladero", "zancadilla", "brio"]})
+	assert_eq([kept.species, kept.level], ["barrizal", 44], "it loads as it was")
+	assert_eq(kept.techniques(), ["zancadilla", "brio"], "without the technique that is now its last form's")
+	assert_eq(kept.gain(kept.xp_to_next()).evolved_to, "praderon", "and grows at its next level")
+	assert_eq(kept.techniques(), ["zancadilla", "brio", "atolladero"], "with what had been chosen for it, each where it was")
+	var top := LillomonMonster.from_dict({"species": "barrizal", "level": LillomonMonster.MAX_LEVEL, "hp": 9, "aliento": 10, "xp": 0, "temperament": "madrugador", "chosen": []})
+	assert_true(top.owes_a_form())
+	var share := float(top.hp) / top.max_hp()
+	assert_eq(top.gain(0), {"levels": 0, "evolved_to": "praderon"}, "at the highest level no experience is needed")
+	assert_eq([top.species, top.level, top.xp], ["praderon", LillomonMonster.MAX_LEVEL, 0])
+	assert_almost_eq(float(top.hp) / top.max_hp(), share, 0.02, "with the share of health it had")
+	assert_eq(top.gain(0).evolved_to, "", "once")
+	for held: Array in [["praderon", 60], ["barrizal", 35], ["raposin", 60], ["parlanchon", 31]]:
+		var m := LillomonMonster.new(held[0], held[1])
+		assert_false(m.owes_a_form(), "%s at %d owes nothing" % held)
+	assert_eq(LillomonMonster.new("raposin", 60).gain(0).evolved_to, "", "one that grows another way still does not grow by level")
+	var young := LillomonMonster.new("barrizal", 30)
+	young.gain(0)
+	assert_eq(young.species, "barrizal", "and nobody grows before the level")
+
+
+func test_the_meadow_hare_s_shown_name_is_written_in_one_place() -> void:
+	var shown: String = LillomonBestiary.SPECIES.praderon.name
+	var hole: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(o: Dictionary) -> bool: return o.id == "socavon_carcavas")[0]
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for key: String in LillomonTexts.WORDS[language]:
+			var said: Variant = LillomonTexts.WORDS[language][key]
+			assert_false(str(said).contains(shown), "%s spells it in %s" % [key, language])
+		assert_false(texts.t("page_praderon").is_empty() or texts.t("page_praderon") == "page_praderon")
+		var hint: String = load("res://main.gd").obstacle_hint(texts, hole)
+		assert_string_contains(hint, shown, "the hint takes it from the bestiary")
+		assert_string_contains(hint, LillomonTechniques.FAMILIES.atolladero[language])
+		assert_false(hint.contains("%"))
+	assert_eq(LillomonField.openers([LillomonMonster.new("barrizal", 35)], hole), [], "the form before it no longer fills the hole")
+	assert_eq(LillomonField.openers([LillomonMonster.new("praderon", 36)], hole).map(func(o: Dictionary) -> String: return o.technique), ["atolladero"])
