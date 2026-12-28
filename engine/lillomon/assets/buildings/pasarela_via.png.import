@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddifg7s4ap2lq"
-path="res://.godot/imported/paso_nivel.png-7d11cab9c1f34916f3eb621fc7ab78c5.ctex"
+uid="uid://ccghv8mi3m57x"
+path="res://.godot/imported/pasarela_via.png-efc85547d2fa912dfdec275c28e5386e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/paso_nivel.png"
-dest_files=["res://.godot/imported/paso_nivel.png-7d11cab9c1f34916f3eb621fc7ab78c5.ctex"]
+source_file="res://assets/buildings/pasarela_via.png"
+dest_files=["res://.godot/imported/pasarela_via.png-efc85547d2fa912dfdec275c28e5386e.ctex"]
 
 [params]
 

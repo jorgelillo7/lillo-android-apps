@@ -1,6 +1,6 @@
 """The pictures of Azuqueca de Henares and its bird ponds, drawn by code: the church with its porch of five arches
 and its palm, the town hall, the church that was moved stone by stone and the stone ball before it, the hermitage,
-the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant, the islets and birds of the ponds, the level crossing, the play ship of the park of the north and the wake in the wheat.
+the station, the glassworks with its chimneys, the pencils of the park, the float of the fiestas, the round tanks of the plant, the islets and birds of the ponds, the footbridge over the railway, the play ship of the park of the north and the wake in the wheat.
 
   python3 engine/lillomon/tools/generate_azuqueca.py [name ...]   (no names: all)
 
@@ -431,25 +431,34 @@ def wake():
     return art
 
 
-def level_crossing():
-    """One side of a level crossing: a post with its white cross, two red lamps and the barrier standing raised,
-    44 x 96."""
-    art, d = sheet(44, 96)
-    d.rectangle((9, 30, 13, 90), fill=rgba((150, 150, 160)))
-    d.line((13, 30, 13, 90), fill=rgba((96, 96, 110)))
-    d.rectangle((6, 86, 16, 92), fill=rgba((84, 82, 96)))
-    for i in range(0, 60, 1):
-        x, y = 14 + i * 0.42, 74 - i * 1.2
-        tone = (226, 70, 60) if i // 8 % 2 == 0 else (250, 248, 240)
-        d.rectangle((x, y, x + 4, y + 3), fill=rgba(tone))
-    d.rectangle((2, 70, 20, 80), fill=rgba((84, 82, 96)))
-    d.line((2, 26, 20, 40), fill=rgba((250, 248, 240)), width=4)
-    d.line((20, 26, 2, 40), fill=rgba((250, 248, 240)), width=4)
-    d.rectangle((1, 46, 21, 58), fill=rgba((52, 50, 62)))
-    for x in (6, 16):
-        d.ellipse((x - 4, 48, x + 4, 56), fill=rgba((226, 70, 60)), outline=rgba(INK[:3]))
-        d.point((x - 1, 50), fill=rgba((255, 190, 180)))
-    return under(outlined(art), lambda sh: sh.ellipse((2, 86, 24, 95), fill=SHADOW))
+def footbridge():
+    """A plain steel footbridge over the railway, seen from above and laid on the ground under whoever crosses it:
+    a flight of steps at each end, a plated deck between its railings, and its shade on the rails, 88 x 140."""
+    art, d = sheet(88, 140)
+    steel, steel_dark, steel_pale = (150, 158, 172), (96, 104, 124), (196, 204, 214)
+    d.rectangle((14, 34, 87, 112), fill=(20, 24, 44, 70))
+    for top, rising in ((2, True), (106, False)):
+        for i in range(8):
+            y = top + i * 4
+            lift = i if rising else 7 - i
+            tone = mix(steel_dark, steel_pale, lift / 7)
+            d.rectangle((12, y, 75, y + 3), fill=rgba(tone))
+            d.line((12, y + 3, 75, y + 3), fill=rgba(steel_dark))
+    d.rectangle((12, 34, 75, 105), fill=rgba(steel))
+    for y in range(34, 106, 8):
+        d.line((12, y, 75, y), fill=rgba(steel_dark))
+        for x in range(18, 74, 8):
+            d.point((x + (y // 8 % 2) * 4, y + 4), fill=rgba(steel_pale))
+    for x in (12, 13, 74, 75):
+        d.line((x, 34, x, 105), fill=rgba((236, 196, 70)))
+    for x in (6, 76):
+        d.rectangle((x, 0, x + 5, 139), fill=rgba((70, 78, 100)), outline=rgba(INK[:3]))
+        d.line((x + 2, 1, x + 2, 138), fill=rgba(steel_pale))
+        for y in range(4, 138, 12):
+            d.rectangle((x, y, x + 5, y + 2), fill=rgba(INK[:3]))
+    for y in (30, 104):
+        d.rectangle((4, y, 83, y + 4), fill=rgba((70, 78, 100)), outline=rgba(INK[:3]))
+    return art
 
 
 def coots():
@@ -578,9 +587,9 @@ PICTURES = {
     "iglesia_azuqueca_7": (BUILDINGS, church), "ayto_azuqueca_7": (BUILDINGS, town_hall), "santa_teresa_5": (BUILDINGS, moved_church),
     "ermita_soledad_3": (BUILDINGS, hermitage), "estacion_azuqueca_6": (BUILDINGS, station), "vidriera_12": (BUILDINGS, glassworks),
     "bola_piedra": (BUILDINGS, stone_ball), "tanque_redondo": (BUILDINGS, round_tank),
-    "carroza_2": (BUILDINGS, parade_float), "barco_juegos_8": (BUILDINGS, play_ship),
+    "carroza_2": (BUILDINGS, parade_float), "pasarela_via": (BUILDINGS, footbridge), "barco_juegos_8": (BUILDINGS, play_ship),
     "valla_colores": (OBJECTS, pickets), "mesa_picnic": (OBJECTS, picnic_table), "estela_trigo": (BUILDINGS, wake),
-    "paso_nivel": (OBJECTS, level_crossing), "fochas": (OBJECTS, coots), "garza_real": (OBJECTS, heron), "calamon": (OBJECTS, swamphen),
+    "fochas": (OBJECTS, coots), "garza_real": (OBJECTS, heron), "calamon": (OBJECTS, swamphen),
     "palmera": (OBJECTS, palm), "lapices": (OBJECTS, pencils), "islote": (OBJECTS, islet),
 }
 

@@ -285,16 +285,24 @@ func test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge() -
 	var rails := range(rows.size()).filter(func(y: int) -> bool: return str(rows[y]).count("t") > 30)
 	assert_eq(rails.size(), 2, "the railway crosses the whole map")
 	assert_true(station.at.y + station.size.y <= rails[0] and works.at.y > rails[1], "the station on the town's side of it, the glassworks beyond")
-	assert_eq([LillomonMaps.MAPS.azuqueca.looks.C, LillomonMaps.MAPS.azuqueca.looks.P, LillomonMaps.MAPS.azuqueca.looks.y], ["palmera", "lapices", "paso_nivel"])
+	assert_eq([LillomonMaps.MAPS.azuqueca.looks.C, LillomonMaps.MAPS.azuqueca.looks.P], ["palmera", "lapices"])
 	assert_true(LillomonMaps.MAPS.azuqueca.over.any(func(piece: Dictionary) -> bool: return piece.picture == "bola_piedra" and piece.has("foot")), "the stone ball stands on its roundabout")
-	var crossing := 0
+	var bridges: Array = LillomonMaps.MAPS.azuqueca.over.filter(func(piece: Dictionary) -> bool: return piece.picture == "pasarela_via")
+	assert_eq(bridges.size(), 1, "one footbridge over the railway")
+	assert_true(bridges[0].has("floor"), "laid under whoever walks it")
+	var deck: Texture2D = load("res://assets/buildings/pasarela_via.png")
+	var span := Rect2(Vector2(bridges[0].floor[0], bridges[0].floor[1]) * 32, deck.get_size())
+	var crossed := 0
 	for y: int in rails:
 		for x in str(rows[y]).length():
 			if LillomonMaps.walkable("azuqueca", Vector2i(x, y)):
-				crossing += 1
-				assert_eq(rows[y][x], "k", "the rails are crossed on the boards of the level crossing only")
-	assert_eq(crossing, 4)
-	assert_eq(str(rows[rails[0] - 1]).count("y") + str(rows[rails[1] + 1]).count("y"), 2, "with a raised barrier on each side")
+				crossed += 1
+				assert_true(span.encloses(Rect2(x * 32, y * 32, 32, 32)), "the rails are crossed on the footbridge only: %d,%d" % [x, y])
+	assert_eq(crossed, 4)
+	for y in [rails[0] - 1, rails[1] + 1]:
+		assert_true(span.has_point(Vector2(15.5, y + 0.5) * 32), "its steps come down on each side of the rails")
+	var train: Dictionary = LillomonMaps.MAPS.azuqueca.over.filter(func(piece: Dictionary) -> bool: return piece.picture == "tren_parado")[0]
+	assert_gt(train.foot[0] * 32.0, span.end.x, "and the standing train is clear of it")
 	assert_eq(LillomonMaps.STATIONS.azuqueca.sign, "sign_estacion_azuqueca", "Lejanías stops here")
 	assert_eq(LillomonMaps.halts({LillomonAtlas.SEEN + "meco": true}, "apeadero"), [], "and sells no ticket to it before it has been walked into")
 	assert_true(LillomonMaps.halts({LillomonAtlas.SEEN + "azuqueca": true}, "apeadero").has("azuqueca"))
