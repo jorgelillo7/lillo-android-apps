@@ -960,7 +960,7 @@ func _draw_flat(at: Vector2i) -> void:
 		var bushes := _picture("res://assets/objects/bushes.png")
 		draw_texture_rect_region(bushes, Rect2(spot, Vector2(TILE, TILE)),
 			Rect2(LillomonTiles.variant(at, bushes.get_width() / TILE) * TILE, 0, TILE, TILE))
-	elif LillomonTiles.FLAT.has(tile) and not LillomonTiles.on_wall(map, at):
+	elif LillomonTiles.FLAT.has(tile):
 		draw_texture(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.FLAT[tile])), spot)
 
 

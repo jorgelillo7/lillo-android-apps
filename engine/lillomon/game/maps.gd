@@ -3518,6 +3518,7 @@ const STATIONS := {
 	"casco": {"sign": "sign_central", "at": [16, 20], "look": "up"},
 	"estacion": {"sign": "sign_estacion", "at": [6, 8], "look": "up"},
 	"torrejon": {"sign": "sign_estacion_torrejon", "at": [25, 21], "look": "up"},
+	"garena": {"sign": "sign_garena_apeadero", "at": [29, 5], "look": "up"},
 	"alcala": {"sign": "sign_alcala_estacion", "at": [11, 8], "look": "up"},
 	"apeadero": {"sign": "sign_apeadero", "at": [12, 9], "look": "up"},
 	"azuqueca": {"sign": "sign_estacion_azuqueca", "at": [27, 28], "look": "up"},

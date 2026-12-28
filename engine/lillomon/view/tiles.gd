@@ -156,12 +156,6 @@ static func fence(map: String, at: Vector2i) -> int:
 	return mask
 
 
-## True for a sign that hangs on a building's wall, which the building's own picture shows.
-static func on_wall(map: String, at: Vector2i) -> bool:
-	return LillomonMaps.tile(map, at) == "s" and _inside(map, at + Vector2i.LEFT) \
-		and LillomonMaps.tile(map, at + Vector2i.LEFT) in BUILDING
-
-
 ## The map's buildings: [{at (top left tile), size (tiles), picture}].
 static func buildings(map: String) -> Array:
 	var found: Array = []
@@ -184,7 +178,7 @@ static func buildings(map: String) -> Array:
 
 
 static func _built(map: String, at: Vector2i) -> bool:
-	return _inside(map, at) and (LillomonMaps.tile(map, at) in BUILDING or on_wall(map, at))
+	return _inside(map, at) and LillomonMaps.tile(map, at) in BUILDING
 
 
 static func _inside(map: String, at: Vector2i) -> bool:

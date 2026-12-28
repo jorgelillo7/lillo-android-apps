@@ -2059,8 +2059,8 @@ for them.
 
 ### Requirement: The train between halts already walked
 
-Ten places are halts of the train, offered in the order the line meets them: the lake, Villa de
-Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, Alcalá, Meco's halt, Azuqueca and Guadalajara, where the line ends. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, La Garena, Alcalá, Meco's halt, Azuqueca and Guadalajara, where the line ends. A ticket SHALL name a halt as its panel does. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.

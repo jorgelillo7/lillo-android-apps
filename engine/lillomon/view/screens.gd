@@ -762,10 +762,11 @@ func show_atlas(save: LillomonSave, from_world := false, page := -1) -> void:
 				or known.keys().any(func(map: String) -> bool: return LillomonAtlas.sheet_of(map) == other):
 			pages.append(other)
 	if pages.size() > 1:
-		var turn := HBoxContainer.new()
+		var turn: Container = HBoxContainer.new() if _wide() else HFlowContainer.new()
 		turn.name = "Sheets"
 		turn.alignment = BoxContainer.ALIGNMENT_CENTER
-		turn.add_theme_constant_override("separation", 10)
+		for gap: String in ["separation", "h_separation", "v_separation"]:
+			turn.add_theme_constant_override(gap, 10)
 		for other: int in pages:
 			var tab := LillomonWidgets.button(texts.t("atlas_sheet_%d" % other), func() -> void: show_atlas(save, from_world, other), 20, 44)
 			tab.disabled = other == page
@@ -1097,7 +1098,7 @@ func show_halts(maps: Array) -> void:
 	list.add_theme_constant_override("separation", 8)
 	column.add_child(list)
 	for map: String in maps:
-		var go := LillomonWidgets.button(texts.t("map_" + map), func() -> void: halt_picked.emit(map), 28, 72)
+		var go := LillomonWidgets.button(texts.halt(map), func() -> void: halt_picked.emit(map), 28, 72)
 		go.name = "Halt_" + map
 		list.add_child(go)
 	var stay := LillomonWidgets.button(texts.t("train_stay"), func() -> void: halt_picked.emit(""), 26, 64)

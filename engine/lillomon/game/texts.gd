@@ -2395,6 +2395,7 @@ const WORDS := {
 			"arturo_back_won": ["¡He ganado! Pero te he dejado casi ganar, porque soy un héroe."],
 			"arturo_back_after": ["Mi Cardonal pincha un poco. Es para los malos. A ti no te pincha."],
 			"taquillera_alcala_tren": ["El tren ya anda. Los billetes los da el panel del andén, que no cobra. Yo sigo sin vender, pero ahora es por gusto."],
+			"halt_casco": "Coslada Central · El Casco", "halt_estacion": "San Fernando · Barrio de la Estación", "halt_garena": "La Garena",
 			"train_title": "Lejanías", "train_ask": "Hoy circula. El billete no se cobra: la máquina sigue sin dar cambio. Para donde ya hayas estado.", "train_stay": "Me quedo aquí",
 			"train_goes": ["Lejanías informa: el tren efectúa su salida. No es un simulacro.", "Rogamos disculpen la puntualidad."], "train_arrived": "%s. Has llegado, y a la primera.",
 			"out_of_breath": "A %s no le queda aliento para ninguna técnica. Toca Descansar.", "primo_ruben_later": ["Piénsalo. Aquí siguen los dos, y nosotros también."],
@@ -5566,6 +5567,7 @@ const WORDS := {
 			"arturo_back_won": ["I won! But I nearly let you win, because I am a hero."],
 			"arturo_back_after": ["My Cardonal prickles a bit. That is for baddies. It does not prickle you."],
 			"taquillera_alcala_tren": ["The train is running. The panel on the platform hands out the tickets, and charges nothing. I still sell none, but now it is by choice."],
+			"halt_casco": "Coslada Central · El Casco", "halt_estacion": "San Fernando · Barrio de la Estación", "halt_garena": "La Garena",
 			"train_title": "Lejanías", "train_ask": "Running today. The ticket is free: the machine still gives no change. It stops wherever you have already been.", "train_stay": "I am staying here",
 			"train_goes": ["Lejanías informs: the train is leaving. This is not a drill.", "We apologise for being on time."], "train_arrived": "%s. You have arrived, and at the first try.",
 			"out_of_breath": "%s has no breath left for any technique. Tap Rest.", "primo_ruben_later": ["Think it over. The two are staying here, and so are we."],
@@ -6352,6 +6354,11 @@ static func for_language(code: String) -> LillomonTexts:
 
 func t(key: String) -> String:
 	return str(WORDS[language].get(key, key))
+
+
+## What a ticket calls the halt on `map`: the name on its panel where it is not the place's own.
+func halt(map: String) -> String:
+	return t("halt_" + map) if WORDS[language].has("halt_" + map) else t("map_" + map)
 
 
 ## A stretch of play in words: "3 h 12 min", or "12 min" under the hour.
