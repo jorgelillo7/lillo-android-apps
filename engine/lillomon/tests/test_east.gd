@@ -584,7 +584,7 @@ func test_the_main_street_runs_between_house_rows_to_the_south_square_and_its_pa
 	var rows: Array = street.rows
 	var deep := 0
 	for y in range(church.at.y - 1, -1, -1):
-		if str(rows[y])[church.at.x + 3] == "x":
+		if str(rows[y])[church.at.x] == "x":
 			deep += 1
 		elif deep > 0:
 			break
