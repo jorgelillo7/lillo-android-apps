@@ -59,7 +59,7 @@ button, its chip and a creature's chips all wear it.
   colour a pixel. A house is four to six tiles wide and half roof. A picture drawn finer or
   coarser than the tiles does not go on the map.
 - **Places drawn by code**: the landmarks of a place may be drawn by a generator of its own,
-  `tools/generate_<place>.py` on `tools/kit.py` (the road east of Meco is `generate_villanueva.py`), at the same grain and with the same
+  `tools/generate_<place>.py` on `tools/kit.py` (the road east of Meco is `generate_villanueva.py`, Azuqueca and its ponds `generate_azuqueca.py`), at the same grain and with the same
   three tones and navy outline. A landmark that is ground and not a wall (a hill, the hump of the
   tractor track) is listed in `LillomonTown.OPEN_GROUND`, so it throws no wall's shade. Somebody
   who needs a figure of their own and is close to one already drawn is recoloured from it

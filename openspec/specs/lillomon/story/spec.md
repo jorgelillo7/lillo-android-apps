@@ -1938,15 +1938,36 @@ car resting on its crest and Alberto, whose car it is, standing under it; the wa
 wide along its foot. Villanueva has its church, its town hall, a
 roundabout with a winged statue, a shop, a vet, and Pablo, the mayor, who talks and does not fight, at
 the door of a chalet painted blue, white and red under a flag of the same three. In Villanueva the way to Alovera leaves by the east, north of the square, and comes into Alovera by its west; the road east, which is
-Azuqueca's, is fenced with a sign and leads nowhere. Alovera is where the road ends for now: the lane
-south is behind a combine stopped across it, the fenced works of a beach lie beside that lane with a bather already saving a place at the fence, somebody beside
-each says why, and no tile of its rim can be stood on. No way out of the three SHALL name a map that
+Azuqueca's, SHALL be shut with a notice until Alovera has been walked into, and asks for no stamp. In Alovera the lane
+south is open, the combine that stood across it pushed into the wheat beside it, and it leads to Azuqueca with nothing asked; the fenced works of a beach lie beside that lane with a bather already saving a place at the fence, somebody beside
+each says why, and no tile of any rim without a way out can be stood on. No way out of these places SHALL name a map that
 does not exist.
 
+Past them there SHALL be Azuqueca de Henares and, south of it, its bird ponds. Azuqueca is known at
+first sight: the church with its tower, its porch of five arches and the palm before it; the town hall
+south-west of it; the church that was moved stone by stone on the west side, with the stone ball of
+its roundabout; the hermitage in its park beside the lane from Alovera; the three pencils of the park;
+the bandstand; in the park of the north, north of the church and a little west, a wooden play ship eight tiles long on its sand, with a lookout at its foot who has seen the wheat move and does not say what moves it; the station, where Lejanías stops, on the town's side of a railway that crosses the
+whole map and is walked over only by a footbridge, with steps down on each side of the rails and the standing train clear of it; and the glassworks with its four chimneys beyond the tracks. None of these pictures is cut by an
+edge of the map. The ponds are two large and two small with straight banks, round islets and birds of
+four kinds, the plant's three round tanks fenced on the west, the river down the east and round the
+south, and a hide. The road on to Guadalajara SHALL be shut by a float of the parade that fills the
+end of the main street, and the path up the river by a nest that lies across it; beside each somebody
+who does not fight says why, the one at the nest in a whisper, and a sign says the same. There is no
+map of the beach.
+
+The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
+pressed wheat that runs out of Azuqueca by its edge over a field nobody walks, a witness and a sign
+at the field's edge, and a line in the logbook of the hide. Nothing is glimpsed and no creature comes
+with it.
+
 Nobody on the road gives a stamp and the highest level stays as it was: what is wild on the track is
-between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. Nothing is wild
-in the two towns. The three places have a sheet of their own on the map, and once Luisín's house has
-been seen the goal SHALL name Villanueva until it has been walked into, and then Alovera until it has.
+between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. In Azuqueca
+and its ponds those who fight carry between 49 and 52, a little above the end of the Way and well
+under the highest level, which stays at 60; what is wild in the ponds is between 47 and 50. Nothing is wild
+in the three towns. The five places have a sheet of their own on the map, and once Luisín's house has
+been seen the goal SHALL name Villanueva until it has been walked into, then Alovera, then Azuqueca
+and then its ponds, each until it has.
 In Alovera the square SHALL lie between the church's arcade and the town hall, with the fountain in it.
 Meco SHALL have a street of three pairs of twin houses along its south, none of which opens, and one sign
 for them.
@@ -1964,10 +1985,22 @@ for them.
 - *Verifies:* `test_meco_has_a_street_of_twin_houses_along_its_south_and_one_sign_for_them`
 
 #### Scenario: every way of the road and where it ends
-- **WHEN** the ways of the four maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its east rim, north of the square, and nothing else on that rim leads anywhere, with a sign that says so
-- **WHEN** Alovera is walked from its ways in **THEN** it leads only back to Villanueva, nobody can stand on the sand of the works or on the lane beyond the combine, no rim tile without a way out is reached in any of the three, and the worker, the farmer and their two signs can be reached
+- **WHEN** the ways of the six maps are read **THEN** each leads to a map that exists, lands on open ground that is not another way out, and is answered by a way back; Villanueva's way to Alovera is on its east rim, north of the square, and the two tiles of the road east further south lead to Azuqueca once Alovera has been seen, with their notice, no stamp, and a sign that names the road
+- **WHEN** Alovera is walked from its ways in **THEN** it leads back to Villanueva and on to Azuqueca with nothing asked, nobody can stand on the sand of the works, the combine stands off the lane and the lane is walked to the map's edge, no rim tile without a way out is reached in any of the five, and the worker, the farmer and their two signs can be reached
 - *Verifies:* `test_every_way_of_the_road_lands_on_open_ground_and_leads_back`,
-  `test_alovera_is_where_the_road_ends_and_no_rim_of_it_can_be_stood_on`
+  `test_alovera_has_its_works_fenced_and_its_lane_open_and_no_rim_of_the_road_can_be_stood_on`
+
+#### Scenario: Azuqueca and its ponds
+- **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
+- **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds and the ponds only back, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, nobody walks past the nest on the river path, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
+- **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
+- **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and no new creature exists
+- **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
+- *Verifies:* `test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move`,
+  `test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge`,
+  `test_the_ways_on_from_azuqueca_are_shut_by_something_of_the_place_with_somebody_to_say_why`,
+  `test_the_ponds_have_straight_banks_round_islets_the_plant_to_the_west_and_the_river_east_and_south`,
+  `test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line_in_a_logbook`
 
 #### Scenario: what is seen on it
 - **WHEN** the track is read **THEN** the hump covers ten tiles of the track's three rows and rises over them, nobody walks through it, the way round is one tile wide, the track reaches both its feet and both ends of the map are joined round it, no row holds water, a ford or a bridge, it is drawn as ground, and Alberto stands under the crest facing his car, off the way round, and does not fight
@@ -1976,17 +2009,17 @@ for them.
   `test_villanueva_has_its_mayor_its_square_and_its_roundabout`
 
 #### Scenario: who is met on it
-- **WHEN** everybody, every sign and every find of the three maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
-- **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest, and nothing is wild in the towns
-- **WHEN** the map and the goal are read **THEN** the three places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, and no longer once it has been there
+- **WHEN** everybody, every sign and every find of the five maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
+- **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest (between 49 and 52 in Azuqueca and its ponds, where nobody gives a stamp and the highest level is still 60), nothing is wild in the towns, and what is wild in the ponds is between 47 and 50
+- **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca and the ponds in turn, and no longer once it has been to all
 - *Verifies:* `test_everybody_on_the_road_can_be_reached_and_speaks_both_languages`,
   `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,
   `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`
 
 ### Requirement: The train between halts already walked
 
-Eight places are halts of the train, offered in the order the line meets them: the lake, Villa de
-Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, Alcalá and Meco's halt. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Nine places are halts of the train, offered in the order the line meets them: the lake, Villa de
+Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, Alcalá, Meco's halt and Azuqueca. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.
