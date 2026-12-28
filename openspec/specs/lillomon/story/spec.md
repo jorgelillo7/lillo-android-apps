@@ -1965,13 +1965,20 @@ counts steps joke about places where creatures are caught by the step; they name
 is caught, sold or counted there, and no animal is named that is not in a paddock. What is wild here is
 between levels 48 and 51 and those who fight carry up to 52.
 
-Uphill from the bridge there SHALL be the old town of Guadalajara, entered at its north edge west of
-the palace: the palace of the diamond points at the top left with its door left of the middle, the
-town hall below it on the main square with its painted houses, the brick church to the east, the tower
-of the wall with its little bridge, the main street with the sea god in his little garden, the half
-church and the park with the white bandstand to the south. The town is paved and climbs by lines of
-steps; grass is kept to its two ravines, the castle's bank and the park, and tall grass to the ravines
-alone. A resident names the eight things of the town. The palace door leads to its courtyard, a room where a storyteller tells the battle of the
+Uphill from the bridge there SHALL be the old town of Guadalajara in two maps. The north one is entered
+at its north edge west of the palace: the palace of the diamond points at the top left with its door
+left of the middle, the town hall below it on the main square with its painted houses, Santiago and the
+palace that is a school east of the square, the brick church further east, the tower of the wall with
+its little bridge, the market and the library's palace on its square. It is larger than any village of
+the road. The main street leaves it by the south edge into the second map, where it runs between rows
+of houses past the church of El Carmen and the little garden of the sea god, with San Nicolás on its
+east side, to the south square, five rows deep before the half church, and the park with the white
+bandstand, from which the promenade of San Roque is reached. The town is paved and climbs by lines of
+steps; in the north map grass is kept to its two ravines and the castle's bank, and tall grass to the
+ravines alone, the west one five tiles wide; in the south map the only grass is the park's and nothing
+is wild. Nobody walks where a building's picture would cover them. A resident names the eight things of
+the town. The palace door leads to its courtyard, a room longer than wide with eight columns down each
+long side, where a storyteller tells the battle of the
 kitchen and never reaches the end: "El final está en el libro. El libro está en Hita." Nothing said in
 the courtyard names what ends the tale. The way on to the countryside is shut by a stage set across the
 street for a rehearsal, up to the map's edge, with its director beside it and a sign. The town gives no
@@ -1994,7 +2001,7 @@ and its ponds those who fight carry between 49 and 52, a little above the end of
 under the highest level, which stays at 60; what is wild in the ponds is between 47 and 50. Nothing is wild
 in the three towns. The five places have a sheet of their own on the map, and once Luisín's house has
 been seen the goal SHALL name Villanueva until it has been walked into, then Alovera, then Azuqueca
-and then its ponds, each until it has.
+and then its ponds, the old bridge, the old town, its main street and the promenade, each until it has.
 In Alovera the square SHALL lie between the church's arcade and the town hall, with the fountain in it.
 Meco SHALL have a street of three pairs of twin houses along its south, none of which opens, and one sign
 for them.
@@ -2021,11 +2028,12 @@ for them.
 - **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds, the ponds back and on to the old bridge with nothing asked, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, the nest lies off the river path and the path is walked to the map's edge, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
 - **WHEN** the old bridge is read **THEN** the river or the deck over it is in every row and no tile of water is stood on, the deck is twenty-two tiles that are all walked, its one face is laid from the deck's south side and for five rows below the deck there is water under its whole length but the last tile, where the town wall stands, the station is west of the deck, the animals of the zoo stand east of the deck's west end and south of it where nobody walks, the first ways lead to the ponds, nobody reaches the west edge and a sign says why, the line's last halt is here and sells a ticket only once walked into, a train stands on the line, and what is wild is between 48 and 51
-- **WHEN** the old town is read **THEN** both ways from the bridge are on the north edge west of the palace, the palace is in the top third and the left half with the town hall under it, its door is the fourth tile of eleven and leads to the courtyard, the brick church, the half church, the bandstand, the tower, the ruins, the round fountain, the houses of the main square, the market, the sea god in his little garden and the brick palace stand in the town with the little bridge where the street crosses the ravine east of the tower, the resident does not fight and names the eight in both languages, what is wild is between 48 and 51 and there is no stamp
-- **WHEN** the old town's ground is read **THEN** tall grass grows only in the west ravine and in the one under the little bridge, grass only there, on the castle's bank, by the tower of the wall and in the park, and the picture of its roofs, steps and ravine walls is laid on it
-- **WHEN** the courtyard is read **THEN** it is a room that leads only back to the town, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
-- **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge, no way of the town leads anywhere but the bridge, the courtyard and San Roque, nobody walks through the stage or out by the east but by a way, and the director by it does not fight and, like its sign, has words in both languages
-- **WHEN** San Roque is read **THEN** its two ways lead back to the town by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
+- **WHEN** the old town is read **THEN** both ways from the bridge are on the north edge west of the palace, the palace is in the top third and the left half with the town hall under it, its door is the fourth tile of eleven and leads to the courtyard, the brick church, the two towers, the ruins, the houses of the main square in a line with the town hall, the market, the apse, the brick palace, Santiago east and a little north of the square with the palace that is a school beside it, and the library's palace stand in the town with the little bridge where the street crosses the ravine, the main street leaves by the south edge, the map holds at least 1600 tiles, the resident does not fight and names the eight in both languages, what is wild is between 48 and 51 and there is no stamp
+- **WHEN** the old town's ground is read **THEN** tall grass grows only in the west ravine and in the one under the little bridge, grass only there and on the castle's bank, the west ravine is five tiles wide, the picture of its roofs, steps and ravine walls is laid on it, and in the main street's map there is no tall grass, no grass but the park's and nothing wild
+- **WHEN** the main street's map is read **THEN** its ways lead back to the north map, where the street left it, and east to San Roque, at least eight house fronts stand on both sides of the street, the half church closes the south at its height behind a square five rows deep, the little garden comes before it with San Nicolás on its east side, the park is east of the square, El Carmen, the two fountains and the old gate stand there, and in neither map is a walked tile covered by a building's picture
+- **WHEN** the courtyard is read **THEN** it is a room longer than wide that leads only back to the town, eight columns stand down each long side, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
+- **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge, no way of the north map leads anywhere but the bridge, the courtyard and the main street, nobody walks through the stage or out by the east but by a way, and the director by it does not fight and, like its sign, has words in both languages
+- **WHEN** San Roque is read **THEN** its two ways lead back to the main street's map by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
 - **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and no new creature exists
@@ -2033,6 +2041,7 @@ for them.
 - *Verifies:* `test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades`,
   `test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names`,
   `test_the_old_town_is_paved_and_keeps_its_grass_to_the_ravines_the_bank_and_the_park`,
+  `test_the_main_street_runs_between_house_rows_to_the_south_square_and_its_park`,
   `test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita`,
   `test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why`,
   `test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden`,
@@ -2052,7 +2061,7 @@ for them.
 #### Scenario: who is met on it
 - **WHEN** everybody, every sign and every find of the five maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
 - **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest (between 49 and 52 from Azuqueca to Guadalajara, where nobody gives a stamp and the highest level is still 60), nothing is wild in the towns, and what is wild in the ponds is between 47 and 50
-- **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca and the ponds in turn, and no longer once it has been to all
+- **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca, the ponds, the old bridge, the old town, its main street and the promenade in turn, and no longer once it has been to all
 - *Verifies:* `test_everybody_on_the_road_can_be_reached_and_speaks_both_languages`,
   `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,
   `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`
