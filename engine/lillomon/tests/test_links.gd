@@ -26,7 +26,7 @@ const STAGES := [
 	["the third", 9, {"beat_marga": true}, ["sala_4"]],
 	["the fourth", 9, {"beat_elvira": true}, ["despacho"]],
 	["the fifth", 9, {"beat_presidente": true}, ["reloj"]],
-	["the Way ended", 9, {"beat_luisin_etapa": true, "league_champion": true}, ["tractores", "villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "patio_leones"]],
+	["the Way ended", 9, {"beat_luisin_etapa": true, "league_champion": true}, ["tractores", "villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "patio_leones", "sanroque"]],
 	["everything after it", 9, {"beat_luisin": true, "beat_antiguos": true, "beat_partidazo": true, "has_trofeo": true, "has_raqueta": true, "has_antifaz": true, "deal_held": true, "deal_freed": true}, []],
 ]
 ## Tiles of grass drawn where nobody ever walks: [map, how many].

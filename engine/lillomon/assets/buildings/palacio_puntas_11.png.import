@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcqv38cly4whi"
-path="res://.godot/imported/palacio_puntas_9.png-3d55ca6756e0df2e385a539d27247443.ctex"
+uid="uid://c2uwyah8taex6"
+path="res://.godot/imported/palacio_puntas_11.png-6eb6cc90b3ad6dbafb71619bd4c706e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/palacio_puntas_9.png"
-dest_files=["res://.godot/imported/palacio_puntas_9.png-3d55ca6756e0df2e385a539d27247443.ctex"]
+source_file="res://assets/buildings/palacio_puntas_11.png"
+dest_files=["res://.godot/imported/palacio_puntas_11.png-6eb6cc90b3ad6dbafb71619bd4c706e4.ctex"]
 
 [params]
 
