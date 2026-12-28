@@ -155,6 +155,8 @@ const DEEP_NIGHT_TINT := Color(0.26, 0.3, 0.58)
 var starry := false
 var _stars: Control
 var _used := {}
+## picture -> where its drawn part starts, for a trainer's figure.
+var _used_from := {}
 ## Pixels each side's creature has given up to fit the screen.
 var _less := {}
 ## Where across its frame each side's creature grows from, once it has been moved off an edge.
@@ -219,6 +221,10 @@ const TRAINER_CLEAR := 150.0
 const TRAINER_PAIR := 290.0
 ## The space between two things that must not touch, sideways.
 const APART := 8.0
+## The share of a trainer's head and chest that a creature taller than them may cover before they step out.
+const HIDDEN_SHARE := 0.3
+## The share of its picture left empty over a figure that is short.
+const SHORT_FROM := 0.15
 const ARENA_GAP := 16
 ## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
 var _sides := {}
@@ -715,12 +721,44 @@ func _keep_figure_in() -> void:
 		var under: float = _sides.foe.box.get_global_rect().end.x - figure.size.x * FIGURE_AIR - figure.global_position.x
 		if under > 0.5:
 			figure.position.x += under
+	if _wide():
+		# A short figure, a child's, would stand wholly behind a large creature: it steps out to
+		# where its head and chest are seen beside it.
+		var seen := _head_and_chest(figure)
+		var body := _standing("foe")
+		if _short(figure) and body.position.y < seen.position.y and body.intersection(seen).size.x > seen.size.x * HIDDEN_SHARE:
+			figure.position.x += body.end.x + APART - seen.position.x
 	var over := figure.get_global_rect().end.x - (global_position.x + size.x - EDGE_CLEAR)
 	if over > 0.5:
 		figure.position.x -= over
+	if _wide():
+		# With no room beside the creature, the short figure stands in front of it.
+		var still := _head_and_chest(figure)
+		var body := _standing("foe")
+		var hidden: bool = _short(figure) and body.position.y < still.position.y and body.intersection(still).size.x > still.size.x * HIDDEN_SHARE
+		figure.z_index = 1 if hidden else 0
 	var above := global_position.y + EDGE_CLEAR - figure.global_position.y
 	if above > 0.5:
 		figure.position.y += above
+
+
+## The head and chest of the trainer's `figure` on the screen: the upper half of what is drawn of
+## its picture, which for a child starts well under the picture's top.
+func _head_and_chest(figure: TextureRect) -> Rect2:
+	var texture := figure.texture
+	if not _used.has(texture):
+		var used := texture.get_image().get_used_rect()
+		_used[texture] = Vector2(used.size)
+		_used_from[texture] = Vector2(used.position)
+	var unit := figure.size / texture.get_size()
+	return Rect2(figure.global_position + _used_from.get(texture, Vector2.ZERO) * unit, _used[texture] * unit * Vector2(1.0, 0.5))
+
+
+## True for a picture of one person who is short, a child: what is drawn starts well under its top.
+func _short(figure: TextureRect) -> bool:
+	_head_and_chest(figure)
+	var one := figure.size.x <= figure.size.y * ONE_WIDE
+	return one and _used_from.get(figure.texture, Vector2.ZERO).y > figure.texture.get_size().y * SHORT_FROM
 
 
 ## False for a wild creature, and on a sideways screen too narrow for a figure beside two plates:

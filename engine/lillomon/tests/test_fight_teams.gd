@@ -180,3 +180,28 @@ func test_a_pair_and_a_trainer_from_the_walking_sheet_stand_whole_with_full_team
 			assert_true(Rect2(Vector2.ZERO, Vector2(shape)).grow(1.0).encloses(figure.get_global_rect()), said + ": the figure is whole on the screen, at %s" % figure.get_global_rect())
 			_check(view, shape, said)
 	game.battle_view.visible = false
+
+
+func test_a_child_is_seen_head_and_chest_beside_a_creature_taller_than_them_on_a_sideways_screen() -> void:
+	for who: String in ["adela", "arturo", "gabriel", "diego"]:
+		for shape: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1600, 720)]:
+			screen.size = shape
+			game.save.party = _team("cangrillo", 1)
+			var view: LillomonBattleView = game.battle_view
+			view.texts = game.texts
+			view.trainer = who
+			view.start(LillomonBattle.new(game.save.party, _team("acequion", 2), false, 0, game.save.bag), "")
+			await get_tree().create_timer(1.2).timeout
+			var said := "%s at %s" % [who, shape]
+			var figure: TextureRect = view._sides.foe.spot.get_node("Trainer")
+			var seen := view._head_and_chest(figure)
+			var body := view._standing("foe")
+			assert_true(Rect2(Vector2.ZERO, Vector2(shape)).grow(1.0).encloses(figure.get_global_rect()), said + ": the figure is whole on the screen")
+			var covered := body.intersection(seen).size.x if body.position.y < seen.position.y else 0.0
+			if who == "diego":
+				assert_eq(figure.z_index, 0, said + ": a grown trainer stays behind their creature, head over it")
+			else:
+				assert_true(covered <= seen.size.x * view.HIDDEN_SHARE or figure.z_index > 0, said + ": head and chest are beside the creature or in front of it, %s behind %s" % [seen, body])
+			_check(view, shape, said)
+	game.battle_view.visible = false
+
