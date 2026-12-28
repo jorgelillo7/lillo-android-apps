@@ -138,3 +138,34 @@ func _walked(map: String, from: Array = [], open := false) -> Dictionary:
 			if LillomonMaps.can_step(map, here, here + side, false, []) and not shut.has(here + side):
 				queue.append(LillomonMaps.landing(map, here + side))
 	return seen
+
+
+func test_the_calle_real_goes_on_east_to_miramadrid_and_the_old_town_stays_where_it_was() -> void:
+	var size := LillomonMaps.size("paracuellos")
+	assert_gt(size.x, 55, "the town reaches its new quarter")
+	var free := _walked("paracuellos")
+	assert_true(free.has(Vector2i(20, 5)) and free.has(Vector2i(50, 9)), "one street joins the square and the avenue")
+	for e: Dictionary in LillomonMaps.MAPS.paracuellos.exits:
+		assert_lt(int(e.at[0]), 33, "the quarter leads nowhere else")
+	var built := 0
+	var people := 0
+	for y in size.y:
+		for x in range(34, size.x):
+			built += int(LillomonMaps.tile("paracuellos", Vector2i(x, y)) in "RBWD")
+	assert_gt(built, 100, "a quarter of flats and houses")
+	for name: String in ["library_6", "bloque_arcos_6", "adosados_6"]:
+		assert_true(LillomonMaps.MAPS.paracuellos.pictures.values().has(name), "%s stands there" % name)
+	for who: Dictionary in LillomonMaps.MAPS.paracuellos.npcs:
+		if int(who.at[0]) < 34:
+			continue
+		people += 1
+		var at := Vector2i(who.at[0], who.at[1])
+		assert_true(SIDES.any(func(side: Vector2i) -> bool: return free.has(at + side)), "%s is walked up to" % who.id)
+		for one: Array in who.get("team", []):
+			assert_between(int(one[1]), 18, 19, "%s fights at the town's levels" % who.id)
+		if who.has("team"):
+			assert_eq(who.pays, 0.1, "%s pays a branch's share" % who.id)
+			for language: String in ["es", "en"]:
+				for part: String in ["", "_lost", "_after"]:
+					assert_false(LillomonTexts.for_language(language).lines(who.id + part).is_empty(), "%s%s in %s" % [who.id, part, language])
+	assert_eq(people, 6)

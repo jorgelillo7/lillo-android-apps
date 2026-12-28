@@ -10,7 +10,7 @@ const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "h
 ## A new place is added to the stage that opens it; the test fails until it is.
 const STAGES := [
 	["a first lillomon", 0, {"rival": true}, ["granja", "casa", "humedal", "puerto", "casco", "luisin", "valleaguado", "elcerro", "estacion"]],
-	["the rematch won", 0, {"rematch": true}, ["canada", "realsitio"]],
+	["the rematch won", 0, {"rematch": true}, ["canada", "realsitio", "trebol"]],
 	["the first stamp", 1, {}, ["subterranea", "subterranea_fondo", "guarida", "vega", "lagunas", "mejorada", "olivar", "catedral", "cripta", "taller"]],
 	["the second stamp", 2, {}, ["puente", "torrejon", "torrejon_este", "torrejon_oeste", "parque"]],
 	["the third stamp", 3, {}, ["avalon", "paracuellos", "control"]],
