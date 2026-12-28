@@ -100,7 +100,8 @@ func learnt() -> Array:
 func techniques() -> Array:
 	var known := learnt()
 	var picked: Array = chosen.filter(func(t: String) -> bool: return known.has(t))
-	return in_place(usual() if picked.is_empty() else picked.slice(0, LillomonTechniques.KNOWN), places)
+	var hits := picked.any(func(t: String) -> bool: return LillomonTechniques.hits(t))
+	return in_place(picked.slice(0, LillomonTechniques.KNOWN) if hits else usual(), places)
 
 
 ## `used` with each technique that is in `before` at the place it had there, when that place still
@@ -183,6 +184,18 @@ func choose(picked: Array) -> bool:
 	return true
 
 
+## Keeps a choice of `picked` in which one is the own technique of the form it grows into: the others are
+## used now, if one of them hits, and that one after them once it has grown. Changes nothing for any other choice.
+func _keep_for_later(picked: Array) -> void:
+	var known := learnt()
+	var now: Array = picked.filter(func(t: String) -> bool: return known.has(t))
+	var next := LillomonBestiary.next_of(species, temperament)
+	var later: Array = picked.filter(func(t: String) -> bool: return not known.has(t))
+	if next != "" and later == [LillomonTechniques.signature(next)] and picked.size() <= LillomonTechniques.KNOWN:
+		chosen = now + later
+		places = chosen.duplicate()
+
+
 func max_hp() -> int:
 	return 12 + int(data().hp * level / 12.0) + level
 
@@ -253,7 +266,7 @@ static func xp_to_leave(at: int) -> int:
 
 
 ## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level. At
-## MAX_LEVEL none is kept.
+## MAX_LEVEL none is kept, and one that stands there in a form its line has since grown past grows now.
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
 	var down := fainted()
@@ -269,11 +282,18 @@ func gain(amount: int) -> Dictionary:
 			out.evolved_to = species
 	if level >= MAX_LEVEL:
 		xp = 0
+		if out.evolved_to == "" and owes_a_form() and grow():
+			out.evolved_to = species
 	if down:
 		hp = 0
 	if out.levels > 0:
 		places = used
 	return out
+
+
+## True when it grows by level and already stands at the level its next form comes at.
+func owes_a_form() -> bool:
+	return LillomonBestiary.way(species) == "" and LillomonBestiary.next_of(species, temperament) != "" and level >= int(data().at)
 
 
 ## Turns it into its next form, keeping the share of health it had. False when it has none.
@@ -303,7 +323,9 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "madrugador"
 	var picked: Variant = d.get("chosen", [])
 	if picked is Array:
-		m.choose(picked.map(func(t: Variant) -> String: return str(t)))
+		var named: Array = picked.map(func(t: Variant) -> String: return str(t))
+		if not m.choose(named):
+			m._keep_for_later(named)
 	var placed: Variant = d.get("places", [])
 	if placed is Array:
 		m.places = placed.map(func(t: Variant) -> String: return str(t))

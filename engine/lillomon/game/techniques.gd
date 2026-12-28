@@ -185,7 +185,7 @@ const FAMILIES := {
 		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
 	"sieston": {"es": "Siestón", "en": "Deep Slumber", "of": "siestal", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16], "sip": 0.5},
 	"verbenazo": {"es": "Verbenazo", "en": "Street Party", "of": "verbenal", "element": "rayo", "power": [55, 80, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
-	"atolladero": {"es": "Atasco", "en": "Bog Down", "of": "barrizal", "element": "tierra", "power": [55, 80, 140], "cost": [6, 10, 16],
+	"atolladero": {"es": "Atasco", "en": "Bog Down", "of": "praderon", "element": "tierra", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100]},
 	"farolazo": {"es": "Farolazo", "en": "Lamp Blaze", "of": "farolera", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "quemado", "chance": [40, 50, 60]},

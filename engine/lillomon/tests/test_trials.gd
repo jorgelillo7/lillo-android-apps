@@ -507,12 +507,17 @@ func test_the_champions_door_gets_a_note_once_the_old_ones_live_there() -> void:
 	assert_eq(game.dialog._lines[0], game.texts.t("sign_luisin"), "and none before")
 
 
-func test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest() -> void:
+func test_the_row_brings_the_whole_gang_one_after_another_with_no_rest() -> void:
 	var t := LillomonTrials.trial("pandilla")
-	assert_eq(t.foes, LillomonGang.BACK.keys(), "the six of the gang")
+	assert_eq(t.foes, LillomonGang.BACK.keys(), "the whole gang, whoever has joined it")
+	assert_eq(t.foes, LillomonMaps.graded())
 	var teams: Array = LillomonTrials.teams(t, 50)
-	assert_eq(teams.size(), 6)
-	for i in 6:
+	assert_eq(teams.size(), t.foes.size())
+	for language: String in ["es", "en"]:
+		var rule: String = LillomonTexts.for_language(language).t("trial_rule_row")
+		for count: String in ["seis", "siete", "six", "seven", "6", "7"]:
+			assert_false(rule.to_lower().contains(count), "the board's card says no number: %s" % rule)
+	for i in teams.size():
 		assert_eq(teams[i].size(), int(t.each))
 		assert_eq(teams[i][-1][0], LillomonGang.BACK[t.foes[i]][-1][0], "each with their star")
 	var seen := {"fights": 0, "picked": 0, "hurt": 0}
@@ -531,14 +536,15 @@ func test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest() ->
 		_fell(battle)
 	_read_the_counter()
 	await _play(func() -> bool: return seen.picked == 2 and not game.world.locked, pick, met)
-	assert_eq(seen.fights, 6)
+	assert_eq(seen.fights, teams.size())
 	assert_true(LillomonTrials.won(game.save, "pandilla"))
 	assert_eq(game.save.party[1].hp, game.save.party[1].max_hp(), "and the player's own are as they were")
 	assert_eq(LillomonGang.polished(game.save), [], "the row polishes nobody's pin")
 
 
 func test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans() -> void:
-	assert_eq(LillomonGang.BACK.keys(), LillomonMaps.graded(), "the six special trainers, all of them")
+	assert_eq(LillomonGang.BACK.keys(), LillomonMaps.graded(), "the special trainers, all of them, in the maps' order")
+	assert_eq(LillomonGang.BACK.keys().find("adela"), LillomonGang.BACK.keys().find("gabriel") + 1, "the fourth of Coslada comes back right after the first")
 	var stars := {}
 	for id: String in LillomonGang.BACK:
 		var written: Array = LillomonGang.BACK[id]
@@ -617,6 +623,31 @@ func _idle() -> bool:
 	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
 
 
+func test_the_hare_on_another_bench_grows_with_its_team_and_is_nobody_else_s_star() -> void:
+	var stars: Array = LillomonGang.BACK.values().map(func(written: Array) -> String: return written[-1][0])
+	assert_eq(LillomonGang.BACK.adela[-1][0], "praderon", "her rabbit in its last form")
+	assert_eq(stars.count("praderon"), 1)
+	var bruno: Array = LillomonGang.team("bruno", 50)
+	var bench: Array = bruno.filter(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) == "liebarro")
+	assert_eq(bench.size(), 1, "Bruno still carries one of the line")
+	assert_eq(bench[0][0], LillomonBestiary.grown("liebarro", int(bench[0][1])), "grown as any creature of a team is")
+	assert_eq(bench[0][2], [], "with no plan written for it")
+	assert_ne(bruno[-1][0], bench[0][0], "and his star is his own")
+
+
+func test_a_diploma_of_the_row_won_before_the_gang_grew_is_kept() -> void:
+	var save := LillomonSave.new()
+	save.flags[LillomonTrials.WON + "pandilla"] = true
+	save.flags["beat_gabriel"] = true
+	var again := LillomonSave.from_dict(save.to_dict())
+	assert_true(LillomonTrials.won(again, "pandilla"))
+	assert_true(LillomonTrials.diplomas(again).has("pandilla"))
+	var money: int = again.money
+	assert_false(LillomonTrials.pay(again, LillomonTrials.trial("pandilla")), "and its prize is not paid again")
+	assert_eq(again.money, money)
+	assert_false(again.flags.get("beat_adela", false), "the one who joined is one more to meet")
+
+
 func test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin() -> void:
 	game.save.flags["beat_bruno"] = true
 	game.save.store()
@@ -640,6 +671,28 @@ func test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_
 	_talk_to("casco", "bruno")
 	await get_tree().process_frame
 	assert_true(game.dialog._lines == game.texts.lines("bruno_back_after") or game.dialog.asking or game.dialog._lines == game.texts.lines("bruno_rematch"), "then he talks, or asks for the day's rematch")
+
+
+func test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form() -> void:
+	var seen := {"foes": []}
+	var met := func(battle: LillomonBattle) -> void:
+		seen.foes = battle.foes.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
+		assert_true(battle.smart, "as a leader's fight")
+		assert_true(battle.foes[-1].techniques().has(LillomonTechniques.signature("praderon")), "the star uses its own technique")
+		_fell(battle)
+	_talk_to("puerto", "adela")
+	await _answer(_idle, met)
+	assert_eq(seen.foes.size(), 6)
+	assert_eq(seen.foes[-1], ["praderon", 49], "the star one under the player's best")
+	assert_true(game.save.flags.get("beat_adela", false), "the first pin")
+	assert_true(LillomonGang.won(game.save, "adela"), "and the polished one")
+	assert_eq(int(game.save.bag.get("bocata", 0)), 4, "and the thing a first win gives")
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	var pins: Label = game.screens.find_child("Pins", true, false)
+	assert_string_contains(pins.text, game.texts.t("name_adela"))
+	assert_string_contains(pins.text, str(LillomonMaps.graded().size()), "the pass counts her among those to meet")
+	game.screens.close()
 
 
 func test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts() -> void:
@@ -858,11 +911,12 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq(LillomonBestiary.each_once(order), order, "each species has one page")
 	assert_eq(order.slice(0, 9), ["cangrillo", "pinzarro", "acequion", "lagarroca", "lagarrisco", "murallon", "chispin", "chisparron", "relampardal"])
 	var numbers := LillomonScreens.page_numbers()
-	assert_eq([numbers["mapillo"], numbers["mapachorro"]], [110, 111])
-	assert_eq([numbers["vellocin"], numbers["abejarrayo"]], [112, 121])
-	assert_eq([numbers["cubitin"], numbers["galletin"]], [122, 123], "the two of the bar close the ordinary ones")
-	assert_eq(order.slice(123, 129), LillomonBestiary.OLD_ONES)
-	assert_eq(order.slice(129), ["mayriton", "travesierpe", "cantanoche"])
+	assert_eq([numbers["mapillo"], numbers["mapachorro"]], [111, 112])
+	assert_eq([numbers["vellocin"], numbers["abejarrayo"]], [113, 122])
+	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "the two of the bar close the ordinary ones")
+	assert_eq(order.slice(124, 130), LillomonBestiary.OLD_ONES)
+	assert_eq(order.slice(130), ["mayriton", "travesierpe", "cantanoche"])
+	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
 	var legends: Array = LillomonMaps.legends()
 	legends.sort()
 	var written: Array = LillomonBestiary.LEGEND_PAGES.duplicate()

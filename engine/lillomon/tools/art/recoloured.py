@@ -286,6 +286,103 @@ def pablo():
     return sheet
 
 
+ADELA_HAIR = {(56, 42, 54): (58, 36, 30), (74, 62, 79): (94, 60, 42), (112, 109, 113): (136, 94, 64)}
+ADELA_SKIN = {(254, 165, 120): (252, 214, 188), (243, 182, 129): (252, 222, 198), (226, 148, 104): (238, 190, 160), (218, 126, 80): (224, 168, 138),
+              (175, 103, 80): (194, 134, 112), (218, 177, 161): (240, 204, 184)}
+ADELA_SKIN_EDGE = {(136, 50, 50): (150, 86, 74), (163, 53, 51): (176, 108, 90), (97, 44, 68): (130, 72, 66), (164, 43, 80): (214, 120, 120),
+                   (131, 58, 24): (150, 86, 74), (174, 64, 40): (176, 108, 90), (208, 80, 42): (194, 134, 112)}
+ADELA_DRESS = {(254, 144, 45): (86, 170, 98), (231, 94, 37): (62, 140, 80), (208, 80, 42): (52, 124, 72), (174, 64, 40): (44, 110, 66),
+               (163, 53, 51): (34, 88, 56), (136, 50, 50): (28, 72, 50), (97, 44, 68): (28, 72, 50), (56, 42, 54): (28, 72, 50), (74, 62, 79): (34, 88, 56),
+               (81, 124, 167): (86, 170, 98), (65, 87, 137): (62, 140, 80), (50, 54, 102): (34, 88, 56), (22, 65, 92): (44, 110, 66),
+               (45, 72, 142): (62, 140, 80), (98, 44, 210): (62, 140, 80), (123, 58, 111): (34, 88, 56)}
+ADELA_GOLD = ((244, 204, 84), (204, 152, 52))
+ADELA_BOOT = ((246, 150, 190), (236, 104, 156), (160, 48, 104))
+ADELA_TIGHTS = ((240, 230, 208), (206, 190, 168))
+ADELA_SMILE = (206, 96, 100)
+## The rows of chavala's frame that go, both of the body: Adela stands as tall as the smallest of the cast.
+ADELA_ROWS_OUT = (44, 47)
+## facing -> the hair that falls past the shoulders, as (row, first column, last column) of the finished frame.
+ADELA_LOCKS = {
+    DOWN: [(42, 3, 6), (43, 3, 6), (44, 2, 5), (45, 2, 5), (46, 3, 5), (47, 3, 6), (48, 4, 5),
+           (42, 21, 24), (43, 21, 24), (44, 22, 25), (45, 22, 25), (46, 22, 24), (47, 21, 24), (48, 22, 23)],
+    UP: [(y, 7, 23) for y in range(40, 46)] + [(46, 8, 22), (47, 8, 22), (48, 9, 12), (48, 14, 18), (48, 20, 21), (49, 10, 11), (49, 15, 17)],
+    RIGHT: [(y, 9, 15) for y in range(40, 45)] + [(45, 10, 15), (46, 10, 14), (47, 11, 14), (48, 11, 13), (49, 12, 13)],
+    LEFT: [(y, 16, 22) for y in range(40, 45)] + [(45, 16, 21), (46, 17, 21), (47, 17, 20), (48, 18, 20), (49, 18, 19)],
+}
+## facing -> the gold clip, worn over her left temple, as (column, row) dots.
+ADELA_CLIP = {DOWN: [(19, 28), (20, 29)], LEFT: [(13, 28), (14, 29)], UP: [(8, 29)]}
+## facing -> the columns of the waist the gold sash crosses.
+ADELA_WAIST = {DOWN: (7, 18), UP: (9, 19), RIGHT: (16, 25), LEFT: (8, 17)}
+
+
+def adela():
+    """Adela, the smallest build: chavala's sheet two rows shorter, with fair skin, her bob grown into long wavy dark brown hair
+    held by a gold clip, a green dress with a gold sash, cream tights and pink wellingtons."""
+    drawn = Image.open(ACTORS / "chavala.png").convert("RGBA")
+    sheet = Image.new("RGBA", drawn.size, (0, 0, 0, 0))
+    for facing, frame, x0, y0 in frames(drawn):
+        kept = [y for y in range(FH) if y not in ADELA_ROWS_OUT]
+        for at, y in enumerate(kept, FH - len(kept)):
+            sheet.paste(drawn.crop((x0, y0 + y, x0 + FW, y0 + y + 1)), (x0, y0 + at))
+    swap(sheet, ADELA_HAIR, rows=(0, 41))
+    swap(sheet, ADELA_SKIN)
+    swap(sheet, ADELA_SKIN_EDGE, rows=(0, 41))
+    swap(sheet, ADELA_DRESS, rows=(42, 55))
+    px = sheet.load()
+    light, pink, edge = ADELA_BOOT
+    for facing, frame, x0, y0 in frames(sheet):
+        for y in range(50, 54):
+            for x in range(FW):
+                p = px[x0 + x, y0 + y]
+                beside = [px[x0 + x + dx, y0 + y + dy][:3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < FW]
+                if p[3] == 255 and p[:3] in ADELA_DRESS.values() and p[:3] != ADELA_DRESS[(254, 144, 45)] and any(c in ADELA_SKIN.values() for c in beside) \
+                        and sum(c in ADELA_DRESS.values() for c in beside) <= 2 and p[:3] in (ADELA_DRESS[(136, 50, 50)], ADELA_DRESS[(163, 53, 51)]):
+                    px[x0 + x, y0 + y] = ADELA_SKIN_EDGE[(136, 50, 50)] + (255,)
+        first, last = ADELA_WAIST[facing]
+        for x in range(first, last + 1):
+            for y, gold in zip((50, 51), ADELA_GOLD):
+                if px[x0 + x, y0 + y][3] == 255 and px[x0 + x, y0 + y][:3] in ADELA_DRESS.values():
+                    px[x0 + x, y0 + y] = gold + (255,)
+        for y in range(57, FH):
+            for x in range(FW):
+                p = px[x0 + x, y0 + y]
+                if p[3] != 255:
+                    continue
+                dark = sum(p[:3]) < 330
+                if y == 57:
+                    px[x0 + x, y0 + y] = ADELA_TIGHTS[dark] + (255,)
+                else:
+                    px[x0 + x, y0 + y] = (edge if dark else light if sum(p[:3]) > 640 else pink) + (255,)
+        # The skirt is full: its last rows flare past the hips and a hem with gold dots covers the knees.
+        green = [x for x in range(FW) if px[x0 + x, y0 + 54][3] == 255 and px[x0 + x, y0 + 54][:3] in ADELA_DRESS.values()]
+        if green:
+            cloth, shade, line = ADELA_DRESS[(254, 144, 45)], ADELA_DRESS[(231, 94, 37)], ADELA_DRESS[(163, 53, 51)]
+            for y, wider in ((54, 1), (55, 2), (56, 2)):
+                first, last = max(green[0] - wider, 0), min(green[-1] + wider, FW - 1)
+                for x in range(first, last + 1):
+                    colour = line if x in (first, last) else shade if y == 56 or x > last - 4 else cloth
+                    if y == 56 and first < x < last and (x - first) % 4 == 2:
+                        colour = ADELA_GOLD[0]
+                    px[x0 + x, y0 + y] = colour + (255,)
+    dark, mid, shine = ADELA_HAIR[(56, 42, 54)], ADELA_HAIR[(74, 62, 79)], ADELA_HAIR[(112, 109, 113)]
+    for facing, spans in ADELA_LOCKS.items():
+        dots = {}
+        for y, first, last in spans:
+            for x in range(first, last + 1):
+                dots[(x, y)] = mid
+        for (x, y) in list(dots):
+            if any((x + dx, y + dy) not in dots and not (dy == -1 and y == min(row for _, row in dots)) for dx, dy in ((1, 0), (-1, 0), (0, 1))):
+                dots[(x, y)] = dark
+        for (x, y) in list(dots):
+            if dots[(x, y)] == mid and (x + y // 2 % 2) % 4 == 0 and y % 4 != 3:
+                dots[(x, y)] = shine
+        paint(sheet, facing, dots)
+    for facing, dots in ADELA_CLIP.items():
+        paint(sheet, facing, {dot: gold for dot, gold in zip(dots, ADELA_GOLD)})
+    paint(sheet, DOWN, {(13, 40): ADELA_SMILE, (14, 40): ADELA_SMILE, (15, 40): ADELA_SMILE})
+    return sheet
+
+
 # ---------------------------------------------------------------- fight figures
 
 
@@ -423,7 +520,7 @@ def figures(out):
     print("made trainers/paqui.png", made["paqui"].size)
 
 
-SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo}
+SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo, "adela": adela}
 
 
 def main(names, out=None):
