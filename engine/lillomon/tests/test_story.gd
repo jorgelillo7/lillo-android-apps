@@ -2913,6 +2913,9 @@ func test_a_lost_fight_is_never_saved_with_the_team_down() -> void:
 
 
 func test_every_kind_of_street_lamp_gives_light_after_dark() -> void:
+	for file: String in DirAccess.get_files_at("res://assets/objects"):
+		if file.begins_with("farola_") and file.ends_with(".png"):
+			assert_true(game.world.LAMPS.has(file.get_basename()), "%s has a place for its glow" % file)
 	game.clock = func() -> int: return 23
 	game.save.party = _strong()
 	for town: String in ["casco", "realsitio", "alcala", "sol", "torrejon"]:
