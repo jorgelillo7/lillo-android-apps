@@ -149,3 +149,35 @@ func test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp() -> v
 		assert_false(LillomonMaps.present(fights, {}), "%s only talks before the stamp" % pair[1])
 		assert_false(LillomonMaps.present(waits, {"beat_hilaria": true}))
 		assert_true(LillomonMaps.present(fights, {"beat_hilaria": true}))
+
+
+func test_the_ring_road_leads_north_to_the_library_the_theatre_and_the_square_of_the_clover() -> void:
+	for x: int in [31, 32]:
+		assert_eq(LillomonMaps.exit_at("realsitio", Vector2i(x, 0)).get("to", ""), "trebol", "the ring road goes on north")
+		assert_false(LillomonMaps.exit_at("realsitio", Vector2i(x, 0)).has("stamp"), "and asks for nothing")
+	var town: Dictionary = LillomonMaps.MAPS.trebol
+	var leads := {}
+	for e: Dictionary in town.exits:
+		leads[e.to] = true
+		assert_true(LillomonMaps.walkable("realsitio", Vector2i(e.land[0], e.land[1])), "the way back lands on the road")
+	assert_eq(leads.keys(), ["realsitio"], "a dead end")
+	for name: String in ["biblioteca_real_7", "casa_cultura_torrejon_8", "tejedores_6"]:
+		assert_true(town.pictures.values().has(name), "%s stands there" % name)
+	assert_true(ResourceLoader.exists("res://assets/buildings/biblioteca_real_7.png"))
+	var fountain := 0
+	for row: String in town.rows:
+		fountain += row.count("F")
+	assert_eq(fountain, 1, "one fountain, in the square")
+	for who: Dictionary in town.npcs:
+		for one: Array in who.get("team", []):
+			assert_between(int(one[1]), 8, 9, "%s fights at the levels of the town before its stamp" % who.id)
+		if who.has("team"):
+			assert_eq(who.pays, 0.1, "%s pays a branch's share" % who.id)
+	assert_eq(LillomonAtlas.sheet_of("trebol"), LillomonAtlas.sheet_of("realsitio"))
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 9)]
+	save.flags = {"rival": true, "rematch": true}
+	save.map = "realsitio"
+	save.at = Vector2i(31, 1)
+	var again := LillomonSave.from_dict(save.to_dict())
+	assert_eq(again.at, Vector2i(31, 1), "a game kept at the north end of the ring road wakes on the same spot")
