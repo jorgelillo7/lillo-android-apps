@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c53lb4teya5dw"
-path="res://.godot/imported/ciervo.png-bd5cf04af6e416098c5039454d050c67.ctex"
+uid="uid://csym115p55egf"
+path="res://.godot/imported/casa_miradores_baja_6.png-13155487c5ca0e9dec249b4db4a646a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/ciervo.png"
-dest_files=["res://.godot/imported/ciervo.png-bd5cf04af6e416098c5039454d050c67.ctex"]
+source_file="res://assets/buildings/casa_miradores_baja_6.png"
+dest_files=["res://.godot/imported/casa_miradores_baja_6.png-13155487c5ca0e9dec249b4db4a646a8.ctex"]
 
 [params]
 

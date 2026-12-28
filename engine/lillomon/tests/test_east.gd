@@ -211,7 +211,7 @@ func test_who_fights_on_the_road_is_past_the_league_and_under_the_cap() -> void:
 			for member: Array in who.team:
 				assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s carries a creature that exists: %s" % [id, member[0]])
 				if map in FURTHER:
-					assert_between(int(member[1]), 49, 53, "%s %s" % [id, member[0]])
+					assert_between(int(member[1]), 49, 52 if map in ["azuqueca", "carrizal"] else 53, "%s %s" % [id, member[0]])
 				else:
 					assert_between(int(member[1]), 44, 50, "%s %s" % [id, member[0]])
 				assert_lte(int(member[1]), LillomonMonster.MAX_LEVEL)
@@ -456,13 +456,13 @@ func test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_no
 	var zoo: Array = []
 	for y in size.y:
 		for x in size.x:
-			if rows[y][x] in "d2P":
+			if rows[y][x] in "d23P":
 				zoo.append(Vector2i(x, y))
 				assert_gt(x, deck[0].x, "the zoo is on the town bank")
 				assert_gt(y, deck[-1].y, "downstream of the bridge")
 				assert_false(LillomonMaps.walkable("puente_arabe", Vector2i(x, y)))
-	assert_eq(zoo.size(), 4, "a stag, a hind and two mouflons, behind their fences")
-	assert_eq([LillomonMaps.MAPS.puente_arabe.looks.d, LillomonMaps.MAPS.puente_arabe.looks["2"], LillomonMaps.MAPS.puente_arabe.looks.P, LillomonMaps.MAPS.puente_arabe.looks.G], ["ciervo", "cierva", "muflon", "puerta_zoo"])
+	assert_eq(zoo.size(), 5, "a buck, a doe, a pair lying down and two mouflons, behind their fences")
+	assert_eq([LillomonMaps.MAPS.puente_arabe.looks.d, LillomonMaps.MAPS.puente_arabe.looks["2"], LillomonMaps.MAPS.puente_arabe.looks.P, LillomonMaps.MAPS.puente_arabe.looks.G], ["gamo", "gama", "muflon", "puerta_zoo"])
 	assert_eq(LillomonMaps.MAPS.puente_arabe.exits.map(func(e: Dictionary) -> String: return e.to).slice(0, 2), ["carrizal", "carrizal"])
 	for at: Vector2i in reached:
 		assert_gt(at.x, 0, "the road to Azuqueca leaves nobody out by the west: %s" % at)
@@ -487,7 +487,7 @@ func test_the_zoo_is_only_looked_at_and_its_people_say_so_without_naming_any_oth
 			for said: String in ["safari", "pok", "ball", "lobo", "wolf", "oso", "bear", "lince", "lynx"]:
 				assert_false(words.contains(said), "%s says nothing of %s (%s)" % [key, said, language])
 	assert_true(str(LillomonTexts.WORDS.es.cuidador_zoo).contains("chupetes"), "the keeper speaks of the game's own thing to catch with")
-	assert_true(str(LillomonTexts.WORDS.es.sign_zoo_piedras).contains("Es un ciervo."))
+	assert_true(str(LillomonTexts.WORDS.es.sign_zoo_piedras).contains("Es un gamo."))
 
 
 func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names() -> void:
@@ -506,7 +506,7 @@ func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_th
 	assert_lt(absi(hall.at.x - palace.at.x), 2, "under it, joined by one street")
 	var door: Dictionary = town.exits.filter(func(e: Dictionary) -> bool: return e.to == "patio_leones")[0]
 	assert_eq(Vector2i(door.at[0], door.at[1]), palace.at + Vector2i(3, palace.size.y - 1), "the palace door is the fourth tile of eleven, left of the middle")
-	for seen: String in ["concatedral_8", "iglesia_plaza_7", "templete_blanco_3", "torreon_alamin_3", "alcazar_ruinas_6", "fuente_corona_3"]:
+	for seen: String in ["concatedral_8", "iglesia_plaza_7", "templete_blanco_3", "torreon_alamin_3", "alcazar_ruinas_6", "fuente_corona_3", "casas_plaza_mayor_8", "mercado_abastos_5", "neptuno_3", "palacio_cotilla_4"]:
 		assert_true(town.pictures.values().has(seen), "%s stands in the town" % seen)
 	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "puente_infantas"), "the little bridge is beside the tower")
 	assert_gt(_picture_of("guadalajara", "templete_blanco_3").at.y, hall.at.y, "the park is in the south")

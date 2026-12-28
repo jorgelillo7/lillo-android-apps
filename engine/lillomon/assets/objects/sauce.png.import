@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyy47hg4hbfus"
-path="res://.godot/imported/cierva.png-ed0c7a34e8b2dd25756b8d1338b59966.ctex"
+uid="uid://c3r8u3q14s0h1"
+path="res://.godot/imported/sauce.png-449d01f3ff360bc19c84c1e79e89fe58.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/cierva.png"
-dest_files=["res://.godot/imported/cierva.png-ed0c7a34e8b2dd25756b8d1338b59966.ctex"]
+source_file="res://assets/objects/sauce.png"
+dest_files=["res://.godot/imported/sauce.png-449d01f3ff360bc19c84c1e79e89fe58.ctex"]
 
 [params]
 
