@@ -1773,6 +1773,14 @@ way out, open or shut; one kept on the rim of a street stays where it is.
 - **WHEN** a game kept on a tile of the avenue that is now a wall or on a door of Paracuellos or Rivas is opened, with no stamp and with nine **THEN** it wakes in the same place, on ground, and on no way out
 - *Verifies:* `test_a_game_kept_on_a_tile_that_is_now_a_door_or_a_wall_wakes_beside_it`
 
+#### Scenario: Torrejón is three maps and the bike lane is asked for at the last of them
+- **WHEN** the map is looked at **THEN** the centre's two roads east both lead to the east end, the west end leads only back to the centre, only the east end's upper way leads to La Garena and both its tiles ask for the Cliff Stamp with the notice of the bike, the way to the park and every other way among the three maps asks for nothing, La Garena opens back on the east end, with three stamps no way on foot leads from any of them or from the park to La Garena, the halt of Torrejón is on the centre's platform under its sign and offers no halt that has not been walked to, the three maps lie side by side on the atlas with the park south of the east end, no wild creature lives in them, and who was in the old town is in its centre
+- *Verifies:* `test_only_the_east_end_s_way_to_the_bike_lane_asks_for_the_cliff_stamp`, `test_the_train_sells_no_ticket_past_the_lane_to_who_has_not_walked_there`, `test_the_three_maps_of_torrejon_lie_side_by_side_on_the_atlas`, `test_alcala_is_the_northern_road_east_and_the_park_the_southern`, `test_each_stage_reaches_what_it_opens_and_nothing_of_a_later_one`
+
+#### Scenario: a game kept in Torrejón before the town grew
+- **WHEN** a game written before the town had three maps is opened **THEN** it wakes in the centre on the same spot of the old map, by the same building, where the team rested moves the same way, no tile of the old map wakes on another map, off the ground or on a way that asks for a stamp, who stood by the old way to the lane stands on the same road a map short of the gate, which stays shut to it, a game written again is not moved twice
+- *Verifies:* `test_a_game_kept_in_torrejon_before_it_grew_wakes_on_the_same_spot_of_its_centre`, `test_no_game_kept_in_the_old_torrejon_wakes_past_the_way_that_asks_for_a_stamp`
+
 #### Scenario: a game kept in Guadalajara before the town grew
 - **WHEN** a game written before the town had two maps is opened **THEN** one kept in the north of the old town wakes in the north map by the same building, before the palace door if it stood there, one kept in the old south wakes on the main street's map by the same building, before the door of the half church if it stood there, where the team rested moves the same way, no tile of the old map wakes off the ground, on a way out or shut in, a game written again is not moved twice and one written now is left where it is
 - *Verifies:* `test_a_game_kept_in_the_old_town_before_it_grew_wakes_by_the_same_building`,
@@ -1805,8 +1813,8 @@ station house in its quarter, whose bridge leaves to the east. A game kept on an
 before SHALL open on the same map, on free ground it can walk out from.
 
 #### Scenario: a town's edge
-- **WHEN** Torrejón's edge is looked past **THEN** there are streets and flats to the west and the south, country to the north and the east, and the roads out go on
-- *Verifies:* `test_torrejon_has_streets_west_and_south_and_country_north_and_east`, `test_the_roads_out_of_an_open_side_go_on`
+- **WHEN** Torrejón's edge is looked past **THEN** its three maps are town, the centre has streets and flats to the west, the south and the east and country to the north, the east end has country to the east, and the roads out of an open side go on
+- *Verifies:* `test_torrejon_has_streets_on_three_sides_and_country_north_and_its_east_end_has_country_east`, `test_the_roads_out_of_an_open_side_go_on`
 
 #### Scenario: landmarks of other places
 - **WHEN** Meco, the Cañada, the Albufera, the Isla del Colegio and the hill of Almodóvar are looked at **THEN** they have the brick church with its tall tower, the rock of the hospital, the back of a stand with nothing written on it, a small play castle, and a table of level terraces with a mast and a model glider beside the man who flies it

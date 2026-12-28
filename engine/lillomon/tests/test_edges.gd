@@ -9,21 +9,29 @@ func _around(map: String) -> Dictionary:
 	return {"north": Vector2i(3, -FAR), "south": Vector2i(3, size.y - 1 + FAR), "west": Vector2i(-FAR, 12), "east": Vector2i(size.x - 1 + FAR, 12)}
 
 
-func test_torrejon_has_streets_west_and_south_and_country_north_and_east() -> void:
-	assert_true(LillomonTown.is_town("torrejon"))
+func test_torrejon_has_streets_on_three_sides_and_country_north_and_its_east_end_has_country_east() -> void:
+	for map: String in ["torrejon", "torrejon_este", "torrejon_oeste"]:
+		assert_true(LillomonTown.is_town(map), map)
 	var at := _around("torrejon")
-	for side: String in ["west", "south"]:
+	for side: String in ["west", "south", "east"]:
 		assert_has(["road", "pavement"], LillomonTiles.ground("torrejon", at[side]), side)
-	for side: String in ["north", "east"]:
-		assert_eq(LillomonTiles.ground("torrejon", at[side]), "grass", side)
+	assert_eq(LillomonTiles.ground("torrejon", at["north"]), "grass", "north")
+	assert_eq(LillomonTiles.ground("torrejon_este", _around("torrejon_este")["east"]), "grass", "east of the east end")
+	assert_has(["road", "pavement"], LillomonTiles.ground("torrejon_oeste", _around("torrejon_oeste")["west"]), "west of the west end")
 
 
 func test_the_roads_out_of_an_open_side_go_on() -> void:
-	for exit: Dictionary in LillomonMaps.MAPS.torrejon.exits:
-		var at := Vector2i(exit.at[0], exit.at[1])
-		var out := Vector2i.UP if at.y == 0 else Vector2i.RIGHT if at.x == LillomonMaps.size("torrejon").x - 1 else Vector2i.ZERO
-		if out != Vector2i.ZERO:
-			assert_eq(LillomonTiles.ground("torrejon", at + out * FAR), LillomonTiles.ground("torrejon", at), "%s" % at)
+	for side: Array in [["torrejon", Vector2i.UP], ["torrejon_este", Vector2i.RIGHT]]:
+		var map: String = side[0]
+		var out: Vector2i = side[1]
+		var last := LillomonMaps.size(map) - Vector2i.ONE
+		var found := 0
+		for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+			var at := Vector2i(exit.at[0], exit.at[1])
+			if (out == Vector2i.UP and at.y == 0) or (out == Vector2i.RIGHT and at.x == last.x):
+				found += 1
+				assert_eq(LillomonTiles.ground(map, at + out * FAR), LillomonTiles.ground(map, at), "%s %s" % [map, at])
+		assert_gt(found, 0, map)
 
 
 func test_the_humedal_lies_in_a_pine_wood_with_paths_of_pale_gravel() -> void:

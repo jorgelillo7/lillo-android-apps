@@ -715,8 +715,8 @@ func test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_
 	assert_true(LillomonMaps.exit_open(north, ["pano", "chatarra"]))
 	for language: String in ["es", "en"]:
 		assert_ne(LillomonTexts.for_language(language).t(north.notice), north.notice, "the notice that turns back has its words in " + language)
-	assert_eq(LillomonAtlas.way("lagunas", "parque"), ["lagunas", "puente", "torrejon", "parque"])
-	for map: String in ["puente", "torrejon", "parque"]:
+	assert_eq(LillomonAtlas.way("lagunas", "parque"), ["lagunas", "puente", "torrejon", "torrejon_este", "parque"])
+	for map: String in ["puente", "torrejon", "torrejon_este", "torrejon_oeste", "parque"]:
 		for e: Dictionary in LillomonMaps.MAPS[map].exits:
 			assert_true(not e.has("stamp") or e.to in ["avalon", "garena"], "past the bridge only the road north and the bike lane ask for a stamp")
 			assert_true(LillomonMaps.MAPS[e.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s and %s are joined both ways" % [map, e.to])
@@ -810,7 +810,7 @@ func test_six_trainers_fight_at_a_leader_s_grade() -> void:
 
 
 func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp() -> void:
-	for x: int in [15, 16]:
+	for x: int in [21, 22]:
 		var north := LillomonMaps.exit_at("torrejon", Vector2i(x, 0))
 		assert_eq(north.get("to", ""), "avalon")
 		assert_false(LillomonMaps.exit_open(north, ["pano", "chatarra"]), "the road north asks for the third stamp")
@@ -904,11 +904,11 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 
 func test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern() -> void:
 	var four := ["pano", "chatarra", "maqueta", "cantil"]
-	var lane := LillomonMaps.exit_at("torrejon", Vector2i(31, 8))
+	var lane := LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8))
 	assert_eq(lane.get("to", ""), "garena")
 	assert_false(LillomonMaps.exit_open(lane, ["pano", "chatarra", "maqueta"]), "the lane asks for the bike, which comes with the fourth stamp")
 	assert_true(LillomonMaps.exit_open(lane, four))
-	assert_eq(LillomonAtlas.way("torrejon", "claustro", four), ["torrejon", "garena", "alcala", "claustro"])
+	assert_eq(LillomonAtlas.way("torrejon", "claustro", four), ["torrejon", "torrejon_este", "garena", "alcala", "claustro"])
 	assert_true(LillomonAtlas.way("torrejon", "galerias", four).is_empty(), "the galleries cannot be entered any other way")
 	assert_eq(LillomonAtlas.way("alcala", "galerias", four + ["claustro"]), ["alcala", "complutum", "galerias"])
 	assert_true(LillomonMaps.indoors("galerias") and LillomonMaps.dark("galerias"))

@@ -3331,7 +3331,7 @@ func test_a_game_of_0_15_walks_on_to_the_second_stamp() -> void:
 	game.save.stamps.append("chatarra")
 	game._show_goal()
 	assert_string_contains(game.goal.text, game.texts.t("goal_torrejon"), "the second stamp sends over the iron bridge")
-	game._travel("torrejon", Vector2i(15, 15), "up")
+	game._travel("torrejon", Vector2i(21, 22), "up")
 	await _play(_free)
 	assert_string_contains(game.goal.text, game.texts.t("goal_stamp3"))
 
