@@ -112,6 +112,23 @@ def haze(im):
                 px[x, y] = tuple(round(v + (h - v) * share) for v, h in zip(c, HAZE))
 
 
+## name -> where the model drew the step between two blues of the sky as a few striped rows, which read as a thin line
+## across it: the first and last of those rows of the grid, and the row the lower blue begins at.
+STRIPED = {"palenque": (62, 68, 65)}
+
+
+def one_step(im, first, last, lower):
+    """Makes the striped rows `first` to `last` of the sky one clean step, in place: the blue of the row above them
+    down to `lower`, the blue of the row below them from there on. Clouds keep their colours."""
+    px = im.load()
+    most = lambda y: max(im.crop((0, y, im.width, y + 1)).getcolors(im.width))[1]
+    above, below = most(first - 1), most(last + 1)
+    for x in range(im.width):
+        for y in range(first, last + 1):
+            if any(sum(abs(a - b) for a, b in zip(px[x, y], blue)) < 40 for blue in (above, below)):
+                px[x, y] = above if y < lower else below
+
+
 def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
@@ -158,7 +175,10 @@ def main(names):
             im = im.resize(GRID, Image.BOX)
             if name not in INSIDE:
                 haze(im)
-            im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
+            im = im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+            if name in STRIPED:
+                one_step(im, *STRIPED[name])
+            im.save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
 
