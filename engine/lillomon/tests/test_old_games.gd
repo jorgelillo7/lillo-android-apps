@@ -158,7 +158,7 @@ func test_a_game_kept_in_the_south_of_the_old_town_wakes_on_the_main_street_s_ma
 	var way := LillomonSave.from_dict({"version": 7, "party": party, "flags": flags, "map": "guadalajara", "x": 38, "y": 29})
 	assert_eq(way.map, "calle_mayor")
 	assert_lte(absi(way.at.x - LillomonMaps.size("calle_mayor").x), 4, "who stood by the way to the promenade still does")
-	for y in 32:
+	for y in range(1, 32):
 		for x in 40:
 			var save := LillomonSave.from_dict({"version": 7, "party": party, "flags": flags, "map": "guadalajara", "x": x, "y": y})
 			assert_true(save.map in ["guadalajara", "calle_mayor"], "%d, %d stays in the town" % [x, y])

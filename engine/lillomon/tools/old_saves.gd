@@ -2,7 +2,8 @@ extends SceneTree
 ## Loads a saved game standing on every tile that could be stood on in an OLDER version's maps, and says
 ## which would wake shut in or on something. Run it whenever a map changes shape.
 ## git show lillomon/v49:engine/lillomon/game/maps.gd > /tmp/old_maps.gd
-## scripts/godot.sh --headless --path engine/lillomon --script tools/old_saves.gd -- /tmp/old_maps.gd
+## scripts/godot.sh --headless --path engine/lillomon --script tools/old_saves.gd -- /tmp/old_maps.gd [VERSION]
+## VERSION is the save format that version of the game wrote (2 when left out): it decides which moved maps apply.
 
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 
@@ -14,6 +15,7 @@ func _initialize() -> void:
 		push_error("the old maps do not load")
 		quit(1)
 		return
+	var written := int(OS.get_cmdline_user_args()[1]) if OS.get_cmdline_user_args().size() > 1 else 2
 	var tiles := 0
 	var moved := 0
 	var bad := 0
@@ -27,7 +29,7 @@ func _initialize() -> void:
 					if not old.walkable(map, at):
 						continue
 					tiles += 1
-					var save := LillomonSave.from_dict({"version": 2, "difficulty": "normal", "money": 100, "stamps": stamps, "rest": [map, x, y],
+					var save := LillomonSave.from_dict({"version": written, "difficulty": "normal", "money": 100, "stamps": stamps, "rest": [map, x, y],
 						"hero": "chica", "party": [{"species": "cangrillo", "level": 20, "hp": 30, "aliento": 10, "xp": 0, "temperament": "noble", "chosen": []}],
 						"bag": {"pipas": 2}, "seen": ["cangrillo"], "caught": ["cangrillo"], "map": map, "x": x, "y": y, "flags": flags.duplicate(), "played": 100})
 					save.mend()
