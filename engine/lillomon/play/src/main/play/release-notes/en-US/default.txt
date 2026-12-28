@@ -1,7 +1,6 @@
-Beta 0.24.0
-- After the Lillostela, Meco's guard lets you through: a new road to Guadalajara
-- Villanueva, Alovera, Azuqueca with its ponds, and Guadalajara with its palace, its zoo and its pantheon
-- Something moves the wheat, and there is no wind
-- The train also stops at Azuqueca and Guadalajara
-- Meco grows: its whole church and more houses
-- Fixes in the ways between places
+Beta 0.25.0
+- Cities at their size: Alcalá, Torrejón, Rivas and Guadalajara grow a lot
+- New: Alcalá's library, Torrejón's theatre and obelisk, Covibar, and Guadalajara's main street
+- Adela waits in Coslada's Puerto, with a rabbit that will not stop growing
+- Praderón: the form Barrizal was missing
+- Every street lamp gives light at night
