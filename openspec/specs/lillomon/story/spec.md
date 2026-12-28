@@ -1661,6 +1661,10 @@ entering a map and when the game comes back from the background.
 - **WHEN** the next step or the next map finds another hour **THEN** the light and the creatures are those of that hour
 - *Verifies:* `test_the_hour_is_read_while_the_game_is_played`
 
+#### Scenario: every kind of street lamp gives light
+- **WHEN** a town that draws its lamps with a picture of its own (one bent over the road, three or five lanterns on a post) is entered after dark **THEN** each of them gives light, as the plain ones do
+- *Verifies:* `test_every_kind_of_street_lamp_gives_light_after_dark`
+
 ### Requirement: A day is the phone's day
 
 Whatever is once a day (the doughnut, the stall, the deals, the scout, the rematches, the whistle, the

@@ -2912,6 +2912,22 @@ func test_a_lost_fight_is_never_saved_with_the_team_down() -> void:
 		assert_eq(game.world.map, "casco", "and that is where the player wakes")
 
 
+func test_every_kind_of_street_lamp_gives_light_after_dark() -> void:
+	game.clock = func() -> int: return 23
+	game.save.party = _strong()
+	for town: String in ["casco", "realsitio", "alcala", "sol", "torrejon"]:
+		var lamps := 0
+		var looks: Dictionary = LillomonMaps.MAPS[town].get("looks", {})
+		for row: String in LillomonMaps.MAPS[town].rows:
+			for letter in row:
+				lamps += int((letter == "l" and not looks.has("l")) or str(looks.get(letter, "")).begins_with("farola_"))
+		assert_gt(lamps, 0, town)
+		game.save.map = town
+		game.save.at = LillomonMaps.nearest_free(town, LillomonMaps.size(town) / 2, [], {})
+		game._enter_world()
+		assert_eq(game.world._lamps.size(), lamps, "%s lights every lamp it draws" % town)
+
+
 func test_the_hour_is_read_while_the_game_is_played() -> void:
 	var now := [12]
 	game.clock = func() -> int: return now[0]

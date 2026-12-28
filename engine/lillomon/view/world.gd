@@ -289,6 +289,11 @@ func set_hour(now: int) -> void:
 	_light()
 
 
+## The pictures that give light after dark: where the glow sits from the foot of each, in pixels
+## to the right and up, and how wide it is.
+const LAMPS := {"lamp": [0, 51, 1.1], "farola_sol": [0, 48, 1.3], "farola_fernandina": [0, 80, 1.7], "farola_curva": [11, 93, 1.2]}
+
+
 ## Tints the map for the hour and lights the lamps after dark: it is dark while the creatures of
 ## the night are out, and low light for an hour before and two after.
 func _light() -> void:
@@ -315,13 +320,15 @@ func _light() -> void:
 	var size := LillomonMaps.size(map)
 	for y in size.y:
 		for x in size.x:
-			if LillomonMaps.tile(map, Vector2i(x, y)) == "l":
+			var tile := LillomonMaps.tile(map, Vector2i(x, y))
+			var lamp: Array = LAMPS.get(LillomonMaps.look(map, tile, LillomonTiles.TALL.get(tile, "")), [])
+			if not lamp.is_empty():
 				var light := Sprite2D.new()
 				light.texture = glow
 				light.material = add
 				light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-				light.position = Vector2(x + 0.5, y - 0.6) * TILE
-				light.scale = Vector2(1.1, 1.1) * GRAIN
+				light.position = Vector2(x + 0.5, y + 1) * TILE - Vector2(-lamp[0], lamp[1])
+				light.scale = Vector2(lamp[2], lamp[2]) * GRAIN
 				add_child(light)
 				_lamps.append(light)
 
