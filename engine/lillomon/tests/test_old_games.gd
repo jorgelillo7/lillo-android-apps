@@ -168,3 +168,34 @@ func test_a_game_kept_in_the_south_of_the_old_town_wakes_on_the_main_street_s_ma
 	var fresh := LillomonSave.from_dict({"version": LillomonSave.VERSION, "party": party, "flags": flags, "map": "guadalajara", "x": 12, "y": 9})
 	assert_eq([fresh.map, fresh.at], ["guadalajara", Vector2i(12, 9)], "a game written now is left where it is")
 
+
+func test_a_game_kept_in_torrejon_before_it_grew_wakes_on_the_same_spot_of_its_centre() -> void:
+	var party := [{"species": "cangrillo", "level": 16}]
+	var held := ["pano", "chatarra"]
+	var square := LillomonSave.from_dict({"version": 7, "party": party, "flags": {"rival": true}, "stamps": held, "map": "torrejon", "x": 12, "y": 12, "rest": ["torrejon", 4, 20]})
+	assert_eq([square.map, square.at], ["torrejon", Vector2i(18, 19)], "under the fountain of the square, as it was")
+	assert_eq(LillomonMaps.tile("torrejon", Vector2i(18, 18)), "F")
+	assert_eq([square.rest_map, square.rest_at], ["torrejon", Vector2i(11, 27)], "and the team rested beside the vet, who stands where it did")
+	assert_true(_stands_by("torrejon", square.rest_at, "vet_4"))
+	var again := LillomonSave.from_dict(square.to_dict())
+	assert_eq([again.map, again.at, again.rest_at], [square.map, square.at, square.rest_at], "written again, it is not moved twice")
+	for version: int in [6, 7]:
+		for kept: Array in [[Vector2i(8, 9), "ayuntamiento_torrejon_8"], [Vector2i(21, 9), "iglesia_torrejon_7"], [Vector2i(21, 20), "estacion_torrejon_7"], [Vector2i(9, 20), "shop_4"], [Vector2i(27, 8), "casa_4"]]:
+			var save := LillomonSave.from_dict({"version": version, "party": party, "flags": {"rival": true}, "stamps": held, "map": "torrejon", "x": kept[0].x, "y": kept[0].y})
+			assert_eq(save.map, "torrejon")
+			assert_true(_stands_by("torrejon", save.at, kept[1]), "%s wakes by %s, at %s" % [kept[0], kept[1], save.at])
+
+
+func test_no_game_kept_in_the_old_torrejon_wakes_past_the_way_that_asks_for_a_stamp() -> void:
+	var party := [{"species": "cangrillo", "level": 16}]
+	for y in 25:
+		for x in 32:
+			var save := LillomonSave.from_dict({"version": 7, "party": party, "flags": {"rival": true}, "stamps": ["pano", "chatarra"], "map": "torrejon", "x": x, "y": y, "rest": ["torrejon", x, y]})
+			if save.map != "torrejon" or save.rest_map != "torrejon" or not LillomonMaps.walkable("torrejon", save.at) or LillomonMaps.exit_at("torrejon", save.at).has("stamp"):
+				fail_test("%d,%d wakes on %s %s, rested on %s" % [x, y, save.map, save.at, save.rest_map])
+				return
+	pass_test("every tile of the old map wakes in the centre")
+	var lane := LillomonSave.from_dict({"version": 7, "party": party, "flags": {"rival": true}, "stamps": ["pano", "chatarra"], "map": "torrejon", "x": 30, "y": 8})
+	assert_eq([lane.map, lane.at], ["torrejon", Vector2i(36, 15)], "who stood by the old way to the lane stands on the same road, a map short of the gate")
+	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8)), lane.stamps), "and the gate is still shut to it")
+

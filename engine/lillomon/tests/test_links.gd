@@ -12,7 +12,7 @@ const STAGES := [
 	["a first lillomon", 0, {"rival": true}, ["granja", "casa", "humedal", "puerto", "casco", "luisin", "valleaguado", "elcerro", "estacion"]],
 	["the rematch won", 0, {"rematch": true}, ["canada", "realsitio"]],
 	["the first stamp", 1, {}, ["subterranea", "subterranea_fondo", "guarida", "vega", "lagunas", "mejorada", "olivar", "catedral", "cripta", "taller"]],
-	["the second stamp", 2, {}, ["puente", "torrejon", "parque"]],
+	["the second stamp", 2, {}, ["puente", "torrejon", "torrejon_este", "torrejon_oeste", "parque"]],
 	["the third stamp", 3, {}, ["avalon", "paracuellos", "control"]],
 	["the fourth stamp and the bike", 4, {}, ["cuesta", "berrocales", "garena", "alcala", "palacio", "claustro", "complutum", "isla"]],
 	["the fifth stamp and the lantern", 5, {}, ["galerias", "cerros", "villalbilla", "carcavas", "lossantos", "yeseria", "ermita"]],

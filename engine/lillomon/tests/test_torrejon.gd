@@ -61,8 +61,10 @@ func test_every_piece_that_stands_or_hangs_is_drawn_and_its_foot_is_on_the_map()
 
 
 func test_alcala_is_the_northern_road_east_and_the_park_the_southern() -> void:
-	assert_eq(LillomonMaps.exit_at("torrejon", Vector2i(31, 8)).get("to", ""), "garena")
-	assert_eq(LillomonMaps.exit_at("torrejon", Vector2i(31, 14)).get("to", ""), "parque")
+	assert_eq(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8)).get("to", ""), "garena")
+	assert_eq(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 17)).get("to", ""), "parque")
+	for y: int in [15, 16, 21, 22]:
+		assert_eq(LillomonMaps.exit_at("torrejon", Vector2i(43, y)).get("to", ""), "torrejon_este", "both roads east go through the east end")
 	for map: String in BEFORE:
 		for e: Dictionary in LillomonMaps.MAPS[map].exits:
 			var land := Vector2i(e.land[0], e.land[1])
@@ -95,3 +97,64 @@ func _walked(map: String, flags: Dictionary) -> Dictionary:
 func _beside(free: Dictionary, id: String) -> bool:
 	var who := LillomonMaps.npc("parque", id)
 	return [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return free.has(Vector2i(who.at[0], who.at[1]) + side))
+
+
+func test_only_the_east_end_s_way_to_the_bike_lane_asks_for_the_cliff_stamp() -> void:
+	var asked: Array = []
+	for map: String in ["torrejon", "torrejon_este", "torrejon_oeste"]:
+		for e: Dictionary in LillomonMaps.MAPS[map].exits:
+			assert_has(["torrejon", "torrejon_este", "torrejon_oeste", "puente", "avalon", "parque", "garena"], e.to, "%s leads nowhere new" % map)
+			if e.to == "garena":
+				assert_eq(map, "torrejon_este", "only the east end leads to the lane")
+				assert_eq([e.get("stamp", ""), e.get("notice", "")], ["cantil", "road_needs_bici"], "%s" % [e.at])
+				asked.append(Vector2i(e.at[0], e.at[1]))
+			elif e.to == "avalon":
+				assert_eq(e.get("stamp", ""), "maqueta")
+			else:
+				assert_false(e.has("stamp") or e.has("flag"), "%s to %s asks for nothing" % [map, e.to])
+	assert_eq(asked, [Vector2i(33, 8), Vector2i(33, 9)])
+	for back: Dictionary in LillomonMaps.MAPS.garena.exits:
+		assert_ne(back.to, "torrejon", "La Garena opens on the east end, not on the centre")
+	var three := ["pano", "chatarra", "maqueta"]
+	for from: String in ["torrejon", "torrejon_este", "torrejon_oeste", "parque"]:
+		assert_true(LillomonAtlas.way(from, "garena", three).is_empty(), "with three stamps there is no way on foot from %s" % from)
+	assert_eq(LillomonAtlas.way("torrejon_oeste", "garena", three + ["cantil"]), ["torrejon_oeste", "torrejon", "torrejon_este", "garena"])
+	assert_eq(LillomonAtlas.way("torrejon", "parque", ["pano", "chatarra"]), ["torrejon", "torrejon_este", "parque"], "the park asks for nothing")
+	for language: String in ["es", "en"]:
+		assert_ne(LillomonTexts.for_language(language).t("road_needs_bici"), "road_needs_bici")
+
+
+func test_the_train_sells_no_ticket_past_the_lane_to_who_has_not_walked_there() -> void:
+	var seen := {}
+	for map: String in ["estacion", "casco", "torrejon", "torrejon_este", "torrejon_oeste", "parque"]:
+		seen[LillomonAtlas.SEEN + map] = true
+	var halts := LillomonMaps.halts(seen, "torrejon")
+	assert_false(halts.has("garena") or halts.has("alcala"), "a halt is offered only where the player has walked")
+	assert_eq(LillomonMaps.STATIONS.torrejon.at, [31, 28])
+	assert_true(LillomonMaps.walkable("torrejon", Vector2i(31, 28)), "the halt of Torrejón is on its platform")
+	assert_eq(LillomonMaps.tile("torrejon", Vector2i(31, 27)), "s", "under its sign")
+	assert_false(LillomonMaps.STATIONS.has("torrejon_este") or LillomonMaps.STATIONS.has("torrejon_oeste"))
+
+
+func test_the_three_maps_of_torrejon_lie_side_by_side_on_the_atlas() -> void:
+	assert_eq(LillomonAtlas.spot("torrejon_este") - LillomonAtlas.spot("torrejon"), Vector2i.RIGHT)
+	assert_eq(LillomonAtlas.spot("torrejon_oeste") - LillomonAtlas.spot("torrejon"), Vector2i.LEFT)
+	assert_eq(LillomonAtlas.spot("parque") - LillomonAtlas.spot("torrejon_este"), Vector2i.DOWN, "the park is south of the east end")
+	for map: String in ["torrejon_este", "torrejon_oeste"]:
+		assert_eq(LillomonAtlas.sheet_of(map), 0)
+		assert_eq(LillomonMaps.MAPS[map].levels, [0, 0], "no wild creature in town")
+		for language: String in ["es", "en"]:
+			var texts := LillomonTexts.for_language(language)
+			assert_ne(texts.t("map_" + map), "map_" + map)
+			assert_ne(texts.t("short_" + map), "short_" + map)
+	var built := 0
+	for map: String in ["torrejon", "torrejon_este", "torrejon_oeste"]:
+		for row: String in LillomonMaps.MAPS[map].rows:
+			for letter: String in row:
+				if letter in LillomonTiles.BUILDING:
+					built += 1
+	assert_between(built, 740, 800, "the town's size, in built tiles")
+	var town: Array = LillomonMaps.MAPS.torrejon.npcs.map(func(n: Dictionary) -> String: return n.id)
+	for kept: String in ["vet_torrejon", "tendero_torrejon", "concejal", "guardia_alcala", "patinadora_torrejon"]:
+		assert_has(town, kept, "who was in the old town is still in its centre")
+
