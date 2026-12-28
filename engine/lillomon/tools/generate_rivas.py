@@ -1,7 +1,8 @@
 """The pictures of Rivas, stamp 8, drawn by code: the boat, the reeds and the broken cliff top that bar the
 way, the visitors' centre with its elephants, the gypsum cliffs, the convent, the church, the two bridges and
 the steam train, the birds and goats, the bird hide and its furniture, the heron glimpsed in the mist and
-the works fence.
+the works fence; and of the town on the plateau, its town hall, house of culture, auditorium, blue sports
+hall, parish of rusted steel and steel lookout.
 
   .venv/bin/python engine/lillomon/tools/generate_rivas.py [name ...]   (no names: all; from anywhere)
 
@@ -17,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_torrejon import (LISBON, ashlar, band, beam, mix, ramp5, slate, tiles, toned, under, window)  # noqa: E402
+from generate_torrejon import (CONCRETE, GLASS, LISBON, ashlar, band, beam, mix, ramp5, slate, tiles, toned, under, window)  # noqa: E402
 from kit import (ASSETS, B, BAYER, CLEAR, D, INK, IRON, L, LEAF, PALE_WOOD, RED, SHADOW, SKY, STONE, STRAW, WOOD,  # noqa: E402
                  WOOD_INK, YELLOW, ball, bricks, grounded, outlined, rgba, sheet, speckle)
 
@@ -1210,6 +1211,292 @@ def needle():
     return under(outlined(art, rgba(mix(YESO[0], INK[:3], 0.6))), lambda s: s.ellipse((0, 72, 31, 83), fill=SHADOW))
 
 
+CORTEN = ((196, 98, 56), (160, 70, 42), (116, 48, 36), (84, 36, 32))
+TERRACOTTA = ((236, 140, 70), (212, 108, 48), (166, 78, 40))
+STEEL_GREY = ((226, 232, 238), (178, 190, 202), (124, 136, 154), (84, 94, 114))
+SHED_BLUE = ((96, 150, 226), (58, 108, 196), (40, 76, 150))
+
+
+
+def rivas_town_hall():
+    """The town hall of the town on the plateau: a long block faced in terracotta tiles with two bands of slats before
+    its windows, carried on thin round columns over a ground floor of green glass set back in its shade; a wall of
+    pale stone at its left end and a ramp with a glass rail up to the doors, 256 x 150."""
+    art, d = sheet(256, 150)
+    foot = 143
+    # the ground floor in the shade of the block
+    d.rectangle((40, 92, 250, foot), fill=rgba((52, 60, 76)))
+    for x in range(44, 248, 17):
+        d.rectangle((x, 98, x + 14, foot - 3), fill=rgba((44, 132, 128)))
+        d.rectangle((x, 98, x + 14, 112), fill=rgba((70, 168, 160)))
+        d.line((x + 1, 99, x + 6, 99), fill=rgba((150, 224, 212)))
+        d.line((x + 7, 98, x + 7, foot - 3), fill=rgba((40, 52, 70)))
+    d.rectangle((112, 104, 143, foot), fill=rgba((38, 44, 60)))
+    for x in (114, 129):
+        d.rectangle((x, 106, x + 12, foot), fill=rgba((92, 190, 180)))
+        d.line((x + 1, 107, x + 1, 122), fill=rgba((190, 240, 230)))
+    # the block
+    d.rectangle((36, 14, 252, 94), fill=rgba(TERRACOTTA[1]))
+    for y in range(14, 94, 5):
+        d.line((36, y, 252, y), fill=rgba(TERRACOTTA[2] if y % 10 else TERRACOTTA[0]))
+    speckle(art, (36, 14, 252, 94), [TERRACOTTA[0], TERRACOTTA[2]], 0.05, "ayto rivas")
+    d = ImageDraw.Draw(art)
+    for y in (26, 58):
+        d.rectangle((46, y, 244, y + 18), fill=rgba((58, 60, 78)))
+        for x in range(48, 244, 12):
+            d.rectangle((x, y + 2, x + 9, y + 16), fill=rgba(GLASS[1]))
+        for bar in range(y + 1, y + 18, 3):
+            d.line((44, bar, 246, bar), fill=rgba(mix(TERRACOTTA[2], INK[:3], 0.25)))
+            d.line((44, bar + 1, 246, bar + 1), fill=rgba(TERRACOTTA[1]))
+    d.rectangle((34, 11, 254, 14), fill=rgba(CONCRETE[4]), outline=rgba(CONCRETE[1]))
+    d.rectangle((36, 92, 252, 95), fill=rgba(mix(TERRACOTTA[2], INK[:3], 0.35)))
+    # the columns
+    for x in (58, 98, 156, 196, 236):
+        d.rectangle((x, 95, x + 4, foot), fill=rgba(CONCRETE[3]))
+        d.line((x, 95, x, foot), fill=rgba(CONCRETE[4]))
+        d.line((x + 4, 95, x + 4, foot), fill=rgba(CONCRETE[1]))
+    # the wall of stone at the left end and the ramp
+    d.rectangle((3, 40, 40, foot), fill=rgba(CONCRETE[3]))
+    for y in range(40, foot, 12):
+        d.line((3, y, 40, y), fill=rgba(CONCRETE[2]))
+    for y, shift in ((40, 0), (52, 9), (64, 0), (76, 9), (88, 0), (100, 9), (112, 0), (124, 9)):
+        for x in range(3 + shift, 40, 18):
+            d.line((x, y, x, y + 12), fill=rgba(CONCRETE[2]))
+    d.rectangle((2, 37, 41, 40), fill=rgba(CONCRETE[4]), outline=rgba(CONCRETE[1]))
+    d.polygon([(40, foot), (40, 128), (112, 136), (112, foot)], fill=rgba(CONCRETE[2]))
+    d.line((40, 128, 112, 136), fill=rgba(CONCRETE[4]))
+    d.polygon([(42, 118), (110, 126), (110, 134), (42, 126)], fill=(150, 214, 206, 120))
+    d.line((42, 118, 110, 126), fill=rgba((196, 204, 212)))
+    return under(outlined(art), lambda s: s.rectangle((0, foot - 4, 255, 149), fill=SHADOW))
+
+
+def santa_monica():
+    """The parish of the plateau, all of rusted steel: a long low body that climbs to a sharp prow, a heap of boxes
+    under the prow each with a window of pale glass at its end, a dark slot of a door, a small white cross and a
+    fence of rusted bars before it, 256 x 168."""
+    art, d = sheet(256, 168)
+    foot = 161
+    body = [(4, foot), (4, 108), (118, 82), (150, 76), (150, foot)]
+    d.polygon(body, fill=rgba(CORTEN[1]))
+    for x in range(17, 150, 13):
+        d.line((x, (110 - (x - 4) * 26 // 114 if x < 118 else 83), x, foot), fill=rgba(CORTEN[2]))
+    d.line((4, 108, 118, 82), fill=rgba(CORTEN[0]))
+    rng = random.Random("monica vetas")
+    for x in range(10, 146, 3):
+        if rng.random() < 0.4:
+            top = 112 - (x - 4) * 30 // 146 + rng.randrange(6, 26)
+            d.line((x, top, x, min(top + rng.randrange(6, 20), 128)), fill=rgba(CORTEN[0]))
+    # the prow
+    d.polygon([(150, foot), (150, 76), (214, 6), (240, 10), (206, 84), (206, foot)], fill=rgba(CORTEN[1]))
+    d.polygon([(214, 6), (240, 10), (206, 84), (196, 70)], fill=rgba(CORTEN[2]))
+    d.line((150, 76, 214, 6), fill=rgba(CORTEN[0]))
+    for x in range(164, 206, 14):
+        d.line((x, max(62, 76 - (x - 150) * 70 // 64 + 2), x, foot), fill=rgba(CORTEN[2]))
+    # the heap of boxes, each lit by its end
+    for x0, y0, x1, y1, glass in ((158, 96, 196, 128, (164, 100, 176, 112)), (184, 78, 222, 108, (206, 82, 218, 98)), (204, 104, 250, 138, (232, 110, 246, 124)),
+            (170, 124, 214, foot, None), (212, 134, 252, foot, None)):
+        d.rectangle((x0, y0, x1, y1), fill=rgba(CORTEN[1]), outline=rgba(CORTEN[3]))
+        d.polygon([(x0, y0), (x1, y0), (x1 - 5, y0 + 5), (x0 + 5, y0 + 5)], fill=rgba(CORTEN[0]))
+        d.rectangle((x0 + 1, y1 - 6, x1 - 1, y1 - 1), fill=rgba(CORTEN[2]))
+        if glass:
+            d.rectangle(glass, fill=rgba((190, 226, 240)), outline=rgba(CORTEN[3]))
+            d.line((glass[0] + 2, glass[1] + 2, glass[0] + 5, glass[1] + 2), fill=rgba((244, 252, 255)))
+    # the door and the cross
+    d.rectangle((40, 132, 104, foot), fill=rgba(CORTEN[3]))
+    d.rectangle((44, 138, 100, foot), fill=rgba((40, 30, 36)))
+    d.rectangle((20, 112, 22, 128), fill=rgba((248, 246, 238)))
+    d.rectangle((15, 117, 27, 119), fill=rgba((248, 246, 238)))
+    # the fence of bars
+    for x in range(156, 254, 5):
+        d.rectangle((x, foot - 22 - (x * 5) % 4, x + 2, foot + 3), fill=rgba(CORTEN[2]))
+        d.line((x, foot - 22 - (x * 5) % 4, x, foot + 3), fill=rgba(CORTEN[0]))
+    return under(outlined(art, rgba(mix(CORTEN[3], INK[:3], 0.5))), lambda s: s.rectangle((0, foot - 4, 255, 167), fill=SHADOW))
+
+
+def auditorium():
+    """The auditorium: a tall blind block of pale panels with a stair of iron up its front, three landings behind
+    rails and aerials on the roof, two lower wings of rust red behind it and a wide plinth of pale blocks with its
+    doors, 288 x 190."""
+    art, d = sheet(288, 190)
+    foot = 183
+    red = ((204, 116, 84), (176, 90, 66), (128, 62, 52))
+    for x0, y0, x1 in ((10, 78, 100), (196, 84, 270)):
+        d.rectangle((x0, y0, x1, 132), fill=rgba(red[1]))
+        speckle(art, (x0, y0, x1, 132), [red[0], red[2]], 0.06, f"ala{x0}")
+        d = ImageDraw.Draw(art)
+        d.rectangle((x0 - 1, y0 - 3, x1 + 1, y0), fill=rgba(red[2]))
+    d.rectangle((268, 70, 271, 132), fill=rgba((70, 66, 80)))
+    # the tall block
+    d.rectangle((92, 14, 200, 132), fill=rgba(CONCRETE[4]))
+    d.rectangle((164, 14, 200, 132), fill=rgba(CONCRETE[3]))
+    for y in range(26, 132, 12):
+        d.line((92, y, 139, y), fill=rgba(CONCRETE[3]))
+        d.line((165, y, 200, y), fill=rgba(CONCRETE[2]))
+    for x in (108, 124):
+        d.line((x, 14, x, 132), fill=rgba(CONCRETE[3]))
+    d.line((182, 14, 182, 132), fill=rgba(CONCRETE[2]))
+    d.rectangle((90, 11, 202, 14), fill=rgba((250, 246, 232)), outline=rgba(CONCRETE[1]))
+    d.line((164, 14, 164, 132), fill=rgba(CONCRETE[2]))
+    # the stair up the front
+    d.rectangle((140, 14, 162, 150), fill=rgba(CONCRETE[3]))
+    d.line((140, 14, 140, 150), fill=rgba(CONCRETE[1]))
+    d.line((162, 14, 162, 150), fill=rgba(CONCRETE[1]))
+    iron = (92, 78, 80)
+    for y in (22, 46, 96):
+        d.rectangle((132, y + 12, 170, y + 14), fill=rgba(iron))
+        d.line((132, y, 170, y), fill=rgba(iron))
+        d.line((132, y + 6, 170, y + 6), fill=rgba(iron))
+        for x in range(132, 171, 4):
+            d.line((x, y, x, y + 12), fill=rgba(iron))
+        d.rectangle((147, y - 2, 154, y + 11), fill=rgba((150, 120, 110)), outline=rgba(iron))
+    d.rectangle((136, 4, 166, 12), outline=rgba(iron))
+    for x in range(136, 167, 5):
+        d.line((x, 4, x, 12), fill=rgba(iron))
+    d.line((118, 0, 118, 11), fill=rgba(iron))
+    for y, half in ((2, 5), (5, 3)):
+        d.line((118 - half, y, 118 + half, y), fill=rgba(iron))
+    d.line((178, 2, 178, 11), fill=rgba(iron))
+    # the plinth
+    d.rectangle((18, 130, 276, foot), fill=rgba((244, 240, 228)))
+    for y in range(136, foot, 7):
+        d.line((18, y, 276, y), fill=rgba(CONCRETE[3]))
+    for x in range(18, 277, 23):
+        d.line((x, 130, x, foot), fill=rgba(CONCRETE[3]))
+    d.rectangle((16, 127, 278, 130), fill=rgba((250, 246, 232)), outline=rgba(CONCRETE[1]))
+    d.rectangle((120, 150, 167, foot), fill=rgba((62, 60, 76)))
+    for x in (123, 138, 153):
+        d.rectangle((x, 153, x + 11, foot), fill=rgba(GLASS[1]))
+        d.line((x + 1, 154, x + 1, 166), fill=rgba(GLASS[3]))
+    d.rectangle((112, 145, 175, 149), fill=rgba((250, 246, 232)), outline=rgba(CONCRETE[1]))
+    for x in (40, 64, 214, 238):
+        d.rectangle((x, 160, x + 14, 166), fill=rgba((70, 74, 96)))
+    d.rectangle((86, 152, 104, foot), fill=rgba((150, 120, 110)), outline=rgba(iron))
+    return under(outlined(art), lambda s: s.rectangle((0, foot - 4, 287, 189), fill=SHADOW))
+
+
+def steel_lookout():
+    """The lookout of the long park: a round tower of bright steel, a winding stair seen through its drum of mesh, a
+    closed drum above it, and on top a flat ring far wider than the tower on thin posts, 96 x 212."""
+    art, d = sheet(96, 212)
+    foot = 204
+    cx = 48
+    d.ellipse((20, foot - 8, 76, foot + 5), fill=SHADOW)
+    # the open drum with its stair
+    d.rectangle((30, 78, 66, foot), fill=(196, 208, 220, 70))
+    for i, y in enumerate(range(foot - 6, 80, -9)):
+        a = i * 0.9
+        x0, x1 = cx + math.cos(a) * 17, cx + math.cos(a + 0.9) * 17
+        d.line((x0, y, x1, y - 9), fill=rgba(STEEL_GREY[3 if math.sin(a) > 0 else 2]), width=2)
+        d.line((x0, y - 6, x1, y - 15), fill=rgba(STEEL_GREY[1]))
+    d.rectangle((45, 60, 51, foot), fill=rgba(STEEL_GREY[2]))
+    d.line((45, 60, 45, foot), fill=rgba(STEEL_GREY[0]))
+    for x in (30, 39, 57, 66):
+        d.line((x, 78, x, foot), fill=rgba(STEEL_GREY[1 if x < cx else 2]))
+    for y in range(86, foot, 22):
+        d.arc((30, y - 4, 66, y + 6), 0, 180, fill=rgba(STEEL_GREY[2]))
+    d.arc((30, foot - 8, 66, foot + 2), 0, 180, fill=rgba(STEEL_GREY[3]), width=2)
+    # the closed drum
+    for x in range(30, 67):
+        light = 1 - abs((x - 40) / 30)
+        d.line((x, 44, x, 80), fill=toned(STEEL_GREY[::-1], light, x, 50))
+    d.ellipse((30, 39, 66, 49), fill=rgba(STEEL_GREY[0]), outline=rgba(STEEL_GREY[2]))
+    d.arc((30, 75, 66, 85), 0, 180, fill=rgba(STEEL_GREY[3]))
+    for y in (56, 68):
+        d.arc((30, y - 5, 66, y + 5), 0, 180, fill=rgba(STEEL_GREY[2]))
+    # the posts and the ring
+    for x in (34, 42, 54, 62):
+        d.line((x, 18, x, 44), fill=rgba(STEEL_GREY[2]))
+    d.line((cx, 10, cx, 44), fill=rgba(STEEL_GREY[3]), width=2)
+    for y in (26, 34):
+        d.arc((28, y - 4, 68, y + 6), 0, 180, fill=rgba(STEEL_GREY[1]))
+    d.ellipse((6, 6, 90, 24), fill=rgba(STEEL_GREY[2]))
+    d.ellipse((6, 4, 90, 20), fill=rgba(STEEL_GREY[0]))
+    d.ellipse((30, 8, 66, 16), fill=rgba(STEEL_GREY[1]))
+    d.arc((6, 4, 90, 20), 20, 160, fill=rgba(STEEL_GREY[3]))
+    return outlined(art, rgba(mix(STEEL_GREY[3], INK[:3], 0.5)))
+
+
+def blue_hall():
+    """The sports hall with the covered pool: a long shed of blue sheet with a roof that falls to the right, over a
+    low wall of pale blocks with a strip of glass bricks and blue doors, 224 x 120."""
+    art, d = sheet(224, 120)
+    foot = 113
+    d.polygon([(4, 78), (4, 22), (150, 12), (150, 30), (220, 36), (220, 78)], fill=rgba(SHED_BLUE[1]))
+    for x in range(8, 220, 4):
+        top = 22 - (x - 4) * 10 // 146 if x < 150 else 30 + (x - 150) * 6 // 70
+        d.line((x, top + 2, x, 78), fill=rgba(SHED_BLUE[2] if x % 8 else SHED_BLUE[0]))
+    d.line((4, 22, 150, 12), fill=rgba(SHED_BLUE[0]))
+    d.line((150, 30, 220, 36), fill=rgba(SHED_BLUE[0]))
+    d.rectangle((2, 76, 222, 79), fill=rgba(SHED_BLUE[2]))
+    d.rectangle((4, 79, 220, foot), fill=rgba((232, 230, 222)))
+    for y in range(85, foot, 6):
+        d.line((4, y, 220, y), fill=rgba((204, 202, 196)))
+    for x in range(4, 220, 14):
+        d.line((x, 79, x, foot), fill=rgba((204, 202, 196)))
+    d.rectangle((120, 86, 210, 96), fill=rgba((150, 190, 200)))
+    for x in range(120, 211, 5):
+        d.line((x, 86, x, 96), fill=rgba((104, 150, 168)))
+    d.line((120, 91, 210, 91), fill=rgba((104, 150, 168)))
+    d.rectangle((40, 88, 71, foot), fill=rgba(SHED_BLUE[2]))
+    for x in (42, 57):
+        d.rectangle((x, 90, x + 12, foot), fill=rgba(SHED_BLUE[1]))
+        d.rectangle((x + 2, 93, x + 10, 101), fill=rgba(GLASS[1]))
+    for x in (60, 110):
+        d.rectangle((x, 6, x + 2, 16), fill=rgba((120, 124, 136)))
+        d.rectangle((x - 3, 3, x + 5, 7), fill=rgba((236, 238, 240)), outline=rgba((120, 124, 136)))
+    return under(outlined(art), lambda s: s.rectangle((0, foot - 4, 223, 119), fill=SHADOW))
+
+
+def culture_centre():
+    """The house of culture with the library: at the left a hall of glass between tall square pillars under a deep
+    band of pale stone, at the right a porch of pillars with a terrace over it, and behind both a floor of red brick
+    under a thin flat roof on posts; three steps along the whole front, 224 x 136."""
+    art, d = sheet(224, 136)
+    foot = 129
+    red = ((204, 110, 84), (170, 82, 64), (124, 58, 52))
+    # the brick floor behind, and its roof on posts
+    bricks(art, (70, 34, 216, 70), red, "cultura rivas")
+    d = ImageDraw.Draw(art)
+    d.rectangle((64, 18, 220, 21), fill=rgba(CONCRETE[4]), outline=rgba(CONCRETE[1]))
+    for x in range(72, 216, 16):
+        d.line((x, 21, x, 34), fill=rgba((92, 88, 100)))
+    for x in range(124, 212, 22):
+        d.rectangle((x, 44, x + 13, 58), fill=rgba(GLASS[1]), outline=rgba(red[2]))
+        d.line((x + 1, 45, x + 5, 45), fill=rgba(GLASS[3]))
+    # the hall of glass
+    d.rectangle((8, 62, 112, foot - 6), fill=rgba((70, 66, 80)))
+    for x in range(12, 110, 20):
+        d.rectangle((x, 64, x + 15, foot - 6), fill=rgba(GLASS[0]))
+        d.rectangle((x, 64, x + 15, 80), fill=rgba((196, 224, 236)))
+        d.line((x + 8, 64, x + 8, foot - 6), fill=rgba((92, 104, 124)))
+        d.line((x, 96, x + 15, 96), fill=rgba((92, 104, 124)))
+    for x in range(6, 114, 20):
+        d.rectangle((x, 60, x + 5, foot - 6), fill=rgba(CONCRETE[4]))
+        d.line((x + 5, 60, x + 5, foot - 6), fill=rgba(CONCRETE[2]))
+    d.rectangle((4, 38, 116, 60), fill=rgba((244, 238, 222)))
+    d.line((4, 49, 116, 49), fill=rgba(CONCRETE[3]))
+    d.rectangle((3, 35, 117, 38), fill=rgba((250, 246, 232)), outline=rgba(CONCRETE[1]))
+    d.rectangle((4, 58, 116, 61), fill=rgba(CONCRETE[2]))
+    d.rectangle((48, 84, 71, foot - 6), fill=rgba((70, 66, 80)))
+    for x in (50, 61):
+        d.rectangle((x, 86, x + 8, foot - 6), fill=rgba((196, 224, 236)))
+    # the porch and its terrace
+    d.rectangle((118, 86, 218, foot - 6), fill=rgba((84, 72, 80)))
+    for x in range(124, 214, 30):
+        d.rectangle((x, 92, x + 16, 108), fill=rgba(GLASS[0]), outline=rgba((92, 104, 124)))
+    for x in range(118, 220, 14):
+        d.rectangle((x, 84, x + 4, foot - 6), fill=rgba(CONCRETE[4]))
+        d.line((x + 4, 84, x + 4, foot - 6), fill=rgba(CONCRETE[2]))
+    d.rectangle((116, 70, 220, 84), fill=rgba((244, 238, 222)))
+    d.rectangle((115, 68, 221, 71), fill=rgba((250, 246, 232)), outline=rgba(CONCRETE[1]))
+    d.line((116, 83, 220, 83), fill=rgba(CONCRETE[2]))
+    # the steps
+    for i, y in enumerate((foot - 6, foot - 3, foot)):
+        d.rectangle((2 - i, y, 221 + i, y + 2), fill=rgba(CONCRETE[4 - i]))
+        d.line((2 - i, y + 2, 221 + i, y + 2), fill=rgba(CONCRETE[1]))
+    return under(outlined(art), lambda s: s.rectangle((0, foot - 2, 223, 135), fill=SHADOW))
+
+
 ## file under assets/ -> the function that draws it.
 PICTURES = {
     "objects/barca.png": boat,
@@ -1240,6 +1527,12 @@ PICTURES = {
     "buildings/puente_arganda_9.png": arganda_bridge,
     "buildings/tren_vapor.png": steam_train,
     "buildings/baranda_troncos.png": log_rail,
+    "buildings/ayto_rivas_8.png": rivas_town_hall,
+    "buildings/santa_monica_8.png": santa_monica,
+    "buildings/auditorio_rivas_9.png": auditorium,
+    "buildings/mirador_acero_3.png": steel_lookout,
+    "buildings/pabellon_azul_7.png": blue_hall,
+    "buildings/casa_cultura_rivas_7.png": culture_centre,
 }
 
 
