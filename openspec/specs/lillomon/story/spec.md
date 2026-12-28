@@ -1965,6 +1965,16 @@ counts steps joke about places where creatures are caught by the step; they name
 is caught, sold or counted there, and no animal is named that is not in a paddock. What is wild here is
 between levels 48 and 51 and those who fight carry up to 53.
 
+Uphill from the bridge there SHALL be the old town of Guadalajara, entered at its north edge west of
+the palace: the palace of the diamond points at the top left with its door left of the middle, the
+town hall below it, the brick church to the east, the tower of the wall with its little bridge, the
+half church and the park with the white bandstand to the south. A resident names the eight things of
+the town. The palace door leads to its courtyard, a room where a storyteller tells the battle of the
+kitchen and never reaches the end: "El final está en el libro. El libro está en Hita." Nothing said in
+the courtyard names what ends the tale. The way on to the countryside is shut by a stage set across the
+street for a rehearsal, up to the map's edge, with its director beside it and a sign. The town gives no
+stamp; what is wild is between 48 and 51 and those who fight carry up to 53.
+
 The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
 pressed wheat that runs out of Azuqueca by its edge over a field nobody walks, a witness and a sign
 at the field's edge, and a line in the logbook of the hide. Nothing is glimpsed and no creature comes
@@ -2003,11 +2013,17 @@ for them.
 - **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds, the ponds back and on to the old bridge with nothing asked, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, the nest lies off the river path and the path is walked to the map's edge, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
 - **WHEN** the old bridge is read **THEN** the river or the deck over it is in every row and no tile of water is stood on, the deck is twenty-two tiles that are all walked, its one face is laid from the deck's south side and for five rows below the deck there is water under its whole length but the last tile, where the town wall stands, the station is west of the deck, the four animals of the zoo stand east of the deck's west end and south of it where nobody walks, the first ways lead to the ponds, nobody reaches the west edge and a sign says why, the line's last halt is here and sells a ticket only once walked into, a train stands on the line, and what is wild is between 48 and 51
+- **WHEN** the old town is read **THEN** both ways from the bridge are on the north edge west of the palace, the palace is in the top third and the left half with the town hall under it, its door is the fourth tile of nine and leads to the courtyard, the brick church, the half church, the bandstand, the tower, the ruins and the round fountain stand in the town with the little bridge beside the tower, the resident does not fight and names the eight in both languages, what is wild is between 48 and 51 and there is no stamp
+- **WHEN** the courtyard is read **THEN** it is a room that leads only back to the town, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
+- **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge, no way of the town leads anywhere but the bridge, the courtyard and San Roque, nobody walks through the stage or out by the east but by a way, and the director by it does not fight and, like its sign, has words in both languages
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
 - **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and no new creature exists
 - **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
 - *Verifies:* `test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades`,
+  `test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names`,
+  `test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita`,
+  `test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why`,
   `test_the_zoo_is_only_looked_at_and_its_people_say_so_without_naming_any_other_game`,
   `test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move`,
   `test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge`,
