@@ -3,7 +3,7 @@
 class_name LillomonTown
 extends RefCounted
 
-const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala", "vicalvaro", "torrejon", "torrejon_este", "torrejon_oeste"]
+const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio", "mejorada", "villa", "albufera", "palomeras", "tiopio", "alcala", "vicalvaro", "torrejon", "torrejon_este", "torrejon_oeste", "rivas_centro", "covibar"]
 ## Squares closed by their own fronts: their paving carries on past the edge, and so do the rows of
 ## houses: the rows of the map their fronts stand on, and the ones above and below it.
 const SQUARES := ["sol"]
@@ -13,7 +13,7 @@ const FRONTS_BEYOND := [-6, 33]
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
 ## Pictures of ground laid out and of bare hills, with no walls to throw a shade.
 const OPEN_GROUND := ["tanque_redondo", "barco_juegos_8", "velodromo_8", "olivo_anillo_3", "grada_lago_3", "barranco_5", "cerro_rojo_8", "carcava_grande_5",
-	"loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6", "resalto_coche_10", "estanque_5", "lago_isla_5", "obelisco_calado_3"]
+	"loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6", "resalto_coche_10", "estanque_5", "lago_isla_5", "obelisco_calado_3", "mirador_acero_3"]
 ## Towns whose east side is open country: past the Jarama there are no streets.
 const OPEN_EAST := ["realsitio", "torrejon_este"]
 ## Towns whose north side is open country: the fields up to Paracuellos.

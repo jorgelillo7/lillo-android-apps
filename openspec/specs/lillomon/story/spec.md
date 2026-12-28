@@ -597,6 +597,15 @@ upright and sideways.
   `test_the_faces_of_the_cliffs_are_gypsum_from_top_to_foot`,
   `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`
 
+#### Scenario: the town of Rivas is a branch up a lane
+- **WHEN** the map is looked at **THEN** a lane between the church and the shop of the lagoon is the only way up to the town's centre, Covibar leads only back to the centre, no way among them asks for a stamp, no train goes there, nobody is up there before the boat, and the road down the river to the cliffs does not pass through the town
+- **WHEN** the town is walked **THEN** the shop, the vet and the goal stay by the lagoon, wild creatures live only in the tall grass of its parks at the lagoon's levels, and its trainers fight at those levels
+- **WHEN** the map of the Corredor is opened **THEN** the centre is north-west of the lagoon and Covibar north of the centre, on the river's sheet
+- **WHEN** a game kept anywhere by the lagoon before the lane was cut is opened **THEN** it wakes by the lagoon, on ground
+- *Verifies:* `test_the_town_is_a_branch_reached_only_by_the_lane_from_the_lagoon`, `test_the_road_down_the_river_does_not_pass_through_the_town`,
+  `test_the_town_sits_north_west_of_the_lagoon_on_the_river_s_sheet`, `test_wild_creatures_of_the_town_live_only_in_its_parks_at_the_lagoon_s_levels`,
+  `test_a_game_kept_anywhere_by_the_lagoon_before_the_lane_wakes_on_ground_by_the_lagoon`, `test_each_stage_reaches_what_it_opens_and_nothing_of_a_later_one`
+
 #### Scenario: a game kept on the older river
 - **WHEN** a game kept on any tile of the river, the lagoon's shore or the cliffs of 0.20 or 0.21 is opened **THEN** it goes on in the same map, on ground or water with a way out, with its stamps, flags and coins as they were
 - **WHEN** it was kept afloat **THEN** it goes on afloat on the same tile while that is still open water
