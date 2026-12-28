@@ -129,7 +129,7 @@ NOTES = {
 NO_TALLER = {"cernillo", "planeon", "mangaviento"}
 ## Creatures of one colour with a few small marks of another: their back is cut in their front picture's own colours
 ## first, or the cut of the palette would lose the marks.
-FRONT_COLOURS = {"ballenares"}
+FRONT_COLOURS = {"ballenares", "praderon"}
 
 def cut(name):
     """Writes the creature's back picture and its strip of poses from its sheet."""
