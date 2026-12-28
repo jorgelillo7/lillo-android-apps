@@ -1660,7 +1660,7 @@ def willow():
 
 
 def green_river():
-    """The colour of this river laid over the map's water, tile by tile: olive green, with its slow streaks.
+    """The colour of this river laid over the map's water, tile by tile: a clear green with slow streaks, a dark line and a pale rim along each bank.
     As wide and high as the map `puente_arabe`, clear wherever its rows hold no water."""
     text = (Path(__file__).resolve().parents[1] / "game" / "maps.gd").read_text()
     block = text[text.index('\t"puente_arabe": {'):]

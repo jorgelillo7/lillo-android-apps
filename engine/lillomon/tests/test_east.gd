@@ -508,7 +508,7 @@ func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_th
 	assert_eq(Vector2i(door.at[0], door.at[1]), palace.at + Vector2i(3, palace.size.y - 1), "the palace door is the fourth tile of eleven, left of the middle")
 	for seen: String in ["concatedral_8", "iglesia_plaza_7", "templete_blanco_3", "torreon_alamin_3", "alcazar_ruinas_6", "fuente_corona_3", "casas_plaza_mayor_8", "mercado_abastos_5", "neptuno_3", "palacio_cotilla_4"]:
 		assert_true(town.pictures.values().has(seen), "%s stands in the town" % seen)
-	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "puente_infantas"), "the little bridge is beside the tower")
+	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "puente_infantas"), "the little bridge is where the street crosses the ravine")
 	assert_gt(_picture_of("guadalajara", "templete_blanco_3").at.y, hall.at.y, "the park is in the south")
 	assert_gt(_picture_of("guadalajara", "concatedral_8").at.x, hall.at.x + hall.size.x, "the brick church in the east")
 	var resident := LillomonMaps.npc("guadalajara", "vecina_ocho")
