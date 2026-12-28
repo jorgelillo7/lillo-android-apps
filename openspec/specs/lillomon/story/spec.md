@@ -462,6 +462,12 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
   `test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_holder_down`,
   `test_the_goal_follows_the_story`
 
+#### Scenario: the colleges' street of Alcalá
+- **WHEN** Alcalá is walked east of the old college **THEN** the library, the colleges, the hermitage and the church stand there, the only way out of that end is the road to the island, no way there asks for a stamp, its trainers fight at the town's levels for a branch's share, the town has more built tiles than any other, and a game kept on the old east edge goes on from the same spot
+- *Verifies:* `test_the_colleges_street_is_east_of_the_old_college_and_the_island_s_road_runs_through_it`,
+  `test_the_town_is_the_biggest_of_the_road_and_its_new_trainers_fight_at_its_levels`,
+  `test_a_game_kept_on_the_old_east_edge_wakes_on_the_road_and_walks_on`
+
 #### Scenario: a town known at a glance
 - **WHEN** the map of Alcalá is walked **THEN** the college stands to the east, the church and its tower to the west, the station to the north and the gate opens on the road to the ruins; both arcades of the main street are walked from end to end, and every person, sign, find and way out is reached
 - **WHEN** the player walks the town **THEN** a stork may come out on any lawn, and nothing anywhere else
