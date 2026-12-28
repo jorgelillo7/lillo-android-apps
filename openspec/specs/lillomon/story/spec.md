@@ -2040,14 +2040,44 @@ is wild. Nobody walks where a building's picture would cover them. A resident na
 the town. The palace door leads to its courtyard, a room longer than wide with eight columns down each
 long side, where a storyteller tells the battle of the
 kitchen and never reaches the end: "El final está en el libro. El libro está en Hita." Nothing said in
-the courtyard names what ends the tale. The way on to the countryside is shut by a stage set across the
-street for a rehearsal, up to the map's edge, with its director beside it and a sign. The town gives no
+the courtyard names what ends the tale. The street leaves the town by its east edge for the countryside,
+past a stage set beside it for a rehearsal, with its director and a sign. That way SHALL open only for a
+game that has walked into the courtyard; before, stepping on it tells where the tale is told and puts the
+player back, and the director says the same. The town gives no
 stamp; what is wild is between 48 and 51 and those who fight carry up to 52.
 
 East of the town there SHALL be the promenade of San Roque, a dead end whose only way is back west:
 a park with a hermitage, pools and a block playground to the north, and to the south a walled garden
 with the pantheon among four cypresses. The pantheon is seen from outside only: nobody goes in, no
 door of it opens, and neither its signs nor its gardener say who it was built for or what it holds.
+
+East of the old town there SHALL be the countryside, one map entered by its west edge low down and left
+by its north edge right of the middle: a road through cereal nobody walks into, past the church of the
+bell-gable between two pines with its bronze plaiter, two fingerposts to the east and one to the west, a
+few plain roofs east of the road, one bridge over the stream in the upper half, the monastery in its
+poplars west of the road on the far bank, and the climb. Beyond the top of the map rise the table hill
+on the left and, taller, the pointed hill with its village on the right. Past the bridge the wheat SHALL
+part once for whoever walks by: a broad line climbs between the two hills and closes, and its wake stays
+pressed on the field. Nothing names what parted it and no creature comes of it. One of the children is
+met at the bridge, on the way and not to be fought. What is wild is between 49 and 52, and no bird of the
+steppe is claimed for this road.
+
+North of it there SHALL be Hita, the end of the road: the hill rises beyond the top of the map with its
+summit north-east of the square; under it a slope with tall grass, a cut bank of red clay with three
+cave doors, a lane of plain houses, and the upper square with the town hall, the brick house of the
+book, the roofless church with its one arch and the church with the tower at its left end. A parapet
+with steps divides it from the lower square, which has one tree and a small fountain and falls to the
+gate of the wall at its south-west corner: an arch between two feet, walked through. Outside the gate
+stand the pillory and the trough, and below the wall, to the south-east, the lists: a ring of sand
+inside a red barrier, stone steps on the north side only, a white warrior at the entrance, a quintain
+in a corner. The road passes outside the west wall and goes on north with no way out. Somebody heals
+and somebody sells. The book SHALL be read in its house, a room that leads only back to Hita: its last
+page tells the battle of the kitchen, pots for helmets and pans for shields, the leek, the prawns of
+the Henares and the whale that ends it with a hug. The keeper of the book stands on the sand of the
+lists and says the Frying Pan Jousts start tomorrow; nothing there reads as unfinished, nothing is
+fought for in the lists, and the Wayfarers are still three. No line of Hita names a festival, a
+season of fasting, drink or a love story. What has no photograph is plain and its sign says nothing of
+its look.
 Something is found in its garden. What is wild is between 49 and 52 and those who fight carry up to 52.
 
 The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
@@ -2092,7 +2122,13 @@ for them.
 - **WHEN** the old town's ground is read **THEN** tall grass grows only in the west ravine and in the one under the little bridge, grass only there and on the castle's bank, the west ravine is five tiles wide, the picture of its roofs, steps and ravine walls is laid on it, and in the main street's map there is no tall grass, no grass but the park's and nothing wild
 - **WHEN** the main street's map is read **THEN** its ways lead back to the north map, where the street left it, and east to San Roque, at least eight house fronts stand on both sides of the street, the half church closes the south at its height behind a square five rows deep, the little garden comes before it with San Nicolás on its east side, the park is east of the square, El Carmen, the two fountains and the old gate stand there, and in neither map is a walked tile covered by a building's picture
 - **WHEN** the courtyard is read **THEN** it is a room longer than wide that leads only back to the town, eight columns stand down each long side, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
-- **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge, no way of the north map leads anywhere but the bridge, the courtyard and the main street, nobody walks through the stage or out by the east but by a way, and the director by it does not fight and, like its sign, has words in both languages
+- **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge and stands north of the street, the street leaves by two tiles of the east edge that ask for the courtyard to have been walked into and for no stamp, the Lillostela alone does not open them, the map sends nobody to Hita before that nor from a game that has not ended the Way, no train stops past Guadalajara, nobody walks through the stage or out by the east but by a way, and the director by it does not fight, sends to the tale and has other words once the way is open, in both languages
+- **WHEN** the countryside is read **THEN** it leads back to the old town by the west and on to Hita by the north, right of the middle, with nothing asked; every way of the three maps lands on open ground that is not another way and has its way back; no rim tile without a way is walked; the stream is in the upper half and crossed on two tiles under the bridge's picture; the monastery is west of the road on the north bank with its front walked up to and no door; poplars line the stream; two plain houses stand east of the road on the south bank; the church stands in the lower third between two pines; the hills' picture rises from the top row and the screen climbs to it
+- **WHEN** the wheat of the countryside is read **THEN** one thing shows once in wheat nobody walks, past the bridge and near enough to the road, with words in both languages that name no whale; its wake lies on the field; the child at the bridge only talks and keeps the fight at home; and no new creature exists
+- **WHEN** Hita is read **THEN** the hill's picture rises from the top row with its summit in the east half, the gate stands among the walkers with two feet and two tiles walked through in the west third and below the fountain, a parapet with steps lies between the two squares, the town hall is north-west of the fountain, the house of the book north-east, the roofless church east of it and the church of the tower east of that, the lists lie below and east of the gate with more than forty tiles of sand all walked, steps on their north side only and their barrier round them, the pillory, the trough, the warrior, the quintain and the tilt stand there, three cave doors are in the bank, nobody walks behind a building, and somebody heals and somebody sells
+- **WHEN** the book is read **THEN** its house's own door leads to a room that leads only back, the last page has the kitchen, pots, pans, the leek, the prawns, the Henares, the whale and the hug in both languages, and no sign of Hita or of the room, nor the guide or the keeper, names a festival, a fast, drink, a love story or a cellar
+- **WHEN** the lists are read **THEN** the keeper stands on the sand, has a portrait, neither fights nor sells, says in both languages that the jousts start tomorrow and nothing that reads as shut or unfinished, the quintain's sign is the one written, no legend is fought there and the Wayfarers are three
+- **WHEN** the people of the two places are read **THEN** each stands alone on a tile, can be spoken to, is not behind a roof, has a name and, unless fighting, healing or selling, something more to say a second time, in both languages; every sign can be read and is not behind a roof; what is found can be reached; those who fight are trainers of the road, carry creatures that exist between 49 and 52 and give something; and the signs of the cave doors and of the few houses by the bridge say nothing of their look, no hermitage is there, and no sign claims a reserve, a bustard or a stork
 - **WHEN** San Roque is read **THEN** its two ways lead back to the main street's map by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
@@ -2103,7 +2139,16 @@ for them.
   `test_the_old_town_is_paved_and_keeps_its_grass_to_the_ravines_the_bank_and_the_park`,
   `test_the_main_street_runs_between_house_rows_to_the_south_square_and_its_park`,
   `test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita`,
-  `test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why`,
+  `test_the_stage_stands_beside_the_street_that_leaves_for_the_countryside`,
+  `test_the_way_to_the_countryside_opens_once_the_tale_has_been_heard`,
+  `test_the_countryside_lies_between_the_old_town_and_hita_and_leads_to_both`,
+  `test_the_stream_is_crossed_by_one_bridge_in_the_upper_third_with_the_monastery_beyond_it`,
+  `test_the_wheat_parts_once_more_between_the_two_hills`,
+  `test_hita_is_known_by_its_hill_its_gate_its_square_its_ruin_and_its_lists`,
+  `test_the_book_is_read_in_its_house_and_tells_only_the_battle_of_the_kitchen`,
+  `test_the_jousts_start_tomorrow_and_the_lists_read_as_whole`,
+  `test_everybody_in_the_countryside_and_in_hita_can_be_reached_and_speaks_both_languages`,
+  `test_what_has_no_photograph_says_nothing_of_its_look`,
   `test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden`,
   `test_the_zoo_is_only_looked_at_and_its_people_say_so_without_naming_any_other_game`,
   `test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move`,
@@ -2121,10 +2166,11 @@ for them.
 #### Scenario: who is met on it
 - **WHEN** everybody, every sign and every find of the five maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
 - **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest (between 49 and 52 from Azuqueca to Guadalajara, where nobody gives a stamp and the highest level is still 60), nothing is wild in the towns, and what is wild in the ponds is between 47 and 50
-- **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca, the ponds, the old bridge, the old town, its main street and the promenade in turn, and no longer once it has been to all
+- **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca, the ponds, the old bridge, the old town, its main street, the promenade, the courtyard of the tale, the countryside and Hita in turn, and no longer once it has been to all; the countryside is on the same sheet east of the old town and Hita north of it
 - *Verifies:* `test_everybody_on_the_road_can_be_reached_and_speaks_both_languages`,
   `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,
-  `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`
+  `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`,
+  `test_the_goal_names_the_tale_then_the_countryside_then_hita`
 
 ### Requirement: The train between halts already walked
 
