@@ -1,4 +1,4 @@
-## The six special trainers as they come back once the Lillostela is won: teams of six, each star in
+## The special trainers as they come back once the Lillostela is won: teams of six, each star in
 ## its last form with its own technique, and two plans for it, of which each fight brings one.
 class_name LillomonGang
 extends RefCounted
@@ -8,6 +8,9 @@ const BACK := {
 	"gabriel": [["anadon", 44], ["barbazo", 45], ["bidoncol", 45], ["libelulon", 46, ["descarga", "chorro", "amago"], ["buche", "calambre", "rociada"]],
 		["bocarriega", 47, ["buche", "chatarrazo", "rociada"], ["chorro", "limadura", "zancadilla"]],
 		["acequion", 48, ["riada", "rociada", "guardia"], ["riada", "chatarrazo", "brio"]]],
+	"adela": [["raposal", 44], ["espadanon", 45], ["mangaviento", 45], ["somierana", 46, ["lodazo", "chatarrazo", "zancadilla"], ["polvareda", "chatarrazo", "brio"]],
+		["alpargaton", 47, ["savia", "polvareda", "zancadilla"], ["enredo", "lodazo", "pincho"]],
+		["praderon", 48, ["atolladero", "zancadilla", "brio"], ["atolladero", "polvareda", "soplido"]]],
 	"bruno": [["somierana", 44], ["torreon", 45], ["barrizal", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
 		["rosayeso", 47, ["pedrada", "destello", "guardia"], ["parapeto", "contraluz", "brio"]],
 		["murallon", 48, ["derrumbe", "fichar", "guardia"], ["derrumbe", "polvareda", "brio"]]],

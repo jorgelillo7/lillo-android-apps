@@ -583,9 +583,10 @@ of one element left at home; a number of turns, after which a fight still on is 
 level under the best creature that comes, never under their written levels, and play as leaders with their
 own plans.
 
-The last trial of the board is a row: the six special trainers as they come back after the Lillostela,
+The last trial of the board is a row: every special trainer as they come back after the Lillostela,
 each with their star alone, one after another with no rest between and under no other
-condition. It polishes nobody's pin.
+condition. It polishes nobody's pin. Its card SHALL say no number, and a diploma won when the row
+was shorter SHALL be kept, its prize paid once.
 
 A trial SHALL be fought with rested copies of the creatures that come and with a bag of its own, and SHALL
 teach nothing: won or lost, the player's team, bag and coins are as they were, nobody is sent to wake, and
@@ -613,9 +614,10 @@ though the focus of a controller passes over its row.
 - **WHEN** the counter's sign is read without the Lillostela **THEN** it says it is closed and shows no board; with it, the board opens
 - **WHEN** the board is shown **THEN** each trial says which creatures would come and why the others stay, and one nobody can come to cannot be picked
 - **WHEN** teams are made for a small team and for one at the highest level **THEN** the foes are as written with their plans for the first, and one level under the best for the second
-- **WHEN** the row is fought **THEN** six fights follow, each trainer with their star, what a creature has lost in one it has lost in the next, and at the end the player's own are as they were
+- **WHEN** the row is fought **THEN** as many fights follow as there are special trainers in the maps, each trainer with their star, the card naming no number, what a creature has lost in one it has lost in the next, and at the end the player's own are as they were
 - *Verifies:* `test_every_trial_is_a_fight_that_exists_under_one_condition_with_a_prize_and_its_words`,
-  `test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest`,
+  `test_the_row_brings_the_whole_gang_one_after_another_with_no_rest`,
+  `test_a_diploma_of_the_row_won_before_the_gang_grew_is_kept`,
   `test_the_counter_opens_with_the_lillostela_and_not_before`,
   `test_the_board_says_who_would_come_and_a_trial_nobody_can_come_to_cannot_be_picked`,
   `test_the_foes_stand_one_under_the_best_that_comes_and_never_under_what_is_written`

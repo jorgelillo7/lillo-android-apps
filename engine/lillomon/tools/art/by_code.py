@@ -1,7 +1,8 @@
 """What code changes in a creature's picture after it is drawn: Garabato's lines made about twice as thick with its
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
 Cangrillo and Pinzarro seen from behind, the closed thistle bud on Cardillo's head, the lamb asleep on Carlancón's
-back, the first black band on Sisillo's neck, and one pose each of Granducón and Taludín put right. Sisillo's band
+back, the first black band on Sisillo's neck, one pose each of Granducón and Taludín put right, and Praderón's cream
+ruff turned to the fur of its body, with its ear flowers set again where the cut lost them. Sisillo's band
 goes before its sheets are drawn, which copy it.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
@@ -162,6 +163,57 @@ def taludin():
     im.save(OUT / "poses" / "taludin.png")
 
 
+def paler(c, fur, by=90):
+    """Whether `c` is paler than Praderón's `fur` by `by` and of its cream's hue: its belly, its ruff and the steps
+    between them and the fur, but none of its flowers and not the pink of its ears."""
+    r, g, b, a = c
+    return a and r > 150 and g > b + 10 and r + g + b > sum(fur[:3]) + by and (b >= 100 or r + g + b < 520)
+
+
+## Praderón's ruff, hand-placed on each picture as drawn. folder -> a row a cell: the box the ruff lies in (left, top,
+## right, bottom, all counted), the line the belly's top is drawn along as (x, y) points left to right (cream above
+## it goes; none: all the cream in the box goes), and the boxes of cream to leave alone (the muzzle).
+RUFF = {
+    "": [((14, 29, 48, 45), [(14, 45), (17, 42), (21, 40), (33, 40), (37, 42), (40, 45)], [(21, 25, 35, 32)])],
+    "poses": [((20, 29, 56, 46), [(24, 46), (27, 42), (31, 41), (40, 41), (44, 44), (48, 46)], [(33, 23, 46, 30), (37, 31, 42, 31)]),
+        ((90, 28, 121, 47), [(92, 40), (99, 43), (106, 46), (111, 42), (115, 39), (116, 38)], [(96, 26, 109, 34)]),
+        ((184, 27, 221, 48), [(190, 47), (194, 44), (198, 43), (215, 43), (218, 45), (221, 48)], [(198, 23, 208, 30), (201, 31, 204, 31)])],
+    "back": [((0, 26, 63, 36), None, [])],
+    "back/poses": [((0, 26, 85, 35), None, []), ((86, 21, 171, 29), None, []), ((172, 26, 257, 36), None, [])],
+}
+## The bunch of meadow flowers at the base of the folded ear, and where it is set again seen from behind (its left, top).
+POSY = [".pp...", ".pWW..", "..WyRR", "...RRg", "....gg"]
+PETALS = {"p": (236, 128, 160, 255), "W": (250, 254, 248, 255), "y": (246, 206, 70, 255), "R": (228, 66, 48, 255), "g": (92, 160, 72, 255)}
+POSIES = {"back/poses": [(109, 11), (221, 14)]}
+
+
+def praderon():
+    """The cream ruff becomes the brown fur of the body, lighter cream to the body's brown and its shaded scallops to a
+    darker step, so the neck reads as fur and not as a collar; the belly, the muzzle and the tail keep their cream."""
+    for folder, cells in RUFF.items():
+        im = Image.open(DRAWN / folder / "praderon.png").convert("RGBA"); p = im.load()
+        browns = sorted(((n, c) for n, c in im.getcolors(1 << 16) if c[3] and c[0] > c[1] + 30 > c[2] + 45 and 110 < c[0] < 180), reverse=True)
+        fur = browns[0][1]
+        shade = tuple(round(v * 0.86) for v in fur[:3]) + (255,)
+        for (left, top, right, bottom), line, kept in cells:
+            for x in range(left, right + 1):
+                under = bottom + 1
+                if line:
+                    (x0, y0), (x1, y1) = line[0], line[-1]
+                    under = y0 if x <= x0 else y1
+                    for (xa, ya), (xb, yb) in zip(line, line[1:]):
+                        if xa <= x <= xb: under = round(ya + (yb - ya) * (x - xa) / max(1, xb - xa))
+                for y in range(top, min(under, bottom + 1)):
+                    # Seen from behind the ruff is a band with no belly under it: every step of it goes, to one flat fur.
+                    if paler(p[x, y], fur, 90 if line else 25) and not any(l <= x <= r and t <= y <= b for l, t, r, b in kept):
+                        p[x, y] = fur if sum(p[x, y][:3]) > 560 or not line else shade
+        for left, top in POSIES.get(folder, []):
+            for j, row in enumerate(POSY):
+                for i, c in enumerate(row):
+                    if c != ".": p[left + i, top + j] = PETALS[c]
+        im.save(OUT / folder / "praderon.png")
+
+
 if __name__ == "__main__":
-    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin()
+    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon()
     print("done")

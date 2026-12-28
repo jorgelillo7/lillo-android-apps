@@ -35,6 +35,15 @@ func _pick_up(find: Dictionary) -> void:
 	await _tell(texts.t(find.text) if find.has("text") else texts.t("found") % texts.t("item_" + find.item))
 
 
+## What is said before `obstacle` when nobody in the team opens it. A hint with room for a name takes that of
+## the creature whose own technique opens it, as the bestiary calls it.
+static func obstacle_hint(words: LillomonTexts, obstacle: Dictionary) -> String:
+	var hint := words.t(str(obstacle.kind) + "_hint")
+	if not hint.contains("%s"):
+		return hint
+	return hint % LillomonBestiary.SPECIES[LillomonTechniques.FAMILIES[obstacle.techniques[0]].of].name
+
+
 ## The player faces `obstacle`: one row for each creature that can open it, its sprite and its
 ## cheapest technique; a hint when none can. One short of the breath says so and opens nothing.
 func _face_obstacle(obstacle: Dictionary) -> void:
@@ -50,7 +59,7 @@ func _face_obstacle(obstacle: Dictionary) -> void:
 		return
 	var options := LillomonField.openers(save.party, obstacle)
 	if options.is_empty():
-		await _tell(texts.t(obstacle.kind + ("_strength" if LillomonField.lacks_strength(save.party, obstacle) else "_hint")))
+		await _tell(texts.t(obstacle.kind + "_strength") if LillomonField.lacks_strength(save.party, obstacle) else obstacle_hint(texts, obstacle))
 		return
 	var rows: Array = []
 	var species: Array = []

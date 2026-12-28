@@ -771,11 +771,12 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
 
 
-func test_six_trainers_fight_at_a_leader_s_grade() -> void:
-	var where := {"gabriel": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio", "arturo": "chalet"}
+func test_the_special_trainers_fight_at_a_leader_s_grade() -> void:
+	var where := {"gabriel": "puerto", "adela": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio", "arturo": "chalet"}
+	assert_eq(LillomonMaps.graded(), where.keys(), "in the order of the maps")
 	var gang: Array = LillomonMaps.graded()
 	gang.sort()
-	assert_eq(gang, ["amaya", "arturo", "bruno", "emma", "gabriel", "ruben"])
+	assert_eq(gang, ["adela", "amaya", "arturo", "bruno", "emma", "gabriel", "ruben"])
 	var game: Script = load("res://main.gd")
 	var stars := {}
 	for id: String in where:
@@ -784,7 +785,8 @@ func test_six_trainers_fight_at_a_leader_s_grade() -> void:
 		assert_false(who.has("stamp") or who.has("needs"), "%s gives no stamp and shuts no way" % id)
 		assert_true(LillomonMaps.trainers().has(id), "and asks for a rematch like any trainer")
 		var star: String = LillomonBestiary.base_of(who.team.back()[0])
-		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS).has(star), "%s's strongest is a first creature" % id)
+		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS + ["liebarro"]).has(star), "%s's strongest is a first creature, or the hare of the first meadows" % id)
+		assert_eq(star == "liebarro", id == "adela", "the hare is hers alone")
 		assert_false(stars.has(star), "and nobody else's")
 		stars[star] = id
 		for stamps: int in ([6, 7] if id == "arturo" else [0, 1, 3]):

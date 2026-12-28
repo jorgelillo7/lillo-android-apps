@@ -22,7 +22,7 @@ const TRIALS := [
 	{"id": "primo_ruben", "foes": ["primo_ruben"], "rule": {"team": 2}, "coins": 360},
 	{"id": "presidente", "foes": ["presidente"], "rule": {"team": 3}, "coins": 420, "items": {"tortilla": 2}},
 	{"id": "luisin_etapa", "foes": ["luisin_etapa"], "rule": {"team": 4}, "coins": 500, "items": {"chocolate": 1}},
-	{"id": "pandilla", "name": "trial_gang", "foes": ["gabriel", "bruno", "emma", "amaya", "ruben", "arturo"], "rule": {}, "each": 1, "under": 4, "coins": 800, "items": {"tortilla": 3}},
+	{"id": "pandilla", "name": "trial_gang", "foes": ["gabriel", "adela", "bruno", "emma", "amaya", "ruben", "arturo"], "rule": {}, "each": 1, "under": 4, "coins": 800, "items": {"tortilla": 3}},
 ]
 ## The flag a trial won leaves, before its id.
 const WON := "trial_"

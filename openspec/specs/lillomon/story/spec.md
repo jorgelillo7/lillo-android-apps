@@ -749,6 +749,13 @@ name only another way of going.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
+A seventh, Adela, SHALL stand in Coslada with Gabriel, on the paving by the pond of the Puerto, on a
+tile that shuts no way and that nothing hides. Her strongest is the hare of the first meadows
+(Liebarro), which nobody else has as their strongest, and she behaves as the others do in everything
+below. Whatever counts or lists these trainers (the pass, the comeback, the row of the board) SHALL
+read who they are from the maps, so that a game saved before she came finds one more to meet and
+keeps every pin, polished pin and diploma it had.
+
 Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel by the lake of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
 in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
@@ -769,7 +776,14 @@ is in "The special trainers come back after the Lillostela".
 #### Scenario: who they are
 - **WHEN** the maps are looked at **THEN** the five stand in those towns and the sixth in the chalet, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
 - **WHEN** a creature has not learnt what was planned for it **THEN** it fights with its usual techniques
-- *Verifies:* `test_six_trainers_fight_at_a_leader_s_grade`
+- *Verifies:* `test_the_special_trainers_fight_at_a_leader_s_grade`
+
+#### Scenario: the fourth of Coslada
+- **WHEN** the map of the Puerto is looked at **THEN** she stands on the paved corner south-east of the pond, on nobody else's tile, a few steps from Gabriel, with nothing over her or in front of her, every tile that could be walked still walked to, and as small as the smallest of them on the map and in a fight
+- **WHEN** her team is read **THEN** its last is the hare, hers alone, and it follows the stamps as the others' do
+- *Verifies:* `test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way`,
+  `test_the_special_trainers_fight_at_a_leader_s_grade`,
+  `test_the_two_children_stand_on_the_same_floor_as_everybody_and_shorter`
 
 #### Scenario: a fight that can wait
 - **WHEN** a game kept by 0.15 speaks to one of them **THEN** the warning comes before the question, and saying no leaves everything as it was
@@ -1937,7 +1951,7 @@ the list, opens with none and loses nothing. The pass SHALL count the diplomas w
 
 ### Requirement: The special trainers come back after the Lillostela
 
-Once the Lillostela is won, each of the six special trainers SHALL fight again in their usual place, with
+Once the Lillostela is won, each of the special trainers SHALL fight again in their usual place, with
 a team of six in place of the four they had: their star in its last form, using its own technique in
 one of two written plans, of which each fight brings one. Their levels SHALL follow the rematch rule in
 place of the stamp rule: the star one level under the player's best creature, the rest keeping their
@@ -1945,11 +1959,17 @@ distance to it, and nobody under the level written. The fight is a leader's. Los
 the game stays where it stood, healed. Winning SHALL pay coins and polish that trainer's pin, which the
 pass counts; whoever had never beaten that trainer SHALL also get the first pin and what the first win
 gives. Before the Lillostela nothing of this shows: they bring the team they always had. The day's
-rematch with one of them SHALL bring the six once they have come back.
+rematch with one of them SHALL bring the six once they have come back. A creature on one trainer's
+bench MAY be of the line of another's star: it grows with its team as any creature does, carries no
+plan and is never that trainer's star.
 
 #### Scenario: the teams that come back
-- **WHEN** the six teams are read **THEN** each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
-- *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`
+- **WHEN** the teams are read **THEN** there is one for every special trainer of the maps, in the maps' order, and each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
+- **WHEN** Bruno's team comes back **THEN** the hare on his bench has grown as his team has, with no plan, and his star is his own
+- **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with the hare in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
+- *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
+  `test_the_hare_on_another_bench_grows_with_its_team_and_is_nobody_else_s_star`,
+  `test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form`
 
 #### Scenario: the fight, its pin and what a first win gives
 - **WHEN** one of them already beaten is spoken to after the Lillostela **THEN** six come, as a leader's fight, and winning pays, sets the polished pin in the saved game and on the pass, and gives no second first-win present
