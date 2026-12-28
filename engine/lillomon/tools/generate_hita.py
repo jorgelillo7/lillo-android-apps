@@ -260,8 +260,8 @@ def noise(seed, wide, high, cell):
 
     def at(x, y):
         gx, gy = x / cell, y / cell
-        x0, y0 = int(gx), int(gy)
-        fx, fy = gx - x0, gy - y0
+        fx, fy = gx - int(gx), gy - int(gy)
+        x0, y0 = int(gx) % (cols - 1), int(gy) % (rows - 1)
         fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
         top = grid[y0][x0] + (grid[y0][x0 + 1] - grid[y0][x0]) * fx
         low = grid[y0 + 1][x0] + (grid[y0 + 1][x0 + 1] - grid[y0 + 1][x0]) * fx
@@ -358,7 +358,7 @@ def countryside_view():
 
 def hill_view():
     """The hill over the village, close: its slopes of olive scrub and ochre earth scored by gullies, a belt of red
-    clay, and the flat crown of pale rock with the white survey pillar on it; the plain and the sky to both sides,
+    clay, and the flat crown of pale rock with the white survey pillar on it; the plain and the sky to the west of it, its summit right of the middle,
     1824 x 320. Its last 24 rows are clear."""
     wide, high = 1824, 320
     art, d = sheet(wide, high)
@@ -367,17 +367,17 @@ def hill_view():
     sky(d, wide, horizon, r, 14)
     far_hills(d, wide, horizon - 2, r)
     strips(d, wide, horizon + 6, high - 24, horizon, r, WHEAT)
-    cone(art, 912, 26, high - 24, 900, "cerro cerca", 40, 0.0, 11)
+    cone(art, 1152, 70, high - 24, 900, "cerro cerca", 40, 0.0, 11)
     d = ImageDraw.Draw(art)
     s = random.Random("cerro matas")
     for _ in range(300):
-        y = s.randrange(70, high - 30)
-        reach = 40 + (900 - 40) * ((y - 26) / (high - 50)) ** 1.45
-        x = 912 + round(s.uniform(-0.94, 0.94) * reach)
+        y = s.randrange(110, high - 30)
+        reach = 40 + (900 - 40) * ((y - 70) / (high - 94)) ** 1.45
+        x = 1152 + round(s.uniform(-0.94, 0.94) * reach)
         bush(art, x, y, s.choice((2, 3, 3, 4)), s, SCRUB if s.random() < 0.7 else DRY)
     d = ImageDraw.Draw(art)
-    d.rectangle((927, 15, 931, 26), fill=rgba((250, 250, 246)), outline=rgba((150, 150, 160)))
-    d.rectangle((925, 25, 933, 28), fill=rgba((236, 236, 230)), outline=rgba((150, 150, 160)))
+    d.rectangle((1167, 59, 1171, 70), fill=rgba((250, 250, 246)), outline=rgba((150, 150, 160)))
+    d.rectangle((1165, 69, 1173, 72), fill=rgba((236, 236, 230)), outline=rgba((150, 150, 160)))
     for x in range(wide):
         d.line((x, high - 24, x, high), fill=CLEAR)
     return art

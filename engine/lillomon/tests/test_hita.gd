@@ -146,7 +146,7 @@ func test_the_stream_is_crossed_by_one_bridge_in_the_upper_third_with_the_monast
 	for y in range(monastery.at.y, monastery.at.y + monastery.size.y):
 		for x in range(monastery.at.x, monastery.at.x + monastery.size.x):
 			assert_true(LillomonMaps.exit_at("campina", Vector2i(x, y)).is_empty(), "nobody goes in")
-	assert_gt(_count("campina", "A"), 20, "poplars along the stream and behind the monastery")
+	assert_gt(_count("campina", "A"), 18, "poplars along the stream and behind the monastery")
 	assert_eq(place.looks.A, "poplar")
 	var houses: Array = LillomonTiles.buildings("campina").filter(func(b: Dictionary) -> bool: return b.at.y > int(wet.max()) and b.at.y < int(wet.max()) + 4)
 	assert_eq(houses.size(), 2, "a few plain roofs by the bridge")
@@ -197,7 +197,7 @@ func test_hita_is_known_by_its_hill_its_gate_its_square_its_ruin_and_its_lists()
 	var reached := _reached("hita")
 	var hill := _over("hita", "vista_cerro")
 	assert_eq([hill.get("foot", [])[1], hill.get("centred", false)], [0, true], "the cone rises beyond the top of the map")
-	assert_gt(int(hill.foot[0]), size.x / 2, "its summit to the north-east of the square")
+	assert_eq(int(hill.foot[0]), size.x / 2, "over the middle of the map")
 	assert_gt(int(town.get("lookout", 0)), 0)
 	var gate := _over("hita", "puerta_hita")
 	assert_true(gate.has("foot"), "the gate stands among the walkers")

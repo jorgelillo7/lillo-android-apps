@@ -314,6 +314,8 @@ func test_the_mark_points_only_at_ways_that_are_open_and_walked_to() -> void:
 		var flood := _flood(game)
 		for map: String in flood.maps:
 			save.flags[LillomonAtlas.SEEN + map] = true
+		# A way that asks for a place to have been walked into is open to the game that has.
+		game.flags = save.flags
 		for map: String in flood.maps:
 			var heading: Dictionary = LillomonAtlas.heading(save, map)
 			for at: Vector2i in heading.exits:
