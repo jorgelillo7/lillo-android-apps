@@ -5,9 +5,22 @@ extends RefCounted
 
 ## The format a game is written in. 6 added the time played and the champion's record; an older
 ## game is read with what it lacks at its defaults.
-const VERSION := 7
-## Maps that grew at the top or the left: [the version that first writes the new shape, how far its tiles moved].
-const GROWN := {"meco": [7, Vector2i(0, 8)]}
+const VERSION := 8
+## Maps whose tiles moved: [the version that first writes the new shape, how far its tiles moved, and, where
+## parts of it moved another way, each as [its box on the old map, the map it is on now, how far it moved]];
+## the first box that holds a tile says where it went.
+const GROWN := {
+	"meco": [7, Vector2i(0, 8)],
+	"guadalajara": [8, Vector2i(4, 0), [
+		[Rect2i(1, 25, 7, 4), "guadalajara", Vector2i(1, -8)], [Rect2i(1, 0, 2, 32), "guadalajara", Vector2i.ZERO],
+		[Rect2i(18, 22, 6, 7), "calle_mayor", Vector2i(6, -9)], [Rect2i(24, 22, 8, 6), "calle_mayor", Vector2i(2, 1)],
+		[Rect2i(32, 22, 8, 6), "calle_mayor", Vector2i(-1, -4)], [Rect2i(24, 28, 16, 3), "calle_mayor", Vector2i(-3, -2)],
+		[Rect2i(3, 26, 21, 5), "calle_mayor", Vector2i(1, 1)], [Rect2i(33, 15, 7, 7), "calle_mayor", Vector2i(0, -3)],
+		[Rect2i(23, 11, 11, 6), "guadalajara", Vector2i(7, 17)], [Rect2i(34, 11, 6, 4), "guadalajara", Vector2i(7, 0)],
+		[Rect2i(23, 17, 10, 5), "guadalajara", Vector2i(7, 2)], [Rect2i(3, 21, 15, 5), "guadalajara", Vector2i(4, 4)],
+		[Rect2i(24, 0, 16, 11), "guadalajara", Vector2i(7, 0)], [Rect2i(3, 11, 20, 10), "guadalajara", Vector2i(4, 1)],
+	]],
+}
 const KEY := "game"
 const LAST := "game_slot"
 ## How many games are kept side by side.
@@ -321,7 +334,7 @@ func goal() -> Array:
 	if stamps.has("barrio"):
 		if won_league():
 			if flags.get(LillomonAtlas.SEEN + "luisin", false):
-				for town: String in ["villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "sanroque"]:
+				for town: String in ["villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque"]:
 					if not flags.get(LillomonAtlas.SEEN + town, false):
 						return ["goal_" + town, 0, 0]
 			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
@@ -568,13 +581,17 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			s.stamps.append(str(stamp))
 	var rest: Variant = d.get("rest", [])
 	if rest is Array and rest.size() == 3 and LillomonMaps.MAPS.has(str(rest[0])):
-		var slept := s._good(str(rest[0]), _grown(d, str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))))
+		var bed := _grown(d, str(rest[0]), Vector2i(int(rest[1]), int(rest[2])))
+		var slept := s._good(str(bed[0]), bed[1])
 		if slept != -Vector2i.ONE:
-			s.rest_map = str(rest[0])
+			s.rest_map = str(bed[0])
 			s.rest_at = slept
 	var where := str(d.get("map", LillomonMaps.START_MAP))
 	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
-	spot = _grown(d, where, spot)
+	if LillomonMaps.MAPS.has(where):
+		var now := _grown(d, where, spot)
+		where = str(now[0])
+		spot = now[1]
 	var good := s._good(where, spot) if LillomonMaps.MAPS.has(where) else -Vector2i.ONE
 	if good != -Vector2i.ONE:
 		s.map = where
@@ -584,11 +601,16 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	return s
 
 
-## `at` of `map` as the game `d` wrote it, on the map as it is now.
-static func _grown(d: Dictionary, map: String, at: Vector2i) -> Vector2i:
-	if GROWN.has(map) and int(d.get("version", 1)) < int(GROWN[map][0]):
-		return at + GROWN[map][1]
-	return at
+## `at` of `map` as the game `d` wrote it, as [the map, the tile] it is on now.
+static func _grown(d: Dictionary, map: String, at: Vector2i) -> Array:
+	if not GROWN.has(map) or int(d.get("version", 1)) >= int(GROWN[map][0]):
+		return [map, at]
+	var moved: Array = GROWN[map]
+	if moved.size() > 2:
+		for part: Array in moved[2]:
+			if (part[0] as Rect2i).has_point(at):
+				return [part[1], at + (part[2] as Vector2i)]
+	return [map, at + (moved[1] as Vector2i)]
 
 
 ## `spot` when the player can stand there and it is no doorway, else the nearest tile of `where` that is good; (-1, -1) on

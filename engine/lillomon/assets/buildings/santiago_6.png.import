@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkno2sb8vts0f"
-path="res://.godot/imported/casas_plaza_mayor_8.png-b5f94482f03917934d0b82e97836db43.ctex"
+uid="uid://cwqxbwcnmxseq"
+path="res://.godot/imported/santiago_6.png-744e37d5fb9a3b159eec0270b5303985.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/casas_plaza_mayor_8.png"
-dest_files=["res://.godot/imported/casas_plaza_mayor_8.png-b5f94482f03917934d0b82e97836db43.ctex"]
+source_file="res://assets/buildings/santiago_6.png"
+dest_files=["res://.godot/imported/santiago_6.png-744e37d5fb9a3b159eec0270b5303985.ctex"]
 
 [params]
 
