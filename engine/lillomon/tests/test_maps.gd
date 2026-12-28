@@ -1149,8 +1149,8 @@ func test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp() -> void
 		for other: Dictionary in LillomonMaps.MAPS[map].npcs:
 			if other.has("team") and not other.has("stage") and other.id != game.CHAMPION:
 				var top: int = other.team.map(func(member: Array) -> int: return member[1]).max()
-				if map in ["azuqueca", "carrizal"]:
-					assert_between(top, 49, 52, "past Alovera they stand a little above the end of the Way (%s)" % other.id)
+				if map in ["azuqueca", "carrizal", "puente_arabe", "guadalajara", "sanroque"]:
+					assert_between(top, 49, 53, "past Alovera they stand a little above the end of the Way (%s)" % other.id)
 				else:
 					assert_lt(top, tops.back(), "nobody on the road stands as high as Luisín's strongest (%s)" % other.id)
 	for id: String in LillomonMaps.stage_fighters().slice(0, 5):
