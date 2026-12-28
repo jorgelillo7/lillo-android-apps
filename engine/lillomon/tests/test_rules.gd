@@ -1100,7 +1100,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 132)
+	assert_eq(LillomonBestiary.SPECIES.size(), 133)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -2506,7 +2506,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 261)
+	assert_eq(ids.size(), 262)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2947,11 +2947,17 @@ func test_the_meadow_hare_is_a_third_form_on_the_curve_of_the_lines_of_three() -
 
 func test_a_barrizal_kept_from_before_grows_at_its_next_level_and_at_the_top_after_its_next_win() -> void:
 	var kept := LillomonMonster.from_dict({"species": "barrizal", "level": 44, "hp": 20, "aliento": 10, "xp": 0, "temperament": "madrugador",
-		"chosen": ["atolladero", "zancadilla", "brio"]})
+		"chosen": ["atolladero", "lodazo", "brio"]})
 	assert_eq([kept.species, kept.level], ["barrizal", 44], "it loads as it was")
-	assert_eq(kept.techniques(), ["zancadilla", "brio"], "without the technique that is now its last form's")
+	assert_eq(kept.techniques(), ["lodazo", "brio"], "without the technique that is now its last form's")
 	assert_eq(kept.gain(kept.xp_to_next()).evolved_to, "praderon", "and grows at its next level")
-	assert_eq(kept.techniques(), ["zancadilla", "brio", "atolladero"], "with what had been chosen for it, each where it was")
+	assert_eq(kept.techniques(), ["lodazo", "brio", "atolladero"], "with all that had been chosen for it, the last form's own at the end")
+	var only_hit := LillomonMonster.from_dict({"species": "barrizal", "level": 44, "hp": 20, "aliento": 10, "xp": 0, "temperament": "madrugador",
+		"chosen": ["atolladero", "zancadilla", "brio"]})
+	assert_eq(only_hit.techniques(), only_hit.usual(), "left with nothing that hits, it fights with its usual ones")
+	only_hit = LillomonMonster.from_dict(only_hit.to_dict())
+	only_hit.gain(only_hit.xp_to_next())
+	assert_eq(only_hit.techniques(), ["zancadilla", "brio", "atolladero"], "and has its choice back, through another save, once it has grown")
 	var top := LillomonMonster.from_dict({"species": "barrizal", "level": LillomonMonster.MAX_LEVEL, "hp": 9, "aliento": 10, "xp": 0, "temperament": "madrugador", "chosen": []})
 	assert_true(top.owes_a_form())
 	var share := float(top.hp) / top.max_hp()

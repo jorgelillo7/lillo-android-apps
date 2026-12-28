@@ -208,7 +208,7 @@ const MAPS := {
 		"exits": [{"at": [11, 20], "to": "humedal", "land": [1, 1]}, {"at": [12, 20], "to": "humedal", "land": [2, 1]}, {"at": [23, 6], "to": "casco", "land": [1, 11]}, {"at": [23, 7], "to": "casco", "land": [1, 12]}, {"at": [23, 8], "to": "casco", "land": [1, 13]}, {"at": [23, 9], "to": "casco", "land": [1, 14]}],
 		"npcs": [
 			{"id": "gabriel", "at": [8, 12], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 11, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 12], ["latacol", 12], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
-			{"id": "adela", "at": [9, 15], "actor": "adela", "facing": "left", "grade": true, "gives": "bocata", "team": [["raposin", 11], ["juncalin", 12], ["cernillo", 12, ["rafaga", "fichar", "pedrada"]], ["liebarro", 12, ["zancadilla", "lodazo", "embestida"]]]},
+			{"id": "adela", "at": [9, 14], "actor": "adela", "facing": "down", "grade": true, "gives": "bocata", "team": [["raposin", 11], ["juncalin", 12], ["cernillo", 12, ["rafaga", "fichar", "pedrada"]], ["liebarro", 12, ["zancadilla", "lodazo", "embestida"]]]},
 			{"id": "vecina_puerto", "at": [10, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [5, 16], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
 			{"id": "repartidor", "at": [13, 5], "actor": "obrero", "facing": "up", "walks": [20, 5]},

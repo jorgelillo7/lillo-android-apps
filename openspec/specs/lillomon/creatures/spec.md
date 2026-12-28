@@ -143,7 +143,8 @@ A game saved before the form existed SHALL load as it was. A Barrizal already pa
 next level, and one at the highest level, which earns no more experience, at the end of the next fight
 it earns from, shown as any growth is; this holds for any creature that stands at the highest level in a
 form its line has grown past by level. What had been chosen for it stays chosen: the technique that is
-now the last form's is left out until it grows and is back, where it was, once it has.
+now the last form's is left out until it grows and is back, after the others, once it has. If nothing left
+of the choice hits, the creature fights with its usual ones until then.
 
 The name the game shows for the last form SHALL be written in one place, the bestiary: no line of text
 spells it, and the hint before the washed-out path takes it from there.
