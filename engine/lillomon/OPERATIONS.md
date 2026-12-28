@@ -262,7 +262,8 @@ Sun ability name, and names must also read clearly to any player.
   the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
   makes them again with no new image (a new one's `.import` takes `compress/mode=1` at 0.9). `buildings.py` also draws the few standing things too rich
   for code (the sculpture, the playground), into `assets/objects/`. `by_code.py` makes the changes code adds to a few creatures; run it after
-  drawing any of them again. `poses.py` draws each creature's
+  drawing any of them again. A legendary drawn on more pixels than its grid holds is drawn again from its own first cut,
+  kept in `tools/art/source/first/` (`FIRST` in `creatures.py`). `poses.py` draws each creature's
   fighting poses from its own picture, one sheet of four frames a creature, kept in
   `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
   same from behind, for the player's side of a fight (`assets/creatures/back/`): the creatures a
