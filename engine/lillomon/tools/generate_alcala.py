@@ -1717,6 +1717,270 @@ PICTURES = {
 }
 
 
+# ---------------------------------------------------------------- the colleges' street
+
+ORANGE_BRICK = ((236, 156, 104), (208, 122, 78), (152, 82, 64))
+
+
+def panelled(art, box, seed, every=34, high=22):
+    """A brick wall with panels of pale rubble let into it in rows, as the colleges of the town are built."""
+    x0, y0, x1, y1 = box
+    bricks(art, box, BRICK, seed, 3, 8)
+    y = y0 + 5
+    while y + high <= y1 - 2:
+        x = x0 + 6
+        while x + every - 8 <= x1 - 4:
+            ashlar(art, (x, y, x + every - 9, y + high - 5), CHALK, f"{seed}{x}{y}", 0.66, 6, 11)
+            x += every
+        y += high
+
+
+def tall_grille(d, x, y, w=11, h=20):
+    grille(d, x, y, w, h, CHALK)
+
+
+def college_with_tower():
+    """A college of brick and pale panels with its square tower and slate needle at one end, 288 x 236."""
+    art, d = sheet(288, 236)
+    foot = 229
+    top = 104
+    tiles(art, [(66, top - 22), (283, top - 22), (287, top), (62, top)], 3)
+    panelled(art, (64, top + 1, 285, foot), "malaga")
+    d = ImageDraw.Draw(art)
+    band(d, 62, 287, top, CHALK, 4)
+    band(d, 64, 285, 166, CHALK, 3)
+    ashlar(art, (64, foot - 16, 285, foot), CHALK, "plinth", 0.5, 8, 15)
+    d = ImageDraw.Draw(art)
+    for x in (100, 168, 236):
+        tall_grille(d, x, 124)
+    for x in (100, 236):
+        tall_grille(d, x, 182, 11, 22)
+    opening(d, 157, 176, 183, foot, CHALK, B(WOOD), 5)
+    for x in range(160, 184, 4):
+        d.line((x, 184, x, foot), fill=D(WOOD))
+    d.line((170, 177, 170, foot), fill=INK)
+    # the tower
+    bricks(art, (4, 62, 61, foot), BRICK, "tower", 3, 8)
+    for y in range(74, foot - 20, 26):
+        ashlar(art, (10, y, 26, y + 16), CHALK, f"t{y}", 0.66, 6, 11)
+        ashlar(art, (39, y, 55, y + 16), CHALK, f"u{y}", 0.66, 6, 11)
+    ashlar(art, (4, foot - 16, 61, foot), CHALK, "tplinth", 0.5, 8, 15)
+    d = ImageDraw.Draw(art)
+    band(d, 2, 63, 60, CHALK, 4)
+    band(d, 2, 63, 100, CHALK, 3)
+    opening(d, 26, 70, 39, 96, CHALK, DARK, 3)
+    d.line((24, 92, 41, 92), fill=IRONWORK)
+    for x in range(25, 41, 3):
+        d.line((x, 86, x, 96), fill=IRONWORK)
+    d.ellipse((28, 108, 37, 117), fill=DARK, outline=rgba(CHALK[4]))
+    tall_grille(d, 27, 150, 11, 20)
+    shade = Image.new("RGBA", art.size, CLEAR)
+    ImageDraw.Draw(shade).rectangle((50, 62, 61, foot), fill=(50, 30, 60, 56))
+    art.alpha_composite(shade)
+    slate(art, 32.5, [(8, 1), (30, 5), (38, 16), (46, 22), (58, 33)])
+    d = ImageDraw.Draw(art)
+    d.line((32, 0, 32, 8), fill=INK)
+    d.line((30, 3, 34, 3), fill=INK)
+    d.rectangle((27, 40, 31, 47), fill=DARK)
+    d.rectangle((35, 40, 39, 47), fill=DARK)
+    return under(outlined(art), lambda s: s.rectangle((6, foot - 5, 287, 235), fill=SHADOW))
+
+
+def brick_library():
+    """The long brick barracks that is now a library: three rows of windows under white lintels, 320 x 176."""
+    art, d = sheet(320, 176)
+    foot = 169
+    tiles(art, [(8, 4), (311, 4), (317, 30), (2, 30)], 1)
+    bricks(art, (4, 31, 315, foot), ORANGE_BRICK, "library", 3, 8)
+    d = ImageDraw.Draw(art)
+    band(d, 2, 317, 30, CHALK, 4)
+    for y in (74, 118):
+        band(d, 4, 315, y, CHALK, 2)
+    ashlar(art, (4, foot - 12, 315, foot), CHALK, "libplinth", 0.5, 7, 15)
+    d = ImageDraw.Draw(art)
+    for row, y in enumerate((44, 88, 130)):
+        for i in range(10):
+            x = 15 + i * 31
+            if row == 2 and i in (4, 5):
+                continue
+            d.rectangle((x - 2, y - 3, x + 12, y + 22), fill=rgba(CHALK[4]))
+            d.line((x + 12, y - 2, x + 12, y + 22), fill=rgba(CHALK[1]))
+            d.pieslice((x - 2, y - 7, x + 12, y + 3), 180, 360, fill=rgba(CHALK[4]))
+            d.rectangle((x, y, x + 10, y + 20), fill=(62, 70, 92, 255))
+            d.polygon([(x, y), (x + 6, y), (x, y + 8)], fill=(112, 136, 168, 255))
+            d.line((x + 5, y, x + 5, y + 20), fill=rgba(CHALK[3]))
+            d.line((x, y + 9, x + 10, y + 9), fill=rgba(CHALK[3]))
+    opening(d, 146, 128, 173, foot, CHALK, B(WOOD), 4)
+    for x in range(149, 174, 4):
+        d.line((x, 136, x, foot), fill=D(WOOD))
+    d.line((160, 129, 160, foot), fill=INK)
+    whole = under(outlined(art), lambda s: s.rectangle((6, foot - 5, 319, 175), fill=SHADOW))
+    return whole.crop((0, 3, 320, 176))
+
+
+def hermitage():
+    """A low hermitage: pale panels between courses of brick, a small house roof over a hipped clay one, 160 x 132."""
+    art, d = sheet(160, 132)
+    foot = 125
+    tiles(art, [(58, 4), (118, 4), (128, 30), (48, 30)], 2)
+    d.rectangle((60, 31, 116, 52), fill=rgba(CREAM[0]))
+    d = ImageDraw.Draw(art)
+    d.rectangle((82, 12, 92, 24), fill=rgba(CREAM[1]))
+    d.rectangle((84, 15, 90, 22), fill=DARK)
+    tiles(art, [(14, 40), (150, 40), (158, 66), (2, 66)], 5)
+    bricks(art, (6, 67, 153, foot), BRICK, "hermitage", 3, 8)
+    for y in (71, 91):
+        for x0, x1 in ((10, 44), (50, 96), (102, 149)):
+            d = ImageDraw.Draw(art)
+            d.rectangle((x0, y, x1, y + 15), fill=rgba(CREAM[0]))
+            d.line((x0, y + 15, x1, y + 15), fill=rgba(CREAM[2]))
+            d.line((x1, y, x1, y + 15), fill=rgba(CREAM[1]))
+    ashlar(art, (6, foot - 14, 153, foot), ramp5((214, 200, 178), (120, 104, 96)), "hplinth", 0.55, 7, 13)
+    d = ImageDraw.Draw(art)
+    grille(d, 68, 80, 10, 16, CHALK)
+    grille(d, 120, 86, 10, 16, CHALK)
+    d.rectangle((20, 92, 39, foot), fill=rgba(CHALK[3]))
+    d.rectangle((22, 95, 37, foot), fill=B(WOOD))
+    for x in range(25, 38, 4):
+        d.line((x, 95, x, foot), fill=D(WOOD))
+    d.rectangle((18, 89, 41, 91), fill=D(BEAM))
+    # a sundial with nothing written on it
+    d.rectangle((72, 34, 84, 48), fill=rgba(CHALK[4]), outline=rgba(CHALK[1]))
+    d.line((78, 36, 78, 46), fill=INK)
+    d.line((78, 36, 82, 45), fill=INK)
+    return under(outlined(art), lambda s: s.rectangle((8, foot - 5, 159, 131), fill=SHADOW))
+
+
+def college_with_portal():
+    """A long college of brick with a great stone doorway and iron balconies, its bell gable at the far end, 256 x 196."""
+    art, d = sheet(256, 196)
+    foot = 189
+    top = 60
+    tiles(art, [(34, top - 24), (249, top - 24), (253, top), (30, top)], 4)
+    bricks(art, (32, top + 1, 251, foot), BRICK, "basilio", 3, 8)
+    for y0, y1 in ((top + 8, 112), (124, foot - 20)):
+        d = ImageDraw.Draw(art)
+        d.rectangle((214, y0, 246, y1), fill=rgba(CREAM[0]))
+        d.line((246, y0, 246, y1), fill=rgba(CREAM[1]))
+        d.line((214, y1, 246, y1), fill=rgba(CREAM[2]))
+    d = ImageDraw.Draw(art)
+    band(d, 30, 253, top, CHALK, 4)
+    band(d, 32, 251, 116, CHALK, 3)
+    ashlar(art, (32, foot - 16, 251, foot), CHALK, "bplinth", 0.5, 8, 15)
+    d = ImageDraw.Draw(art)
+    for x in (52, 96, 186):
+        balcony(d, x, 74, 12, 30, three(CHALK))
+    for x in (52, 96):
+        grille(d, x, 136, 12, 22, CHALK)
+    grille(d, 224, 140, 12, 18, CHALK)
+    # the doorway: rusticated stone to the cornice, a broken pediment over it
+    ashlar(art, (128, 104, 172, foot), GOLDEN, "portal", 0.7, 9, 12)
+    d = ImageDraw.Draw(art)
+    d.polygon([(124, 104), (176, 104), (166, 92), (134, 92)], fill=rgba(GOLDEN[3]))
+    d.line((124, 104, 176, 104), fill=rgba(GOLDEN[1]))
+    d.line((134, 92, 166, 92), fill=rgba(GOLDEN[4]))
+    d.rectangle((137, 124, 163, foot), fill=B(WOOD))
+    d.rectangle((137, 124, 163, 126), fill=D(WOOD))
+    for x in range(141, 164, 5):
+        d.line((x, 126, x, foot), fill=D(WOOD))
+    d.line((150, 125, 150, foot), fill=INK)
+    d.point([(147, 160), (153, 160)], fill=B(YELLOW))
+    # the bell gable
+    bricks(art, (4, 14, 29, 60), RED_BRICK, "gable", 3, 7)
+    d = ImageDraw.Draw(art)
+    d.polygon([(2, 14), (31, 14), (16, 2)], fill=B(RED_BRICK))
+    d.line((2, 14, 16, 2), fill=L(RED_BRICK))
+    opening(d, 7, 24, 14, 44, CHALK, CLEAR, 1)
+    opening(d, 19, 24, 26, 44, CHALK, CLEAR, 1)
+    d.rectangle((9, 34, 12, 39), fill=(150, 122, 78, 255))
+    d.rectangle((21, 34, 24, 39), fill=(150, 122, 78, 255))
+    bricks(art, (4, 61, 31, foot), BRICK, "under", 3, 8)
+    ashlar(art, (4, foot - 16, 31, foot), CHALK, "gplinth", 0.5, 8, 15)
+    d = ImageDraw.Draw(art)
+    d.line((16, 0, 16, 2), fill=INK)
+    return under(outlined(art), lambda s: s.rectangle((6, foot - 5, 255, 195), fill=SHADOW))
+
+
+def church_of_three_arches():
+    """A brick church front: three stone arches at its foot, a round window in its pediment, a low wing with balls, 160 x 202."""
+    art, d = sheet(160, 216)
+    foot = 209
+    bricks(art, (128, 96, 155, foot), RED_BRICK, "wing", 3, 8)
+    d = ImageDraw.Draw(art)
+    d.polygon([(128, 96), (156, 96), (156, 86), (146, 80), (138, 86), (128, 78)], fill=B(RED_BRICK))
+    band(d, 128, 157, 96, CHALK, 3)
+    for x in (138, 154):
+        ball(d, (x - 3, 76, x + 3, 82), three(CHALK))
+    ashlar(art, (128, foot - 30, 155, foot), CHALK, "wingfoot", 0.55, 8, 14)
+    bricks(art, (34, 52, 127, foot), BRICK, "front", 3, 8)
+    d = ImageDraw.Draw(art)
+    d.polygon([(30, 52), (131, 52), (80, 16)], fill=B(BRICK))
+    d.line((30, 52, 80, 16), fill=rgba(CHALK[4]), width=3)
+    d.line((80, 16, 131, 52), fill=rgba(CHALK[2]), width=3)
+    band(d, 30, 131, 52, CHALK, 4)
+    d.ellipse((72, 30, 88, 46), fill=rgba(CHALK[4]))
+    d.ellipse((75, 33, 85, 43), fill=DARK)
+    d.line((80, 4, 80, 16), fill=INK, width=2)
+    d.line((75, 8, 85, 8), fill=INK, width=2)
+    d.rectangle((30, 56, 36, foot), fill=rgba(CHALK[3]))
+    d.rectangle((125, 56, 131, foot), fill=rgba(CHALK[2]))
+    grille(d, 74, 82, 12, 20, CHALK)
+    for x in (50, 104):
+        d.rectangle((x, 96, x + 8, 108), fill=rgba(CHALK[3]), outline=rgba(CHALK[1]))
+    band(d, 34, 127, 124, CHALK, 3)
+    ashlar(art, (36, 128, 125, foot), CHALK, "loggia", 0.62, 8, 14)
+    d = ImageDraw.Draw(art)
+    for x in (44, 70, 96):
+        opening(d, x, 142, x + 20, foot, CHALK, DARK, 2)
+    d.rectangle((73, 170, 87, foot), fill=B(WOOD))
+    d.line((80, 170, 80, foot), fill=INK)
+    whole = under(outlined(art), lambda s: s.rectangle((34, foot - 5, 159, 215), fill=SHADOW))
+    short = Image.new("RGBA", (160, 202), CLEAR)
+    short.paste(whole.crop((0, 0, 160, 60)), (0, 0))
+    short.paste(whole.crop((0, 74, 160, 216)), (0, 60))
+    return short
+
+
+def bronze_pair():
+    """Two figures of bronze on a bench of stone, talking: a broad one, and a thin one in a wide hat with a lance
+    stood beside him, 48 x 52."""
+    art, d = sheet(48, 52)
+    bronze, dark, lit = (150, 116, 70), (98, 74, 52), (196, 160, 98)
+    stone = ((226, 220, 204), (190, 182, 166), (132, 124, 118))
+    d.rectangle((2, 36, 41, 41), fill=rgba(stone[0]), outline=rgba(stone[2]))
+    for x in (5, 34):
+        d.rectangle((x, 41, x + 4, 48), fill=rgba(stone[1]), outline=rgba(stone[2]))
+    # the broad one, an arm out
+    d.ellipse((7, 14, 16, 23), fill=rgba(bronze))
+    d.ellipse((4, 22, 20, 38), fill=rgba(bronze))
+    d.line((18, 27, 23, 26), fill=rgba(dark), width=2)
+    d.rectangle((6, 37, 18, 40), fill=rgba(dark))
+    d.rectangle((7, 40, 10, 48), fill=rgba(dark)); d.rectangle((14, 40, 17, 48), fill=rgba(dark))
+    d.line((9, 15, 13, 15), fill=rgba(lit)); d.line((6, 26, 6, 33), fill=rgba(lit))
+    # the thin one, a hand raised, the wide hat, the lance
+    d.ellipse((28, 12, 34, 19), fill=rgba(bronze))
+    d.rectangle((25, 11, 37, 12), fill=rgba(dark)); d.rectangle((28, 8, 34, 11), fill=rgba(bronze))
+    d.polygon([(31, 19), (30, 23), (32, 23)], fill=rgba(dark))
+    d.polygon([(28, 20), (35, 20), (36, 37), (27, 37)], fill=rgba(bronze))
+    d.line((28, 23, 23, 18), fill=rgba(bronze), width=2)
+    d.rectangle((27, 37, 36, 40), fill=rgba(dark))
+    d.rectangle((28, 40, 30, 48), fill=rgba(dark)); d.rectangle((33, 40, 35, 48), fill=rgba(dark))
+    d.line((29, 22, 29, 34), fill=rgba(lit))
+    d.line((40, 3, 40, 48), fill=rgba(dark), width=2)
+    d.polygon([(40, 0), (38, 5), (43, 5)], fill=rgba(lit))
+    return under(outlined(art), lambda s: s.ellipse((2, 44, 46, 51), fill=SHADOW))
+
+
+PICTURES.update({
+    "buildings/colegio_torre_9.png": college_with_tower,
+    "buildings/biblioteca_cuartel_10.png": brick_library,
+    "buildings/ermita_paneles_5.png": hermitage,
+    "buildings/colegio_portada_8.png": college_with_portal,
+    "buildings/iglesia_arcos_5.png": church_of_three_arches,
+    "objects/banco_bronces.png": bronze_pair,
+})
+
+
 def main(names):
     for path, draw in PICTURES.items():
         if names and Path(path).stem not in names:

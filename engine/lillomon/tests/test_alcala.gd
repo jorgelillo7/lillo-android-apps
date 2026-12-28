@@ -71,6 +71,60 @@ func test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to
 	assert_true(LillomonTown.is_town("alcala"), "streets go on past its edge, not woods")
 
 
+func test_the_colleges_street_is_east_of_the_old_college_and_the_island_s_road_runs_through_it() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.alcala
+	var college := Vector2i.ZERO
+	for name: String in ["biblioteca_cuartel_10", "iglesia_arcos_5", "colegio_portada_8", "ermita_paneles_5", "colegio_torre_9"]:
+		var spot: PackedStringArray = str(town.pictures.find_key(name)).split(",")
+		var old: PackedStringArray = str(town.pictures.find_key("colegio_viejo_9")).split(",")
+		college = Vector2i(int(old[0]), int(old[1]))
+		assert_gt(int(spot[0]), college.x + 8, "%s stands east of the old college" % name)
+	var free := _walked("alcala")
+	for id: String in ["bibliotecario_cuartel", "opositora", "licenciado", "sacristan_arcos", "portero_colegio", "pintora_ermita", "jardinero_ermita", "catedratica", "pescador_isla", "cartero_colegios"]:
+		var who: Dictionary = LillomonMaps.npc("alcala", id)
+		assert_false(who.is_empty(), "%s is in the town" % id)
+		assert_true(SIDES.any(func(side: Vector2i) -> bool: return free.has(Vector2i(who.at[0], who.at[1]) + side)), "%s is walked up to" % id)
+	for e: Dictionary in LillomonMaps.MAPS.isla.exits:
+		assert_eq(e.land[0], LillomonMaps.size("alcala").x - 2, "the island gives back on the east end of the road")
+	var leads := {}
+	for y in LillomonMaps.size("alcala").y:
+		for x in range(50, LillomonMaps.size("alcala").x):
+			var e: Dictionary = LillomonMaps.exit_at("alcala", Vector2i(x, y))
+			if not e.is_empty():
+				leads[e.to] = true
+				assert_false(e.has("needs"), "no way of the new street asks for a stamp")
+	assert_eq(leads.keys(), ["isla"], "and the only way out of it is the island's")
+
+
+func test_the_town_is_the_biggest_of_the_road_and_its_new_trainers_fight_at_its_levels() -> void:
+	var built := 0
+	for map: String in ["alcala", "palacio"]:
+		for row: String in LillomonMaps.MAPS[map].rows:
+			for letter in row:
+				built += int(letter in "RBWD")
+	assert_gt(built, 800, "more built tiles than any other town")
+	for id: String in ["opositora", "licenciado", "cartero_colegios", "pescador_isla"]:
+		var who: Dictionary = LillomonMaps.npc("alcala", id)
+		assert_eq(who.pays, 0.1, "%s pays a branch's share" % id)
+		for one: Array in who.team:
+			assert_between(int(one[1]), 22, 23, "%s fights at the town's levels" % id)
+
+
+func test_a_game_kept_on_the_old_east_edge_wakes_on_the_road_and_walks_on() -> void:
+	var free := _walked("alcala")
+	for at: Vector2i in [Vector2i(49, 29), Vector2i(49, 30), Vector2i(48, 29), Vector2i(47, 15)]:
+		var save := LillomonSave.new()
+		save.party = [LillomonMonster.new("cangrillo", 20)]
+		save.flags = {"rival": true}
+		save.stamps = STAMPS.duplicate()
+		save.map = "alcala"
+		save.at = at
+		var again := LillomonSave.from_dict(save.to_dict())
+		assert_eq(again.map, "alcala")
+		assert_eq(again.at, at, "the same spot")
+		assert_true(free.has(again.at), "on ground that is walked")
+
+
 func test_calle_mayor_is_walked_under_the_arcades_of_both_sides() -> void:
 	var free := _walked("alcala")
 	for y: int in [17, 20, 23]:

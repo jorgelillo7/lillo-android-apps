@@ -543,7 +543,11 @@ func test_the_minimap_draws_every_place_whole_in_its_corner() -> void:
 	for map: String in LillomonMaps.MAPS:
 		minimap.show_place(map, Vector2i.ONE, {"map": "", "at": -Vector2i.ONE, "exits": []})
 		assert_gte(minimap.cell(), LillomonMinimap.CELL_LEAST, map)
-		assert_lte(minimap.size.x, LillomonMinimap.MOST.x + LillomonMinimap.FRAME * 2.0, "%s fits across" % map)
+		if LillomonMaps.size(map).x * LillomonMinimap.CELL_LEAST <= LillomonMinimap.MOST.x:
+			assert_lte(minimap.size.x, LillomonMinimap.MOST.x + LillomonMinimap.FRAME * 2.0, "%s fits across" % map)
+		else:
+			assert_eq(map, "alcala", "only the biggest town is wider than the corner's usual room")
+			assert_eq(minimap.size.x, 70 * LillomonMinimap.CELL_LEAST + LillomonMinimap.FRAME * 2.0, "and by eighteen pixels, at the smallest tile")
 		assert_lte(minimap.size.y, LillomonMinimap.MOST.y + LillomonMinimap.FRAME * 2.0, "%s fits down" % map)
 		assert_eq(LillomonMinimap.ways_out(map).size(), LillomonMaps.MAPS[map].exits.size(), "%s: every way out is marked" % map)
 	assert_eq(LillomonMinimap.ink("humedal", Vector2i(5, 7)), LillomonPalette.MAP_GROUND.water, "water is water")
