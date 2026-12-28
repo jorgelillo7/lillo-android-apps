@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c15yf0qlhsmpb"
-path="res://.godot/imported/panteon_5.png-14152174c61393337656d5f39b5c1f0d.ctex"
+uid="uid://dmdrtupcdseqb"
+path="res://.godot/imported/tablero_puente.png-b2db00b979ab315f588173922da46526.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/panteon_5.png"
-dest_files=["res://.godot/imported/panteon_5.png-14152174c61393337656d5f39b5c1f0d.ctex"]
+source_file="res://assets/buildings/tablero_puente.png"
+dest_files=["res://.godot/imported/tablero_puente.png-b2db00b979ab315f588173922da46526.ctex"]
 
 [params]
 

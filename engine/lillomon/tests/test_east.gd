@@ -562,7 +562,7 @@ func test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden(
 	assert_eq(place.exits.map(func(e: Dictionary) -> String: return e.to), ["guadalajara", "guadalajara"], "a dead end: the only way is back")
 	for exit: Dictionary in place.exits:
 		assert_eq(exit.at[0], 0, "by the west")
-	var pantheon := _picture_of("sanroque", "panteon_5")
+	var pantheon := _picture_of("sanroque", "panteon_7")
 	var reached := _reached("sanroque")
 	var rows: Array = place.rows
 	for y in range(pantheon.at.y, pantheon.at.y + pantheon.size.y):
