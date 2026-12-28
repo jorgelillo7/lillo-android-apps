@@ -942,7 +942,7 @@ const MAPS := {
 			"wwwwj^^faa.RRRR.RRRR.RRRR.aa.....$$$$UBDWWDBaCxxxsxxxCaBDWWDB$",
 			"wwwwj^^faa.RRRR.RRRR.RRRR.aa.C...$$$$aaaaaaaaaaaaaaaaaaaaaaaa$",
 			"wwwwj^^faa.BWDB.BWDB.BWDB.aa..y..$$$$aaaaaaaaaaaaaaaaaaaaaaaa$",
-			"wwwwj^^faa================aa=====$$$$.o..C......o...C....C.o.$",
+			"wwwwj^^faa================aa=====$$$$.o.....C...o...C....C.o.$",
 			"wwwwj^^faa.o..v.....P.b...aa..oH.$$$$......................s.$",
 			"wwwwj^^faa................aa.....$$$$UUUUUUUUUUUUUUUUUUUUUUUU$",
 			"wwwwj^^$aa$$$$$$$$$$$$$$$$aa$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$",
