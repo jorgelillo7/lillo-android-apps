@@ -19,7 +19,7 @@ Lines go once done. What shipped is in each app's `release-notes.md`.
 | 👤 | **La penúltima 1.0 on a real phone** (in production since 24 December): installed from Play, no address bar, the notifications permission in the app's name, a round called from another phone arrives as La penúltima's and its tap opens the table, a table's link from WhatsApp opens the app | Somebody with an Android phone |
 | ⏳ | **La penúltima on a tablet**: Chrome draws the status bar in the phone's light or dark colour on a wide screen, not in the page's; see whether a later Chrome or the page's `theme-color` changes it | After the first release |
 | 👤 | **On a phone, before each app's next release** (no test sees these) | The owner, app by app |
-| 👤 | · **¿Ya es Navidad?**: the widget's "🎁 Door" line and its tap, the widget after changing Time/Sleeps, the carols with a call or another player, turning the reminders on from About | 4.13 on internal testing; production on 28 December, with the draft privacy PR #53 of `jorgelillo7.github.io` |
+| 👤 | · **¿Ya es Navidad?**: the widget's "🎁 Door" line and its tap, the widget after changing Time/Sleeps, the carols with a call or another player, turning the reminders on from About | 4.13 is in production |
 | 👤 | · **¿Qué hacemos?**: a list pasted from another app, a pinned shortcut to a deleted wheel | 1.10 in production since 24 December |
 | 👤 | · **¿Quién miente?**: the guess field with the keyboard up, the beep at ten seconds, an emoji typed for a pack | 1.15 in production since 24 December |
 | 👤 | · **¿Solo quedará uno?**: a league with somebody leaving and its link opened on another phone; TalkBack on the setup and bracket buttons | 1.10 in production since 24 December |

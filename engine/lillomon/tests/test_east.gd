@@ -1,7 +1,7 @@
 extends GutTest
 ## The road east of Meco: who may take it, where it ends for now, and what has to be seen on it.
 
-const FURTHER := ["azuqueca", "carrizal"]
+const FURTHER := ["azuqueca", "carrizal", "puente_arabe", "guadalajara", "sanroque"]
 
 const MAPS := ["tractores", "villanueva", "alovera"]
 const WON := "league_champion"
@@ -11,6 +11,9 @@ const FIGHTS := {
 	"alovera": ["pescador_canal", "exploradora_alovera"],
 	"azuqueca": ["vidriero", "viajero_azuqueca", "jardinera_lapices", "pajarero_azuqueca"],
 	"carrizal": ["pescador_carrizal", "patinadora_carrizal"],
+	"puente_arabe": ["jefe_estacion", "remera_henares", "ciclista_puente_arabe"],
+	"guadalajara": ["exploradora_guadalajara", "aprendiz_guadalajara", "viajero_guadalajara", "patinadora_guadalajara"],
+	"sanroque": ["corredor_sanroque", "hortelana_sanroque"],
 }
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 
@@ -245,8 +248,14 @@ func test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it() -> void:
 	save.flags[LillomonAtlas.SEEN + "azuqueca"] = true
 	assert_eq(save.goal()[0], "goal_carrizal", "then its ponds")
 	save.flags[LillomonAtlas.SEEN + "carrizal"] = true
+	assert_eq(save.goal()[0], "goal_puente_arabe", "then the old bridge up the river")
+	save.flags[LillomonAtlas.SEEN + "puente_arabe"] = true
+	assert_eq(save.goal()[0], "goal_guadalajara", "then the town on its hill")
+	save.flags[LillomonAtlas.SEEN + "guadalajara"] = true
+	assert_eq(save.goal()[0], "goal_sanroque", "then the promenade at its far end")
+	save.flags[LillomonAtlas.SEEN + "sanroque"] = true
 	assert_eq(save.goal()[0], "goal_done" if save.beat_old_ones() else "goal_casa_luisin", "until the road has been walked whole")
-	for town: String in ["villanueva", "alovera", "azuqueca", "carrizal"]:
+	for town: String in ["villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "sanroque"]:
 		assert_eq(LillomonAtlas.GOALS["goal_" + town][0], town)
 		assert_eq(LillomonAtlas.sheet_of(town), 8, town)
 		for language: String in ["es", "en"]:
@@ -308,9 +317,9 @@ func test_azuqueca_is_known_at_first_sight_and_none_of_it_is_cut_by_the_edge() -
 	assert_true(LillomonMaps.halts({LillomonAtlas.SEEN + "azuqueca": true}, "apeadero").has("azuqueca"))
 
 
-func test_the_ways_on_from_azuqueca_are_shut_by_something_of_the_place_with_somebody_to_say_why() -> void:
+func test_the_road_on_from_azuqueca_is_shut_by_a_float_and_the_river_path_is_open_past_its_nest() -> void:
 	assert_eq(LillomonMaps.MAPS.azuqueca.exits.map(func(e: Dictionary) -> String: return e.to), ["villanueva", "villanueva", "alovera", "alovera", "carrizal", "carrizal"])
-	assert_eq(LillomonMaps.MAPS.carrizal.exits.map(func(e: Dictionary) -> String: return e.to), ["azuqueca", "azuqueca"])
+	assert_eq(LillomonMaps.MAPS.carrizal.exits.map(func(e: Dictionary) -> String: return e.to), ["azuqueca", "azuqueca", "puente_arabe", "puente_arabe"])
 	assert_false(LillomonMaps.MAPS.has("playa"), "the beach stays as Alovera's fenced works")
 	var town := _reached("azuqueca")
 	var float_ := _picture_of("azuqueca", "carroza_2")
@@ -328,12 +337,14 @@ func test_the_ways_on_from_azuqueca_are_shut_by_something_of_the_place_with_some
 			if rows[y][x] == "H":
 				nests.append(Vector2i(x, y))
 	assert_eq(LillomonMaps.MAPS.carrizal.looks.H, "nidos")
-	assert_gt(nests.size(), 0, "a nest lies across the river path")
-	for at: Vector2i in ponds:
-		assert_true(at.y > nests[-1].y or at.x < nests[0].x, "nobody walks past the nest: %s" % at)
+	assert_gt(nests.size(), 0, "the nest lies beside the river path now")
+	for exit: Dictionary in LillomonMaps.MAPS.carrizal.exits.filter(func(e: Dictionary) -> bool: return e.to == "puente_arabe"):
+		assert_true(ponds.has(Vector2i(exit.at[0], exit.at[1])), "and the path is walked past it to the bridge")
+		assert_false(exit.has("stamp") or exit.has("flag") or exit.has("after"), "with nothing asked")
+		assert_false(nests.has(Vector2i(exit.at[0], exit.at[1])))
 	for told: Array in [["azuqueca", "carrocera", "sign_carrozas", town], ["carrizal", "pajarera_carrizal", "sign_camino_rio", ponds]]:
 		var who := LillomonMaps.npc(told[0], told[1])
-		assert_false(who.has("team"), "%s explains and does not fight" % told[1])
+		assert_false(who.has("team"), "%s talks and does not fight" % told[1])
 		assert_true(told[3].keys().any(func(at: Vector2i) -> bool: return absi(at.x - who.at[0]) + absi(at.y - who.at[1]) == 1), "%s can be asked why" % told[1])
 		assert_true(LillomonMaps.MAPS[told[0]].signs.any(func(s: Dictionary) -> bool: return s.text == told[2]), told[2])
 		for language: String in ["es", "en"]:
@@ -417,3 +428,174 @@ func test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_see
 			var words := str(LillomonTexts.WORDS[language][key]).to_lower()
 			for said: String in ["ballena", "whale", "ballenares"]:
 				assert_false(words.contains(said), "%s does not say what it is (%s)" % [key, language])
+
+
+func test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades() -> void:
+	var rows: Array = LillomonMaps.MAPS.puente_arabe.rows
+	var size := LillomonMaps.size("puente_arabe")
+	var reached := _reached("puente_arabe")
+	var station := _picture_of("puente_arabe", "estacion_guadalajara_7")
+	var faces: Array = LillomonMaps.MAPS.puente_arabe.over.filter(func(piece: Dictionary) -> bool: return piece.picture == "puente_arabe_cara")
+	assert_eq(faces.size(), 1, "the bridge shows one face, under its deck")
+	assert_true(faces[0].has("floor"))
+	var deck: Array = []
+	for y in size.y:
+		assert_true(str(rows[y]).contains("ww") or str(rows[y]).contains("--"), "the river runs the whole height of the map, under the deck or in the open, row %d" % y)
+		for x in size.x:
+			if rows[y][x] == "-":
+				deck.append(Vector2i(x, y))
+				assert_true(reached.has(Vector2i(x, y)), "the deck is walked")
+			assert_false(rows[y][x] == "w" and LillomonMaps.walkable("puente_arabe", Vector2i(x, y)))
+	assert_eq(deck.size(), 22, "eleven tiles long and two wide")
+	assert_eq(faces[0].floor, [deck[0].x, deck[-1].y + 1], "the face hangs from the deck's south side, end to end")
+	for y in range(deck[-1].y + 1, size.y):
+		for x in range(deck[0].x, deck[-1].x):
+			if y <= deck[-1].y + 5:
+				assert_eq(rows[y][x] in "wSMj", true, "the water goes on downstream of every arch (%d, %d)" % [x, y])
+	assert_lt(station.at.x + station.size.x, deck[0].x, "the station is on the west bank")
+	var zoo: Array = []
+	for y in size.y:
+		for x in size.x:
+			if rows[y][x] in "d23P":
+				zoo.append(Vector2i(x, y))
+				assert_gt(x, deck[0].x, "the zoo is on the town bank")
+				assert_gt(y, deck[-1].y, "downstream of the bridge")
+				assert_false(LillomonMaps.walkable("puente_arabe", Vector2i(x, y)))
+	assert_eq(zoo.size(), 5, "a buck, a doe, a pair lying down and two mouflons, behind their fences")
+	assert_eq([LillomonMaps.MAPS.puente_arabe.looks.d, LillomonMaps.MAPS.puente_arabe.looks["2"], LillomonMaps.MAPS.puente_arabe.looks.P, LillomonMaps.MAPS.puente_arabe.looks.G], ["gamo", "gama", "muflon", "puerta_zoo"])
+	assert_eq(LillomonMaps.MAPS.puente_arabe.exits.map(func(e: Dictionary) -> String: return e.to).slice(0, 2), ["carrizal", "carrizal"])
+	for at: Vector2i in reached:
+		assert_gt(at.x, 0, "the road to Azuqueca leaves nobody out by the west: %s" % at)
+	assert_true(LillomonMaps.MAPS.puente_arabe.signs.any(func(s: Dictionary) -> bool: return s.text == "sign_carretera_azuqueca"), "and a sign says why")
+	assert_eq(LillomonMaps.STATIONS.keys()[-1], "puente_arabe", "the line ends here")
+	assert_eq(LillomonMaps.halts({LillomonAtlas.SEEN + "azuqueca": true}, "azuqueca"), [], "no ticket to it before it has been walked into")
+	assert_true(LillomonMaps.halts({LillomonAtlas.SEEN + "puente_arabe": true}, "azuqueca").has("puente_arabe"))
+	var train: Dictionary = LillomonMaps.MAPS.puente_arabe.over.filter(func(piece: Dictionary) -> bool: return piece.picture == "tren_parado")[0]
+	assert_eq(rows[train.foot[1]][train.foot[0]], "t", "a train stands on the line")
+	assert_eq(LillomonMaps.MAPS.puente_arabe.levels, [48, 51])
+
+
+func test_the_zoo_is_only_looked_at_and_its_people_say_so_without_naming_any_other_game() -> void:
+	for id: String in ["cuidador_zoo", "contador_zoo"]:
+		var who := LillomonMaps.npc("puente_arabe", id)
+		assert_false(who.has("team") or who.has("shop"), "%s only talks" % id)
+	assert_false(LillomonMaps.MAPS.puente_arabe.has("finds") and LillomonMaps.MAPS.puente_arabe.finds.any(func(f: Dictionary) -> bool: return f.item == "chupete"), "nothing to catch with is handed out")
+	for language: String in ["es", "en"]:
+		for key: String in ["cuidador_zoo", "cuidador_zoo_2", "contador_zoo", "contador_zoo_2", "sign_zoo", "sign_zoo_piedras", "sign_zoo_ciervos"]:
+			assert_true(_has(language, key), "%s in %s" % [key, language])
+			var words := str(LillomonTexts.WORDS[language][key]).to_lower()
+			for said: String in ["safari", "pok", "ball", "lobo", "wolf", "oso", "bear", "lince", "lynx"]:
+				assert_false(words.contains(said), "%s says nothing of %s (%s)" % [key, said, language])
+	assert_true(str(LillomonTexts.WORDS.es.cuidador_zoo).contains("chupetes"), "the keeper speaks of the game's own thing to catch with")
+	assert_true(str(LillomonTexts.WORDS.es.sign_zoo_piedras).contains("Es un gamo."))
+
+
+func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.guadalajara
+	var size := LillomonMaps.size("guadalajara")
+	var palace := _picture_of("guadalajara", "palacio_puntas_11")
+	var hall := _picture_of("guadalajara", "ayuntamiento_guadalajara_7")
+	var ways: Array = town.exits.filter(func(e: Dictionary) -> bool: return e.to == "puente_arabe")
+	assert_eq(ways.size(), 2)
+	for way: Dictionary in ways:
+		assert_eq(way.at[1], 0, "the way in is at the north edge")
+		assert_lt(way.at[0], palace.at.x, "west of the palace, which is the first thing seen")
+	assert_lt(palace.at.y + palace.size.y, size.y / 3, "the palace is at the top")
+	assert_lt(palace.at.x + palace.size.x, size.x / 2, "and to the left")
+	assert_gt(hall.at.y, palace.at.y + palace.size.y, "the town hall is below it")
+	assert_lt(absi(hall.at.x - palace.at.x), 2, "under it, joined by one street")
+	var door: Dictionary = town.exits.filter(func(e: Dictionary) -> bool: return e.to == "patio_leones")[0]
+	assert_eq(Vector2i(door.at[0], door.at[1]), palace.at + Vector2i(3, palace.size.y - 1), "the palace door is the fourth tile of eleven, left of the middle")
+	for seen: String in ["concatedral_8", "iglesia_plaza_7", "templete_blanco_3", "torreon_alamin_3", "alcazar_ruinas_6", "fuente_corona_3", "casas_plaza_mayor_8", "mercado_abastos_5", "neptuno_3", "palacio_cotilla_4"]:
+		assert_true(town.pictures.values().has(seen), "%s stands in the town" % seen)
+	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "puente_infantas"), "the little bridge is where the street crosses the ravine")
+	assert_gt(_picture_of("guadalajara", "templete_blanco_3").at.y, hall.at.y, "the park is in the south")
+	assert_gt(_picture_of("guadalajara", "concatedral_8").at.x, hall.at.x + hall.size.x, "the brick church in the east")
+	var resident := LillomonMaps.npc("guadalajara", "vecina_ocho")
+	assert_false(resident.has("team"))
+	for language: String in ["es", "en"]:
+		var said := " ".join(LillomonTexts.WORDS[language].vecina_ocho)
+		for named: String in (["palacio", "ayuntamiento", "ladrillo", "media iglesia", "templete", "torreón", "puente viejo", "panteón"] if language == "es" else ["palace", "town hall", "brick church", "half church", "bandstand", "tower", "old bridge", "pantheon"]):
+			assert_true(said.contains(named), "the resident names %s (%s)" % [named, language])
+	assert_eq(town.levels, [48, 51])
+	assert_false(town.has("stamp"))
+
+
+func test_the_old_town_is_paved_and_keeps_its_grass_to_the_ravines_the_bank_and_the_park() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.guadalajara
+	var green := [Rect2i(1, 1, 7, 30), Rect2i(35, 9, 4, 6), Rect2i(14, 1, 8, 8), Rect2i(24, 2, 9, 5), Rect2i(24, 22, 15, 7)]
+	var tall := 0
+	for y in town.rows.size():
+		for x in str(town.rows[y]).length():
+			var letter := str(town.rows[y])[x]
+			if letter == ",":
+				tall += 1
+				assert_true(x <= 7 or x >= 35, "tall grass only in a ravine: %d, %d" % [x, y])
+			if letter in ".,":
+				assert_true(green.any(func(box: Rect2i) -> bool: return box.has_point(Vector2i(x, y))), "grass only where the town keeps it: %d, %d" % [x, y])
+	assert_gt(tall, 40, "and there is enough of it to meet what is wild")
+	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "suelo_guadalajara"), "roofs, steps and ravine walls lie on the ground")
+
+
+func test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita() -> void:
+	assert_true(LillomonMaps.indoors("patio_leones"))
+	assert_eq(LillomonMaps.MAPS.patio_leones.exits.map(func(e: Dictionary) -> String: return e.to), ["guadalajara"])
+	var teller := LillomonMaps.npc("patio_leones", "cuentacuentos")
+	assert_false(teller.has("team") or teller.has("shop"), "he only tells")
+	assert_eq(LillomonTexts.WORDS.es.cuentacuentos[-1], "El final está en el libro. El libro está en Hita.")
+	assert_eq(LillomonTexts.WORDS.es.cuentacuentos_2[-1], "El final está en el libro. El libro está en Hita.")
+	assert_eq(LillomonTexts.WORDS.en.cuentacuentos[-1], "The end is in the book. The book is in Hita.")
+	for language: String in ["es", "en"]:
+		var told := " ".join(LillomonTexts.WORDS[language].cuentacuentos).to_lower()
+		for part: String in (["gallinas", "cazuelas", "puerro", "gambas", "henares"] if language == "es" else ["hens", "pots", "leek", "prawns", "henares"]):
+			assert_true(told.contains(part), "the battle of the kitchen has its %s (%s)" % [part, language])
+		for key: String in ["cuentacuentos", "cuentacuentos_2", "oyente_patio", "oyente_patio_2", "oyente_dormida", "oyente_dormida_2"]:
+			var words := " ".join(LillomonTexts.WORDS[language][key]).to_lower()
+			assert_false(words.contains("ballena") or words.contains("whale"), "%s keeps the end to itself (%s)" % [key, language])
+
+
+func test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.guadalajara
+	var size := LillomonMaps.size("guadalajara")
+	var stage := _picture_of("guadalajara", "tablado_3")
+	assert_eq(stage.at.x + stage.size.x, size.x - 1, "the stage reaches the edge of the map")
+	for exit: Dictionary in town.exits:
+		assert_true(exit.to in ["puente_arabe", "patio_leones", "sanroque"], "no way leads to the countryside: %s" % exit.to)
+	for at: Vector2i in _reached("guadalajara"):
+		assert_false(at.x >= stage.at.x and at.y >= stage.at.y and at.y < stage.at.y + stage.size.y, "nobody walks through the stage")
+		assert_true(at.x < size.x - 1 or town.exits.any(func(e: Dictionary) -> bool: return Vector2i(e.at[0], e.at[1]) == at), "or out by the east but by a way")
+	var director := LillomonMaps.npc("guadalajara", "director_tenorio")
+	assert_false(director.has("team"), "the director explains and does not fight")
+	assert_lte(absi(int(director.at[0]) - stage.at.x), 1, "he stands by the stage")
+	assert_true(town.signs.any(func(sign: Dictionary) -> bool: return sign.text == "sign_tablado"))
+	for language: String in ["es", "en"]:
+		for key: String in ["director_tenorio", "director_tenorio_2", "sign_tablado"]:
+			assert_true(_has(language, key), "%s in %s" % [key, language])
+
+
+func test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden() -> void:
+	var place: Dictionary = LillomonMaps.MAPS.sanroque
+	assert_eq(place.exits.map(func(e: Dictionary) -> String: return e.to), ["guadalajara", "guadalajara"], "a dead end: the only way is back")
+	for exit: Dictionary in place.exits:
+		assert_eq(exit.at[0], 0, "by the west")
+	var pantheon := _picture_of("sanroque", "panteon_7")
+	var reached := _reached("sanroque")
+	var rows: Array = place.rows
+	for y in range(pantheon.at.y, pantheon.at.y + pantheon.size.y):
+		for x in range(pantheon.at.x, pantheon.at.x + pantheon.size.x):
+			assert_false(reached.has(Vector2i(x, y)), "nobody goes inside")
+			assert_true(LillomonMaps.exit_at("sanroque", Vector2i(x, y)).is_empty(), "and it has no door that opens")
+	assert_true(reached.has(Vector2i(pantheon.at.x + 2, pantheon.at.y + pantheon.size.y)), "but its steps are walked up to")
+	var cypresses := 0
+	for y in rows.size():
+		cypresses += str(rows[y]).count("C")
+	assert_eq(cypresses, 4)
+	assert_eq(place.looks.C, "cipres")
+	assert_true(place.finds.size() == 1 and reached.has(Vector2i(place.finds[0].at[0], place.finds[0].at[1])), "something is found in the garden")
+	assert_gt(int(place.finds[0].at[1]), pantheon.at.y)
+	for language: String in ["es", "en"]:
+		for key: String in ["sign_panteon", "sign_jardin_panteon", "jardinero_panteon", "jardinero_panteon_2"]:
+			var words := (" ".join(LillomonTexts.WORDS[language][key]) if LillomonTexts.WORDS[language][key] is Array else str(LillomonTexts.WORDS[language][key])).to_lower()
+			for said: String in ["muert", "dead", "tumba", "tomb", "grave", "cripta", "crypt", "enterr", "buried", "duquesa", "duchess", "condesa", "countess"]:
+				assert_false(words.contains(said), "%s says nothing of %s (%s)" % [key, said, language])
+	assert_eq(place.levels, [49, 52])

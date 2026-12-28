@@ -22,12 +22,12 @@ const PLACES := {
 	"tiopio": {"at": [0, 0], "sheet": 5}, "albufera": {"at": [0, 1], "sheet": 5}, "palomeras": {"at": [0, 2], "sheet": 5}, "villa": {"at": [1, 1], "sheet": 5}, "valdecarros": {"at": [2, 2], "sheet": 5}, "vicalvaro": {"at": [2, 0], "sheet": 5}, "ambroz": {"at": [3, 0], "sheet": 5}, "almodovar": {"at": [2, 1], "sheet": 5}, "bar": {"in": "albufera"},
 	"rusa": {"at": [0, 0], "sheet": 6}, "noria": {"at": [1, 0], "sheet": 6}, "feria": {"at": [1, 1], "sheet": 6}, "lago": {"at": [2, 1], "sheet": 6}, "bruja": {"in": "feria"},
 	"sol": {"at": [0, 0], "sheet": 7}, "sala_1": {"in": "sol"}, "sala_2": {"in": "sol"}, "sala_3": {"in": "sol"}, "sala_4": {"in": "sol"}, "despacho": {"in": "sol"}, "reloj": {"in": "sol"},
-	"villanueva": {"at": [0, 0], "sheet": 8}, "alovera": {"at": [1, 0], "sheet": 8}, "tractores": {"at": [0, 1], "sheet": 8}, "azuqueca": {"at": [1, 1], "sheet": 8}, "carrizal": {"at": [1, 2], "sheet": 8},
+	"villanueva": {"at": [0, 0], "sheet": 8}, "alovera": {"at": [1, 0], "sheet": 8}, "tractores": {"at": [0, 1], "sheet": 8}, "azuqueca": {"at": [1, 1], "sheet": 8}, "carrizal": {"at": [1, 2], "sheet": 8}, "puente_arabe": {"at": [2, 1], "sheet": 8}, "guadalajara": {"at": [3, 1], "sheet": 8}, "patio_leones": {"in": "guadalajara"}, "sanroque": {"at": [4, 1], "sheet": 8},
 	"tahona": {"in": "meco"}, "chalet": {"in": "meco"}, "pan_era": {"in": "meco"},
 	"casa": {"in": "valleaguado"}, "subterranea": {"in": "realsitio"}, "subterranea_fondo": {"in": "subterranea"}, "guarida": {"in": "subterranea_fondo"}, "luisin": {"in": "casco"}, "catedral": {"in": "mejorada"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
-const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 3), Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(4, 3), Vector2i(3, 2), Vector2i(1, 1), Vector2i(2, 3)]
+const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 3), Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 2), Vector2i(4, 3), Vector2i(3, 2), Vector2i(1, 1), Vector2i(5, 3)]
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
@@ -35,7 +35,7 @@ const GOALS := {
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [5, 30]],
 	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
 	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []],
-	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_azuqueca": ["azuqueca", []], "goal_carrizal": ["carrizal", []], "goal_hogaza": ["tahona", [5, 2]], "goal_rivas": ["rivas", []], "goal_carrizo": ["observatorio", [5, 2]], "goal_vallecas": ["villa", []], "goal_barrio": ["bar", [1, 2]], "goal_feria": ["lago", []], "goal_noria": ["noria", [11, 5]], "goal_sol": ["sol", []], "goal_etapa": ["sol", [14, 4]], "goal_casa_luisin": ["luisin", []], "goal_villanueva": ["villanueva", []], "goal_alovera": ["alovera", []],
+	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_azuqueca": ["azuqueca", []], "goal_carrizal": ["carrizal", []], "goal_puente_arabe": ["puente_arabe", []], "goal_guadalajara": ["guadalajara", []], "goal_sanroque": ["sanroque", []], "goal_hogaza": ["tahona", [5, 2]], "goal_rivas": ["rivas", []], "goal_carrizo": ["observatorio", [5, 2]], "goal_vallecas": ["villa", []], "goal_barrio": ["bar", [1, 2]], "goal_feria": ["lago", []], "goal_noria": ["noria", [11, 5]], "goal_sol": ["sol", []], "goal_etapa": ["sol", [14, 4]], "goal_casa_luisin": ["luisin", []], "goal_villanueva": ["villanueva", []], "goal_alovera": ["alovera", []],
 }
 
 
