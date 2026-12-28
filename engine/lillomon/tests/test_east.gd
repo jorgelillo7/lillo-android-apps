@@ -521,6 +521,22 @@ func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_th
 	assert_false(town.has("stamp"))
 
 
+func test_the_old_town_is_paved_and_keeps_its_grass_to_the_ravines_the_bank_and_the_park() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.guadalajara
+	var green := [Rect2i(1, 1, 7, 30), Rect2i(35, 9, 4, 6), Rect2i(14, 1, 8, 8), Rect2i(24, 2, 9, 5), Rect2i(24, 22, 15, 7)]
+	var tall := 0
+	for y in town.rows.size():
+		for x in str(town.rows[y]).length():
+			var letter := str(town.rows[y])[x]
+			if letter == ",":
+				tall += 1
+				assert_true(x <= 7 or x >= 35, "tall grass only in a ravine: %d, %d" % [x, y])
+			if letter in ".,":
+				assert_true(green.any(func(box: Rect2i) -> bool: return box.has_point(Vector2i(x, y))), "grass only where the town keeps it: %d, %d" % [x, y])
+	assert_gt(tall, 40, "and there is enough of it to meet what is wild")
+	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "suelo_guadalajara"), "roofs, steps and ravine walls lie on the ground")
+
+
 func test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita() -> void:
 	assert_true(LillomonMaps.indoors("patio_leones"))
 	assert_eq(LillomonMaps.MAPS.patio_leones.exits.map(func(e: Dictionary) -> String: return e.to), ["guadalajara"])

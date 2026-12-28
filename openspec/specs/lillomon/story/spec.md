@@ -1969,8 +1969,9 @@ Uphill from the bridge there SHALL be the old town of Guadalajara, entered at it
 the palace: the palace of the diamond points at the top left with its door left of the middle, the
 town hall below it on the main square with its painted houses, the brick church to the east, the tower
 of the wall with its little bridge, the main street with the sea god in his little garden, the half
-church and the park with the white bandstand to the south. A resident names the eight things of
-the town. The palace door leads to its courtyard, a room where a storyteller tells the battle of the
+church and the park with the white bandstand to the south. The town is paved and climbs by lines of
+steps; grass is kept to its two ravines, the castle's bank and the park, and tall grass to the ravines
+alone. A resident names the eight things of the town. The palace door leads to its courtyard, a room where a storyteller tells the battle of the
 kitchen and never reaches the end: "El final está en el libro. El libro está en Hita." Nothing said in
 the courtyard names what ends the tale. The way on to the countryside is shut by a stage set across the
 street for a rehearsal, up to the map's edge, with its director beside it and a sign. The town gives no
@@ -2021,6 +2022,7 @@ for them.
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds, the ponds back and on to the old bridge with nothing asked, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, the nest lies off the river path and the path is walked to the map's edge, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
 - **WHEN** the old bridge is read **THEN** the river or the deck over it is in every row and no tile of water is stood on, the deck is twenty-two tiles that are all walked, its one face is laid from the deck's south side and for five rows below the deck there is water under its whole length but the last tile, where the town wall stands, the station is west of the deck, the animals of the zoo stand east of the deck's west end and south of it where nobody walks, the first ways lead to the ponds, nobody reaches the west edge and a sign says why, the line's last halt is here and sells a ticket only once walked into, a train stands on the line, and what is wild is between 48 and 51
 - **WHEN** the old town is read **THEN** both ways from the bridge are on the north edge west of the palace, the palace is in the top third and the left half with the town hall under it, its door is the fourth tile of eleven and leads to the courtyard, the brick church, the half church, the bandstand, the tower, the ruins, the round fountain, the houses of the main square, the market, the sea god in his little garden and the brick palace stand in the town with the little bridge beside the tower, the resident does not fight and names the eight in both languages, what is wild is between 48 and 51 and there is no stamp
+- **WHEN** the old town's ground is read **THEN** tall grass grows only in the west ravine and in the one under the little bridge, grass only there, on the castle's bank, by the tower of the wall and in the park, and the picture of its roofs, steps and ravine walls is laid on it
 - **WHEN** the courtyard is read **THEN** it is a room that leads only back to the town, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
 - **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge, no way of the town leads anywhere but the bridge, the courtyard and San Roque, nobody walks through the stage or out by the east but by a way, and the director by it does not fight and, like its sign, has words in both languages
 - **WHEN** San Roque is read **THEN** its two ways lead back to the town by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
@@ -2030,6 +2032,7 @@ for them.
 - **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
 - *Verifies:* `test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades`,
   `test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names`,
+  `test_the_old_town_is_paved_and_keeps_its_grass_to_the_ravines_the_bank_and_the_park`,
   `test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hita`,
   `test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why`,
   `test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden`,
