@@ -140,3 +140,30 @@ func test_with_nine_stamps_the_mark_takes_the_ring_from_the_home_town_and_the_ri
 	var river := _follow(save, "realsitio")
 	assert_eq(river.slice(0, 8), ["realsitio", "vega", "lagunas", "mejorada", "riosur", "rivas", "cantiles", "valdecarros"], "one map fewer than back over the ring")
 	assert_eq(river[-1], goal)
+
+
+func test_velilla_has_its_streets_east_and_south_of_the_square_and_still_only_the_river_leads_there() -> void:
+	var town: Dictionary = LillomonMaps.MAPS.velilla
+	assert_eq(LillomonMaps.size("velilla"), Vector2i(36, 28))
+	var built := 0
+	for row: String in town.rows:
+		for letter in row:
+			built += int(letter in "RBWD")
+	assert_gt(built, 180, "a town of its size")
+	assert_eq(_leads("velilla"), ["riosur"], "no new way out")
+	for name: String in ["library_6", "casa_cultura_6"]:
+		assert_true(town.pictures.values().has(name), "%s stands in it" % name)
+	assert_eq(LillomonMaps.look("velilla", "S", ""), "fuente_vigas", "the square has its leaning beams over a basin")
+	assert_true(LillomonWorld.LAMPS.has(LillomonMaps.look("velilla", "l", "")), "and its lamp columns light at night")
+	for id: String in ["ciclista_velilla", "musica_velilla"]:
+		var who: Dictionary = LillomonMaps.npc("velilla", id)
+		assert_eq(who.pays, 0.1, "%s pays a branch's share" % id)
+		for one: Array in who.team:
+			assert_between(int(one[1]), town.levels[0], town.levels[1], "%s fights at the town's levels" % id)
+	for at: Vector2i in [Vector2i(1, 9), Vector2i(23, 10), Vector2i(14, 19)]:
+		var save := LillomonSave.new()
+		save.party = [LillomonMonster.new("cangrillo", 30)]
+		save.flags["rival"] = true
+		save.map = "velilla"
+		save.at = at
+		assert_eq(LillomonSave.from_dict(save.to_dict()).at, at, "a game kept in the old town wakes on the same spot")

@@ -188,7 +188,46 @@ def town_hall():
     return under(outlined(art), lambda sh: sh.rectangle((2, 147, 127, 155), fill=SHADOW))
 
 
-PICTURES = {"iglesia_velilla_7": (BUILDINGS, church), "ayto_velilla_4": (BUILDINGS, town_hall), "penasco_blanco": (OBJECTS, white_rock)}
+RUST = ramp5((214, 120, 76), (88, 40, 36))
+PALE = ramp5((244, 238, 222), (150, 140, 128))
+
+
+def leaning_beams():
+    """The square's fountain: slabs of rusted steel leaning against each other over a low pale basin, 64 x 78."""
+    art, d = sheet(64, 78)
+    d.polygon([(2, 62), (61, 62), (57, 72), (6, 72)], fill=rgba(PALE[2]))
+    d.rectangle((2, 58, 61, 63), fill=rgba(PALE[4]), outline=rgba(PALE[1]))
+    d.rectangle((6, 59, 57, 61), fill=(104, 160, 190, 255))
+    d.line((8, 60, 20, 60), fill=(190, 226, 240, 255)); d.line((36, 60, 50, 60), fill=(190, 226, 240, 255))
+    px = art.load()
+    for slab, (top, foot, wide) in enumerate((((12, 6), (34, 60), 11), ((50, 2), (26, 60), 12), ((30, 14), (46, 60), 9))):
+        for y in range(top[1], foot[1] + 1):
+            t = (y - top[1]) / (foot[1] - top[1])
+            x0 = round(top[0] + (foot[0] - top[0]) * t)
+            for x in range(x0, x0 + wide):
+                n = (x - x0) / wide
+                px[x, y] = toned([rgba(c) for c in RUST], 0.82 - 0.5 * n - 0.14 * slab - 0.1 * ((x * 7 + y * 3) % 11 == 0), x, y)
+    return under(outlined(art), lambda s: s.ellipse((2, 66, 62, 77), fill=SHADOW))
+
+
+def column_lamp():
+    """A lamp of the square: a pale column with a round globe under a flat cap, 20 x 70."""
+    art, d = sheet(20, 70)
+    px = art.load()
+    for y in range(20, 64):
+        for x in range(6, 14):
+            n = (x - 9.5) / 4
+            px[x, y] = toned([rgba(c) for c in PALE], 0.84 - 0.5 * max(0.0, n + 0.3), x, y)
+    d.rectangle((4, 62, 15, 65), fill=rgba(PALE[2]), outline=rgba(PALE[0]))
+    d.rectangle((5, 18, 14, 20), fill=rgba(PALE[1]))
+    d.ellipse((4, 6, 15, 18), fill=(250, 236, 180, 255), outline=rgba(PALE[1]))
+    d.ellipse((6, 8, 10, 12), fill=(255, 250, 226, 255))
+    d.rectangle((3, 4, 16, 6), fill=rgba(PALE[1])); d.line((3, 4, 16, 4), fill=rgba(PALE[3]))
+    return under(outlined(art), lambda s: s.ellipse((2, 62, 18, 69), fill=SHADOW))
+
+
+PICTURES = {"iglesia_velilla_7": (BUILDINGS, church), "ayto_velilla_4": (BUILDINGS, town_hall), "penasco_blanco": (OBJECTS, white_rock),
+            "fuente_vigas": (OBJECTS, leaning_beams), "farola_columna": (OBJECTS, column_lamp)}
 
 
 def main(names):

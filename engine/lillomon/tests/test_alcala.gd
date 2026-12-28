@@ -92,7 +92,7 @@ func test_the_colleges_street_is_east_of_the_old_college_and_the_island_s_road_r
 			var e: Dictionary = LillomonMaps.exit_at("alcala", Vector2i(x, y))
 			if not e.is_empty():
 				leads[e.to] = true
-				assert_false(e.has("needs"), "no way of the new street asks for a stamp")
+				assert_false(e.has("stamp"), "no way of the new street asks for a stamp")
 	assert_eq(leads.keys(), ["isla"], "and the only way out of it is the island's")
 
 

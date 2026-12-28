@@ -505,6 +505,12 @@ where the place has something written to fish brings either nothing or a fight w
 creatures within its levels, never above the level under the player's strongest; a cast where
 nothing is written brings nothing. Nobody worn out casts.
 
+#### Scenario: the second village of Villalbilla
+- **WHEN** Villalbilla is left by the west **THEN** the way leads to Los Hueros, which leads nowhere else and asks for no stamp, lies on the same sheet of the map west of the village, and its trainers fight at the hills' levels for a tenth
+- **WHEN** a game kept on the old east edge of Villalbilla loads **THEN** it wakes on the same spot, now a road, and the village has a lower street of houses
+- *Verifies:* `test_los_hueros_hangs_west_of_villalbilla_and_leads_nowhere_else`,
+  `test_villalbilla_has_a_lower_street_and_a_game_kept_on_its_old_edge_walks_on`
+
 #### Scenario: up to the village and down to the river
 - **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as white faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
@@ -1900,7 +1906,9 @@ before SHALL open on the same map, on free ground it can walk out from.
 
 #### Scenario: Velilla, off the river
 - **WHEN** the player lands on the east bank of the Jarama below Mejorada **THEN** a path leads to Velilla de San Antonio, and in its lagoon bites a creature met in no other water or grass
-- *Verifies:* `test_velilla_is_reached_by_boat_and_its_lagoon_holds_what_no_other_water_does`
+- **WHEN** Velilla is walked **THEN** streets with a library, an auditorium and houses lie east and south of its square, the river is still its only way out, its new trainers fight at its levels for a tenth, and a game kept in the old town wakes on the same spot
+- *Verifies:* `test_velilla_is_reached_by_boat_and_its_lagoon_holds_what_no_other_water_does`,
+  `test_velilla_has_its_streets_east_and_south_of_the_square_and_still_only_the_river_leads_there`
 
 #### Scenario: fights off the road
 - **WHEN** a trainer of El Cerro, the palace or Velilla is beaten **THEN** they pay a tenth, and their team is within the levels of their map
