@@ -25,7 +25,7 @@ IVORY = ramp5((244, 234, 208), (160, 146, 120))
 GLASS = ((44, 52, 74), (70, 86, 112), (120, 146, 170))
 GREEN = ((122, 168, 84), (78, 128, 64), (46, 88, 56))
 WATER = (104, 160, 190)
-RIVER = (124, 140, 76)
+RIVER = (109, 146, 112)
 
 
 def station():
@@ -1623,7 +1623,8 @@ def reed_island():
     art, d = sheet(64, 52)
     rng = random.Random("reed island")
     green = ((150, 196, 84), (104, 160, 66), (66, 122, 60), (44, 92, 54))
-    d.ellipse((2, 26, 61, 48), fill=rgba(mix(RIVER, (60, 70, 50), 0.4)))
+    d.ellipse((0, 27, 63, 51), fill=rgba((52, 96, 84)))
+    d.ellipse((1, 26, 62, 49), fill=rgba((76, 118, 98)))
     d.ellipse((4, 22, 59, 45), fill=rgba(green[2]))
     d.ellipse((6, 20, 57, 41), fill=rgba(green[1]))
     for _ in range(170):
@@ -1672,17 +1673,31 @@ def green_river():
     art, d = sheet(len(rows[0]) * 32, len(rows) * 32)
     rng = random.Random("green river")
     wet = "wjSM"
+    wet_tiles = set()
     for ty, row in enumerate(rows):
         for tx, letter in enumerate(row):
             water = letter == "w" or (letter in wet and tx > 0 and row[tx - 1] in wet + "w" and any(c == "w" for c in row[max(0, tx - 3):tx]))
             if not water:
                 continue
-            d.rectangle((tx * 32, ty * 32, tx * 32 + 31, ty * 32 + 31), fill=tuple(RIVER) + (236,))
+            wet_tiles.add((tx, ty))
+            d.rectangle((tx * 32, ty * 32, tx * 32 + 31, ty * 32 + 31), fill=tuple(RIVER) + (240,))
             for _ in range(3):
                 x, y = tx * 32 + rng.randrange(2, 20), ty * 32 + rng.randrange(3, 29)
                 long = rng.randrange(6, 12)
-                d.line((x, y, x + long, y), fill=(178, 190, 122, 255))
-                d.line((x + 2, y + 1, x + long - 1, y + 1), fill=(98, 114, 62, 255))
+                d.line((x, y, x + long, y), fill=(169, 199, 154, 255))
+                d.line((x + 2, y + 1, x + long - 1, y + 1), fill=(84, 120, 96, 255))
+    # the bank: a dark line where the water ends and a pale rim inside it
+    edge, rim = (44, 84, 74, 255), (200, 226, 196, 255)
+    for tx, ty in wet_tiles:
+        x, y = tx * 32, ty * 32
+        if 0 < ty and (tx, ty - 1) not in wet_tiles:
+            d.rectangle((x, y, x + 31, y + 1), fill=edge); d.rectangle((x, y + 2, x + 31, y + 3), fill=rim)
+        if ty < len(rows) - 1 and (tx, ty + 1) not in wet_tiles:
+            d.rectangle((x, y + 30, x + 31, y + 31), fill=edge); d.rectangle((x, y + 28, x + 31, y + 29), fill=rim)
+        if 0 < tx and (tx - 1, ty) not in wet_tiles:
+            d.rectangle((x, y, x + 1, y + 31), fill=edge); d.rectangle((x + 2, y + 2, x + 3, y + 29), fill=rim)
+        if tx < len(row) - 1 and (tx + 1, ty) not in wet_tiles:
+            d.rectangle((x + 30, y, x + 31, y + 31), fill=edge); d.rectangle((x + 28, y + 2, x + 29, y + 29), fill=rim)
     return art
 
 
@@ -1803,7 +1818,7 @@ def town_ground():
     """What lies on the old town's ground, one picture for the whole map: roofs behind the fronts, the lines of
     steps that say the town climbs, and the two ravines below the streets with their walls of rubble."""
     art, d = sheet(1280, 1024)
-    for i, box in enumerate(((5, 1, 13, 5), (5, 11, 11, 13), (14, 11, 21, 13), (8, 24, 14, 25))):
+    for i, box in enumerate(((5, 2, 15, 5), (5, 11, 11, 13), (14, 11, 21, 13), (8, 24, 14, 25))):
         roofs(art, box, "tejados %d" % i)
     # the west ravine and the dip of the five-sided tower
     sunk(art, (1, 1, 2, 22), "oeste"); sunk(art, (1, 26, 7, 28), "torre"); sunk(art, (1, 29, 2, 30), "sur")
