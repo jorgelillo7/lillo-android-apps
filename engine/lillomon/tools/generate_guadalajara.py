@@ -81,10 +81,13 @@ def old_bridge():
     art, d = sheet(352, 96)
     ashlar(art, (0, 0, 351, 70), BRIDGE, "bridge", 0.6, 7, 14, 0.14)
     d = ImageDraw.Draw(art)
-    d.rectangle((0, 0, 351, 5), fill=rgba(BRIDGE[4]))
-    d.line((0, 6, 351, 6), fill=rgba(BRIDGE[1]))
-    for x in range(4, 352, 12):
-        d.rectangle((x, 6, x + 3, 9), fill=rgba(BRIDGE[2]))
+    d.rectangle((0, 0, 351, 9), fill=rgba(BRIDGE[4]))
+    d.line((0, 10, 351, 10), fill=rgba(BRIDGE[1]))
+    d.line((0, 1, 351, 1), fill=rgba((58, 60, 74)))
+    d.line((0, 5, 351, 5), fill=rgba((84, 86, 100)))
+    for x in range(3, 352, 16):
+        d.line((x, 0, x, 9), fill=rgba((58, 60, 74)))
+        d.rectangle((x - 2, 9, x + 2, 12), fill=rgba(BRIDGE[2]))
     spans = ((22, 26), (66, 52), (136, 64), (218, 56), (290, 40))
     px = art.load()
     for x0, wide in spans:
@@ -136,21 +139,53 @@ def pillar():
     return under(outlined(art), lambda sh: sh.ellipse((2, 50, 22, 59), fill=SHADOW))
 
 
+def _deer(stag):
+    art, d = sheet(48, 46)
+    coat, dark, pale, horn = (170, 108, 66), (116, 72, 50), (240, 230, 208), (226, 206, 160)
+    for x in (10, 15, 28, 33):
+        d.rectangle((x, 28, x + 2, 41), fill=rgba(dark))
+        d.rectangle((x, 40, x + 2, 41), fill=rgba((60, 44, 44)))
+    d.ellipse((5, 17, 37, 31), fill=rgba(coat))
+    d.ellipse((4, 18, 11, 27), fill=rgba(pale))
+    d.polygon([(4, 20), (2, 24), (5, 24)], fill=rgba(dark))
+    d.polygon([(30, 19), (37, 12), (42, 15), (36, 26)], fill=rgba(coat))
+    d.polygon([(36, 10), (42, 9), (47, 14), (46, 17), (40, 17), (36, 14)], fill=rgba(coat))
+    d.rectangle((44, 14, 46, 16), fill=rgba((60, 44, 44)))
+    d.polygon([(36, 10), (34, 6), (38, 9)], fill=rgba(coat))
+    d.point((41, 12), fill=rgba(INK[:3]))
+    d.line((8, 30, 34, 30), fill=rgba(dark))
+    if stag:
+        for bx, lean in ((38, -1), (40, 1)):
+            d.line((bx, 9, bx + lean * 3, 1), fill=rgba(horn), width=1)
+            d.line((bx + lean, 6, bx + lean * 5, 5), fill=rgba(horn))
+            d.line((bx + lean * 2, 3, bx + lean * 6, 1), fill=rgba(horn))
+            d.line((bx + lean * 3, 1, bx + lean * 2, 0), fill=rgba(horn))
+            d.line((bx, 8, bx + lean * 3, 9 - 1), fill=rgba(horn))
+    return under(outlined(art), lambda sh: sh.ellipse((6, 38, 38, 45), fill=SHADOW))
+
+
 def deer():
-    """A red deer stag standing in its paddock, 40 x 44."""
-    art, d = sheet(40, 44)
-    coat, dark, pale = (176, 116, 70), (124, 78, 52), (226, 196, 150)
-    for x in (10, 14, 26, 30):
-        d.rectangle((x, 26, x + 2, 39), fill=rgba(dark))
-    d.ellipse((6, 16, 34, 30), fill=rgba(coat), outline=rgba(INK[:3]))
-    d.ellipse((6, 18, 12, 26), fill=rgba(pale))
-    d.polygon([(28, 20), (32, 8), (37, 10), (34, 22)], fill=rgba(coat), outline=rgba(INK[:3]))
-    d.ellipse((30, 5, 39, 13), fill=rgba(coat), outline=rgba(INK[:3]))
-    d.point((36, 8), fill=rgba(INK[:3]))
-    for sx in (-1, 1):
-        d.line((33, 5, 33 + sx * 4, 0), fill=rgba(pale))
-        d.line((33 + sx * 2, 3, 33 + sx * 6, 3), fill=rgba(pale))
-    return under(outlined(art), lambda sh: sh.ellipse((6, 36, 34, 43), fill=SHADOW))
+    """A red deer stag in its paddock: low neck held forward, a muzzle, the pale rump and a branched pair of
+    antlers, 48 x 46."""
+    return _deer(True)
+
+
+def hind():
+    """The hind: the same deer with no antlers, 48 x 46."""
+    return _deer(False)
+
+
+def bridge_rail():
+    """The thin iron rail of the bridge's north side, on its stone brackets, 352 x 14."""
+    art, d = sheet(352, 14)
+    d.rectangle((0, 10, 351, 13), fill=rgba(BRIDGE[4]))
+    d.line((0, 13, 351, 13), fill=rgba(BRIDGE[1]))
+    d.line((0, 2, 351, 2), fill=rgba((58, 60, 74)))
+    d.line((0, 6, 351, 6), fill=rgba((84, 86, 100)))
+    for x in range(3, 352, 16):
+        d.line((x, 1, x, 10), fill=rgba((58, 60, 74)))
+        d.rectangle((x - 2, 9, x + 2, 11), fill=rgba(BRIDGE[2]))
+    return art
 
 
 def mouflon():
@@ -176,14 +211,14 @@ def zoo_gate():
         d.line((x + 2, 20, x + 2, 64), fill=rgba(PLANK[2]))
     d.polygon([(0, 16), (32, 2), (63, 16), (63, 20), (0, 20)], fill=rgba(GREEN[2]), outline=rgba(INK[:3]))
     d.rectangle((8, 22, 55, 38), fill=rgba((236, 212, 160)), outline=rgba(INK[:3]))
-    letters = {"Z": ("111", "..1", ".1.", "1..", "111"), "O": ("111", "1.1", "1.1", "1.1", "111")}
-    x = 17
+    letters = {"Z": ("11111", "....1", "...1.", "..1..", ".1...", "1....", "11111"), "O": (".111.", "1...1", "1...1", "1...1", "1...1", "1...1", ".111.")}
+    x = 13
     for ch in "ZOO":
         for row, bits in enumerate(letters[ch]):
             for col, bit in enumerate(bits):
                 if bit == "1":
-                    d.rectangle((x + col * 3, 24 + row * 2.6, x + col * 3 + 2, 26 + row * 2.6), fill=rgba((96, 60, 44)))
-        x += 11
+                    d.rectangle((x + col * 2, 24 + row * 2, x + col * 2 + 1, 25 + row * 2), fill=rgba((74, 44, 36)))
+        x += 14
     return under(art, lambda sh: sh.rectangle((2, 62, 62, 70), fill=SHADOW))
 
 
@@ -200,7 +235,7 @@ def buffer_stop():
 
 PICTURES = {
     "estacion_guadalajara_7": (BUILDINGS, station), "puente_arabe_cara": (BUILDINGS, old_bridge),
-    "poste_rojo": (OBJECTS, red_post), "pilar_puente": (OBJECTS, pillar), "ciervo": (OBJECTS, deer), "muflon": (OBJECTS, mouflon),
+    "poste_rojo": (OBJECTS, red_post), "pilar_puente": (OBJECTS, pillar), "ciervo": (OBJECTS, deer), "cierva": (OBJECTS, hind), "baranda_puente": (BUILDINGS, bridge_rail), "muflon": (OBJECTS, mouflon),
     "puerta_zoo": (OBJECTS, zoo_gate), "tope_via": (OBJECTS, buffer_stop),
 }
 

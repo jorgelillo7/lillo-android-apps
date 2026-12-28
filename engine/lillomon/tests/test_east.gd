@@ -434,25 +434,29 @@ func test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_no
 	assert_true(faces[0].has("floor"))
 	var deck: Array = []
 	for y in size.y:
-		assert_true(str(rows[y]).contains("ww") or str(rows[y]).contains("xx"), "the river runs the whole height of the map, under the deck or in the open, row %d" % y)
+		assert_true(str(rows[y]).contains("ww") or str(rows[y]).contains("--"), "the river runs the whole height of the map, under the deck or in the open, row %d" % y)
 		for x in size.x:
-			if rows[y][x] == "x":
+			if rows[y][x] == "-":
 				deck.append(Vector2i(x, y))
 				assert_true(reached.has(Vector2i(x, y)), "the deck is walked")
 			assert_false(rows[y][x] == "w" and LillomonMaps.walkable("puente_arabe", Vector2i(x, y)))
 	assert_eq(deck.size(), 22, "eleven tiles long and two wide")
 	assert_eq(faces[0].floor, [deck[0].x, deck[-1].y + 1], "the face hangs from the deck's south side, end to end")
+	for y in range(deck[-1].y + 1, size.y):
+		for x in range(deck[0].x, deck[-1].x):
+			if y <= deck[-1].y + 5:
+				assert_eq(rows[y][x] in "wSMj", true, "the water goes on downstream of every arch (%d, %d)" % [x, y])
 	assert_lt(station.at.x + station.size.x, deck[0].x, "the station is on the west bank")
 	var zoo: Array = []
 	for y in size.y:
 		for x in size.x:
-			if rows[y][x] in "dP":
+			if rows[y][x] in "d2P":
 				zoo.append(Vector2i(x, y))
 				assert_gt(x, deck[0].x, "the zoo is on the town bank")
 				assert_gt(y, deck[-1].y, "downstream of the bridge")
 				assert_false(LillomonMaps.walkable("puente_arabe", Vector2i(x, y)))
-	assert_eq(zoo.size(), 4, "two deer and two mouflons, behind their fences")
-	assert_eq([LillomonMaps.MAPS.puente_arabe.looks.d, LillomonMaps.MAPS.puente_arabe.looks.P, LillomonMaps.MAPS.puente_arabe.looks.G], ["ciervo", "muflon", "puerta_zoo"])
+	assert_eq(zoo.size(), 4, "a stag, a hind and two mouflons, behind their fences")
+	assert_eq([LillomonMaps.MAPS.puente_arabe.looks.d, LillomonMaps.MAPS.puente_arabe.looks["2"], LillomonMaps.MAPS.puente_arabe.looks.P, LillomonMaps.MAPS.puente_arabe.looks.G], ["ciervo", "cierva", "muflon", "puerta_zoo"])
 	assert_eq(LillomonMaps.MAPS.puente_arabe.exits.map(func(e: Dictionary) -> String: return e.to).slice(0, 2), ["carrizal", "carrizal"])
 	for at: Vector2i in reached:
 		assert_gt(at.x, 0, "the road to Azuqueca leaves nobody out by the west: %s" % at)
