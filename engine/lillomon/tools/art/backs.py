@@ -33,7 +33,7 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "cuartillo", "incunablo", "espartin", "alpargaton", "chicharrin", "achicharron", "caniculon", "juncalin", "espadanon", "altavocin", "bafleton",
     "almendrin", "garrapinon", "legionin", "centuron", "pretorion", "birretin", "raposin", "raposal", "yesin", "cristalejo", "rosayeso", "miliarin", "retrasin", "adelanton", "paradon", "retrason", "charquin",
     "ninfilla", "libelin", "libelulon", "gravilla", "graveron", "alcionin", "cubillo", "barrenon", "bocarriega", "garabato", "grafiton", "atardecin", "churrin", "porrazo", "caballitin", "tiovivon", "escobruja", "avutarca", "cubitin", "galletin", "mapillo", "mapachorro",
-    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo"]
+    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo", "ballenares", "praderon"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -100,6 +100,8 @@ NOTES = {
   "mayriton": ' It is the same tall teal newt on four slender legs in all four frames: from behind we see its back and the back of its broad flat head, the flint ribs glowing orange spreading to both sides like a fan, and nearest to us the tail turning into a curling sheet of pale-blue water; no face.',
   "cantanoche": ' It is the same tall violet toad on four long legs in all four frames: from behind we see mostly the wide pointed mantle of darker violet night spread over its back with white stars on its hem, the back of its wide head with the two raised eyes as bumps and the two long comet ribbons streaming back toward us; only the rim of the bright globe shows under the jaw, glowing pale blue.',
   "travesierpe": ' It is the same great legless snake in all four frames, one smooth midnight-blue body reared up in an S: from behind we see the back of its head with the crest of thin wire arcs and white sparks, and the golden track of two bright lines and rungs running down the whole back toward us; no face.',
+  "ballenares": " It is the same great straw-gold whale rising out of the same wave of ripe wheat in all four frames, swimming away from us through the wheat: from behind we see its long broad back ploughed in parallel furrows like a field, straw gold with red-clay grooves, the two round straw bales riding on it, the small white stork standing between them, the back of its head with the small chaff spout and its poppy far from us, and nearest to us its broad tail raised out of the wheat, the edge of the flukes ragged like cut stubble; the wheat parts round it along the bottom. No face, no water, nothing blue.",
+  "praderon": " It is the same huge round fluffy brown hare in all four frames: from behind we see its broad round chocolate-brown back, the round fluffy cream tail nearest to us, the backs of its two long brown ears, one up and one folded, and the little bunch of meadow flowers at the base of the folded ear; only the edge of the cream ruff shows at its neck. No face, no mud, no drips.",
   "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
     "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
     "nothing like a turtle or a tortoise."),
@@ -125,6 +127,9 @@ NOTES = {
 ## Creatures whose back must not stand taller than their front picture: open wings seen from behind are
 ## taller than wide, and scaling by the longer side would blow them up.
 NO_TALLER = {"cernillo", "planeon", "mangaviento"}
+## Creatures of one colour with a few small marks of another: their back is cut in their front picture's own colours
+## first, or the cut of the palette would lose the marks.
+FRONT_COLOURS = {"ballenares"}
 
 def cut(name):
     """Writes the creature's back picture and its strip of poses from its sheet."""
@@ -144,6 +149,14 @@ def cut(name):
         return small
 
     def flat(image):
+        if name in FRONT_COLOURS:
+            own = [c for _, c in picture.convert("RGB").getcolors(4096) or []][:40]
+            extra = image.convert("RGB").quantize(16, method=Image.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:48]
+            both_sets = own + [tuple(extra[i:i + 3]) for i in range(0, 48, 3)]
+            palette = Image.new("P", (1, 1))
+            palette.putpalette([v for c in both_sets for v in c] + [0] * (768 - 3 * len(both_sets)))
+            colours = image.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE)
+            return Image.merge("RGBA", (*colours.convert("RGB").split(), image.getchannel("A")))
         colours = image.convert("RGB").quantize(40, method=Image.MEDIANCUT, dither=Image.Dither.NONE, palette=None)
         return Image.merge("RGBA", (*colours.convert("RGB").split(), image.getchannel("A")))
 
