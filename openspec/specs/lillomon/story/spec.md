@@ -1773,6 +1773,11 @@ way out, open or shut; one kept on the rim of a street stays where it is.
 - **WHEN** a game kept on a tile of the avenue that is now a wall or on a door of Paracuellos or Rivas is opened, with no stamp and with nine **THEN** it wakes in the same place, on ground, and on no way out
 - *Verifies:* `test_a_game_kept_on_a_tile_that_is_now_a_door_or_a_wall_wakes_beside_it`
 
+#### Scenario: a game kept in Guadalajara before the town grew
+- **WHEN** a game written before the town had two maps is opened **THEN** one kept in the north of the old town wakes in the north map by the same building, before the palace door if it stood there, one kept in the old south wakes on the main street's map by the same building, before the door of the half church if it stood there, where the team rested moves the same way, no tile of the old map wakes off the ground, on a way out or shut in, a game written again is not moved twice and one written now is left where it is
+- *Verifies:* `test_a_game_kept_in_the_old_town_before_it_grew_wakes_by_the_same_building`,
+  `test_a_game_kept_in_the_south_of_the_old_town_wakes_on_the_main_street_s_map`
+
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
@@ -1972,7 +1977,7 @@ palace that is a school east of the square, the brick church further east, the t
 its little bridge, the market and the library's palace on its square. It is larger than any village of
 the road. The main street leaves it by the south edge into the second map, where it runs between rows
 of houses past the church of El Carmen and the little garden of the sea god, with San Nicolás on its
-east side, to the south square, five rows deep before the half church, and the park with the white
+east side, to the south square, five rows deep north of the half church, which is turned to face south, and the park with the white
 bandstand, from which the promenade of San Roque is reached. The town is paved and climbs by lines of
 steps; in the north map grass is kept to its two ravines and the castle's bank, and tall grass to the
 ravines alone, the west one five tiles wide; in the south map the only grass is the park's and nothing

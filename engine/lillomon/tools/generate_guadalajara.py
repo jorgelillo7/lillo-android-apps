@@ -2221,17 +2221,17 @@ def town_house_blue():
 
 
 def court_column():
-    """One column of the courtyard's side galleries, plain and round on its base, with the spring of the two
-    arches it carries, 32 x 76."""
-    art, d = sheet(32, 76)
+    """One column of the courtyard's side galleries, plain and round between a small capital and its base,
+    short enough for the floor to be seen between one and the next, 32 x 40."""
+    art, d = sheet(32, 40)
     stone = ramp5((250, 232, 188), (146, 110, 74))
-    d.polygon([(2, 0), (30, 0), (22, 12), (10, 12)], fill=rgba(stone[3]), outline=rgba(stone[0]))
-    d.rectangle((9, 12, 23, 17), fill=rgba(stone[4]), outline=rgba(stone[0]))
-    d.rectangle((12, 18, 20, 62), fill=rgba(stone[4]))
-    d.rectangle((12, 18, 13, 62), fill=rgba((255, 248, 220)))
-    d.rectangle((19, 18, 20, 62), fill=rgba(stone[2]))
-    d.rectangle((9, 62, 23, 70), fill=rgba(stone[3]), outline=rgba(stone[0]))
-    return under(outlined(art), lambda sh: sh.ellipse((6, 64, 28, 74), fill=SHADOW))
+    d.rectangle((8, 2, 24, 6), fill=rgba(stone[4]), outline=rgba(stone[0]))
+    d.rectangle((10, 7, 22, 9), fill=rgba(stone[3]))
+    d.rectangle((12, 10, 20, 28), fill=rgba(stone[4]))
+    d.rectangle((12, 10, 13, 28), fill=rgba((255, 248, 220)))
+    d.rectangle((19, 10, 20, 28), fill=rgba(stone[2]))
+    d.rectangle((9, 28, 23, 34), fill=rgba(stone[3]), outline=rgba(stone[0]))
+    return under(outlined(art), lambda sh: sh.ellipse((6, 29, 28, 38), fill=SHADOW))
 
 
 PICTURES = {

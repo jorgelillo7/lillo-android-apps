@@ -588,7 +588,7 @@ func test_the_main_street_runs_between_house_rows_to_the_south_square_and_its_pa
 			deep += 1
 		elif deep > 0:
 			break
-	assert_gte(deep, 5, "the square before the half church is five rows deep")
+	assert_gte(deep, 5, "the square north of the half church is five rows deep")
 	assert_gte(load(church.picture).get_height(), 200, "and the church stands at its height")
 	assert_gte(load(_picture_of("guadalajara", "concatedral_8").picture).get_height(), 280, "as the brick church's tower does")
 	for at: Vector2i in _reached("calle_mayor"):
