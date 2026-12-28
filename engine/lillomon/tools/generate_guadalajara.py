@@ -2123,37 +2123,51 @@ def carmen():
 
 
 def san_nicolas():
-    """The church on the little garden: a front of brick that ends in a curved gable with a ball at each
-    shoulder and a cross, lower wings with a yellow hood over each window, a white stone doorway with a
-    figure in a niche, 192 x 188."""
+    """The church on the little garden: a tall front of brick under a gable of two curved tiers with a
+    ball at each shoulder and a cross, lower wings whose tops curve up to it, a pale curved hood high on
+    each wing, a white stone doorway with a figure in a niche, 192 x 188."""
     art, d = sheet(192, 188)
     foot = 180
     brick = (BRICK[4], BRICK[3], BRICK[1])
-    bricks(art, (6, 96, 185, foot), brick, "nicolas wings")
-    bricks(art, (44, 54, 148, foot), brick, "nicolas")
+
+    def shoulder(x0, x1, low, high, steps=12):
+        """Points of a concave rise from (x0, low) to (x1, high): flat at first, steep at the end."""
+        return [(round(x0 + (x1 - x0) * i / steps), round(low - (low - high) * (i / steps) ** 2)) for i in range(steps + 1)]
+
+    bricks(art, (6, 74, 185, foot), brick, "nicolas wings")
+    bricks(art, (44, 12, 148, foot), brick, "nicolas")
     d = ImageDraw.Draw(art)
-    # the curved gable
-    d.pieslice((66, 14, 126, 74), 180, 360, fill=rgba(BRICK[3]), outline=rgba(BRICK[0]))
-    d.rectangle((66, 44, 126, 56), fill=rgba(BRICK[3]))
-    d.polygon([(44, 56), (66, 44), (126, 44), (148, 56)], fill=rgba(BRICK[3]))
-    d.arc((66, 14, 126, 74), 180, 360, fill=rgba(IVORY[3]), width=2)
-    d.line((44, 56, 66, 44), fill=rgba(IVORY[3]), width=2); d.line((126, 44, 148, 56), fill=rgba(IVORY[3]), width=2)
-    d.rectangle((40, 54, 152, 58), fill=rgba(IVORY[3]), outline=rgba(IVORY[0]))
-    d.line((96, 14, 96, 2), fill=rgba(IRON)); d.line((91, 6, 101, 6), fill=rgba(IRON))
-    d.ellipse((86, 28, 106, 44), fill=rgba((244, 208, 120)), outline=rgba(IVORY[0]))
-    for x in (44, 148):
-        d.ellipse((x - 4, 44, x + 4, 52), fill=rgba(IVORY[4]), outline=rgba(IVORY[0]))
-    # the wings slope up to the front
-    for x0, x1 in ((6, 44), (148, 185)):
-        low, high = (x0, x1) if x0 < 96 else (x1, x0)
-        d.polygon([(low, 96), (high, 96), (high, 76)], fill=rgba(BRICK[3]), outline=rgba(BRICK[0]))
-        d.line((low, 96, high, 76), fill=rgba(IVORY[3]), width=2)
-        d.ellipse((low - 3, 88, low + 5, 96), fill=rgba(IVORY[4]), outline=rgba(IVORY[0]))
-    for x in (18, 60, 122, 164):
-        for y in (108, 142) if x in (18, 164) else (80,):
-            d.rectangle((x - 1, y, x + 10, y + 18), fill=rgba((92, 46, 50)), outline=rgba(BRICK[0]))
-            d.rectangle((x + 1, y + 2, x + 8, y + 16), fill=rgba(GLASS[0]))
-            d.pieslice((x - 3, y - 8, x + 12, y + 4), 180, 360, fill=rgba((244, 208, 120)), outline=rgba((170, 130, 70)))
+    clear = (0, 0, 0, 0)
+    left_wing = shoulder(6, 44, 96, 74)
+    right_wing = [(191 - x, y) for x, y in left_wing]
+    left_top = shoulder(48, 74, 58, 34)
+    right_top = [(192 - x, y) for x, y in left_top]
+    d.polygon([(0, 0), (0, 96)] + left_wing + [(44, 58)] + left_top + [(74, 0)], fill=clear)
+    d.polygon([(191, 0), (191, 96)] + right_wing + [(148, 58)] + right_top + [(118, 0)], fill=clear)
+    d.rectangle((74, 0, 118, 26), fill=clear)
+    d.pieslice((74, 10, 118, 42), 180, 360, fill=rgba(BRICK[3]))
+    d.rectangle((0, 0, 5, foot), fill=clear); d.rectangle((186, 0, 191, foot), fill=clear)
+    for line in (left_wing, right_wing, left_top, right_top):
+        d.line(line, fill=rgba(IVORY[3]), width=2)
+    d.arc((74, 10, 118, 42), 180, 360, fill=rgba(IVORY[3]), width=2)
+    d.rectangle((72, 32, 120, 35), fill=rgba(IVORY[3]), outline=rgba(IVORY[0]))
+    d.rectangle((40, 56, 152, 60), fill=rgba(IVORY[3]), outline=rgba(IVORY[0]))
+    d.line((96, 10, 96, 0), fill=rgba(IRON)); d.line((92, 4, 100, 4), fill=rgba(IRON))
+    d.ellipse((92, 18, 100, 26), fill=rgba((52, 34, 40)), outline=rgba(IVORY[0]))
+    for x in (46, 146):
+        d.ellipse((x - 4, 47, x + 4, 55), fill=rgba(IVORY[4]), outline=rgba(IVORY[0]))
+    for x in (8, 183):
+        d.ellipse((x - 4, 87, x + 4, 95), fill=rgba(IVORY[4]), outline=rgba(IVORY[0]))
+    # a shallow panel sunk in the tall front, as wide as the doorway's storey
+    d.rectangle((62, 70, 130, 72), fill=rgba(BRICK[1]))
+    d.line((62, 70, 62, 112), fill=rgba(BRICK[1])); d.line((130, 70, 130, 112), fill=rgba(BRICK[1]))
+    for x in (14, 154):
+        d.pieslice((x, 100, x + 24, 118), 180, 360, fill=rgba((240, 216, 150)), outline=rgba((170, 130, 70)))
+        d.rectangle((x, 109, x + 24, 111), fill=rgba((250, 236, 190)), outline=rgba((170, 130, 70)))
+        for y in (120, 148):
+            d.rectangle((x + 6, y, x + 18, y + 20), fill=rgba((92, 46, 50)), outline=rgba(BRICK[0]))
+            d.rectangle((x + 8, y + 2, x + 16, y + 18), fill=rgba(GLASS[0]))
+        balcony(d, x + 3, x + 21, 168, 6)
     stone_doorway(d, 96, 96, foot, 15)
     d.rectangle((6, foot - 3, 185, foot), fill=rgba(mix(BRICK[1], (60, 40, 44), 0.3)))
     return under(outlined(art), lambda sh: sh.rectangle((6, foot - 2, 191, 187), fill=SHADOW))
