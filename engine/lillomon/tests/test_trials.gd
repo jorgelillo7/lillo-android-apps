@@ -676,8 +676,8 @@ func test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillo
 
 
 func test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it() -> void:
-	var line := ["lago", "villa", "vicalvaro", "casco", "estacion", "torrejon", "alcala", "apeadero", "azuqueca", "puente_arabe"]
-	assert_eq(LillomonMaps.STATIONS.keys(), line.filter(func(map: String) -> bool: return LillomonMaps.STATIONS.has(map)), "from Madrid to Meco, as the line runs")
+	var line := ["lago", "villa", "vicalvaro", "casco", "estacion", "torrejon", "garena", "alcala", "apeadero", "azuqueca", "puente_arabe"]
+	assert_eq(LillomonMaps.STATIONS.keys(), line.filter(func(map: String) -> bool: return LillomonMaps.STATIONS.has(map)), "from Madrid to Guadalajara, as the line runs")
 	for town: String in ["casco", "estacion", "alcala", "apeadero", "villa", "vicalvaro", "lago"]:
 		assert_true(LillomonMaps.STATIONS.has(town), town)
 	assert_false(LillomonMaps.STATIONS.has("rivas"), "no train goes there")
@@ -691,7 +691,8 @@ func test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_
 		assert_eq(Vector2i(panel[0].at[0], panel[0].at[1]), at + step, "and the player faces it in %s" % map)
 		assert_eq(LillomonMaps.halt_of(map, stop.sign), map)
 		for language: String in ["es", "en"]:
-			assert_ne(LillomonTexts.for_language(language).t("map_" + map), "map_" + map)
+			assert_ne(LillomonTexts.for_language(language).halt(map), "map_" + map)
+	assert_string_contains(LillomonTexts.for_language("es").halt("estacion"), "San Fernando", "a ticket says the name on the panel")
 	assert_eq(LillomonMaps.halt_of("estacion", "sign_ventanilla"), "")
 	assert_true(game.STAMPS.has(LillomonMaps.TRAINS_FROM))
 

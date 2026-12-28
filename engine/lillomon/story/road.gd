@@ -171,7 +171,7 @@ func _train(sign: String) -> void:
 	await _say("megafonia", "lejanias", "train_goes")
 	var stop: Dictionary = LillomonMaps.STATIONS[to]
 	await _travel(to, Vector2i(stop.at[0], stop.at[1]), stop.look)
-	await _tell(texts.t("train_arrived") % texts.t("map_" + to))
+	await _tell(texts.t("train_arrived") % texts.halt(to))
 
 
 ## The station's board counts the days since its last incident; reading it brings one.
