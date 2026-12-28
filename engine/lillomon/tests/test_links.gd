@@ -15,7 +15,7 @@ const STAGES := [
 	["the second stamp", 2, {}, ["puente", "torrejon", "torrejon_este", "torrejon_oeste", "parque"]],
 	["the third stamp", 3, {}, ["avalon", "paracuellos", "control"]],
 	["the fourth stamp and the bike", 4, {}, ["cuesta", "berrocales", "garena", "alcala", "palacio", "claustro", "complutum", "isla"]],
-	["the fifth stamp and the lantern", 5, {}, ["galerias", "cerros", "villalbilla", "carcavas", "lossantos", "yeseria", "ermita"]],
+	["the fifth stamp and the lantern", 5, {}, ["galerias", "cerros", "villalbilla", "los_hueros", "carcavas", "lossantos", "yeseria", "ermita"]],
 	["the sixth stamp and the trains", 6, {}, ["galiana", "apeadero", "llanos", "meco", "tahona", "pan_era", "chalet"]],
 	["the seventh stamp and the boat", 7, {}, ["riosur", "velilla", "rivas", "observatorio", "cantiles", "rivas_centro", "covibar"]],
 	["the eighth stamp and the shears", 8, {}, ["valdecarros", "villa", "albufera", "bar", "palomeras", "tiopio"]],

@@ -291,7 +291,7 @@ func set_hour(now: int) -> void:
 
 ## The pictures that give light after dark: where the glow sits from the foot of each, in pixels
 ## to the right and up, and how wide it is.
-const LAMPS := {"lamp": [0, 51, 1.1], "farola_sol": [0, 48, 1.3], "farola_fernandina": [0, 80, 1.5], "farola_curva": [11, 93, 1.2]}
+const LAMPS := {"lamp": [0, 51, 1.1], "farola_sol": [0, 48, 1.3], "farola_fernandina": [0, 80, 1.5], "farola_curva": [11, 93, 1.2], "farola_columna": [0, 58, 1.1]}
 
 
 ## Tints the map for the hour and lights the lamps after dark: it is dark while the creatures of
