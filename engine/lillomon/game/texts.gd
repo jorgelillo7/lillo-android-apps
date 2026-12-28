@@ -4741,7 +4741,7 @@ const WORDS := {
 			"sign_mercado_guadalajara": "MARKET. Honey of the Alcarria. It sells itself; the shopkeeper only takes the money.",
 			"sign_media_iglesia": "CHURCH OF THE SQUARE. They say it is half a church: the other half was never built. The half there is has the door, which is the one that matters.",
 			"sign_jardinillo": "LITTLE GARDEN. A sea god in a square pool, one arm raised. He has held it up since before there was anybody to wave at.",
-			"sign_cotilla": "PALACE OF LA COTILLA, THE GOSSIP. Brick, iron cages on the windows and a stone doorway. Nobody knows who first told of the name.",
+			"sign_cotilla": "PALACE OF LA COTILLA. Brick, iron cages on the windows and a stone doorway. Nobody knows who first told of the name.",
 			"sign_fuente_seta": "FOUNTAIN. Shaped like a mushroom. Not edible. This has been checked.",
 			"sign_torreon": "TOWER OF THE WALL. Beside it, the little bridge. They say some princesses crossed it on their way to church. The bridge neither confirms nor denies.",
 			"sign_tablado": "REHEARSAL. Street closed for theatre. We apologise for the trouble and for the verse.",

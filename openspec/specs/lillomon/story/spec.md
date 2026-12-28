@@ -1963,7 +1963,7 @@ road to Azuqueca, which lets nobody out and says why; on the town bank, downstre
 paddocks with deer and mouflons that is walked round and only looked at. Its keeper and a visitor who
 counts steps joke about places where creatures are caught by the step; they name no other game, nothing
 is caught, sold or counted there, and no animal is named that is not in a paddock. What is wild here is
-between levels 48 and 51 and those who fight carry up to 53.
+between levels 48 and 51 and those who fight carry up to 52.
 
 Uphill from the bridge there SHALL be the old town of Guadalajara, entered at its north edge west of
 the palace: the palace of the diamond points at the top left with its door left of the middle, the
@@ -1974,13 +1974,13 @@ the town. The palace door leads to its courtyard, a room where a storyteller tel
 kitchen and never reaches the end: "El final está en el libro. El libro está en Hita." Nothing said in
 the courtyard names what ends the tale. The way on to the countryside is shut by a stage set across the
 street for a rehearsal, up to the map's edge, with its director beside it and a sign. The town gives no
-stamp; what is wild is between 48 and 51 and those who fight carry up to 53.
+stamp; what is wild is between 48 and 51 and those who fight carry up to 52.
 
 East of the town there SHALL be the promenade of San Roque, a dead end whose only way is back west:
 a park with a hermitage, pools and a block playground to the north, and to the south a walled garden
 with the pantheon among four cypresses. The pantheon is seen from outside only: nobody goes in, no
 door of it opens, and neither its signs nor its gardener say who it was built for or what it holds.
-Something is found in its garden. What is wild is between 49 and 52 and those who fight carry up to 53.
+Something is found in its garden. What is wild is between 49 and 52 and those who fight carry up to 52.
 
 The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
 pressed wheat that runs out of Azuqueca by its edge over a field nobody walks, a witness and a sign
@@ -2048,7 +2048,7 @@ for them.
 
 #### Scenario: who is met on it
 - **WHEN** everybody, every sign and every find of the five maps is read **THEN** each can be reached, is drawn, and is written in both languages, and the places are named in both
-- **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest (between 49 and 52 in Azuqueca and its ponds and up to 53 in the three places of Guadalajara, where nobody gives a stamp and the highest level is still 60), nothing is wild in the towns, and what is wild in the ponds is between 47 and 50
+- **WHEN** those who fight are read **THEN** they ask for a rematch like any trainer, pay a tenth, speak before, after losing and afterwards in both languages, carry creatures that exist between levels 44 and 50 and under the highest (between 49 and 52 from Azuqueca to Guadalajara, where nobody gives a stamp and the highest level is still 60), nothing is wild in the towns, and what is wild in the ponds is between 47 and 50
 - **WHEN** the map and the goal are read **THEN** the five places are on the ninth sheet, and a game that has won the Lillostela is sent to Luisín's house first, then to Villanueva, Alovera, Azuqueca and the ponds in turn, and no longer once it has been to all
 - *Verifies:* `test_everybody_on_the_road_can_be_reached_and_speaks_both_languages`,
   `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,

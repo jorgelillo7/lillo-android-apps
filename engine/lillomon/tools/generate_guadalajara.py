@@ -153,16 +153,6 @@ def old_bridge():
     return art
 
 
-def pillar():
-    """The stone pillar that stands at the town end of the bridge, 24 x 60."""
-    art, d = sheet(24, 60)
-    d.rectangle((7, 14, 16, 50), fill=rgba(BRIDGE[3]))
-    d.line((16, 14, 16, 50), fill=rgba(BRIDGE[1]))
-    d.rectangle((5, 10, 18, 14), fill=rgba(BRIDGE[4]))
-    d.polygon([(7, 10), (12, 2), (16, 10)], fill=rgba(BRIDGE[4]))
-    d.rectangle((9, 24, 14, 34), fill=rgba(BRIDGE[2]))
-    d.rectangle((4, 50, 19, 55), fill=rgba(BRIDGE[2]))
-    return under(outlined(art), lambda sh: sh.ellipse((2, 50, 22, 59), fill=SHADOW))
 
 
 def _deer(stag):
@@ -1623,10 +1613,10 @@ def green_river():
 
 PICTURES = {
     "estacion_guadalajara_7": (BUILDINGS, station), "puente_arabe_cara": (BUILDINGS, old_bridge),
-    "poste_rojo": (OBJECTS, red_post), "pilar_puente": (OBJECTS, pillar), "gamo": (OBJECTS, deer), "gama": (OBJECTS, hind), "baranda_puente": (BUILDINGS, bridge_rail), "muflon": (OBJECTS, mouflon),
+    "poste_rojo": (OBJECTS, red_post), "gamo": (OBJECTS, deer), "gama": (OBJECTS, hind), "baranda_puente": (BUILDINGS, bridge_rail), "muflon": (OBJECTS, mouflon),
     "puerta_zoo": (OBJECTS, zoo_gate), "tope_via": (OBJECTS, buffer_stop),
     "palacio_puntas_11": (BUILDINGS, palace), "cardenal": (OBJECTS, cardinal), "fuente_plana": (OBJECTS, flat_fountain),
-    "fuente_corona_3": (BUILDINGS, ring_fountain), "fuente_seta": (OBJECTS, mushroom_fountain), "alcazar_ruinas_6": (BUILDINGS, ruins),
+    "fuente_corona_3": (BUILDINGS, ring_fountain), "alcazar_ruinas_6": (BUILDINGS, ruins),
     "concatedral_8": (BUILDINGS, cocathedral), "ayuntamiento_guadalajara_7": (BUILDINGS, city_hall), "iglesia_plaza_7": (BUILDINGS, half_church),
     "torreon_alamin_3": (BUILDINGS, alamin_tower), "puente_infantas": (BUILDINGS, princess_bridge), "abside_3": (BUILDINGS, apse),
     "templete_blanco_3": (BUILDINGS, bandstand), "puerta_bejanque_3": (BUILDINGS, old_gate), "torreon_cinco_3": (BUILDINGS, five_sided_tower),

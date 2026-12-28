@@ -211,7 +211,7 @@ func test_who_fights_on_the_road_is_past_the_league_and_under_the_cap() -> void:
 			for member: Array in who.team:
 				assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s carries a creature that exists: %s" % [id, member[0]])
 				if map in FURTHER:
-					assert_between(int(member[1]), 49, 52 if map in ["azuqueca", "carrizal"] else 53, "%s %s" % [id, member[0]])
+					assert_between(int(member[1]), 49, 52, "%s %s" % [id, member[0]])
 				else:
 					assert_between(int(member[1]), 44, 50, "%s %s" % [id, member[0]])
 				assert_lte(int(member[1]), LillomonMonster.MAX_LEVEL)
