@@ -1,7 +1,7 @@
-Beta 0.23.0
-- New fight screen: your lillomon up close, the rival further back and clearer attacks
-- Every lillomon at its own size: giants look like giants
-- 10 new lillomon: sheep, mastiff, eagle owl, little bustard and bee-eater, with their evolutions
-- With nine stamps, a way on foot from Coslada to Vallecas through Vicálvaro
-- New: El Cerro, Velilla and the palace of Alcalá, with its storks
-- San Fernando in its right place, and towns easier to recognise
+Beta 0.24.0
+- After the Lillostela, Meco's guard lets you through: a new road to Guadalajara
+- Villanueva, Alovera, Azuqueca with its ponds, and Guadalajara with its palace, its zoo and its pantheon
+- Something moves the wheat, and there is no wind
+- The train also stops at Azuqueca and Guadalajara
+- Meco grows: its whole church and more houses
+- Fixes in the ways between places

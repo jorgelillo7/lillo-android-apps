@@ -1,7 +1,7 @@
-Beta 0.23.0
-- Pantalla de combate nueva: tu lillomon de cerca, el rival al fondo y ataques más claros
-- Cada lillomon con su tamaño: los gigantes imponen
-- 10 lillomon nuevos: oveja, mastín, búho real, sisón y abejaruco, con sus evoluciones
-- Con los nueve sellos, camino a pie de Coslada a Vallecas por Vicálvaro
-- Nuevos: El Cerro, Velilla y el palacio de Alcalá, con sus cigüeñas
-- San Fernando, en su sitio, y pueblos aún más reconocibles
+Beta 0.24.0
+- Tras la Lillostela, el guardia de Meco deja pasar: camino nuevo hasta Guadalajara
+- Villanueva, Alovera, Azuqueca con sus lagunas y Guadalajara, con su palacio, su zoo y su panteón
+- Algo mueve el trigo, y no hace viento
+- Lejanías para también en Azuqueca y Guadalajara
+- Meco crece: iglesia entera y chalets
+- Arreglos en los pasos entre zonas
