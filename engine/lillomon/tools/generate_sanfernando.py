@@ -735,10 +735,45 @@ def drove_stone():
     return grounded(outlined(art), (3, 44, 34, 53))
 
 
+SLATS = ((214, 164, 110), (178, 124, 80), (120, 80, 58))
+GLAZING = ((196, 226, 228), (148, 192, 200), (96, 140, 156))
+
+
+def library():
+    """The library: an old house of the factory's kind with boxes of pale glass risen over its roof and, behind
+    its far end, a volume wrapped in wooden slats over a glazed floor, 224 x 176."""
+    art, d = sheet(224, 176)
+    foot = 167
+    # the glass boxes over the roof, drawn first so the old roof stands before them
+    for x0, x1, top in ((40, 86, 8), (92, 150, 18)):
+        d.rectangle((x0, top, x1, 70), fill=rgba(GLAZING[1]), outline=INK)
+        d.polygon([(x0, top), (x1, top), (x1 + 6, top - 5), (x0 + 6, top - 5)], fill=rgba(CANOPY[0]), outline=INK)
+        for x in range(x0 + 9, x1, 9):
+            d.line((x, top + 1, x, 69), fill=rgba(CANOPY[1]))
+        for y in range(top + 10, 70, 12):
+            d.line((x0 + 1, y, x1 - 1, y), fill=rgba(CANOPY[1]))
+        d.line((x0 + 3, top + 4, x0 + 12, top + 4), fill=rgba(GLAZING[0]))
+        d.rectangle((x0 + 1, top + 1, x0 + 3, 69), fill=rgba(GLAZING[0]))
+    # the slatted volume behind the far end
+    d.rectangle((158, 40, 220, foot), fill=rgba(SLATS[1]), outline=INK)
+    for y in range(43, 124, 4):
+        d.line((159, y, 219, y), fill=rgba(SLATS[0]))
+        d.line((159, y + 2, 219, y + 2), fill=rgba(SLATS[2]))
+    d.rectangle((158, 124, 220, foot), fill=rgba(GLASS_WALL[1]), outline=INK)
+    for x in range(168, 220, 10):
+        d.line((x, 125, x, foot - 1), fill=rgba(CANOPY[2]))
+    d.line((160, 128, 176, 128), fill=rgba(GLASS_WALL[0]))
+    d.rectangle((156, 121, 222, 124), fill=rgba(CANOPY[1]), outline=INK)
+    old = weavers_houses(5, (2,))
+    art.alpha_composite(old, (0, 176 - old.height))
+    return art
+
+
 PICTURES = {
     "buildings/real_fabrica_11.png": factory,
     "buildings/tejedores_6.png": weavers_6,
     "buildings/tejedores_4.png": weavers_4,
+    "buildings/biblioteca_real_7.png": library,
     "buildings/hospital_8.png": hospital,
     "objects/rey.png": king,
     "objects/cedro.png": cedar,

@@ -12,7 +12,7 @@ const PLACES := {
 	"valleaguado": {"at": [2, 2]}, "estacion": {"at": [2, 1]}, "canada": {"at": [3, 2]}, "realsitio": {"at": [4, 2]},
 	"vega": {"at": [4, 3]}, "lagunas": {"at": [5, 3]}, "mejorada": {"at": [5, 4]}, "olivar": {"at": [6, 4]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "torrejon_este": {"at": [6, 1]}, "torrejon_oeste": {"at": [4, 1]}, "parque": {"at": [6, 2]},
-	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
+	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "trebol": {"at": [3, 1]}, "control": {"in": "paracuellos"},
 	"palacio": {"at": [1, 0], "sheet": 1}, "garena": {"at": [0, 1], "sheet": 1}, "alcala": {"at": [1, 1], "sheet": 1}, "isla": {"at": [2, 2], "sheet": 1}, "complutum": {"at": [0, 2], "sheet": 1},
 	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
 	"cerros": {"at": [1, 1], "sheet": 2}, "villalbilla": {"at": [1, 2], "sheet": 2}, "carcavas": {"at": [2, 2], "sheet": 2}, "los_hueros": {"at": [0, 2], "sheet": 2},

@@ -256,8 +256,10 @@ talk until the first leader is beaten.
 - **WHEN** the player looks for anybody, any sign or any find of either map **THEN** there is a way to it and no building stands over it
 - **WHEN** the player walks past the drover, the runner, the gardener or the skater **THEN** no fight begins, and the leader fights without them beaten
 - **WHEN** the gardener or the skater is spoken to before the first stamp **THEN** they talk, and with it they fight
+- **WHEN** the ring road is followed north **THEN** it leads to the library, the theatre and the square of the clover, a dead end that asks for no stamp, with two optional trainers at the town's early levels
 - *Verifies:* `test_the_drove_road_runs_north_to_south_with_the_hospital_south_of_the_street`,
   `test_the_real_site_goes_from_the_factory_to_the_river`,
+  `test_the_ring_road_leads_north_to_the_library_the_theatre_and_the_square_of_the_clover`,
   `test_everybody_everything_and_every_sign_is_reached_and_seen`,
   `test_the_new_fights_can_be_walked_past`,
   `test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp`, `test_the_way_into_the_cave_stays_as_it_was`
@@ -421,9 +423,11 @@ maps had SHALL go on where the player can stand and walk out.
 - **WHEN** a game was saved on any tile of the five maps, on foot or with the bike, before they took their present shape **THEN** it wakes on that map, on ground with a way out
 - **WHEN** the player stands at the viewpoint on an upright screen **THEN** the camera looks further west, so that the runways are seen
 - **WHEN** any way between those maps is taken **THEN** it lands beside the way back, and every exit, person, sign and find is reached
+- **WHEN** the Calle Real is followed east out of Paracuellos **THEN** it reaches Miramadrid on the same map, a quarter of flats and houses that leads nowhere else, with two optional trainers at the town's levels
 - *Verifies:* `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave_walking_or_riding`,
   `test_every_way_in_and_out_agrees_with_the_one_back`, `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
   `test_at_the_viewpoint_a_tall_screen_looks_out_over_the_valley`, `test_the_bridge_goes_west_to_the_east_end_of_the_station`, `test_the_trainers_added_to_the_road_pay_a_tenth_and_speak_both_languages`,
+  `test_the_calle_real_goes_on_east_to_miramadrid_and_the_old_town_stays_where_it_was`,
   `test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience`
 - *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
   `test_the_goal_follows_the_story`, `test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open`
