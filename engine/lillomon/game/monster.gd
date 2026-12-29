@@ -88,7 +88,7 @@ func rank() -> int:
 ## it has for being that form whatever its level, comes last.
 func learnt() -> Array:
 	var known: Array = []
-	for t in data().techniques:
+	for t in LillomonBestiary.learns(species):
 		if level >= t[1] and not known.has(t[0]):
 			known.append(t[0])
 	var own := LillomonTechniques.signature(species)
@@ -124,8 +124,9 @@ static func in_place(used: Array, before: Array) -> Array:
 	return out
 
 
-## What it uses when nobody has picked: its newest hit of its own element, its newest other hit,
-## then the newest of the rest, in the order learnt. A support technique is never one of the two hits.
+## What it uses when nobody has picked: the hardest hit it knows, its newest hit of its own element
+## when that one is not, its newest other hit, then the newest of the rest, in the order learnt.
+## A support technique is never one of the two hits.
 func usual() -> Array:
 	var known := learnt()
 	if known.size() <= LillomonTechniques.KNOWN:
@@ -134,7 +135,10 @@ func usual() -> Array:
 	newest.reverse()
 	var own: Array = newest.filter(func(t: String) -> bool:
 		return _main_hit(t) and elements().has(LillomonTechniques.element(t)))
-	var kept: Array = own.slice(0, 1)
+	var hardest := _hardest(newest)
+	var kept: Array = [hardest] if hardest != "" else []
+	if not own.is_empty() and not own.has(hardest):
+		kept.append(own[0])
 	for t: String in newest:
 		if kept.size() < 2 and _main_hit(t) and not kept.has(t):
 			kept.append(t)
@@ -143,6 +147,21 @@ func usual() -> Array:
 			if kept.size() < LillomonTechniques.KNOWN and not kept.has(t) and LillomonTechniques.is_support(t) == support:
 				kept.append(t)
 	return known.filter(func(t: String) -> bool: return kept.has(t))
+
+
+## The hit of `newest` (newest first) that does most at its rank, by power and accuracy and more for
+## its own element: the newest among equals, and never one that hurts whoever uses it. "" when it has none.
+func _hardest(newest: Array) -> String:
+	var best := ""
+	var most := 0.0
+	for t: String in newest:
+		if not _main_hit(t) or LillomonTechniques.FAMILIES[t].has("recoil"):
+			continue
+		var does := LillomonTechniques.power(t, rank()) * LillomonTechniques.accuracy(t) * (LillomonElements.SAME if elements().has(LillomonTechniques.element(t)) else 1.0)
+		if does > most:
+			most = does
+			best = t
+	return best
 
 
 static func _main_hit(t: String) -> bool:

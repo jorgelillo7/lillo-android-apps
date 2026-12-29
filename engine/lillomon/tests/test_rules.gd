@@ -1174,7 +1174,14 @@ func test_every_element_has_two_families_with_different_jobs_and_names_in_both_l
 		for r in 3:
 			assert_gt(LillomonTechniques.cost(id, r), 0, id)
 	for element in LillomonElements.BEATS:
-		assert_eq(by_element[element].size(), 2, element)
+		assert_gte(by_element[element].size(), 2, element)
+		var jobs := {}
+		for id: String in by_element[element]:
+			var what: Dictionary = LillomonTechniques.FAMILIES[id].duplicate(true)
+			for key: String in ["es", "en"]:
+				what.erase(key)
+			jobs[JSON.stringify(what, "", true)] = id
+		assert_eq(jobs.size(), by_element[element].size(), "no two families of %s do the same" % element)
 	for language in ["es", "en"]:
 		var texts := LillomonTexts.new()
 		texts.language = language
@@ -2958,7 +2965,7 @@ func test_a_barrizal_kept_from_before_grows_at_its_next_level_and_at_the_top_aft
 	assert_eq(only_hit.techniques(), only_hit.usual(), "left with nothing that hits, it fights with its usual ones")
 	only_hit = LillomonMonster.from_dict(only_hit.to_dict())
 	only_hit.gain(only_hit.xp_to_next())
-	assert_eq(only_hit.techniques(), ["zancadilla", "brio", "atolladero"], "and has its choice back, through another save, once it has grown")
+	assert_eq(only_hit.techniques(), ["brio", "zancadilla", "atolladero"], "and has its choice back, through another save, once it has grown, each where it stood")
 	var top := LillomonMonster.from_dict({"species": "barrizal", "level": LillomonMonster.MAX_LEVEL, "hp": 9, "aliento": 10, "xp": 0, "temperament": "madrugador", "chosen": []})
 	assert_true(top.owes_a_form())
 	var share := float(top.hp) / top.max_hp()
@@ -2990,3 +2997,116 @@ func test_the_meadow_hare_s_shown_name_is_written_in_one_place() -> void:
 		assert_false(hint.contains("%"))
 	assert_eq(LillomonField.openers([LillomonMonster.new("barrizal", 35)], hole), [], "the form before it no longer fills the hole")
 	assert_eq(LillomonField.openers([LillomonMonster.new("praderon", 36)], hole).map(func(o: Dictionary) -> String: return o.technique), ["atolladero"])
+
+
+func test_every_creature_learns_the_common_techniques_of_its_elements_at_their_levels() -> void:
+	var levels: Array = []
+	for kind: String in LillomonTechniques.BY_ELEMENT:
+		assert_true(LillomonElements.BEATS.has(kind), kind)
+		for common: Array in LillomonTechniques.BY_ELEMENT[kind]:
+			assert_eq(LillomonTechniques.element(common[0]), kind, common[0])
+			assert_false(LillomonTechniques.is_signature(common[0]), common[0])
+			assert_false(levels.has(common[1]), "no two come at level %d: a creature's two never arrive together" % common[1])
+			levels.append(common[1])
+	assert_eq(LillomonTechniques.BY_ELEMENT.size(), LillomonElements.BEATS.size(), "every element has its own")
+	for id: String in LillomonBestiary.SPECIES:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		for kind: String in [d.element, d.get("second", "")]:
+			for common: Array in LillomonTechniques.BY_ELEMENT.get(kind, []):
+				assert_true(LillomonMonster.new(id, int(common[1])).learnt().has(common[0]), "%s learns %s at %d" % [id, common[0], common[1]])
+				if not d.techniques.any(func(written: Array) -> bool: return written[0] == common[0]):
+					assert_false(LillomonMonster.new(id, int(common[1]) - 1).learnt().has(common[0]), "%s: not before" % id)
+		var learns := LillomonBestiary.learns(id)
+		for i in range(1, learns.size()):
+			assert_lte(int(learns[i - 1][1]), int(learns[i][1]), "%s learns in the order of its levels" % id)
+		var own := LillomonTechniques.signature(id)
+		for t: Array in learns:
+			if own != "" and LillomonTechniques.element(t[0]) == LillomonTechniques.element(own) and not LillomonTechniques.FAMILIES[t[0]].has("recoil"):
+				for r in LillomonTechniques.RANK_LEVELS.size():
+					assert_gt(LillomonTechniques.power(own, r), LillomonTechniques.power(t[0], r), "%s hits harder than %s" % [own, t[0]])
+
+
+func test_the_usual_three_keep_the_hardest_hit_and_never_one_that_hurts_its_user() -> void:
+	for id: String in LillomonBestiary.SPECIES:
+		for level: int in [8, 14, 20, 26, 34, 42, 50]:
+			var m := LillomonMonster.new(id, level)
+			var most := 0.0
+			var hardest := ""
+			for t: String in m.learnt():
+				if not LillomonTechniques.hits(t) or LillomonTechniques.is_support(t) or LillomonTechniques.FAMILIES[t].has("recoil"):
+					continue
+				var does := LillomonTechniques.power(t, m.rank()) * LillomonTechniques.accuracy(t) * (LillomonElements.SAME if m.elements().has(LillomonTechniques.element(t)) else 1.0)
+				if does >= most:
+					most = does
+					hardest = t
+			if hardest != "":
+				var kept: Array = m.techniques()
+				assert_true(kept.any(func(t: String) -> bool:
+					return LillomonTechniques.power(t, m.rank()) * LillomonTechniques.accuracy(t) * (LillomonElements.SAME if m.elements().has(LillomonTechniques.element(t)) else 1.0) >= most \
+						and not LillomonTechniques.FAMILIES[t].has("recoil")), "%s at %d keeps %s" % [id, level, hardest])
+	var picked := LillomonMonster.new("campanaria", 50)
+	assert_true(picked.choose(["picotazo", "brio", "zancadilla"]))
+	assert_eq(picked.techniques(), ["picotazo", "brio", "zancadilla"], "what its trainer picked stands")
+	var loaded := LillomonMonster.from_dict({"species": "campanaria", "level": 50, "chosen": ["picotazo", "brio", "zancadilla"]})
+	assert_eq(loaded.techniques(), ["picotazo", "brio", "zancadilla"], "and stands in a saved game")
+	assert_true(loaded.learnt().has("portazo") and loaded.learnt().has("relumbron"), "which knows what its level has since brought")
+
+
+func test_a_technique_of_several_hits_deals_its_power_in_them_and_spends_a_mark_once() -> void:
+	assert_eq(LillomonTechniques.by_rank("tembleque", "times", 0), 2)
+	assert_eq(LillomonTechniques.by_rank("tembleque", "times", 2), 3)
+	var mine := LillomonMonster.new("somierana", 40)
+	assert_true(mine.choose(["tembleque"]))
+	var foe := LillomonMonster.new("acequion", 40)
+	var battle := _plain(mine, foe)
+	var hit: Dictionary = battle.turn("tembleque").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+	assert_eq(hit.times, 3, "it says how many landed")
+	assert_eq(hit.damage, foe.max_hp() - hit.left, "one number for all of them")
+	var whole := LillomonBattle.damage(mine, foe, "tembleque", 1.0, 2)
+	if not hit.crit:
+		assert_between(float(hit.damage), whole * 0.8, whole * 1.01, "together they are worth its power")
+	var marked := LillomonMonster.new("acequion", 40)
+	marked.state = "fichado"
+	marked.state_turns = 3
+	var again := LillomonMonster.new("somierana", 40)
+	again.choose(["tembleque"])
+	var events: Array = _plain(again, marked).turn("tembleque")
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "recovered" and e.state == "fichado").size(), 1, "the first hit spends the mark")
+	var weak := LillomonMonster.new("ciguin", 3)
+	var strong := LillomonMonster.new("somierana", 50)
+	strong.choose(["tembleque"])
+	var short: Dictionary = _plain(strong, weak).turn("tembleque").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+	assert_false(short.has("times"), "it stops when its target falls, and one hit is not counted")
+	assert_true(short.fainted)
+	var whole_of_three := LillomonBattle.damage(again, foe, "tembleque", 1.0, 2)
+	var seen_two := false
+	for i in 60:
+		var hurt := LillomonMonster.new("acequion", 40)
+		hurt.hp = int(whole_of_three / 3.0 * 1.3)
+		var rider := LillomonMonster.new("somierana", 40)
+		rider.choose(["tembleque"])
+		var told: Dictionary = _plain(rider, hurt, i).turn("tembleque").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+		assert_true(not told.has("times") or told.times >= 2, "a count is said from two hits up")
+		seen_two = seen_two or (told.get("times", 0) == 2 and told.fainted)
+	assert_true(seen_two, "a fall on the second of three says two")
+
+
+func test_no_two_techniques_of_one_species_do_the_same() -> void:
+	var seen := {}
+	for id: String in LillomonTechniques.FAMILIES:
+		if not LillomonTechniques.is_signature(id):
+			continue
+		var what: Dictionary = LillomonTechniques.FAMILIES[id].duplicate(true)
+		for key: String in ["es", "en", "of", "element"]:
+			what.erase(key)
+		var does := JSON.stringify(what, "", true)
+		assert_false(seen.has(does), "%s does what %s does" % [id, seen.get(does, "")])
+		seen[does] = id
+	for trio: Array in [["picotazo", "pinza"], ["pinza", "mordisco"], ["picotazo", "mordisco"], ["embestida", "picotazo"]]:
+		var a: Dictionary = LillomonTechniques.FAMILIES[trio[0]].duplicate(true)
+		var b: Dictionary = LillomonTechniques.FAMILIES[trio[1]].duplicate(true)
+		for key: String in ["es", "en"]:
+			a.erase(key)
+			b.erase(key)
+		assert_ne(a, b, "%s and %s differ" % trio)
+	assert_gt(LillomonTechniques.cost("buche", 0), LillomonTechniques.by_rank("buche", "breath", 0), "a dip costs more breath than it gives back")

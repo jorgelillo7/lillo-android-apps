@@ -159,6 +159,7 @@ func _new_game(slot := 0) -> void:
 	var mine := _starting
 	save = LillomonSave.new()
 	save.slot = slot
+	save.flags[LillomonSave.TOLD_TECHNIQUES] = true
 	_set_speed()
 	screens.show_heroes()
 	var hero: String = await screens.hero_chosen
@@ -189,6 +190,22 @@ func _continue() -> void:
 		_keep()
 	if save.flags.get(LillomonSave.ENDING_OWED, false):
 		await _end_the_way()
+	await _tell_techniques()
+
+
+## Tells a game, once, that its creatures know techniques it never saw them learn, and that one
+## nobody picked techniques for uses another three.
+func _tell_techniques() -> void:
+	if save.flags.get(LillomonSave.TOLD_TECHNIQUES, false):
+		return
+	save.flags[LillomonSave.TOLD_TECHNIQUES] = true
+	var unseen := func(t: String) -> bool: return LillomonTechniques.TOLD_ON_LOADING.has(t)
+	var all: Array = save.party + save.box
+	if all.any(func(m: LillomonMonster) -> bool: return m.learnt().any(unseen)):
+		var moved := all.any(func(m: LillomonMonster) -> bool:
+			return m.chosen.is_empty() and (m.techniques().any(unseen) or (not m.places.is_empty() and m.places.any(func(t: String) -> bool: return not m.techniques().has(t)))))
+		await _tell(texts.t("new_techniques") + (" " + texts.t("new_techniques_moved") if moved else ""))
+	_keep()
 
 
 ## The pad and the Team button are not drawn over a line of dialogue or a question, and come back
