@@ -1,6 +1,7 @@
-Beta 0.25.0
-- Cities at their size: Alcalá, Torrejón, Rivas and Guadalajara grow a lot
-- New: Alcalá's library, Torrejón's theatre and obelisk, Covibar, and Guadalajara's main street
-- Adela waits in Coslada's Puerto, with a rabbit that will not stop growing
-- Praderón: the form Barrizal was missing
-- Every street lamp gives light at night
+Beta 0.26.0
+- Hita: its hill, its caves, its wall and lists that wait for the jousts
+- The countryside, from Guadalajara to Hita
+- A map of the Lejanías line when you buy a ticket
+- Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca and Mejorada grow. New: Los Hueros
+- Five new obstacles for your lillomon to clear
+- Sideways, trainers no longer hide behind large creatures
