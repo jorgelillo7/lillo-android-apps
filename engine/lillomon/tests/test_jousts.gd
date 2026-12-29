@@ -810,7 +810,7 @@ func test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rura
 	game._whale_came = true
 	game._interacted("person", LillomonJousts.PERSON + last.id)
 	var later: Array = await _hear(game, free)
-	assert_eq(later, game.texts.lines(LillomonJousts.PERSON + last.id + "_after"), "a knight speaks of the ending afterwards")
+	assert_eq(later, game.texts.lines(LillomonJousts.PERSON + last.id + "_dudu_again") + game.texts.lines(LillomonJousts.PERSON + last.id + "_after"), "a knight speaks of the ending afterwards, the last one after his own errand")
 	game._joust_board()
 	await _hear(game, func() -> bool: return _board(game) != null)
 	assert_false(game._whale_came, "an ending seen from the sand does not shut the board the next time")

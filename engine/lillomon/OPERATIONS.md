@@ -509,6 +509,18 @@ grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú
 other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
 `sip` and `cleanse` together, which no other technique has.
 
+How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
+
+- **Arturo's word**: with `ribbon_arturo` held, `justa_arturo` tells of the brother
+  (`justa_arturo_dudu`, which sets `dudu_told`): right after the bout that ties the ribbon, or the
+  first time he is spoken to in a game that already holds it. Then `…_dudu_again` until it is found
+  and `…_dudu_found` once (`dudu_thanked`).
+- **The mark**: while `LillomonJousts.sought` (ribbon, `dudu_told`, no `dudu_joined`) the picture
+  `nudos_trapo` (`tools/generate_hita.py`) stands on `LOST_AT`, a wheat tile of `campina`. No tile of
+  the map changes for it. Standing still beside it for `LOST_WAIT` seconds brings a Dudú at
+  `LOST_LEVEL` with no fight; `dudu_joined` is set and stored before anything is said.
+- **The goal** has a line of its own, `dudu_goal`, while it is sought.
+
 Invented, both of them, and their names.
 
 ## Controller
