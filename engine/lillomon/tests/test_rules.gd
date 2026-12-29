@@ -1388,7 +1388,7 @@ func test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_th
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 52)
+	assert_eq(finals.size(), 53)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)

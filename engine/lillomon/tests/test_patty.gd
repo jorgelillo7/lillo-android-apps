@@ -100,11 +100,11 @@ func test_the_line_is_of_two_and_the_queen_stands_with_the_king_of_blankets() ->
 	assert_eq(sum.call(queen), sum.call(LillomonBestiary.SPECIES.dudurrey), "figures that add up to the king's")
 	assert_lt(sum.call(small), sum.call(queen))
 	assert_lte(float(small.m), float(queen.m), "the metres never fall along a line")
-	assert_eq(LillomonTechniques.signature(QUEEN), "lluviatreboles")
+	assert_eq(LillomonTechniques.signature(QUEEN), "trebolada")
 	assert_eq(LillomonTechniques.signature(SMALL), "", "only the last form has a technique of its own")
 	var grown := LillomonMonster.new(SMALL, int(small.at) - 1)
 	assert_eq(grown.gain(grown.xp_to_next()).evolved_to, QUEEN, "it grows at its level")
-	assert_true(LillomonMonster.new(QUEEN, 40).learnt().has("lluviatreboles"))
+	assert_true(LillomonMonster.new(QUEEN, 40).learnt().has("trebolada"))
 	for map: String in LillomonMaps.MAPS:
 		assert_false(LillomonMaps.residents(map).has(SMALL) or LillomonMaps.residents(map).has(QUEEN), "neither lives in %s" % map)
 	for id: String in [SMALL, QUEEN]:
@@ -137,7 +137,7 @@ func test_she_fights_with_her_rabbit_from_the_port_to_the_jousts() -> void:
 			if npc.get("actor", "") != "adela":
 				for member: Array in npc.get("team", []):
 					assert_ne(LillomonBestiary.base_of(member[0]), SMALL, "nobody else has one (%s)" % npc.id)
-	assert_true(LillomonAlbum.wild().has("liebarro") and LillomonAlbum.wild().has("praderon"), "the hare of the fields stays wild")
+	assert_true(LillomonAlbum.wild().has("liebarro") and LillomonAlbum.reachable("chispin").has("praderon"), "the hare of the fields stays wild")
 
 
 func test_beaten_after_the_lillostela_she_hands_over_a_small_one_once() -> void:

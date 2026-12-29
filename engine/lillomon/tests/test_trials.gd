@@ -698,9 +698,14 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 
 
 func test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team() -> void:
-	assert_eq(LillomonGang.STARS.keys(), ["gabriel", "bruno", "emma", "manu", "alberto", "pablo", "diego", "javi"])
+	assert_eq(LillomonGang.STARS.keys(), ["gabriel", "bruno", "emma", "manu", "alberto", "pablo", "diego", "javi", "adela"])
 	for giver: String in LillomonGang.STARS:
-		assert_true(LillomonBestiary.SINGULAR.has(LillomonGang.STARS[giver]), "%s gives one of one form" % giver)
+		if LillomonGang.STAR_FIRST.has(LillomonGang.STARS[giver]):
+			assert_eq(LillomonBestiary.base_of(LillomonGang.STARS[giver]), LillomonGang.STARS[giver], "%s gives the first form of a line" % giver)
+			assert_lt(LillomonGang.star_level(giver), int(LillomonBestiary.SPECIES[LillomonGang.STARS[giver]].at), "under the level it grows at")
+		else:
+			assert_true(LillomonBestiary.SINGULAR.has(LillomonGang.STARS[giver]), "%s gives one of one form" % giver)
+			assert_eq(LillomonGang.star_level(giver), LillomonGang.STAR_LEVEL)
 		assert_true(LillomonBestiary.LAST_PAGES.has(LillomonGang.STARS[giver]), "with its page among the last")
 		for language: String in ["es", "en"]:
 			assert_false(LillomonTexts.for_language(language).lines(giver + "_estrella").is_empty(), "%s has words for it in %s" % [giver, language])
@@ -1030,7 +1035,7 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "the two of the bar close the ordinary ones")
 	assert_eq(order.slice(124, 130), LillomonBestiary.OLD_ONES)
 	assert_eq(order.slice(130, 134), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
-	assert_eq(order.slice(134), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"], "and those found last close it")
+	assert_eq(order.slice(134), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty", "pattyreina"], "and those found last close it")
 	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
 	var legends: Array = LillomonMaps.legends() + LillomonJousts.GIVES
 	legends.sort()

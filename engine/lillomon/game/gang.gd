@@ -10,7 +10,7 @@ const BACK := {
 		["acequion", 48, ["riada", "rociada", "guardia"], ["riada", "chatarrazo", "brio"]]],
 	"adela": [["raposal", 44], ["espadanon", 45], ["trashumon", 45], ["sisonazo", 46, ["pedorreta", "pincho", "despeine"], ["rafaga", "savia", "amago"]],
 		["atardecin", 47, ["fogonazo", "contraluz", "amago"], ["chamusquina", "clarear", "destello"]],
-		["pattyreina", 48, ["lluviatreboles", "contraluz", "amago"], ["lluviatreboles", "clarear", "enredo"]]],
+		["pattyreina", 48, ["trebolada", "contraluz", "amago"], ["trebolada", "clarear", "enredo"]]],
 	"bruno": [["somierana", 44], ["trasnochon", 45], ["miliarin", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
 		["rosayeso", 47, ["pedrada", "destello", "guardia"], ["parapeto", "contraluz", "brio"]],
 		["murallon", 48, ["derrumbe", "fichar", "guardia"], ["derrumbe", "polvareda", "brio"]]],

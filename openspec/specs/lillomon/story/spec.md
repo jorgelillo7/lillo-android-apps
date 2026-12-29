@@ -777,8 +777,8 @@ A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco
 creature none of the five has, and behave as they do in everything below.
 
 A seventh, Adela, SHALL stand in Coslada, alone on the paving by the pond of the Puerto, on a
-tile that shuts no way and that nothing hides. Her strongest is the hare of the first meadows
-(Liebarro), which nobody else has as their strongest, and she behaves as the others do in everything
+tile that shuts no way and that nothing hides. Her strongest is her own rabbit (Patty), of a line
+nobody else carries and that lives nowhere, and she behaves as the others do in everything
 below. Whatever counts or lists these trainers (the pass, the comeback, the row of the board) SHALL
 read who they are from the maps, so that a game saved before she came finds one more to meet and
 keeps every pin, polished pin and diploma it had.
@@ -807,11 +807,12 @@ is in "The special trainers come back after the Lillostela".
 
 #### Scenario: the fourth of Coslada
 - **WHEN** the map of the Puerto is looked at **THEN** she stands on the paved corner south-east of the pond, on nobody else's tile, the only one of them there, with nothing over her or in front of her, every tile that could be walked still walked to, and as small as the smallest of them on the map and in a fight
-- **WHEN** her team is read **THEN** its last is the hare, hers alone, and it follows the stamps as the others' do
+- **WHEN** her team is read **THEN** its last is her rabbit, hers alone, with a plan it knows at that level, and it follows the stamps as the others' do; the queen it grows into closes the six she comes back with and rides for her at the Jousts
 - **WHEN** the station quarter and the streets north of the Real Sitio are looked at **THEN** Gabriel stands on the green before the station and Amaya beside the library's door and not before it, each the only one of them on the map, walked round, with everybody and every sign still reached; neither is left where they stood, and each keeps their id, team and prize, so a game that had beaten them keeps its pin
 - *Verifies:* `test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way`, `test_the_children_are_spread_one_to_a_place_and_each_is_walked_up_to`,
   `test_the_special_trainers_fight_at_a_leader_s_grade`,
-  `test_the_two_children_stand_on_the_same_floor_as_everybody_and_shorter`
+  `test_the_two_children_stand_on_the_same_floor_as_everybody_and_shorter`,
+  `test_she_fights_with_her_rabbit_from_the_port_to_the_jousts`
 
 #### Scenario: a fight that can wait
 - **WHEN** a game kept by 0.15 speaks to one of them **THEN** the warning comes before the question, and saying no leaves everything as it was
@@ -2030,14 +2031,14 @@ stays in both teams as one more.
 
 #### Scenario: the teams that come back
 - **WHEN** the teams are read **THEN** there is one for every special trainer of the maps, in the maps' order, and each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
-- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them, and the hare's line is on nobody's bench but its owner's
+- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them, the rabbit's line is on nobody's bench but its owner's, and the hare of the fields is on nobody's
 - **WHEN** the sixth's teams are read **THEN** the rag rabbit opens his first fight, grown into its king with seven stamps, and the king closes the six he comes back with
-- **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with the hare in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
+- **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with her rabbit in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
 - *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
-  `test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench`,
+  `test_the_rabbit_is_one_child_s_star_and_on_nobody_else_s_bench`,
   `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends`,
   `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
-  `test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form`
+  `test_the_fourth_of_coslada_comes_back_with_six_and_her_rabbit_in_its_last_form`
 
 #### Scenario: the fight, its pin and what a first win gives
 - **WHEN** one of them already beaten is spoken to after the Lillostela **THEN** six come, as a leader's fight, and winning pays, sets the polished pin in the saved game and on the pass, and gives no second first-win present
@@ -2076,7 +2077,9 @@ the Lillostela, and while the one who deals is held in Meco, nothing of this sho
 
 Eight people SHALL each hand over, once, a creature of one form that only they carry, at level 40: three
 of the special trainers when their comeback is won, the four friends when a friendly of theirs is
-won, and the captain of the Big Match once the match is won. It SHALL be given in the same talk as
+won, and the captain of the Big Match once the match is won. A ninth, the princess of the Port, SHALL
+hand over when her comeback is won the first form of her rabbit's line of two, at a level under the
+one it grows at, so that both of its pages are had. It SHALL be given in the same talk as
 that win, or, to a game that had already won it, the next time that person is spoken to, before
 anything else they say. It joins the team, or the box when the team is full, and is counted as owned.
 Who gives which is one list, and one more is one more row in it.
@@ -2086,7 +2089,10 @@ Who gives which is one list, and one more is one more row in it.
 - **WHEN** a game that had already beaten one of them speaks to them with a full team **THEN** the creature goes to the box at level 40, is counted as owned and is not given again
 - **WHEN** a friend's first friendly is won **THEN** the star is handed over in that talk and joins the team
 - **WHEN** the Big Match is won with a full team **THEN** the captain hands his own over in that talk and it goes to the box
+- **WHEN** the princess of the Port is beaten after the Lillostela **THEN** she hands over a small rabbit under the level it grows at, once, in her own words in both languages; a game that had already beaten her gets it at the next talk
 - *Verifies:* `test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team`,
+  `test_beaten_after_the_lillostela_she_hands_over_a_small_one_once`,
+  `test_a_game_that_had_already_beaten_her_gets_it_at_the_next_talk`,
   `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
   `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`
 

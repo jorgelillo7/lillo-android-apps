@@ -283,16 +283,35 @@ keeps creatures by id, SHALL hold what it saw and caught whatever the numbers ar
   `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`
 
 
+### Requirement: The rabbit of the princess of the Port
+
+Patty (light) SHALL grow at 32 into Pattyreina (light and plant), a line of two that lives in no
+grass or water, is in nobody's team but its owner's and is never put up in the back room. The queen's
+figures SHALL add up to what the king of the rag rabbits' do, her pair of elements is not his, and
+Clover Shower is her own technique: a hit of plant that may lower the foe's attack. Their pages SHALL
+come after the eight of one form, 146 and 147, and nobody else's number moves. The bestiary reaches
+both in one game: the small one is handed over and the queen grows from it, and a diploma signed
+before they came stays signed.
+
+#### Scenario: the line and its pages
+- **WHEN** the line is read **THEN** it is of two, of one element and then two with the first kept, the queen's figures add up to the king's with another pair of elements, only she has a technique of her own, neither lives on any map and the dealer has neither
+- **WHEN** the pages are numbered **THEN** theirs are 146 and 147 and the rag rabbit's, the dummy's, the eight's and the whale's are where they were
+- **WHEN** what one game can have is worked out **THEN** both are in it for every first creature, the clue of the small one is that of a gift whose giver must be beaten, and a diploma signed before stays signed and is not signed twice
+- *Verifies:* `test_the_line_is_of_two_and_the_queen_stands_with_the_king_of_blankets`,
+  `test_their_pages_come_after_the_eight_and_nobody_else_s_number_moves`,
+  `test_the_bestiary_reaches_both_and_a_diploma_already_signed_is_kept`
+
 ### Requirement: Eight creatures of one form that somebody carries
 
 Eight creatures SHALL have one form and no home in any grass or water: Pelotazo (earth and wind),
 Derrapón (fire and metal), Encajón (rock and light), Tumbón (earth), Relatón (lightning and wind),
 Palosaurio (plant and rock), Algodogo (light) and Piruetina (wind and lightning). Each stands with the
 last forms of the lines in its figures and has a technique of its own, of one of its elements, that
-costs and hits as every own technique does. Their pages come after the legendaries', in that order.
+costs and hits as every own technique does. Their pages come after the legendaries', in that order,
+and before the line that closes the bestiary.
 
 #### Scenario: the eight
-- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages are the last ones
+- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages are the last ones but for the rabbit's line
 - *Verifies:* `test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries`,
   `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
