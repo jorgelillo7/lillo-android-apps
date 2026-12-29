@@ -18,8 +18,8 @@ extends SceneTree
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
 ##   … -- duel                       each bot against each trainer with the same team
-##   … -- keepers [fights] [picked] [level]  every Stampkeeper and everybody on the road east, against a team that uses its usual three, or its strongest when "picked";
-##                                   "level" brings the team's first a level under the strongest of whoever it meets
+##   … -- keepers [fights] [picked] [level] [id …]  every Stampkeeper and everybody on the road east, against a team that uses its usual three, or its strongest when "picked";
+##                                   "level" brings the team's first a level under the strongest of whoever it meets; with ids, only those
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
@@ -225,7 +225,7 @@ func _init() -> void:
 		return
 	if args.has("keepers"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
-		_keepers(int(asked[0]) if not asked.is_empty() else 300, args.has("picked"), args.has("level"))
+		_keepers(int(asked[0]) if not asked.is_empty() else 300, args.has("picked"), args.has("level"), args.filter(func(a: String) -> bool: return a.contains("_") or LillomonMaps.graded().has(a)))
 		quit()
 		return
 	if args.has("grade"):
@@ -497,12 +497,12 @@ func _plain_team(starter: String, level: int, others: int, picked := false) -> A
 ## Every Stampkeeper who fights, met by a team at her strongest's level that uses what it knows by
 ## default, and everybody who fights on the road east, met by such a team as the story leaves it:
 ## fights won of 100, by difficulty and bot.
-func _keepers(runs: int, picked := false, level := false) -> void:
+func _keepers(runs: int, picked := false, level := false, only: Array = []) -> void:
 	var keepers: Array = []
 	var east: Array = []
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
-			if not person.has("team") and not person.has("teams"):
+			if (not person.has("team") and not person.has("teams")) or not (only.is_empty() or only.has(person.id)):
 				continue
 			if person.has("stamp"):
 				keepers.append(person)
