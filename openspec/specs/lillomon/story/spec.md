@@ -2139,6 +2139,14 @@ for them.
   `test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at_the_new_edge`,
   `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
 
+#### Scenario: what is in the way on the road east
+- **WHEN** Alovera, Azuqueca and Guadalajara are read **THEN** each has one thing in the way that yields to an element and names no technique: sand blown against a beach hut to wind, the bank the play ship sits on to water, a stuck door between the palace and the old wall to metal or rock; each has its four lines in both languages and a drawn picture
+- **WHEN** none of the three is opened **THEN** every person, sign, way out and other find of its town is still reached, and only a small prize of food and drink waits behind it, which its words name
+- **WHEN** one is walked up to with a creature of the tall grass that brings its element, as it is caught **THEN** it opens, breath is paid, it is gone, the prize is taken and the saved game keeps it open; one that has not grown opens nothing
+- **WHEN** the creatures caught before the road east are tried as they are caught **THEN** more than one of them opens each
+- *Verifies:* `test_what_is_in_the_way_on_the_road_east_opens_for_its_element_and_hides_only_a_small_prize`,
+  `test_what_is_in_the_way_on_the_road_east_yields_to_creatures_caught_before_it`
+
 #### Scenario: Azuqueca and its ponds
 - **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds, the ponds back and on to the old bridge with nothing asked, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, the nest lies off the river path and the path is walked to the map's edge, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
@@ -2257,7 +2265,7 @@ teach, between them, no more than the creatures of one daily rematch would.
 ### Requirement: The train between halts already walked
 
 Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de
-Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, La Garena, Alcalá, Meco's halt, Azuqueca and Guadalajara, where the line ends. A ticket SHALL name a halt as its panel does. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+Vallecas, Vicálvaro, Coslada's old town, the station quarter, Torrejón, La Garena, Alcalá, Meco's halt, Azuqueca and Guadalajara, where the line ends. A ticket SHALL name a halt as its panel does, and SHALL be picked on a map of the line that the game draws and that a panel shows from the first day, to be looked at, before any train runs. That map SHALL keep the name of a halt the game has not told yet. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
 ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
 cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
 there. No part of the road SHALL need the train: every place is reached on foot as before.
@@ -2267,11 +2275,19 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - *Verifies:* `test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it`
 
 #### Scenario: when a ticket is sold, and where it takes
-- **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
+- **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** the line is shown with no halt to pick, and says why
 - **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
 - *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
   `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`,
   `test_the_station_of_the_old_town_sells_its_ticket_too`
+
+#### Scenario: the map of the line
+- **WHEN** the panel of a halt has been read **THEN** the line is drawn with every halt in the order the train meets them, each by the name on its panel: the one the player is at is marked, the others walked are picked by finger, controller or keyboard when the trains run, and the rest show as shut, with a name only if the atlas has the place or the goal lies there
+- **WHEN** the screen is upright **THEN** the line runs down it; sideways it runs across, folding into rows when the halts would stand too close; every halt and Stay are on the screen and of a size for a finger, no name is cut, and the sheet is not made smaller to fit; turning the phone lays it out again and a halt picked then is where the train goes
+- **WHEN** a name is wider than its halt **THEN** a finger anywhere on it picks that halt and no other, and in a folded line with few halts walked the arrows still reach each of them
+- **WHEN** a halt is added to the line **THEN** it is one more entry: the map takes its halts and their order from the line and no number of them is written in it
+- **WHEN** Stay or Back is pressed **THEN** the player stays, as before
+- *Verifies:* `test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the_screen`, `test_a_halt_more_is_one_entry_more_and_the_map_takes_its_order_from_the_line`, `test_the_map_marks_where_the_player_is_sells_to_walked_halts_only_and_keeps_untold_names`, `test_before_the_trains_run_the_map_is_only_looked_at_and_says_so`, `test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line`, `test_a_finger_on_a_wide_name_picks_its_own_halt_and_a_fold_loses_no_halt_to_the_arrows`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 

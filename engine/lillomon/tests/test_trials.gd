@@ -758,14 +758,17 @@ func test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_alread
 	game.save.stamps = ["pano"]
 	game.world.show_map("estacion", Vector2i(6, 8), "up")
 	game.save.map = "estacion"
-	game._interacted("sign", "sign_estacion")
-	await _answer(_idle)
-	assert_eq(game.world.map, "estacion", "with the trains stopped the panel is only read")
-	game.save.stamps = game.STAMPS.duplicate()
-	game.save.flags = {"seen_estacion": true}
-	game._interacted("sign", "sign_estacion")
-	await _answer(_idle)
-	assert_eq(game.world.map, "estacion", "and with nowhere walked there is no ticket")
+	for stamps: Array in [["pano"], game.STAMPS.duplicate()]:
+		game.save.stamps = stamps
+		if stamps.size() > 1:
+			game.save.flags = {"seen_estacion": true}
+		game._interacted("sign", "sign_estacion")
+		await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
+		for map: String in LillomonMaps.STATIONS:
+			assert_null(game.screens.find_child("Halt_" + map, true, false), "with the trains stopped, or nowhere walked, the line is only looked at")
+		(game.screens.find_child("NoHalt", true, false) as Button).pressed.emit()
+		await _settled()
+		assert_eq(game.world.map, "estacion")
 
 
 func test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing() -> void:

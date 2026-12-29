@@ -151,17 +151,20 @@ func _play_at_fighting(who: Dictionary) -> void:
 	await _say(speaker, who.plays, who.id + ("_plays" if picked == 0 else "_no"))
 
 
-## After the panel of a halt has been read: with the trains running and another halt already walked,
-## the ticket there. It costs nothing and takes the player to that halt's panel.
+## After the panel of a halt has been read, the map of the line: with the trains running, a ticket
+## to any other halt already walked, which costs nothing and takes the player to that halt's panel;
+## before that, or with nowhere else walked, it is only looked at. A halt neither walked nor on the
+## atlas nor where the goal lies keeps its name.
 func _train(sign: String) -> void:
 	var here := LillomonMaps.halt_of(world.map, sign)
-	if here == "" or not LillomonMaps.trains_run(save.stamps):
+	if here == "":
 		return
+	var running := LillomonMaps.trains_run(save.stamps)
 	var others: Array = LillomonMaps.halts(save.flags, here)
-	if others.is_empty():
-		return
+	var told := LillomonAtlas.known(save)
+	told[LillomonAtlas.heading(save, save.map).map] = true
 	_cover_world()
-	screens.show_halts(others)
+	screens.show_halts(others, here, told, running)
 	var to: String = await screens.halt_picked
 	screens.close()
 	_uncover_world()
