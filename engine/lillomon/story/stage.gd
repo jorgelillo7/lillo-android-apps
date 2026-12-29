@@ -177,7 +177,6 @@ var rng := RandomNumberGenerator.new()
 var in_world := false
 ## The day the station's board and the daily rematch go by, in place of the phone's; a test sets it.
 const WALL := "sign_muro"
-const GROWN_SIDE := 256.0
 var today := -1
 ## The day the marks and the goal on screen were made for.
 var _shown_day := -1

@@ -4,7 +4,7 @@ extends "res://main.gd"
 ## the package (the exclude_filter of export_presets.cfg).
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--flags=<a,b>` (those flags are held), `--today=<a,b>` (those flags hold today's day), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--jousts=<ribbons>` (with `--at` or a screen: past the ending with a team of five, the lists of Hita open and that many ribbons held; `--rode=<n>` marks the first of the team as having ridden), `--screen=jousts|riders|joust|whale|rural` with `--jousts` (the board of the lists, who rides against `--knight=<id>`, that bout, the whale's coming after `--taps` lines, the Rural Lillostela), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle; `--nearly=<n>` leaves the first n of the team a point short of a level), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--jousts=<ribbons>` (with `--at` or a screen: past the ending with a team of five, the lists of Hita open and that many ribbons held; `--rode=<n>` marks the first of the team as having ridden), `--screen=jousts|riders|joust|whale|rural` with `--jousts` (the board of the lists, who rides against `--knight=<id>`, that bout, the whale's coming after `--taps` lines, the Rural Lillostela), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 
@@ -65,8 +65,10 @@ func _beat_for_the_picture(beaten: LillomonMonster) -> void:
 func _evolve_for_the_picture() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var mine: LillomonMonster = battle_view.battle.mine
+	var was := mine.name()
+	var before := mine.figures()
 	mine.species = LillomonBestiary.SPECIES[mine.species].evolves
-	battle_view._evolve()
+	battle_view._evolve(was, before)
 
 
 ## Freezes an attack over the fight: `at` is element, flight (0 to 1), mark (0 to 1) and who throws it.
@@ -216,7 +218,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
 			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
 			if LilloArgs.has("--nearly", args):
-				save.party[0].xp = save.party[0].xp_to_next() - 1
+				for m: LillomonMonster in save.party.slice(0, maxi(1, int(LilloArgs.value("--nearly", "1", args)))):
+					m.xp = m.xp_to_next() - 1
 			if LilloArgs.has("--state", args):
 				for m: LillomonMonster in [save.party[0], team[0]]:
 					m.state = LilloArgs.value("--state", "quemado", args)

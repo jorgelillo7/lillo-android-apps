@@ -229,6 +229,16 @@ func stat(which: String) -> int:
 	return 5 + int(data()[which] * level / 25.0)
 
 
+## Its figures: its most health and breath, and its three stats.
+func figures() -> Dictionary:
+	return {"hp": max_hp(), "breath": max_aliento(), "attack": stat("attack"), "defence": stat("defence"), "speed": stat("speed")}
+
+
+## The figures any creature of `of_species` has at `at_level`.
+static func figures_of(of_species: String, at_level: int) -> Dictionary:
+	return LillomonMonster.new(of_species, at_level).figures()
+
+
 ## `which` stat as it stands in a fight: its stages, and its state for speed.
 func fighting(which: String) -> float:
 	var value := float(stat(which)) * stage_factor(stages.get(which, 0))

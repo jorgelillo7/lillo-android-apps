@@ -12,6 +12,8 @@ const MUTED := Color("6b7388")
 const IN_HOUR := Color("d08a1e")
 const SKY := Color("bfe3f5")
 const HP := Color("58c870")
+## A figure that has gone up, dark enough to be read as text on paper.
+const RISE := Color("1b7a45")
 const HP_LOW := Color("e8b030")
 const ALIENTO := Color("4f9be0")
 const XP := Color("f0c040")
