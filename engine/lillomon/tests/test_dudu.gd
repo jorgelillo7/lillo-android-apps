@@ -520,7 +520,7 @@ func test_nobody_holds_one_before_arturo_s_ribbon_by_any_flag_an_old_game_carrie
 
 func test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco() -> void:
 	var arturo: Dictionary = LillomonJousts.knight("arturo")
-	assert_eq(arturo.team, [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["torreon", 54, ["almenazo", "parapeto", "guardia"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]])
+	assert_eq(arturo.team, [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["alpargaton", 54, ["alpargatazo", "enredo", "zancadilla"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]])
 	assert_eq(arturo.team[-1][0], "carlancon", "the mastiff is still his mount")
 	var king := LillomonMonster.new(KING, 52)
 	for t: String in arturo.team[0][2]:

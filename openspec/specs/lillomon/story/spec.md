@@ -2031,15 +2031,14 @@ Once the Lillostela is won, four friends who stand on the maps for other busines
 Casco, the one by the car on the hump, the mayor of Villanueva and the one who deals in the park) SHALL
 each ask for a friendly before anything else when spoken to, until one is won that day. Each brings
 four creatures of their own, all last forms, and a fifth of one form with its own technique, their
-star, of lines no other of the four carries, fought as written
-and moved together so that the strongest stands one level under the player's best, never under the
-level written. The fight is a leader's, in the street. No coin SHALL be asked for, staked or paid.
+star, of lines no other of the four carries, each fighting to a plan of its own, all five two
+levels over the player's best, nobody under the level written nor past the highest. The fight is a leader's, in the street. No coin SHALL be asked for, staked or paid.
 Losing SHALL cost nothing: the game stays where it stood, healed, and the friendly can be asked for
 again the same day. Said no, the friend goes on with their usual business in the same talk. Before
 the Lillostela, and while the one who deals is held in Meco, nothing of this shows.
 
 #### Scenario: the four and their teams
-- **WHEN** the teams are read **THEN** there are four friends with four last forms and their star each, no line in two teams, the creatures written at any height, the strongest one under the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
+- **WHEN** the teams are read **THEN** there are four friends with four last forms and their star each, no line in two teams, the creatures written at any height and each with a plan it knows, all five two levels over the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
 - *Verifies:* `test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
 
 #### Scenario: a friendly a day

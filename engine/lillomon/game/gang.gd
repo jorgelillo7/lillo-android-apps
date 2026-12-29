@@ -17,7 +17,7 @@ const BACK := {
 	"emma": [["tiovivon", 44], ["farolera", 45], ["urracero", 45], ["abejarrayo", 46, ["avispero", "lodazo", "zancadilla"], ["descarga", "polvareda", "amago"]],
 		["bafleton", 47, ["descarga", "susto", "brio"], ["coco", "calambre", "amago"]],
 		["relampardal", 48, ["tormenton", "calambre", "fichar"], ["tormenton", "soplido", "brio"]]],
-	"amaya": [["tejagato", 44], ["vencejet", 45], ["incunablo", 45], ["mangaviento", 46, ["soplido", "pedrada", "fichar"], ["rafaga", "parapeto", "brio"]],
+	"amaya": [["tejagato", 44], ["vencejet", 45], ["incunablo", 45], ["estelilla", 46, ["contraluz", "rafaga", "amago"], ["clarear", "despeine", "soplido"]],
 		["navileon", 47, ["contraluz", "destello", "guardia"], ["clarear", "mordisco", "brio"]],
 		["campanaria", 48, ["campanada", "calambre", "zancadilla"], ["campanada", "destello", "brio"]]],
 	"ruben": [["tortillin", 44], ["castanazo", 45], ["granducon", 45], ["porrazo", 46, ["fogonazo", "zancadilla", "parapeto"], ["chamusquina", "pedrada", "brio"]],
@@ -28,13 +28,17 @@ const BACK := {
 		["dudurrey", 48, ["capaestelar", "contraluz", "amago"], ["capaestelar", "clarear", "susto"]]],
 }
 ## The friends who ask for a friendly once the Lillostela is won, by the actor who plays them: four of
-## their own and their star last, [species, level, plan (optional)], fought as written and moved
-## together to the player's height.
+## their own and their star last, [species, level, plan (optional)], fought as written or raised to
+## the player's height.
 const FRIENDS := {
-	"manu": [["sedalia", 44], ["radiogrillo", 45], ["verbenal", 45], ["pregonal", 46], ["relaton", 48, ["golcantado", "calambrazo", "soplido"]]],
-	"alberto": [["paradon", 44], ["retrason", 45], ["adelanton", 45], ["bidoncol", 46], ["derrapon", 48, ["aceleron", "limadura", "amago"]]],
-	"pablo": [["birretin", 44], ["alcionin", 45], ["olivarro", 45], ["pretorion", 46], ["encajon", 48, ["piezasuelta", "contraluz", "guardia"]]],
-	"diego": [["huchin", 44], ["mapachorro", 45], ["garrapinon", 45], ["extravion", 46], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
+	"manu": [["sedalia", 44, ["urdimbre", "portazo", "guardia"]], ["radiogrillo", 45, ["interferencia", "quitamiedos", "amago"]], ["verbenal", 45, ["verbenazo", "sombrajo", "amago"]],
+		["pregonal", 46, ["pregon", "portazo", "clarear"]], ["relaton", 48, ["golcantado", "calambrazo", "soplido"]]],
+	"alberto": [["paradon", 44, ["horamuerta", "bachazo", "guardia"]], ["retrason", 45, ["retrasoindefinido", "quitamiedos", "guardia"]], ["adelanton", 45, ["antesdehora", "quitamiedos", "amago"]],
+		["bidoncol", 46, ["bidonazo", "bolardazo", "guardia"]], ["derrapon", 48, ["aceleron", "limadura", "amago"]]],
+	"pablo": [["birretin", 44, ["intermitente", "contraluz", "guardia"]], ["alcionin", 45, ["goteron", "intermitente", "amago"]], ["olivarro", 45, ["vareo", "bolardazo", "guardia"]],
+		["pretorion", 46, ["formacion", "quitamiedos", "brio"]], ["encajon", 48, ["piezasuelta", "contraluz", "guardia"]]],
+	"diego": [["huchin", 44, ["sablazo", "tembleque", "guardia"]], ["mapachorro", 45, ["mangazo", "bachazo", "amago"]], ["garrapinon", 45, ["caramelazo", "pelusilla", "guardia"]],
+		["extravion", 46, ["facturazo", "quitamiedos", "guardia"]], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
 }
 ## The one each of these hands over, once, to whoever has beaten them where it says in `star_due`: a
 ## creature of one form at STAR_LEVEL. One more is one more row.
@@ -50,6 +54,8 @@ const FRIEND_WON := "friend_won_"
 const WON := "back_"
 ## How far under the player's best the star stands.
 const UNDER := 1
+## How far over the player's best a friend's five stand in a friendly.
+const FRIEND_OVER := 2
 
 
 ## True when `id` comes back, for a player who has won the Lillostela.
@@ -81,16 +87,12 @@ static func team(id: String, best: int, second := false, only := 0, under := UND
 
 
 ## Those `id` brings to a friendly against a player whose best stands at `best`: [[species, level, plan]],
-## the species written, every level moved by the same so that the strongest stands UNDER below `best`,
-## and never under what is written.
+## the species written, every one FRIEND_OVER over `best`, nobody under
+## what is written nor past the highest level.
 static func friend_team(id: String, best: int) -> Array:
 	var written: Array = FRIENDS[id]
-	var top := 0
-	for member: Array in written:
-		top = maxi(top, int(member[1]))
-	var shift := maxi(0, best - UNDER - top)
 	return written.map(func(member: Array) -> Array:
-		return [member[0], mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL), member[2] if member.size() > 2 else []])
+		return [member[0], clampi(best + FRIEND_OVER, int(member[1]), LillomonMonster.MAX_LEVEL), member[2] if member.size() > 2 else []])
 
 
 ## True when `giver` has a star to hand over to this game: beaten after the Lillostela (a child's

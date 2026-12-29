@@ -25,7 +25,7 @@ extends SceneTree
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
 ##   … -- antiguos [fights] [level …]  the same teams, and each with the three legendaries in it, against the six he keeps at home after the Last Stage; with levels, a player at 50 against the six at each of them
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
-##   … -- back [fights]              each of the gang come back and each friend's friendly, by difficulty, team and level
+##   … -- back [fights] [friends]    each of the gang come back and each friend's friendly, by difficulty, team and level
 ##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
 ##   … -- justas [bouts] [knight …]  the Frying Pan Jousts (with knights' ids, only their bouts and nothing after them): ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
@@ -229,7 +229,7 @@ func _init() -> void:
 		return
 	if args.has("back"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
-		_back(int(asked[0]) if not asked.is_empty() else 100)
+		_back(int(asked[0]) if not asked.is_empty() else 100, args.has("friends"))
 		quit()
 		return
 	if args.has("keepers"):
@@ -901,12 +901,12 @@ func _trials(runs: int, only: Array = []) -> void:
 
 ## Each of the gang come back with either plan, and each friend's friendly, against ordinary teams as
 ## the story leaves them and at the highest level: fights won of 100 by the bot that thinks.
-func _back(runs: int) -> void:
+func _back(runs: int, friends_only := false) -> void:
 	var levels: Array = [ENDS[0], LillomonMonster.MAX_LEVEL]
 	var friends: Dictionary = (LillomonGang as Script).get_script_constant_map().get("FRIENDS", {})
 	for difficulty: String in ["normal", "hard"]:
 		print("== the gang come back, %s: fights won of 100, first plan / second plan" % difficulty)
-		for id: String in LillomonGang.BACK:
+		for id: String in ([] if friends_only else LillomonGang.BACK.keys()):
 			var line := "   %-10s" % id
 			for team: String in ["water", "rock", "lightning"]:
 				for level: int in levels:
@@ -938,7 +938,7 @@ func _back_won(id: String, team: String, level: int, difficulty: String, runs: i
 		var foes: Array = written.map(func(member: Array) -> LillomonMonster:
 			return Game.with_plan(_foe(member[0], member[1]), member[2]))
 		if friendly and run == 0 and bot == "thinker" and level == ENDS[0] and team == "water" and difficulty == "normal":
-			print("   (%s against a best of %d: %s)" % [id, save.best_level(), ", ".join(foes.map(func(m: LillomonMonster) -> String: return "%s %d %s" % [m.species, m.level, m.plan]))])
+			print("   (%s against a best of %d: %s)" % [id, save.best_level(), ", ".join(foes.map(func(m: LillomonMonster) -> String: return "%s %d %s" % [m.species, m.level, m.chosen]))])
 		won += int(_fight(save, foes, false, true))
 	return won * 100.0 / runs
 

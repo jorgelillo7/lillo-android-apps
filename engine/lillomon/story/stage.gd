@@ -100,7 +100,7 @@ const BIG_MATCH_PRIZE := 1500
 
 ## Javi at the court: `over` levels from the leader of the moment, each creature with his call.
 const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi", "grade": true, "over": -4, "scene": "pista", "agreed": true,
-	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["tumbon", 42], ["campanaria", 44]],
+	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["tumbon", 42, ["reposapies", "guardia", "amago"]], ["campanaria", 44]],
 	"turns": ["javi", "javi", "javi", "javi", "javi", "javi"]}
 ## Before a trainer's id: fought once, won or lost. Before a person's: has said they will cheer.
 const FOUGHT := "fought_"

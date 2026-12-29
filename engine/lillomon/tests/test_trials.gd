@@ -651,8 +651,12 @@ func test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_t
 		for i in 5:
 			assert_eq([low[i][0], low[i][1]], [written[i][0], int(written[i][1])], "as written, and never under it")
 			assert_eq(high[i][0], written[i][0], "the same creature at any height")
-			assert_lte(int(high[i][1]), 59)
-		assert_eq(int(high[-1][1]), 59, "the strongest one under the player's best")
+			assert_eq(int(high[i][1]), 60, "nobody past the highest level")
+		var mid: Array = LillomonGang.friend_team(id, 52)
+		assert_eq(mid.map(func(member: Array) -> int: return member[1]), [54, 54, 54, 54, 54], "all five two over the player's best")
+		for member: Array in written:
+			assert_eq(member.size(), 3, "%s fights to a plan" % member[0])
+			assert_true(LillomonMonster.new(member[0], int(member[1])).choose(member[2]), "that it knows as written")
 		for language: String in ["es", "en"]:
 			var texts := LillomonTexts.for_language(language)
 			for key: String in ["_reta", "_reta_2", "_reta_lost", "_reta_won"]:
@@ -668,7 +672,7 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 	var coins: int = game.save.money
 	_talk_to("tractores", "alberto")
 	await _answer(_idle, met)
-	assert_eq(seen.foes, [["paradon", 45], ["retrason", 46], ["adelanton", 46], ["bidoncol", 47], ["derrapon", 49]], "his four and his star, the last one under the player's best")
+	assert_eq(seen.foes, [["paradon", 52], ["retrason", 52], ["adelanton", 52], ["bidoncol", 52], ["derrapon", 52]], "his four and his star, two over the player's best")
 	assert_true(game.save.flags.get(LillomonGang.STAR_GIVEN + "alberto", false), "the first one won, he hands his star over")
 	assert_eq([game.save.party[-1].species, game.save.party[-1].level], ["derrapon", LillomonGang.STAR_LEVEL])
 	assert_eq(game.save.party.size(), 5)

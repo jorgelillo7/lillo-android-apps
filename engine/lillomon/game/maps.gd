@@ -207,7 +207,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 20], "to": "humedal", "land": [1, 1]}, {"at": [12, 20], "to": "humedal", "land": [2, 1]}, {"at": [23, 6], "to": "casco", "land": [1, 11]}, {"at": [23, 7], "to": "casco", "land": [1, 12]}, {"at": [23, 8], "to": "casco", "land": [1, 13]}, {"at": [23, 9], "to": "casco", "land": [1, 14]}],
 		"npcs": [
-			{"id": "adela", "at": [9, 14], "actor": "adela", "facing": "down", "grade": true, "gives": "bocata", "team": [["raposin", 11], ["juncalin", 12], ["vellocin", 12, ["lodazo", "guardia", "embestida"]], ["liebarro", 12, ["zancadilla", "lodazo", "embestida"]]]},
+			{"id": "adela", "at": [9, 14], "actor": "adela", "facing": "down", "grade": true, "gives": "bocata", "team": [["raposin", 11], ["juncalin", 12], ["sisillo", 12, ["rafaga", "zancadilla", "picotazo"]], ["liebarro", 12, ["zancadilla", "lodazo", "embestida"]]]},
 			{"id": "vecina_puerto", "at": [10, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [5, 16], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
 			{"id": "repartidor", "at": [13, 5], "actor": "obrero", "facing": "up", "walks": [20, 5]},
@@ -253,7 +253,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "puerto", "land": [22, 5]}, {"at": [0, 11], "to": "puerto", "land": [22, 6]}, {"at": [0, 12], "to": "puerto", "land": [22, 7]}, {"at": [0, 13], "to": "puerto", "land": [22, 8]}, {"at": [0, 14], "to": "puerto", "land": [22, 9]}, {"at": [25, 10], "to": "valleaguado", "land": [1, 5]}, {"at": [25, 11], "to": "valleaguado", "land": [1, 6]}, {"at": [25, 12], "to": "valleaguado", "land": [1, 7]}, {"at": [25, 13], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 14], "to": "valleaguado", "land": [1, 9]}, {"at": [3, 3], "to": "luisin", "land": [5, 6]}],
 		"npcs": [
-			{"id": "bruno", "at": [19, 7], "actor": "bruno", "facing": "down", "grade": true, "gives": "tortilla", "team": [["muellin", 10], ["gravilla", 11, ["pedrada", "chorro", "guardia"]], ["nocturcio", 11], ["lagarroca", 12, ["pedrada", "fichar", "guardia"]]]},
+			{"id": "bruno", "at": [19, 7], "actor": "bruno", "facing": "down", "grade": true, "gives": "tortilla", "team": [["muellin", 10], ["yesin", 11, ["pedrada", "destello", "guardia"]], ["nocturcio", 11], ["lagarroca", 12, ["pedrada", "fichar", "guardia"]]]},
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "chupete", "bocata", "cantimplora"]},
 			{"id": "funcionario", "at": [11, 4], "actor": "funcionario", "facing": "down", "with": {"flag": "league_champion", "says": "funcionario_campeon"}},
@@ -296,7 +296,7 @@ const MAPS := {
 		"exits": [{"at": [0, 5], "to": "casco", "land": [24, 10]}, {"at": [0, 6], "to": "casco", "land": [24, 11]}, {"at": [0, 7], "to": "casco", "land": [24, 12]}, {"at": [0, 8], "to": "casco", "land": [24, 13]}, {"at": [0, 9], "to": "casco", "land": [24, 14]}, {"at": [20, 0], "to": "estacion", "land": [10, 17]}, {"at": [21, 0], "to": "estacion", "land": [11, 17]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}, {"at": [14, 18], "to": "elcerro", "land": [12, 1]}, {"at": [15, 18], "to": "elcerro", "land": [13, 1]},
 			{"at": [31, 5], "to": "canada", "land": [1, 6]}, {"at": [31, 6], "to": "canada", "land": [1, 6]}, {"at": [31, 7], "to": "canada", "land": [1, 7]}, {"at": [31, 8], "to": "canada", "land": [1, 7]}, {"at": [31, 9], "to": "canada", "land": [1, 7]}],
 		"npcs": [
-			{"id": "emma", "at": [19, 12], "actor": "emma", "facing": "left", "grade": true, "gives": "bocata", "team": [["altavocin", 10, ["calambre", "amago", "embestida"]], ["lucerna", 11], ["chatarraca", 11], ["chispin", 12, ["calambre", "fichar", "brio"]]]},
+			{"id": "emma", "at": [19, 12], "actor": "emma", "facing": "left", "grade": true, "gives": "bocata", "team": [["taludin", 10, ["calambre", "zancadilla", "picotazo"]], ["lucerna", 11], ["chatarraca", 11], ["chispin", 12, ["calambre", "fichar", "brio"]]]},
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [20, 14], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 10], "actor": "vecino", "facing": "down"},
@@ -384,7 +384,7 @@ const MAPS := {
 			{"id": "viajero", "at": [16, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "mozo_nave", "at": [8, 12], "actor": "chatarrero", "facing": "right", "team": [["muellin", 8], ["latacol", 7]], "pays": 0.1, "gives": "bocata"},
 			{"id": "jardinera_estacion", "at": [19, 14], "actor": "hortelana", "facing": "down", "team": [["cardillo", 8], ["latacol", 8]], "pays": 0.1, "gives": "bocata"},
-			{"id": "gabriel", "at": [7, 10], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 11, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 12], ["charquin", 12], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
+			{"id": "gabriel", "at": [7, 10], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 11, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 12], ["garabato", 10], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
 		],
 		"finds": [{"id": "find_estacion", "at": [1, 8], "item": "bocata"}],
 		"signs": [{"at": [6, 7], "text": "sign_estacion"}], "pictures": {"2,5": "estacion_sanfernando_9", "12,5": "estacion_vieja_5", "2,13": "nave_6", "13,13": "adosados_6"},
@@ -1886,7 +1886,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "meco", "land": [4, 30]}],
 		"npcs": [
-			{"id": "arturo", "at": [5, 2], "actor": "arturo", "facing": "down", "grade": true, "gives": "bocata", "team": [["dudu", 7, ["destello", "guardia", "embestida"]], ["torrejin", 8], ["mastuelo", 8], ["cardillo", 12, ["pincho", "susto", "guardia"]]]},
+			{"id": "arturo", "at": [5, 2], "actor": "arturo", "facing": "down", "grade": true, "gives": "bocata", "team": [["dudu", 7, ["destello", "guardia", "embestida"]], ["torrejin", 7], ["mastuelo", 9], ["cardillo", 12, ["pincho", "susto", "guardia"]]]},
 			{"id": "bebe", "at": [7, 6], "actor": "carrito", "facing": "down", "name": "bebe", "plays": "parlotin"},
 			{"id": "parlotin_chalet", "at": [8, 6], "actor": "parlotin", "facing": "left", "name": "parlotin", "says": "parlotin_chalet"},
 		],
