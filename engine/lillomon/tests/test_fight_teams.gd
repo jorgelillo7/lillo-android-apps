@@ -234,3 +234,30 @@ func test_both_faces_of_a_pair_are_seen_beside_a_creature_taller_than_them_on_a_
 					assert_true(not view._covered(face) or partner.z_index > 0, said + ": the second face is beside the creature or in front of it")
 			_check(view, shape, said)
 	game.battle_view.visible = false
+
+
+func test_the_pair_parts_and_joins_again_as_the_creature_before_them_changes() -> void:
+	for order: Array in [["cangrillo", "acequion"], ["acequion", "cangrillo"]]:
+		for shape: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+			screen.size = shape
+			game.save.party = _team("cangrillo", 1)
+			var foes: Array[LillomonMonster] = [LillomonMonster.new(order[0], 45), LillomonMonster.new(order[1], 45)]
+			var view: LillomonBattleView = game.battle_view
+			view.texts = game.texts
+			view.trainer = "primos"
+			view.start(LillomonBattle.new(game.save.party, foes, false, 0, game.save.bag), "")
+			await get_tree().create_timer(1.2).timeout
+			var figure: TextureRect = view._sides.foe.spot.get_node("Trainer")
+			var large_first: bool = order[0] == "acequion"
+			var said := "%s then %s at %s" % [order[0], order[1], shape]
+			assert_eq(figure.get_node_or_null("Partner") != null, large_first, said + ": parted only before the large one")
+			view.battle.foe = foes[1]
+			view._refresh("foe")
+			await get_tree().create_timer(0.6).timeout
+			var partner: TextureRect = figure.get_node_or_null("Partner")
+			assert_eq(partner != null, not large_first, said + ": and the other way once the next one is out")
+			assert_true(Rect2(Vector2.ZERO, Vector2(shape)).grow(1.0).encloses(figure.get_global_rect()), said + ": the figure is whole on the screen")
+			if partner == null:
+				assert_false(figure.texture is AtlasTexture, said + ": the two are one picture again")
+			_check(view, shape, said)
+	game.battle_view.visible = false
