@@ -18,6 +18,7 @@ extends SceneTree
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
 ##   … -- duel                       each bot against each trainer with the same team
+##   … -- keepers [fights]           every Stampkeeper and everybody on the road east, against a team that uses its techniques by default
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
@@ -219,6 +220,11 @@ func _init() -> void:
 	if args.has("trials"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_trials(int(asked[0]) if not asked.is_empty() else 100, args.filter(func(a: String) -> bool: return not a.is_valid_int() and a != "trials"))
+		quit()
+		return
+	if args.has("keepers"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_keepers(int(asked[0]) if not asked.is_empty() else 300)
 		quit()
 		return
 	if args.has("grade"):
@@ -464,6 +470,69 @@ func _grades(only: Array = []) -> void:
 							won += 1
 					line += "  %s %3d" % [bot, roundi(won * 100.0 / GRADE_RUNS)]
 				print(line)
+
+
+## Who walks with the starter in `keepers`, in the order they join.
+const COMPANY := ["liebarro", "ciguin", "parlotin", "lucerna"]
+## How far from a keeper's strongest the team that meets her stands, so no fight is all won or all lost.
+const KEEPER_OVER := {"maximo": 3, "amparo": 3, "casimiro": -3, "candela": -4, "reme": -4, "primo_ruben": -4}
+## The level a team walks the road east at.
+const EAST_AT := 44
+## The maps of the road east.
+const EAST := ["tractores", "villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "campina", "hita"]
+
+
+## A team nobody has picked techniques for: a starter's line at `level` and `others` of COMPANY a level under.
+func _plain_team(starter: String, level: int, others: int) -> Array:
+	var party: Array = [LillomonMonster.new(LillomonBestiary.grown(starter, level), level)]
+	for other: String in COMPANY.slice(0, others):
+		party.append(LillomonMonster.new(LillomonBestiary.grown(other, level - 1), level - 1))
+	return party
+
+
+## Every Stampkeeper who fights, met by a team at her strongest's level that uses what it knows by
+## default, and everybody who fights on the road east, met by such a team as the story leaves it:
+## fights won of 100, by difficulty and bot.
+func _keepers(runs: int) -> void:
+	var keepers: Array = []
+	var east: Array = []
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if not person.has("team") and not person.has("teams"):
+				continue
+			if person.has("stamp"):
+				keepers.append(person)
+			elif EAST.has(map):
+				east.append(person)
+	keepers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Game.STAMPS.find(a.stamp) < Game.STAMPS.find(b.stamp))
+	for difficulty: String in ["normal", "hard"]:
+		print("== keepers and the road east, %s: fights won of 100, %d fights each, by bot" % [difficulty, runs])
+		for person: Dictionary in keepers + east:
+			var keeper: bool = person.has("stamp")
+			var stamps: int = Game.STAMPS.find(person.stamp) if keeper else Game.STAMPS.size()
+			var line := "   %-22s" % person.id
+			for bot: String in ["naive", "thinker"]:
+				policy = bot
+				var won := 0
+				for run in runs:
+					rng.seed = hash([person.id, run])
+					var save := LillomonSave.new()
+					save.difficulty = difficulty
+					for i in stamps:
+						save.stamps.append(Game.STAMPS[i])
+					var starter: String = LillomonBestiary.STARTERS[run % LillomonBestiary.STARTERS.size()]
+					var top := EAST_AT
+					if keeper:
+						top = 1
+						for member: Array in Game.team_of(person, starter):
+							top = maxi(top, int(member[1]))
+						top += int(KEEPER_OVER.get(person.id, 0))
+					save.party = _plain_team(starter, top, mini(COMPANY.size(), 2 + stamps / 2))
+					save.give({LillomonItems.BOCATA: 1 + stamps / 3})
+					if _fight(save, _team(person.id, save, keeper), false, keeper):
+						won += 1
+				line += "  %s %5.1f" % [bot, won * 100.0 / runs]
+			print(line)
 
 
 func _duels(only: Array = []) -> void:
