@@ -3728,13 +3728,14 @@ func test_the_baby_s_fight_hurts_rewards_and_traps_nobody() -> void:
 ## Plays until the player walks again and gives every line said on the way.
 func _heard() -> Array:
 	var said: Array = []
+	var last: Array = []
 	for i in 3000:
 		if _free():
 			break
 		if game.dialog.visible:
-			for line: String in game.dialog._lines:
-				if said.is_empty() or said[-1] != line:
-					said.append(line)
+			if game.dialog._lines != last:
+				last = game.dialog._lines.duplicate()
+				said.append_array(last)
 			if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
 				game.dialog.answer(1)
 			else:
