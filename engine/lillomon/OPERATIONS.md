@@ -115,6 +115,7 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- justas 40     # the Frying Pan Jousts: each knight against every group that can ride, a sitting beside a day of a beaten list, the whale in a team beside each Wayfarer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
@@ -482,6 +483,14 @@ emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_
 `game/save.gd` writes version 6. Older saves load: a missing difficulty is normal, an item's
 former name is mapped (`LillomonItems.FORMER`), and a creature with no chosen techniques uses its
 usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
+
+What a creature knows is never saved: it is worked out from its level, from the list written for
+its species and from the common techniques of its elements (`LillomonTechniques.BY_ELEMENT`). So a
+technique added to either is known at once by every saved creature past its level, with no new
+save version. A game is told of that once on loading (the flag `told_techniques`); a technique
+added later joins `LillomonTechniques.TOLD_ON_LOADING` and the flag gets a new name, or old games
+hear nothing. A new creature takes the common ones of its elements with nothing written for it.
+Never rename or remove a technique's id: saved choices hold it.
 
 ## Slim engine
 

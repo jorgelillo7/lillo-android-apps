@@ -137,6 +137,37 @@ func test_a_saved_game_skips_the_opening() -> void:
 	assert_false(game.dialog.visible, "no letter, no introduction")
 
 
+func test_a_game_saved_before_the_common_techniques_is_told_of_them_once() -> void:
+	game.save.party = [LillomonMonster.new("campanaria", 50), LillomonMonster.new("murallon", 48)]
+	game.save.party[1].choose(["pedrada", "parapeto", "brio"])
+	game.save.flags["rival"] = true
+	game.save.map = "humedal"
+	game.save.at = Vector2i(10, 2)
+	game._keep()
+	game.save = LillomonSave.load_from()
+	assert_false(game.save.flags.has(LillomonSave.TOLD_TECHNIQUES), "a game saved before them holds no word of them")
+	game._continue()
+	await get_tree().process_frame
+	assert_true(game.dialog.visible, "it is told on coming back")
+	assert_string_contains(game.dialog._lines[0], game.texts.t("new_techniques"))
+	assert_string_contains(game.dialog._lines[0], game.texts.t("new_techniques_moved"), "one of them uses its usual three, which have changed")
+	assert_eq(game.save.party[1].techniques(), ["pedrada", "parapeto", "brio"], "what was picked stands")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	game.save = LillomonSave.load_from()
+	assert_true(game.save.flags.get(LillomonSave.TOLD_TECHNIQUES, false), "and the game remembers")
+	game._continue()
+	await get_tree().process_frame
+	assert_false(game.dialog.visible, "once")
+	var young := LillomonSave.new()
+	young.party = [LillomonMonster.new("ciguin", 5)]
+	young.map = "humedal"
+	young.at = Vector2i(10, 2)
+	game.save = young
+	game._continue()
+	await get_tree().process_frame
+	assert_false(game.dialog.visible, "a game whose creatures know none of them is told nothing")
+
+
 func test_the_farm_cannot_be_left_without_a_lillomon() -> void:
 	game.save.hero = "chica"
 	game._enter_world()

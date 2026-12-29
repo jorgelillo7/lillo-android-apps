@@ -518,6 +518,8 @@ static func technique_brief(id: String, at_rank: int, texts: LillomonTexts, shor
 		return "%s · %s" % [said, texts.t("brief_leaves" if sure else "brief_may") % texts.t("state_" + family.state)]
 	if LillomonTechniques.first(id):
 		return "%s · %s" % [said, texts.t("brief_first")]
+	if family.has("times"):
+		return "%s · %s" % [said, texts.t("brief_times") % LillomonTechniques.by_rank(id, "times", r)]
 	return said
 
 
@@ -546,7 +548,9 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 	elif family.has("stat"):
 		var stat := texts.t("stat_low_" + family.stat)
 		var much := "_2" if absi(family.by) > 1 else ""
-		if family.on == "self":
+		if family.on == "self" and LillomonTechniques.hits(id) and ranks.any(func(r: int) -> bool: return LillomonTechniques.chance(id, r) < 100):
+			lines.append(texts.t("tech_may_up_self") % [stat, chances])
+		elif family.on == "self":
 			lines.append(texts.t("tech_up_self" + much) % stat)
 		elif LillomonTechniques.hits(id):
 			lines.append(texts.t("tech_may_down_foe") % [stat, chances])
@@ -557,7 +561,7 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 	for job in ["first", "recoil", "sip", "pounce", "pierce", "cleanse"]:
 		if family.has(job):
 			lines.append(texts.t("tech_" + job))
-	for job in ["breath", "drain", "coins"]:
+	for job in ["times", "breath", "drain", "coins"]:
 		if family.has(job):
 			lines.append(texts.t("tech_" + job) % " / ".join(ranks.map(func(r: int) -> String:
 				return str(LillomonTechniques.by_rank(id, job, r)))))

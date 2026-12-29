@@ -2458,6 +2458,8 @@ func _on_technique(e: Dictionary) -> void:
 	if e.has("user_left"):
 		_drain(e.who, e.user_left)
 	_show_aliento()
+	if e.has("times"):
+		_message.text += " " + texts.t("blows") % e.times
 	if e.crit:
 		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
 	if reads != 0:

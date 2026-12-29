@@ -62,7 +62,8 @@ func test_the_whale_knows_seven_techniques_that_exist_from_the_start_and_they_ar
 	assert_true(listed.any(func(t: Array) -> bool: return LillomonTechniques.is_support(t[0])), "one that sets the fight up")
 	assert_true(listed.any(func(t: Array) -> bool: return not LillomonTechniques.hits(t[0])), "and one that only steadies it")
 	var met := LillomonMonster.new(WHALE, LillomonMaps.LEGEND_LEVEL)
-	assert_eq(met.learnt().size(), 8)
+	assert_eq(met.learnt().size(), 10)
+	assert_true(met.learnt().has("goteron") and met.learnt().has("pelusilla"), "with the late ones of its two elements")
 	assert_eq(met.learnt()[-1], "abrazo", "its own comes last")
 	assert_eq(met.techniques().size(), LillomonTechniques.KNOWN)
 
