@@ -161,12 +161,36 @@ SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'tor
 'ambroz':(2,6),'vicalvaro':(1,6),'almodovar':(2,7),'valdecarros':(2,8),'villa':(1,8),'albufera':(0,8),'tiopio':(0,7),'palomeras':(0,9),
 'alcala':(11,2),'isla':(12,2),'complutum':(11,3),'cerros':(11,4),'los_hueros':(10,5),'villalbilla':(11,5),'carcavas':(12,5),
 'lossantos':(13,4),'ermita':(13,3),'galiana':(13,2),'apeadero':(13,1),'llanos':(12,1),'meco':(11,1),
-'tractores':(14,0),'villanueva':(14,-1),'alovera':(15,-1),'azuqueca':(15,0),'carrizal':(15,1),'puente_arabe':(16,0),'guadalajara':(17,0),'calle_mayor':(17,1),'sanroque':(18,1),'campina':(18,0),'hita':(18,-1)}
+'tractores':(15,0),'villanueva':(15,-1),'alovera':(16,-1),'azuqueca':(16,0),'carrizal':(16,1),'puente_arabe':(17,0),'guadalajara':(18,0),'calle_mayor':(18,1),'sanroque':(19,1),'campina':(19,0),'hita':(19,-1)}
 # Under the sky and left out: they open with the ninth stamp or later, and the page does not show them.
 UNSHOWN={'lago','feria','noria','rusa','sol'}
 TOWN=[('casco','Coslada',0),('realsitio','San Fernando',1),('mejorada','Mejorada',2),('torrejon','Torrejón',3),('paracuellos','Paracuellos',4),
 ('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None),
 ('alovera','Azuqueca',None),('guadalajara','Guadalajara',None),('hita','Hita',None)]
+# The road east: reached after the tale, and framed apart on the whole map.
+EXTRA=('tractores','villanueva','alovera','azuqueca','carrizal','puente_arabe','guadalajara','calle_mayor','sanroque','campina','hita')
+EXTRA_SAYS={'es':'Zona extra · después de la Lillostela','en':'Extra zone · after the Lillostela'}
+def extra(d,out,pos,im,at,says):
+    """Frames the maps of EXTRA and their town labels with cream dashes, and names the frame on its lower side.
+    A dash that would lie on a road is left out; it prints what the frame or its name would cover."""
+    W=out.width; pad=int(W*.006); w=max(4,int(W*.0016)); dash=int(W*.007)
+    boxes=[(pos[k][0],pos[k][1],pos[k][0]+im[k].width,pos[k][1]+im[k].height) for k in EXTRA]+[at[k] for k in at if k in EXTRA]
+    x1=min(b[0] for b in boxes)-pad; y1=max(w,min(b[1] for b in boxes)-pad); x2=min(W-w-1,max(b[2] for b in boxes)+pad); y2=max(b[3] for b in boxes)+pad*3
+    px=out.load()
+    def piece(box):
+        xs=range(max(0,box[0]),min(W,box[2]+1),4); ys=range(max(0,box[1]),min(out.height,box[3]+1),4)
+        if any(px[x,y] in (ROAD,EDGE) for x in xs for y in ys): return
+        for k,(x,y) in pos.items():
+            if hit(box,(x,y,x+im[k].width,y+im[k].height)): print('frame over',k)
+        d.rectangle(box,fill=PAPER)
+    for x in range(x1,x2,dash*2):
+        for y in (y1,y2): piece((x,y-w,min(x+dash,x2),y+w))
+    for y in range(y1,y2,dash*2):
+        for x in (x1,x2): piece((x-w,y,x+w,min(y+dash,y2)))
+    fs=W*.017; f=F(fs); wide=d.textlength(says,font=f)
+    box=tag(d,(x1+pad*3+wide/2+fs*.3,y2),says,fs,W)
+    for k,(x,y) in pos.items():
+        if hit(box,(x,y,x+im[k].width,y+im[k].height)): print('frame name over',k)
 def missing():
     """The outdoor places of the game (those the atlas gives a spot) that the page neither shows nor leaves out."""
     under=set(re.findall(r'"(\w+)": \{"at": \[',open(G+'game/atlas.gd').read()))
@@ -178,14 +202,17 @@ def save(i,n,widths,q):
 if __name__=='__main__':
     if missing(): sys.exit(f'not placed, or not in the game: {missing()}')
     os.makedirs(f'{OUT}/grande',exist_ok=True); size(16)
-    o,pos,im=compose(SPALL,7,margin=5,top=170,air=10,dash=[('complutum','cerros')])
+    o,pos,im=compose(SPALL,7,margin=5,top=240,air=10,dash=[('complutum','cerros')])
     d=ImageDraw.Draw(o); W=o.width
     for c,at,n in [('cigona',(0.9,0.9),22),('parlotin',(7.3,7.2),24)]:
         a=Image.open(G+f'assets/creatures/{c}.png').convert('RGBA'); a=a.crop(a.getbbox()); a=a.resize((a.width*n,a.height*n),Image.NEAREST)
         o.paste(a,(int(at[0]*W/10),int(at[1]*o.height/10)),a)
-    tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270,'alovera':-330,'guadalajara':-300}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n) for k,t,n in TOWN})
-    save(o,'mapa',(720,1000,1600,2400),66)
-    o.resize((5600,round(o.height*5600/W)),Image.LANCZOS).save(f'{OUT}/grande/mapa.webp',quality=74,method=6)
+    at=dict((k,tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270,'alovera':-330,'guadalajara':-300}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n)) for k,t,n in TOWN)
+    tags(pos,im,at)
+    for lang,n in (('es','mapa'),('en','mapa-en')):
+        i=o.copy(); extra(ImageDraw.Draw(i),i,pos,im,at,EXTRA_SAYS[lang])
+        save(i,n,(720,1000,1600,2400),66)
+        i.resize((5600,round(i.height*5600/W)),Image.LANCZOS).save(f'{OUT}/grande/{n}.webp',quality=74,method=6)
     size(32)
     for r,(sp,bs) in REG.items():
         es=compose(sp,GAP.get(r,4),'es',4/3,beasts=bs)[0]; en=compose(sp,GAP.get(r,4),'en',4/3,beasts=bs)[0]

@@ -2066,7 +2066,7 @@ few plain roofs east of the road, one bridge over the stream in the upper half, 
 poplars west of the road on the far bank, and the climb. Beyond the top of the map rise the table hill
 on the left and, taller, the pointed hill with its village on the right. Past the bridge the wheat SHALL
 part once for whoever walks by: a broad line climbs between the two hills and closes, and its wake stays
-pressed on the field. Nothing names what parted it and no creature comes of it. One of the children is
+pressed on the field. Nothing names what parted it and no creature comes of it there: what parted it lives in no grass. One of the children is
 met at the bridge, on the way and not to be fought. What is wild is between 49 and 52, and no bird of the
 steppe is claimed for this road. Two things stand in
 the way of a small prize and of nothing else: straw bales across the west end of the monastery's lane, moved
@@ -2086,8 +2086,8 @@ in a corner. The road passes outside the west wall and goes on north with no way
 and somebody sells. The book SHALL be read in its house, a room that leads only back to Hita: its last
 page tells the battle of the kitchen, pots for helmets and pans for shields, the leek, the prawns of
 the Henares and the whale that ends it with a hug. The keeper of the book stands on the sand of the
-lists and says the Frying Pan Jousts start tomorrow; nothing there reads as unfinished, nothing is
-fought for in the lists, and the Wayfarers are still three. No line of Hita names a festival, a
+lists, where the Frying Pan Jousts are held; she neither fights nor sells, nothing she or the lists'
+sign says reads as unfinished or put off, no Wayfarer's place is there, and the Wayfarers are still three. No line of Hita names a festival, a
 season of fasting, drink or a love story. What has no photograph is plain and its sign says nothing of
 its look.
 Something is found in its garden. What is wild is between 49 and 52 and those who fight carry up to 52.
@@ -2095,7 +2095,7 @@ Something is found in its garden. What is wild is between 49 and 52 and those wh
 The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
 pressed wheat that runs out of Azuqueca by its edge over a field nobody walks, a witness and a sign
 at the field's edge, and a line in the logbook of the hide. Nothing is glimpsed and no creature comes
-with it.
+with it: what parted the wheat lives in no grass.
 
 Nobody on the road gives a stamp and the highest level stays as it was: what is wild on the track is
 between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. In Azuqueca
@@ -2157,16 +2157,16 @@ for them.
 - **WHEN** the courtyard is read **THEN** it is a room longer than wide that leads only back to the town, eight columns stand down each long side, the storyteller only tells, his tale has hens, pots, a leek and prawns from the Henares in both languages, both times he ends on the book that is in Hita, and no line of the room names what ends the tale
 - **WHEN** the way to the countryside is read **THEN** the stage reaches the map's edge and stands north of the street, the street leaves by two tiles of the east edge that ask for the courtyard to have been walked into and for no stamp, the Lillostela alone does not open them, the map sends nobody to Hita before that nor from a game that has not ended the Way, no train stops past Guadalajara, nobody walks through the stage or out by the east but by a way, and the director by it does not fight, sends to the tale and has other words once the way is open, in both languages
 - **WHEN** the countryside is read **THEN** it leads back to the old town by the west and on to Hita by the north, right of the middle, with nothing asked; every way of the three maps lands on open ground that is not another way and has its way back; no rim tile without a way is walked; the stream is in the upper half and crossed on two tiles under the bridge's picture; the monastery is west of the road on the north bank with its front walked up to and no door; poplars line the stream; two plain houses stand east of the road on the south bank; the church stands in the lower third between two pines; the hills' picture rises from the top row and the screen climbs to it
-- **WHEN** the wheat of the countryside is read **THEN** one thing shows once in wheat nobody walks, past the bridge and near enough to the road, with words in both languages that name no whale; its wake lies on the field; the child at the bridge only talks and keeps the fight at home; and no new creature exists
+- **WHEN** the wheat of the countryside is read **THEN** one thing shows once in wheat nobody walks, past the bridge and near enough to the road, with words in both languages that name no whale; its wake lies on the field; the child at the bridge only talks and keeps the fight at home; and what parted the wheat lives in no grass
 - **WHEN** Hita is read **THEN** the hill's picture rises from the top row over the middle of the map, the gate stands among the walkers with two feet and two tiles walked through in the west third and below the fountain, a parapet with steps lies between the two squares, the town hall is north-west of the fountain, the house of the book north-east, the roofless church east of it and the church of the tower east of that, the lists lie below and east of the gate with more than forty tiles of sand all walked, steps on their north side only and their barrier round them, the pillory, the trough, the warrior, the quintain and the tilt stand there, three cave doors are in the bank, nobody walks behind a building, and somebody heals and somebody sells
 - **WHEN** the book is read **THEN** its house's own door leads to a room that leads only back, the last page has the kitchen, pots, pans, the leek, the prawns, the Henares, the whale and the hug in both languages, and no sign of Hita or of the room, nor the guide or the keeper, names a festival, a fast, drink, a love story or a cellar
-- **WHEN** the lists are read **THEN** the keeper stands on the sand, has a portrait, neither fights nor sells, says in both languages that the jousts start tomorrow and nothing that reads as shut or unfinished, the quintain's sign is the one written, no legend is fought there and the Wayfarers are three
+- **WHEN** the lists are read **THEN** the keeper stands on the sand, has a portrait, neither fights nor sells, says nothing in either language, whatever the player lacks, that reads as shut, unfinished or put off to another day, the quintain's sign is the one written, no legend is fought there and the Wayfarers are three
 - **WHEN** the bales of the countryside and the dark room of Hita's cave are read **THEN** each can be faced, every person, sign and way out is reached with it still shut, only its prize lies behind it, a creature wild on the road east opens it at the level it is met, it asks for no species' own technique, and its four lines are in both languages with no word of wine in the cave's
 - **WHEN** the people of the two places are read **THEN** each stands alone on a tile, can be spoken to, is not behind a roof, has a name and, unless fighting, healing or selling, something more to say a second time, in both languages; every sign can be read and is not behind a roof; what is found can be reached; those who fight are trainers of the road, carry creatures that exist between 49 and 52 and give something; and the signs of the cave doors and of the few houses by the bridge say nothing of their look, no hermitage is there, and no sign claims a reserve, a bustard or a stork
 - **WHEN** San Roque is read **THEN** its two ways lead back to the main street's map by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
-- **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and no new creature exists
+- **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and what parted the wheat lives in no grass
 - **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
 - *Verifies:* `test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades`,
   `test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names`,
@@ -2180,7 +2180,7 @@ for them.
   `test_the_wheat_parts_once_more_between_the_two_hills`,
   `test_hita_is_known_by_its_hill_its_gate_its_square_its_ruin_and_its_lists`,
   `test_the_book_is_read_in_its_house_and_tells_only_the_battle_of_the_kitchen`,
-  `test_the_jousts_start_tomorrow_and_the_lists_read_as_whole`,
+  `test_the_keeper_of_the_lists_neither_fights_nor_sells_and_every_word_of_hers_reads_as_whole`,
   `test_everybody_in_the_countryside_and_in_hita_can_be_reached_and_speaks_both_languages`,
   `test_the_bales_and_the_dark_room_hide_a_small_prize_and_nothing_of_the_story`,
   `test_what_has_no_photograph_says_nothing_of_its_look`,
@@ -2206,6 +2206,190 @@ for them.
   `test_who_fights_on_the_road_is_past_the_league_and_under_the_cap`,
   `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`,
   `test_the_goal_names_the_tale_then_the_countryside_then_hita`
+
+### Requirement: The rules of the Frying Pan Jousts
+
+The jousts of the lists of Hita SHALL be held as data, in one list of knights that is open: nothing
+that reads it says how many there are. Each knight SHALL be one of the children who fight at a
+leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
+inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 49 to 51 and a
+mount two levels over it, each with a plan of three techniques it has learnt by that level, the mount's holding its
+own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
+56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
+creature moved by the same levels so that its strongest is one under the player's best, never lower.
+
+The lists SHALL ask, in this order, for the Lillostela, for the book's last page read and for a team
+of four. Two creatures ride in a bout and three in the last one. Whoever rode last SHALL sit the next
+bout out, unless too few would then be left to ride, when nobody rests; a creature keeps that mark in
+the saved game, one saved without it has not ridden, and when the sitting ends nobody in the team or
+the box is left marked. A knight beaten SHALL leave a ribbon that stays, whatever the order they are
+beaten in, and the lists are won with the one who closes them; a game that lacks a ribbon of the list
+as it stands has that knight to beat before the last. A knight offers the bout as often as wished
+until beaten and then once on each later day.
+
+The first win over a knight SHALL pay, with the ribbon, no more than a daily rematch pays, and teach
+as any fight; fought again a bout SHALL pay nothing, and all the knights fought again in a day SHALL
+teach, between them, no more than the creatures of one daily rematch would.
+
+#### Scenario: the knights
+- **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
+- **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
+- **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
+- *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
+  `test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written`,
+  `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`,
+  `test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written`
+
+#### Scenario: entering, ribbons and days
+- **WHEN** a game without the Lillostela, the book read or four creatures asks to enter **THEN** it is told the first of those it lacks, in that order, and nothing with all three
+- **WHEN** knights are beaten in any order **THEN** each ribbon is kept, also in the saved game, the last knight is shut until every other is held, the lists are won with the last one, and a game that lacks one ribbon of the list is neither whole nor offered the last
+- **WHEN** a knight has been beaten **THEN** the bout is not offered again that day and is on each later day, each knight with a day of their own, with no coins a second time
+- *Verifies:* `test_the_lists_ask_for_the_lillostela_then_the_book_then_a_team_of_four`,
+  `test_a_ribbon_stays_and_whoever_closes_waits_for_every_other`,
+  `test_a_knight_beaten_offers_the_bout_again_once_on_each_later_day`
+
+#### Scenario: who rests
+- **WHEN** a pair has ridden **THEN** exactly those two are marked, in the team and the box, and they sit the next bout out; with too few left free for the bout's size nobody rests, so a team that entered can always ride
+- **WHEN** the sitting ends **THEN** nobody in the team or the box is marked and the ribbons stay
+- **WHEN** a creature is saved and read **THEN** it keeps whether it rode, in the team and in the box, and a creature or a game saved without the field loads with nobody marked, in the same format
+- *Verifies:* `test_whoever_rode_last_sits_the_next_bout_out_unless_too_few_would_be_left`,
+  `test_when_the_sitting_ends_nobody_is_left_marked`,
+  `test_a_creature_keeps_whether_it_rode_last_and_one_saved_before_the_lists_did_not`
+
+#### Scenario: what a bout gives
+- **WHEN** a knight is beaten for the first time **THEN** the coins paid are no more than a daily rematch's and the bout teaches whole
+- **WHEN** every knight is fought again in one day **THEN** no coins are paid and what they teach, by the creatures they bring, is no more than the six of a daily rematch
+- *Verifies:* `test_a_day_of_bouts_fought_again_is_worth_no_more_than_a_daily_rematch`
+
+### Requirement: The Frying Pan Jousts are played in the lists
+
+Reading the last page of the book in its house SHALL be what the lists ask for, noted once and saved.
+The keeper SHALL say, to a game that lacks the Lillostela, the book read or a team of four, which of
+them it is, in lines that read as whole; with all three she lends the pot and reads the rules once
+(two ride, the bag stays shut, everybody comes rested, whoever rode rests the next bout, a ribbon won
+is kept) and then, that time and every later one, shows the board. From that moment the knights and
+the judge stand on the sand: each knight with the figure and name they have at home, a line, another
+the second time and one of good losing once their ribbon is held; they are nobody's trainer of the
+road, of no leader's grade and give no stamp, so the trainers of the road and the children who fight
+at home are who they were. The judge is a pram that says its lines and does nothing, with no
+name but the judge.
+
+The board SHALL show a row a knight, read from the list: the device drawn dot by dot in its two inks,
+the title, the mount with its elements, the ribbon once won, and a line that says whether the knight
+waits, has jousted today or closes the lists; whoever closes is shut until every other ribbon is held.
+No line of it counts the knights. Picking a knight SHALL ask who rides: the team with pictures, marked
+at a touch up to as many as ride, whoever rests dimmed, named as resting and never marked, a line that
+says who rests or that nobody has to, and a button to ride only with as many marked as ride.
+
+A bout SHALL be fought by the creatures picked, the player's own, which learn, against the knight's
+team at the level written for the player's best, before the picture of the lists, with the bag shut
+and everybody healed before and after. Won or lost, those who rode are marked. A bout won ties the
+ribbon, pays what the first win pays and spends that knight's bout for the day; a bout lost takes
+nothing and sends nobody to wake. A knight on the sand offers the same bout when there is one to give.
+Leaving Hita SHALL end the sitting: nobody in the team or the box stays marked, and the ribbons stay.
+
+#### Scenario: the book, the keeper and the sand
+- **WHEN** the last page is read **THEN** it reads as it did, the game notes it and saves it, and the lists no longer ask for it
+- **WHEN** the keeper is spoken to by a game that lacks something **THEN** she says which, the Lillostela before the book and the book before the team, and neither a board nor anybody new on the sand comes of it
+- **WHEN** nothing is lacking **THEN** she lends the pot and reads the rules, once, the knights and the judge come to the sand, and the board is shown that time and each later one
+- **WHEN** the people of the sand are read **THEN** every knight of the list stands on sand with the figure of home, from the lists' opening only, with no team, grade, stamp or gift, three texts and a title in both languages; the judge is a pram with the lines written and no name but the judge; and the trainers of the road are as many as they were
+- *Verifies:* `test_the_last_page_read_in_its_house_is_what_the_lists_ask_for`,
+  `test_the_keeper_says_what_is_missing_and_opens_the_lists_only_with_all_of_it`,
+  `test_the_knights_and_the_judge_stand_on_the_sand_once_the_lists_are_open_and_are_nobody_s_fight`
+
+#### Scenario: the board and who rides
+- **WHEN** the board is shown **THEN** it has a row for each knight of the list with its device, title, mount and elements, only whoever closes is shut, and no line counts the knights; with every other ribbon held the last opens, a knight beaten today is shut with the ribbon tied, and gives a bout the day after
+- **WHEN** the riders are picked **THEN** a touch marks and a second unmarks, no more than ride are ever marked, the button to ride shows only then, and they go in the order marked; whoever rests is named as resting and cannot be marked; one line says who rests, or that nobody has to when too few would be left; going back picks nobody
+- *Verifies:* `test_the_board_has_a_row_a_knight_with_device_title_mount_and_ribbon_and_says_no_number`,
+  `test_the_riders_are_marked_at_a_touch_and_whoever_rests_is_shown_and_cannot_go`
+
+#### Scenario: a bout
+- **WHEN** a bout is lost **THEN** nobody wakes elsewhere, no coins or things are taken, no ribbon is tied, everybody of the team and the box is healed and those who rode are marked
+- **WHEN** a bout is won **THEN** it was fought before the lists by the pair picked, the player's own, with the bag shut against the knight's team at its level; the ribbon is tied and saved, the first win's coins are paid, the pair that rode is the one marked, they have learnt, and that knight gives no other bout that day
+- **WHEN** the knight is spoken to on the sand a later day **THEN** the bout is offered and whoever rode last rests
+- **WHEN** Hita is left **THEN** nobody is left marked and the ribbon stays
+- *Verifies:* `test_a_bout_won_ties_the_ribbon_pays_once_and_rests_the_pair_and_one_lost_takes_nothing`
+
+### Requirement: The whale ends the jousts, and the Rural Lillostela
+
+When the knight who closes the lists falls, the whale SHALL end the jousts, with nothing asked of the
+player: the sand shakes, its shape rises over the lists far larger than any creature, everybody of
+the team and the box is healed, the lines of the book's ending are said, and it leaves with no fight;
+it is noted as seen and not as had. Then the Rural Lillostela SHALL be shown over the whole screen:
+a sheet of its own drawn by code in the gold one's size, with its title, "dryland" written under it,
+who, the ribbons held each in the place its knight has on the list in a grid sized from the list, its last row
+centred when it is not full, each drawn as a ribbon (a pin, two bands in the knight's inks, a swallowtail end) as
+on the board and the pass,
+the whale noted, and the keeper signing for the author of the book, who could not come. The coming
+is noted as seen before the sheet is closed, never comes twice, and a game that won the lists and
+has not seen it sees it from the keeper. From then on the keeper speaks of the ending and each knight
+gives a bout a day.
+
+The pass SHALL show the ribbons held from the first one, and beside the button of the gold
+Lillostela one for the Rural once the lists are won. The gold Lillostela is as it was.
+
+#### Scenario: the ending
+- **WHEN** the last knight falls, with three riding against three **THEN** every line of the ending is said, the whale is seen and not fought or had, everybody is healed, the coming is saved as seen, the sheet is shown with every ribbon, and on closing it the map is lit and the board is not brought back
+- **WHEN** the keeper is spoken to afterwards **THEN** she speaks of the ending and shows the board, and the whale does not come again; with the whale joined she says so and sends nobody to the bridge
+- **WHEN** a knight is spoken to afterwards **THEN** they say their line about the ending, each has one in both languages, and an ending seen from the sand does not shut the board the next time it is opened
+- **WHEN** a fight lost wakes the player elsewhere **THEN** nobody is left marked as having ridden
+- **WHEN** a game that won the lists without seeing the ending speaks to the keeper **THEN** the ending is played
+- *Verifies:* `test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown`,
+  `test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper`
+
+#### Scenario: the sheet and the pass
+- **WHEN** the Rural Lillostela is shown **THEN** its picture exists at the gold one's size, it says its title, "dryland", who, the whale's name and who signs, the ribbons held hang inside the paper kept for them each in a place of its own, the grid has as many columns as the list asks for, a last row that is not full hangs centred, a ribbon is drawn as one and not as a flag, no line counts anything, and the gold one is shown as before when asked for
+- **WHEN** the pass is shown **THEN** a game with no ribbon shows none, one with a ribbon shows the row with it, and only a game that won the lists has the button to the Rural Lillostela, which opens it and comes back
+- **WHEN** the sheet is laid out **THEN** the line of who signs lies wholly on it, in a few lines
+- *Verifies:* `test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs`,
+  `test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won`,
+  `test_who_signs_the_rural_lillostela_is_written_inside_the_sheet`
+
+### Requirement: The wake that is waited for
+
+From the ending of the Jousts seen until the whale has joined, a wake of parted cereal SHALL rest on the countryside
+by the bridge over the stream, on open walked ground with nobody, no sign and nothing found on it.
+Walking past it does nothing. Standing still beside it for three seconds SHALL bring the whale: the
+wheat parts, the line that it is waited for and not looked for is said, and it is fought at the level
+of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
+their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
+no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
+whoever has taken a step and waited again. The album keeps it as its last page, says of it that it is waited for, and counts
+it as any other creature: seen once the ending is seen, the player's once it joins. The wait SHALL
+not count while a menu, a dialog or a fight is open or the player is held, and starts from nothing
+after each and after a step. The wake, three tiles across, SHALL be covered by no tree or lamp.
+
+#### Scenario: where the wake rests and when
+- **WHEN** the map is read **THEN** the wake's tile is open walked ground by the bridge, with nothing on it and room to stand beside, and its picture exists
+- **WHEN** the lists are not won, or their ending has not been seen **THEN** there is no wake and waiting brings nothing; seen, one wake lies there however often the map is looked over; joined, it is gone and waiting brings nothing
+- *Verifies:* `test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_the_whale_joins`
+
+#### Scenario: waiting
+- **WHEN** the player passes by, a tile every two seconds, pushes on, or stands a tile further off **THEN** nothing comes
+- **WHEN** the player stands beside it three seconds **THEN** the two lines are said and one Ballenares is met at the Wayfarers' level as a rare wild creature
+- **WHEN** it is let go, or fed and not won over **THEN** the line for each is said, the wake stays, nothing comes to whoever has not moved, and after a step and three seconds it comes again
+- **WHEN** it is won over **THEN** it is the player's, the flag is stored, the Wayfarers are who they were, the wake is gone and waiting brings nothing more
+- **WHEN** the bag has no treat, or the team is worn out **THEN** the Wayfarers' line for it is said and there is no fight; a fight lost wakes the player as any other and the wake is there on coming back
+- *Verifies:* `test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_still_bring_the_whale`,
+  `test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_waiting`
+
+#### Scenario: the whale in the album
+- **WHEN** its page is asked where it lives **THEN** the line says it is waited for
+- **WHEN** the whale is seen, and then had **THEN** the album's count of seen, and then of the player's, goes up by one, and its page is the last
+- *Verifies:* `test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for`
+
+#### Scenario: the wait is the player's own
+- **WHEN** a menu, a dialog or a fight is open, or the player is held, for longer than the wait **THEN** nothing comes, and after each two seconds more bring nothing either
+- **WHEN** the player steps to another tile beside the wake **THEN** the count starts again, and three whole seconds bring the whale
+- **WHEN** the wake's three tiles are read with the people, signs and finds of the road **THEN** no lamp stands before them and no crown is over them
+- *Verifies:* `test_the_wait_beside_the_wake_does_not_count_under_a_menu_a_dialog_or_a_fight_and_starts_again_after`,
+  `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
+
+#### Scenario: what changes while the player stands there
+- **WHEN** the keeper first opens the lists, spoken to from each tile beside her **THEN** the knights and the judge are on the sand at once, drawn, each on its own tile, none on the player's or on a tile the keeper is spoken to from, and they can be spoken to without leaving Hita
+- **WHEN** the ending is seen **THEN** nobody comes to Hita and nobody leaves it
+- *Verifies:* `test_the_knights_come_to_the_sand_at_once_and_nobody_lands_on_the_player_or_beside_the_keeper`
 
 ### Requirement: The train between halts already walked
 

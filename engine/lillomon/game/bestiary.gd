@@ -6,10 +6,10 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
-## The legendaries in the order of their pages, the last of the bestiary.
-const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche"]
+## The legendaries in the order of their pages, the last of the bestiary: the three Wayfarers, then the one of the lists.
+const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
@@ -90,6 +90,7 @@ const SPECIES := {
 	"travesierpe": {"name": "Travesierpe", "m": 6, "across": "length", "element": "metal", "don": "arranque", "second": "rayo", "hp": 88, "attack": 96, "defence": 84, "speed": 96, "techniques": [["mordisco", 1], ["calambre", 1], ["descarga", 1], ["zancadilla", 1], ["limadura", 1], ["brio", 1], ["abollon", 1], ["tembleque", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
 	"mayriton": {"name": "Mayritón", "m": 3.5, "across": "length", "element": "agua", "don": "caparazon", "second": "fuego", "hp": 94, "attack": 92, "defence": 102, "speed": 76, "techniques": [["mordisco", 1], ["chorro", 1], ["ascua", 1], ["buche", 1], ["guardia", 1], ["chamusquina", 1], ["rociada", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
 	"cantanoche": {"name": "Cantanoche", "m": 3, "element": "oscuridad", "don": "fuelle", "second": "luz", "hp": 92, "attack": 94, "defence": 88, "speed": 90, "techniques": [["embestida", 1], ["susto", 1], ["destello", 1], ["acecho", 1], ["clarear", 1], ["coco", 1], ["contraluz", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
+	"ballenares": {"name": "Ballenares", "m": 18, "across": "length", "element": "agua", "don": "caparazon", "second": "planta", "hp": 124, "attack": 84, "defence": 96, "speed": 60, "techniques": [["embestida", 1], ["chorro", 1], ["pincho", 1], ["buche", 1], ["guardia", 1], ["savia", 1], ["rociada", 1]], "catch": 0.4, "evolves": "", "at": 0, "legend": true},
 	"regalin": {"name": "Regalín", "m": 0.3, "element": "luz", "don": "caparazon", "hp": 46, "attack": 44, "defence": 50, "speed": 42, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "lazileo", "at": 16},
 	"lazileo": {"name": "Lazadín", "m": 0.6, "element": "luz", "don": "caparazon", "hp": 64, "attack": 64, "defence": 66, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "navileon", "at": 34},
 	"navileon": {"name": "Navileón", "m": 1.2, "element": "luz", "don": "caparazon", "second": "planta", "hp": 88, "attack": 86, "defence": 84, "speed": 72, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "", "at": 0},

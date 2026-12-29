@@ -262,6 +262,7 @@ func _show_minimap() -> void:
 func _process(delta: float) -> void:
 	if in_world:
 		save.played += minf(delta, PLAYED_FRAME_MOST)
+	_wait_for_the_whale(delta)
 	_show_minimap()
 	goal.modulate.a = 0.0 if banner.visible else 1.0
 	if not in_world:

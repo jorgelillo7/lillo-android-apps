@@ -1,4 +1,4 @@
-extends "res://story/trials.gd"
+extends "res://story/jousts.gd"
 ## What a word with somebody and a step on the map lead to.
 
 ## The road the rival will not let the player take before their second fight.
@@ -105,6 +105,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _incidents()
 		elif id == TRIAL_BOARD:
 			await _trial_board()
+		elif id == BOOK_PAGE:
+			await _read_the_book()
 		elif id == DOUGHNUTS:
 			await _doughnut()
 		elif id == DARTS:
@@ -157,6 +159,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _champion(who)
 		_:
 			if await _side_word(who):
+				pass
+			elif await _joust_word(who):
 				pass
 			elif who.has("deal"):
 				await _deal_word(who)

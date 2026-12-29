@@ -176,7 +176,7 @@ func test_the_wheat_parts_once_more_between_the_two_hills() -> void:
 	assert_true(reached.keys().any(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR), "and whoever walks the road comes near enough to see it")
 	var wake := _over("campina", "estela_campina")
 	assert_true(wake.has("floor"), "its wake stays pressed on the wheat")
-	assert_false(LillomonBestiary.SPECIES.has("ballenares"), "no creature comes with it yet")
+	assert_eq(LillomonMaps.homes("ballenares"), [], "no creature comes of it in the wheat")
 	for language: String in ["es", "en"]:
 		assert_true(_has(language, "saw_estela_badiel"), language)
 		for said: String in ["ballena", "whale"]:
@@ -283,21 +283,21 @@ func test_the_book_is_read_in_its_house_and_tells_only_the_battle_of_the_kitchen
 				assert_false(words.contains(said), "%s says nothing of %s (%s)" % [key, said, language])
 
 
-func test_the_jousts_start_tomorrow_and_the_lists_read_as_whole() -> void:
+func test_the_keeper_of_the_lists_neither_fights_nor_sells_and_every_word_of_hers_reads_as_whole() -> void:
 	var keeper := LillomonMaps.npc("hita", "librada")
 	assert_false(keeper.is_empty())
 	assert_false(keeper.has("team") or keeper.has("shop"), "she keeps the book and explains")
 	assert_true(ResourceLoader.exists("res://assets/portraits/librada.png"))
 	assert_eq(LillomonMaps.tile("hita", Vector2i(keeper.at[0], keeper.at[1])), "a", "she stands on the sand of the lists")
 	for language: String in ["es", "en"]:
-		for key: String in ["name_librada", "librada", "librada_2", "sign_palenque", "sign_estafermo"]:
+		var said := ""
+		for key: String in ["name_librada", "librada", "librada_2", "librada_lillostela", "librada_book", "librada_team", "librada_opens", "sign_palenque", "sign_estafermo", "nino_palenque"]:
 			assert_true(_has(language, key), "%s in %s" % [key, language])
-		var said := _words(language, "librada") + " " + _words(language, "librada_2")
-		assert_true(said.contains("mañana") if language == "es" else said.contains("tomorrow"), "the Jousts start tomorrow (%s)" % language)
-		for broken: String in ["cerrad", "closed", "obras", "próximamente", "coming soon", "todavía no", "not yet"]:
+			said += " " + _words(language, key)
+		for broken: String in ["mañana", "tomorrow", "se barre", "swept", "cerrad", "closed", "obras", "próximamente", "coming soon", "todavía no", "not yet"]:
 			assert_false(said.contains(broken), "nothing reads as unfinished: %s (%s)" % [broken, language])
 	assert_eq(LillomonTexts.WORDS.es.sign_estafermo, "ESTAFERMO. Gira si le das. Si no le das, también: hace aire.")
-	assert_false(LillomonMaps.MAPS.hita.has("legends") or LillomonMaps.MAPS.campina.has("legends"), "nothing is fought for in the lists yet")
+	assert_false(LillomonMaps.MAPS.hita.has("legends") or LillomonMaps.MAPS.campina.has("legends"), "what is fought for in the lists is no Wayfarer's place")
 	assert_eq(LillomonMaps.legends().size(), 3, "the Wayfarers are still three")
 
 

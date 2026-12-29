@@ -1100,7 +1100,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 133)
+	assert_eq(LillomonBestiary.SPECIES.size(), 134)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -2732,9 +2732,10 @@ func test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_ga
 		assert_lt(sum.call(id), starters_least, "%s stays under the first creatures' last forms" % id)
 		assert_gt(sum.call(id), sum.call("parlanchon"))
 	var legends := LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonBestiary.legendary(id))
-	assert_eq(legends.size(), 3)
+	assert_eq(LillomonMaps.legends().size(), 3)
+	assert_eq(legends.size(), LillomonMaps.legends().size() + LillomonJousts.GIVES.size(), "the three Wayfarers and the one of the lists")
 	for id: String in legends:
-		assert_eq(sum.call(id), sum.call(legends[0]), "the three Wayfarers are worth the same")
+		assert_eq(sum.call(id), sum.call(legends[0]), "every legendary is worth the same")
 		assert_gt(sum.call(id), ordinary_most, "and more than any creature met in the grass or in a team")
 	assert_gt(sum.call("barbazo"), sum.call("barbillo"))
 

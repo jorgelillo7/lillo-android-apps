@@ -405,7 +405,7 @@ func test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line
 		assert_false(LillomonMaps.MAPS[map].has("sightings"), "only the clue: nothing is glimpsed in %s yet" % map)
 		for species: String in LillomonMaps.MAPS[map].wild + LillomonMaps.MAPS[map].get("night", []):
 			assert_ne(species, "ballenares")
-	assert_false(LillomonBestiary.SPECIES.has("ballenares"), "and no new creature comes with it")
+	assert_eq(LillomonMaps.homes("ballenares"), [], "and no creature comes with it")
 
 
 func test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_seen_the_wheat_move() -> void:

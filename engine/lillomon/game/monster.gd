@@ -33,6 +33,8 @@ var chosen: Array = []
 ## The techniques it used, in the order shown, before it last grew or was told which to use: empty
 ## for one that has done neither.
 var places: Array = []
+## Whether it rode in the last bout of the lists, and so sits the next one out.
+var rode := false
 ## In this fight: whether it has rested, whether it has used a technique, and whether its last
 ## turn was a rest, which its next hit pays back.
 var rested := false
@@ -329,7 +331,7 @@ func grow() -> bool:
 
 func to_dict() -> Dictionary:
 	return {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament,
-		"chosen": chosen, "places": places}
+		"chosen": chosen, "places": places, "rode": rode}
 
 
 static func from_dict(d: Dictionary) -> LillomonMonster:
@@ -348,4 +350,5 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	var placed: Variant = d.get("places", [])
 	if placed is Array:
 		m.places = placed.map(func(t: Variant) -> String: return str(t))
+	m.rode = bool(d.get("rode", false))
 	return m
