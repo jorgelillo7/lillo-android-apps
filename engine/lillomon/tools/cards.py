@@ -52,18 +52,22 @@ PEOPLE = {
               "says": ["deal_taken_sistema", "No puede fallar. Lo pone en el nombre."],
               "notes": ["Tres oportunidades al día. Las tres, buenísimas.", "El Sistema Infalible, los libros escritos por una",
                         "máquina y las entradas que no quiere nadie.", "También limonada: la primera es de la casa.", "En la trastienda pone cada día un lillomon raro."],
+              "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "diego", 192]],
               "art": [["objects/mesa_negocios", 6], ["objects/mesa_limonada", 6]]},
     "manu": {"name": "Manu", "inks": ["6fb4e0", "ffffff"], "figure": "trainers/manu", "title": "El Mánager del Lillomunio",
              "says": ["manu", "Un juego de mánager entre amigos. Bueno: entre amigos y Fabio."],
              "notes": ["Ficha. Cada día te pide un lillomon, se lo", "enseñas, lo apunta y te paga el mate.",
-                       "Su rival de toda la vida es Fabio, y te manda", "a espiarle la alineación a Vallecas."], "art": [["battle/barrio", 900]]},
+                       "Su rival de toda la vida es Fabio, y te manda", "a espiarle la alineación a Vallecas."], "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "manu", 192]],
+             "art": [["battle/barrio", 900]]},
     "alberto": {"name": "Alberto", "inks": ["2f62b8", "c8a46a"], "faces": ["alberto"], "title": "El del Coche Azul",
                 "says": ["alberto", "El coche hizo lo que pudo."],
                 "notes": ["El navegador dijo: «continúe recto». Continuó.", "Ahí sigue el coche, encima del resalto.", "Va todas las tardes a hacerle compañía."],
+                "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "alberto", 192]],
                 "art": [["buildings/resalto_coche_10", 2.8]]},
     "pablo": {"name": "Pablo", "inks": ["c8322c", "f2c53a"], "faces": ["pablo"], "title": "El Alcalde de Villanueva",
               "says": ["pablo_2", "Si preguntan por el resalto: es de Meco."],
               "notes": ["La casa, azul, blanca y roja. La camiseta, roja.", "Tiene una rotonda con una estatua sin cabeza.", "Están muy orgullosos."],
+              "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "pablo", 192]],
               "art": [["buildings/chalet_frances_4", 3], ["buildings/victoria_3", 3]]},
 }
 PAIR = re.compile(r'\["(\w+)", (\d+)')
@@ -78,6 +82,7 @@ class Game:
         self.bestiary, self.maps, self.stage = read("game/bestiary.gd"), read("game/maps.gd"), read("story/stage.gd")
         self.texts = read("game/texts.gd").split('\n\t"en": {')[0]
         self.gang, jousts = read("game/gang.gd"), read("game/jousts.gd")
+        self.friends = self.gang[self.gang.index("const FRIENDS"):self.gang.index("const FRIEND_DAY")]
         self.jousts = jousts[jousts.index("const KNIGHTS"):]
 
     def _find(self, pattern: str, text: str) -> str:
@@ -87,12 +92,13 @@ class Game:
         return found.group(1)
 
     def team(self, kind: str, who: str) -> list:
-        """[[species, level]] of `who` in a set: maps, back (after the Lillostela), jousts, match or house."""
+        """[[species, level]] of `who` in a set: maps, back (after the Lillostela), friendly, jousts, match or house."""
         if kind == "house":
             return [(s, 60) for s in re.findall(r'"(\w+)"', self._find(rf'"{who}": \[([^\]]*)\]', self.maps))]
         where = {
             "maps": (rf'\{{"id": "{who}", "at"[^\n]*?"team": (\[\[[^\n]*)', self.maps),
             "back": (rf'\n\t"{who}": (.*?)\]\]\]', self.gang),
+            "friendly": (rf'\n\t"{who}": ([^\n]*)', self.friends),
             "jousts": (rf'\{{"id": "{who}", .*?"team": ([^\n]*)', self.jousts),
             "match": (rf'"id": "{who}".*?"team": ([^\n]*)', self.stage),
         }[kind]
