@@ -378,3 +378,91 @@ func test_a_day_of_bouts_fought_again_is_worth_no_more_than_a_daily_rematch() ->
 	assert_eq(LillomonJousts.REMATCH_FOES, most, "a rematch brings six at most")
 	assert_lte(taught, float(LillomonJousts.REMATCH_FOES) + 0.001, "and teaches no more than the creatures of one")
 
+
+## The game on a map, past the ending, with a team of four final forms and the mask.
+func _game() -> Node:
+	LilloSettings.redirect = SAVE
+	LilloSettings.wipe(SAVE)
+	var game: Node = load("res://main.tscn").instantiate()
+	game.texts = LillomonTexts.for_language("es")
+	add_child_autofree(game)
+	game.battle_view.pause = 0.01
+	await get_tree().process_frame
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50), LillomonMonster.new("relampardal", 50)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.flags = {"rival": true, "league_champion": true, Game.MASK: true}
+	game.save.bag = {"bocata": 3}
+	game.save.money = 77
+	game.world.show_map("sol", Vector2i(22, 6), "up")
+	game.save.map = "sol"
+	game.save.at = Vector2i(22, 6)
+	return game
+
+
+## Fights two weak creatures with `lent` in place of the team, the first out one point from its next level,
+## and returns the battle as it was fought.
+func _fight_lent(game: Node, lent: Dictionary) -> LillomonBattle:
+	var first: LillomonMonster = lent.party[0]
+	first.xp = first.xp_to_next() - 1
+	game._lent = lent
+	game._stays = true
+	var foes: Array = [LillomonMonster.new("pinzarro", 48), LillomonMonster.new("pinzarro", 48)]
+	var over := [false]
+	var fight := func() -> void:
+		await game._fight(foes, false, "%s", false, LillomonTrials.person("gabriel").actor)
+		over[0] = true
+	fight.call()
+	var fought: LillomonBattle = null
+	for i in 30000:
+		if over[0]:
+			break
+		if game.dialog.visible:
+			game.dialog.advance()
+		elif game.battle_view.visible and game.battle_view.battle != null:
+			var battle: LillomonBattle = game.battle_view.battle
+			if fought == null:
+				fought = battle
+				battle.coins = 5
+				for foe: LillomonMonster in battle.foes:
+					foe.hp = 1
+			if battle.must_switch and game.battle_view._overlay != null:
+				game.battle_view._close_overlay()
+				game.battle_view._choose(LillomonBattle.SWITCH + str(battle.party.find(LillomonBattle._first_up(battle.party))), true)
+			elif not game.battle_view._busy:
+				game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
+		await get_tree().process_frame
+	assert_true(over[0], "the fight ended")
+	game._lent = {}
+	game._stays = false
+	return fought
+
+
+func test_a_lent_fight_with_the_player_s_own_creatures_teaches_them_and_pays_as_any_fight() -> void:
+	var game: Node = await _game()
+	var pair: Array = [game.save.party[2], game.save.party[0]]
+	var battle: LillomonBattle = await _fight_lent(game, {"party": pair, "bag": {}, "own": true})
+	assert_true(battle.won())
+	assert_eq(battle.party, pair, "the pair picked fights, and nobody else of the team")
+	assert_true(battle.party[0] == game.save.party[2] and battle.party[1] == game.save.party[0], "they are the creatures of the team, not copies")
+	assert_eq(battle.bag, {}, "with the bag it was lent")
+	assert_true(battle.teaches, "its own creatures learn")
+	assert_true(battle.mask, "and the mask counts as in any fight")
+	assert_gt(game.save.party[2].level, 50, "the one that grew in the fight is the one in the team")
+	assert_eq(game.save.party.map(func(m: LillomonMonster) -> String: return m.species), ["acequion", "murallon", "cardonal", "relampardal"], "the team is as it was")
+	assert_eq([game.save.party[1].level, game.save.party[1].xp, game.save.party[3].xp], [50, 0, 0], "whoever stayed out learnt nothing")
+	assert_eq(game.save.money, 77 + 5, "the coins put aside are paid")
+	assert_eq(game.save.bag, {"bocata": 3}, "the player's bag is not touched")
+	var stored := LillomonSave.load_from()
+	assert_eq(stored.party[2].level, game.save.party[2].level, "and the game is saved with it grown")
+
+
+func test_a_lent_fight_without_own_teaches_nothing_and_pays_nothing() -> void:
+	var game: Node = await _game()
+	var copies: Array = [LillomonMonster.from_dict(game.save.party[2].to_dict()), LillomonMonster.from_dict(game.save.party[0].to_dict())]
+	var battle: LillomonBattle = await _fight_lent(game, {"party": copies, "bag": {}})
+	assert_true(battle.won())
+	assert_false(battle.teaches or battle.mask, "a lent team learns nothing and wears no mask")
+	assert_eq([copies[0].level, copies[0].xp], [50, copies[0].xp_to_next() - 1], "the copy is as it came")
+	assert_eq(game.save.party.map(func(m: LillomonMonster) -> Array: return [m.level, m.xp]), [[50, 0], [50, 0], [50, 0], [50, 0]], "and the team too")
+	assert_eq(game.save.money, 77, "no coins put aside are paid")

@@ -601,6 +601,10 @@ time a trial is won and never again; a trial can be fought as often as wished. T
 each trial, which of the player's creatures would come, and a trial nobody can come to cannot be picked,
 though the focus of a controller passes over its row.
 
+A fight MAY instead be lent creatures of the player's own, picked for it, with a bag of its own: then
+only those fight, they are the creatures of the team and not copies, they learn, the mask counts and
+the coins they put aside are paid, as in any fight, and the player's bag is not touched.
+
 #### Scenario: what each condition lets in
 - **WHEN** only first forms come **THEN** a creature that can grow and has not comes at any level, and a grown one, one of a single form and a Wayfarer do not
 - **WHEN** an element stays at home **THEN** every creature with it, as first or second element, stays; with three coming, the first three of the team's order come
@@ -633,3 +637,9 @@ though the focus of a controller passes over its row.
 - **WHEN** a trial is lost **THEN** nothing is given or taken, nobody wakes anywhere else and the trial can be tried again
 - *Verifies:* `test_a_trial_won_gives_its_prize_once_and_changes_nothing_else`,
   `test_a_trial_lost_leaves_the_game_as_it_was`, `test_a_prize_is_given_once`
+
+#### Scenario: a fight lent the player's own creatures
+- **WHEN** a fight is lent two creatures of the team as its own **THEN** only they fight, with the bag lent, the one that gains a level is the same creature the team and the saved game hold, whoever stayed out learns nothing, the mask counts and the coins put aside are paid
+- **WHEN** a fight is lent creatures without that **THEN** they learn nothing, wear no mask, no coins put aside are paid and the team is as it was
+- *Verifies:* `test_a_lent_fight_with_the_player_s_own_creatures_teaches_them_and_pays_as_any_fight`,
+  `test_a_lent_fight_without_own_teaches_nothing_and_pays_nothing`
