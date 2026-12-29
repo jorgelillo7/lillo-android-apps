@@ -55,6 +55,8 @@ func _ready() -> void:
 var _sheet: Control
 ## Where the phone's back button goes from a screen opened inside another; none closes them all.
 var _up := Callable()
+## What lays the map of the line out again when the screen turns.
+var _line_turned := Callable()
 
 
 ## True when a sheet is laid out sideways. A screen wider than tall but narrower than the fight's
@@ -1080,30 +1082,48 @@ func show_names(save: LillomonSave, from_pass := false) -> void:
 	column.add_child(foot)
 
 
-## The halts a ticket is sold to, as buttons, and one to stay.
-func show_halts(maps: Array) -> void:
+## The map of the line: its halts in the order the train meets them, the one of `here` marked, those
+## `walked` to be picked as a ticket when the trains are `running`, and the rest shut, named only
+## when `told` has them. It waits for a halt, or for "" from Stay and from Back.
+func show_halts(walked: Array, here := "", told := {}, running := true, line: Array = LillomonMaps.STATIONS.keys()) -> void:
 	_up = func() -> void: halt_picked.emit("")
+	var again := func() -> void:
+		if visible and find_child("Halts", true, false) != null:
+			show_halts(walked, here, told, running, line)
+	if _line_turned.is_valid() and resized.is_connected(_line_turned):
+		resized.disconnect(_line_turned)
 	var column := _open(LillomonPalette.PAPER)
-	column.add_theme_constant_override("separation", 12)
+	var across := _wide()
+	var view := get_viewport().get_visible_rect().size
+	var room := Vector2(minf(view.x - 160.0, 1400.0), 0.0) if across else Vector2(560.0, view.y - 420.0)
+	column.custom_minimum_size.x = room.x
+	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("train_title"), 40, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var asks := LillomonWidgets.text(texts.t("train_ask"), 22, LillomonPalette.INK)
+	var asks := LillomonWidgets.text(texts.t("train_stopped" if not running else "train_nowhere" if walked.is_empty() else "train_ask"), 22, LillomonPalette.INK)
+	asks.name = "Says"
 	asks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	asks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	LillomonWidgets.fit(asks, 540.0)
+	LillomonWidgets.fit(asks, minf(room.x, 900.0))
 	column.add_child(asks)
-	var list := VBoxContainer.new()
-	list.name = "Halts"
-	list.add_theme_constant_override("separation", 8)
-	column.add_child(list)
-	for map: String in maps:
-		var go := LillomonWidgets.button(texts.halt(map), func() -> void: halt_picked.emit(map), 28, 72)
-		go.name = "Halt_" + map
-		list.add_child(go)
+	var halts: Array = line.map(func(map: String) -> Dictionary:
+		return {"map": map, "name": texts.halt(map) if map == here or walked.has(map) or told.has(map) else "",
+			"state": "here" if map == here else "shut" if not walked.has(map) else "open" if running else "walked"})
+	var drawn := LillomonLineMap.new()
+	drawn.name = "Halts"
+	drawn.picked.connect(func(map: String) -> void: halt_picked.emit(map))
+	column.add_child(drawn)
+	drawn.show_line(halts, room, across, texts.t("train_here"))
 	var stay := LillomonWidgets.button(texts.t("train_stay"), func() -> void: halt_picked.emit(""), 26, 64)
 	stay.name = "NoHalt"
+	if across:
+		stay.custom_minimum_size.x = 420.0
+		stay.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(stay)
+	drawn.tie_focus(stay)
+	_line_turned = again
+	resized.connect(_line_turned, CONNECT_DEFERRED)
 
 
 ## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
