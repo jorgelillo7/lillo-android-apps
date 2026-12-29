@@ -802,8 +802,8 @@ func test_the_special_trainers_fight_at_a_leader_s_grade() -> void:
 		assert_false(who.has("stamp") or who.has("needs"), "%s gives no stamp and shuts no way" % id)
 		assert_true(LillomonMaps.trainers().has(id), "and asks for a rematch like any trainer")
 		var star: String = LillomonBestiary.base_of(who.team.back()[0])
-		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS + ["liebarro"]).has(star), "%s's strongest is a first creature, or the hare of the first meadows" % id)
-		assert_eq(star == "liebarro", id == "adela", "the hare is hers alone")
+		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS + ["patty"]).has(star), "%s's strongest is a first creature, or the rabbit that lives nowhere" % id)
+		assert_eq(star == "patty", id == "adela", "the rabbit is hers alone")
 		assert_false(stars.has(star), "and nobody else's")
 		stars[star] = id
 		for stamps: int in ([6, 7] if id == "arturo" else [0, 1, 3]):
