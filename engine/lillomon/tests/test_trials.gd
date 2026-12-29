@@ -551,7 +551,8 @@ func test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans(
 		assert_eq(written.size(), 6, id)
 		var star: Array = written[-1]
 		assert_eq(LillomonBestiary.nexts(star[0]), [], "%s is a last form" % star[0])
-		assert_eq(LillomonBestiary.base_of(star[0]), LillomonBestiary.base_of(LillomonTrials.person(id).team[-1][0]), "of the line %s always had" % id)
+		var line: String = LillomonBestiary.base_of(LillomonTrials.person(id).team[0 if id == "arturo" else -1][0])
+		assert_eq(LillomonBestiary.base_of(star[0]), line, "of the line %s always had" % id)
 		assert_false(stars.has(star[0]), "nobody shares a star")
 		stars[star[0]] = true
 		var own := LillomonTechniques.signature(star[0])
@@ -632,12 +633,14 @@ func test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench() -> void:
 		assert_eq(of_the_line.size(), int(id == "adela"), "nobody else carries one of the hare's line (%s)" % id)
 
 
-func test_four_friends_have_four_of_their_own_for_a_friendly_at_the_player_s_height() -> void:
+func test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height() -> void:
 	assert_eq(LillomonGang.FRIENDS.keys(), ["manu", "alberto", "pablo", "diego"])
 	var whose := {}
 	for id: String in LillomonGang.FRIENDS:
 		var written: Array = LillomonGang.FRIENDS[id]
-		assert_eq(written.size(), 4, id)
+		assert_eq(written.size(), 5, id)
+		assert_eq(written[-1][0], LillomonGang.STARS[id], "their star last")
+		assert_has(written[-1][2], LillomonTechniques.signature(written[-1][0]), "with its own technique")
 		for member: Array in written:
 			assert_eq(LillomonBestiary.nexts(member[0]), [], "%s is a last form" % member[0])
 			var line: String = LillomonBestiary.base_of(member[0])
@@ -645,8 +648,8 @@ func test_four_friends_have_four_of_their_own_for_a_friendly_at_the_player_s_hei
 			whose[line] = id
 		var low: Array = LillomonGang.friend_team(id, 1)
 		var high: Array = LillomonGang.friend_team(id, 60)
-		for i in 4:
-			assert_eq(low[i], [written[i][0], int(written[i][1])], "as written, and never under it")
+		for i in 5:
+			assert_eq([low[i][0], low[i][1]], [written[i][0], int(written[i][1])], "as written, and never under it")
 			assert_eq(high[i][0], written[i][0], "the same creature at any height")
 			assert_lte(int(high[i][1]), 59)
 		assert_eq(int(high[-1][1]), 59, "the strongest one under the player's best")
@@ -665,7 +668,10 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 	var coins: int = game.save.money
 	_talk_to("tractores", "alberto")
 	await _answer(_idle, met)
-	assert_eq(seen.foes, [["paradon", 47], ["retrason", 48], ["adelanton", 48], ["bidoncol", 49]], "his four, the last one under the player's best")
+	assert_eq(seen.foes, [["paradon", 45], ["retrason", 46], ["adelanton", 46], ["bidoncol", 47], ["derrapon", 49]], "his four and his star, the last one under the player's best")
+	assert_true(game.save.flags.get(LillomonGang.STAR_GIVEN + "alberto", false), "the first one won, he hands his star over")
+	assert_eq([game.save.party[-1].species, game.save.party[-1].level], ["derrapon", LillomonGang.STAR_LEVEL])
+	assert_eq(game.save.party.size(), 5)
 	assert_eq(int(game.save.flags.get(LillomonGang.FRIEND_DAY + "alberto", -1)), game._day(), "the day is kept")
 	assert_true(game.save.flags.get(LillomonGang.FRIEND_WON + "alberto", false))
 	assert_eq(game.save.money, coins, "no coin changes hands")
@@ -676,7 +682,8 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 	game.today = game._day() + 1
 	_talk_to("tractores", "alberto")
 	await _answer(_idle, met)
-	assert_eq(seen.foes.size(), 4, "and another the day after")
+	assert_eq(seen.foes.size(), 5, "and another the day after")
+	assert_eq(game.save.party.size() + game.save.box.size(), 5, "the star is handed over once")
 	_talk_to("villanueva", "pablo")
 	await _answer(_idle, _doom)
 	assert_false(game.save.flags.has(LillomonGang.FRIEND_DAY + "pablo"), "lost, the day is not spent")
@@ -685,12 +692,47 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 	assert_eq(game.save.money, coins)
 
 
+func test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team() -> void:
+	assert_eq(LillomonGang.STARS.keys(), ["gabriel", "bruno", "emma", "manu", "alberto", "pablo", "diego", "javi"])
+	for giver: String in LillomonGang.STARS:
+		assert_true(LillomonBestiary.SINGULAR.has(LillomonGang.STARS[giver]), "%s gives one of one form" % giver)
+		assert_true(LillomonBestiary.LAST_PAGES.has(LillomonGang.STARS[giver]), "with its page among the last")
+		for language: String in ["es", "en"]:
+			assert_false(LillomonTexts.for_language(language).lines(giver + "_estrella").is_empty(), "%s has words for it in %s" % [giver, language])
+	var save := LillomonSave.new()
+	assert_false(LillomonGang.star_due("emma", save))
+	save.flags[LillomonGang.WON + "emma"] = true
+	assert_true(LillomonGang.star_due("emma", save), "a child beaten since coming back")
+	save.flags[LillomonGang.FRIEND_WON + "diego"] = true
+	assert_true(LillomonGang.star_due("diego", save), "a friend beaten in a friendly")
+	assert_false(LillomonGang.star_due("javi", save))
+	save.flags[LillomonSave.BIG_MATCH_WON] = true
+	assert_true(LillomonGang.star_due("javi", save), "the captain with the Big Match won")
+	assert_false(LillomonGang.star_due("amaya", save), "nobody else has one")
+	game.save.party.append(LillomonMonster.new("hornazo", 50))
+	game.save.flags[LillomonGang.WON + "emma"] = true
+	game.save.flags["beat_emma"] = true
+	var owned: int = game.save.box.size()
+	_talk_to("valleaguado", "emma")
+	await _answer(_idle)
+	assert_true(game.save.flags.get(LillomonGang.STAR_GIVEN + "emma", false), "a game that had already beaten her gets it the next time she is spoken to")
+	assert_eq(game.save.party.size(), 5)
+	assert_eq(game.save.box.size(), owned + 1, "a full team sends it to the box")
+	assert_eq([game.save.box[-1].species, game.save.box[-1].level], ["piruetina", LillomonGang.STAR_LEVEL])
+	assert_true(game.save.caught.has("piruetina"))
+	_talk_to("valleaguado", "emma")
+	await _answer(_idle)
+	assert_eq(game.save.box.size(), owned + 1, "once")
+
+
 func test_no_friendly_is_asked_before_the_lillostela_nor_of_the_one_held_in_meco() -> void:
 	var fought := {"any": false}
 	var met := func(_battle: LillomonBattle) -> void:
 		fought.any = true
+	game.save.flags[LillomonSave.DEAL_HELD] = true
 	_talk_to("meco", "negociante_meco")
 	await _answer(_idle, met)
+	game.save.flags.erase(LillomonSave.DEAL_HELD)
 	game.save.flags.erase(LillomonSave.LEAGUE_WON)
 	for where: Array in [["tractores", "alberto"], ["villanueva", "pablo"]]:
 		_talk_to(where[0], where[1])

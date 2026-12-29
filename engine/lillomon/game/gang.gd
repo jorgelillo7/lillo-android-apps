@@ -23,18 +23,26 @@ const BACK := {
 	"ruben": [["tortillin", 44], ["castanazo", 45], ["granducon", 45], ["porrazo", 46, ["fogonazo", "zancadilla", "parapeto"], ["chamusquina", "pedrada", "brio"]],
 		["caniculon", 47, ["fogonazo", "amago", "soplido"], ["chamusquina", "rafaga", "brio"]],
 		["hornazo", 48, ["hornada", "amago", "parapeto"], ["hornada", "pedrada", "brio"]]],
-	"arturo": [["grafiton", 44], ["torreon", 45], ["carlancon", 45], ["alpargaton", 46, ["savia", "lodazo", "zancadilla"], ["enredo", "polvareda", "pincho"]],
-		["escobruja", 47, ["acecho", "rafaga", "amago"], ["coco", "soplido", "susto"]],
-		["cardonal", 48, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]]],
+	"arturo": [["torreon", 44], ["carlancon", 45], ["alpargaton", 46, ["savia", "lodazo", "zancadilla"], ["enredo", "polvareda", "pincho"]],
+		["escobruja", 47, ["acecho", "rafaga", "amago"], ["coco", "soplido", "susto"]], ["cardonal", 47, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]],
+		["dudurrey", 48, ["capaestelar", "contraluz", "amago"], ["capaestelar", "clarear", "susto"]]],
 }
 ## The friends who ask for a friendly once the Lillostela is won, by the actor who plays them: four of
-## their own, [species, level], fought as written and moved together to the player's height.
+## their own and their star last, [species, level, plan (optional)], fought as written and moved
+## together to the player's height.
 const FRIENDS := {
-	"manu": [["sedalia", 44], ["radiogrillo", 45], ["verbenal", 45], ["pregonal", 46]],
-	"alberto": [["paradon", 44], ["retrason", 45], ["adelanton", 45], ["bidoncol", 46]],
-	"pablo": [["birretin", 44], ["alcionin", 45], ["olivarro", 45], ["pretorion", 46]],
-	"diego": [["huchin", 44], ["mapachorro", 45], ["garrapinon", 45], ["extravion", 46]],
+	"manu": [["sedalia", 44], ["radiogrillo", 45], ["verbenal", 45], ["pregonal", 46], ["relaton", 48, ["golcantado", "calambrazo", "soplido"]]],
+	"alberto": [["paradon", 44], ["retrason", 45], ["adelanton", 45], ["bidoncol", 46], ["derrapon", 48, ["aceleron", "limadura", "amago"]]],
+	"pablo": [["birretin", 44], ["alcionin", 45], ["olivarro", 45], ["pretorion", 46], ["encajon", 48, ["piezasuelta", "contraluz", "guardia"]]],
+	"diego": [["huchin", 44], ["mapachorro", 45], ["garrapinon", 45], ["extravion", 46], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
 }
+## The one each of these hands over, once, to whoever has beaten them where it says in `star_due`: a
+## creature of one form at STAR_LEVEL. One more is one more row.
+const STARS := {"gabriel": "palosaurio", "bruno": "algodogo", "emma": "piruetina", "manu": "relaton", "alberto": "derrapon",
+	"pablo": "encajon", "diego": "pelotazo", "javi": "tumbon"}
+const STAR_LEVEL := 40
+## The flag that keeps a star handed over, before its giver.
+const STAR_GIVEN := "star_"
 ## The flags a friendly leaves, before the friend's actor: the day of the last one won, and one won ever.
 const FRIEND_DAY := "friend_day_"
 const FRIEND_WON := "friend_won_"
@@ -72,7 +80,7 @@ static func team(id: String, best: int, second := false, only := 0, under := UND
 	return out.slice(-only) if only > 0 else out
 
 
-## The four `id` brings to a friendly against a player whose best stands at `best`: [[species, level]],
+## Those `id` brings to a friendly against a player whose best stands at `best`: [[species, level, plan]],
 ## the species written, every level moved by the same so that the strongest stands UNDER below `best`,
 ## and never under what is written.
 static func friend_team(id: String, best: int) -> Array:
@@ -82,4 +90,14 @@ static func friend_team(id: String, best: int) -> Array:
 		top = maxi(top, int(member[1]))
 	var shift := maxi(0, best - UNDER - top)
 	return written.map(func(member: Array) -> Array:
-		return [member[0], mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL)])
+		return [member[0], mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL), member[2] if member.size() > 2 else []])
+
+
+## True when `giver` has a star to hand over to this game: beaten after the Lillostela (a child's
+## comeback, a friend's friendly) or, for the captain of the Big Match, with the match won.
+static func star_due(giver: String, save: LillomonSave) -> bool:
+	if not STARS.has(giver) or save.flags.get(STAR_GIVEN + giver, false):
+		return false
+	if giver == "javi":
+		return bool(save.flags.get(LillomonSave.BIG_MATCH_WON, false))
+	return won(save, giver) if BACK.has(giver) else bool(save.flags.get(FRIEND_WON + giver, false))

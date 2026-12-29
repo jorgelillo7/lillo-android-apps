@@ -771,14 +771,20 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
 
 
-func test_no_line_of_creatures_is_carried_by_two_of_the_children() -> void:
+func test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends() -> void:
 	var whose := {}
 	for id: String in LillomonMaps.graded():
 		var first: Array = LillomonTrials.person(id).team
 		assert_true(LillomonGang.BACK.has(id), "%s comes back" % id)
-		for member: Array in first + LillomonGang.BACK[id]:
+		var star: Array = [[LillomonGang.STARS[id]]] if LillomonGang.STARS.has(id) else []
+		for member: Array in first + LillomonGang.BACK[id] + LillomonJousts.knight(id).team + star:
 			var line: String = LillomonBestiary.base_of(member[0])
-			assert_eq(whose.get(line, id), id, "the line of %s is carried by one child alone" % member[0])
+			assert_eq(whose.get(line, id), id, "the line of %s is carried by one of them alone" % member[0])
+			whose[line] = id
+	for id: String in LillomonGang.FRIENDS:
+		for member: Array in LillomonGang.FRIENDS[id]:
+			var line: String = LillomonBestiary.base_of(member[0])
+			assert_eq(whose.get(line, id), id, "the line of %s is carried by one of them alone" % member[0])
 			whose[line] = id
 
 

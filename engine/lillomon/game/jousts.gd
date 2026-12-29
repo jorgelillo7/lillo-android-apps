@@ -71,25 +71,25 @@ const SIDE := 11
 const KNIGHTS := [
 	{"id": "gabriel", "inks": ["3f6fc4", "f4f1e6"], "device": [
 		"...........", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....o.....", "..........."],
-		"team": [["libelulon", 50, ["descarga", "chorro", "amago"]], ["acequion", 52, ["riada", "chorro", "guardia"]]]},
+		"team": [["palosaurio", 50, ["palazo", "enredo", "guardia"]], ["acequion", 52, ["riada", "chorro", "guardia"]]]},
 	{"id": "bruno", "inks": ["e8842c", "8d8f98"], "device": [
 		"...........", "..##...##..", ".####.####.", ".#########.", ".#########.", "..#######..", "...#####...", "....###....", ".....#.....", "...........", "..........."],
-		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["abejarrayo", 52, ["avispero", "lodazo", "zancadilla"]]]},
+		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["algodogo", 52, ["lameton", "contraluz", "mordisco"]]]},
 	{"id": "emma", "inks": ["2a2630", "e2b23a"], "device": [
 		"...........", "...o...o...", "..o.....o..", ".o.......o.", ".o.......o.", ".o.......o.", ".o.......o.", "..o.....o..", "...oo.oo...", ".....o.....", "..........."],
-		"team": [["bafleton", 51, ["descarga", "susto", "brio"]], ["sisonazo", 53, ["pedorreta", "pincho", "despeine"]]]},
+		"team": [["bafleton", 51, ["descarga", "susto", "brio"]], ["piruetina", 53, ["peonza", "calambre", "despeine"]]]},
 	{"id": "adela", "inks": ["3c9a5a", "e2b23a"], "device": [
 		"...........", "...o...o...", "...o...o...", "...o...o...", "...ooooo...", "..ooooooo..", "..o#ooo#o..", "..ooooooo..", "...ooooo...", "...........", "..........."],
-		"team": [["farolera", 51, ["destello", "descarga", "contraluz"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
+		"team": [["sisonazo", 51, ["pedorreta", "pincho", "despeine"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
 	{"id": "amaya", "inks": ["e58fb0", "3c9a5a"], "device": [
 		"...........", "...........", ".####.####.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo###oo#.", ".#########.", "...........", "...........", "..........."],
-		"team": [["navileon", 50, ["destello", "mordisco", "guardia"]], ["granducon", 52, ["ojosdebrasa", "acecho", "zancadilla"]]]},
+		"team": [["navileon", 50, ["destello", "mordisco", "guardia"]], ["mangaviento", 52, ["cernida", "pedrada", "fichar"]]]},
 	{"id": "ruben", "inks": ["d2402f", "3f6fc4"], "device": [
 		"...........", "....####...", "....####...", "...........", "..####.....", "..####.....", "...........", "..oooo.....", "..oooo.....", "...........", "..........."],
-		"team": [["caniculon", 49, ["fogonazo", "rafaga", "amago"]], ["mangaviento", 51, ["cernida", "pedrada", "fichar"]]]},
+		"team": [["caniculon", 49, ["fogonazo", "rafaga", "amago"]], ["granducon", 51, ["ojosdebrasa", "acecho", "zancadilla"]]]},
 	{"id": "arturo", "last": true, "inks": ["d2402f", "26305c"], "device": [
 		".....#.....", "....##.o...", "...###.oo..", "..####.ooo.", ".#####.oooo", ".....#.....", "###########", ".#########.", "..#######..", "...........", "..........."],
-		"team": [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
+		"team": [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["torreon", 54, ["almenazo", "parapeto", "guardia"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
 ]
 
 

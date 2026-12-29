@@ -465,7 +465,7 @@ SHALL be read back as saved, in the same format.
 - **WHEN** a game saved before the line is read **THEN** it loads with what it held; with a Dudú added and saved again it is read back the same, in the same format
 - *Verifies:* `test_the_two_have_their_pictures_and_their_pages_in_both_languages`,
   `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`,
-  `test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_brings_it`,
+  `test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_hands_it_over`,
   `test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back`
 
 ### Requirement: The dummy that is a creature

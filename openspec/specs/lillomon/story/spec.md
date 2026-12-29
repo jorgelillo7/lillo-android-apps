@@ -2004,7 +2004,7 @@ meets a different team each time.
 - **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with the hare in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
 - *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
   `test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench`,
-  `test_no_line_of_creatures_is_carried_by_two_of_the_children`,
+  `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends`,
   `test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form`
 
 #### Scenario: the fight, its pin and what a first win gives
@@ -2030,7 +2030,7 @@ the Lillostela, and while the one who deals is held in Meco, nothing of this sho
 
 #### Scenario: the four and their teams
 - **WHEN** the teams are read **THEN** there are four friends with four last forms each, no line in two teams, the creatures written at any height, the strongest one under the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
-- *Verifies:* `test_four_friends_have_four_of_their_own_for_a_friendly_at_the_player_s_height`
+- *Verifies:* `test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
 
 #### Scenario: a friendly a day
 - **WHEN** one of them is spoken to with the Lillostela won and the friendly is won **THEN** the four fought as a leader's team at the player's height, the day is kept, no coin changed hands, the same day they only say their usual lines, and the day after they ask again
@@ -2533,7 +2533,7 @@ noted and no ribbon, sees no mark and gets nothing.
 
 #### Scenario: the king in the lists
 - **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 52 with Cape of Stars, a shove and a daybreak, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
-- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were`,
+- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
 
 #### Scenario: the wake and the mark apart

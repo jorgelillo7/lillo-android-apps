@@ -1886,7 +1886,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "meco", "land": [4, 30]}],
 		"npcs": [
-			{"id": "arturo", "at": [5, 2], "actor": "arturo", "facing": "down", "grade": true, "gives": "bocata", "team": [["garabato", 7, ["susto", "amago", "embestida"]], ["torrejin", 8], ["mastuelo", 8], ["cardillo", 12, ["pincho", "susto", "guardia"]]]},
+			{"id": "arturo", "at": [5, 2], "actor": "arturo", "facing": "down", "grade": true, "gives": "bocata", "team": [["dudu", 7, ["destello", "guardia", "embestida"]], ["torrejin", 8], ["mastuelo", 8], ["cardillo", 12, ["pincho", "susto", "guardia"]]]},
 			{"id": "bebe", "at": [7, 6], "actor": "carrito", "facing": "down", "name": "bebe", "plays": "parlotin"},
 			{"id": "parlotin_chalet", "at": [8, 6], "actor": "parlotin", "facing": "left", "name": "parlotin", "says": "parlotin_chalet"},
 		],

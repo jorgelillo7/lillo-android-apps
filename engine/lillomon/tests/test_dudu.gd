@@ -124,7 +124,7 @@ func test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_numbe
 	assert_eq(LillomonBestiary.LEGEND_PAGES[-1], "ballenares")
 
 
-func test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_brings_it() -> void:
+func test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_hands_it_over() -> void:
 	for id: String in [SMALL, KING]:
 		assert_eq(LillomonMaps.homes(id), [], "%s in no grass" % id)
 		assert_false(LillomonMaps.locals().has(id))
@@ -136,10 +136,10 @@ func test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_brings_it() -> voi
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			assert_false([SMALL, KING].has(n.get("brings", "")) or n.get("offers", []).has(SMALL) or n.get("offers", []).has(KING), "%s hands none over" % n.id)
 			for member: Array in n.get("team", []):
-				assert_false([SMALL, KING].has(member[0]), "%s brings none to a fight on the road" % n.id)
+				assert_eq([SMALL, KING].has(member[0]), n.id == "arturo" and member[0] == SMALL, "only the one who sleeps with it brings it to a fight (%s)" % n.id)
 	for id: String in LillomonGang.BACK:
 		for member: Array in LillomonGang.BACK[id]:
-			assert_false([SMALL, KING].has(member[0]), "%s keeps the team written" % id)
+			assert_eq([SMALL, KING].has(member[0]), id == "arturo" and member[0] == KING, "and only he comes back with its king (%s)" % id)
 
 
 func test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back() -> void:
@@ -518,9 +518,9 @@ func test_nobody_holds_one_before_arturo_s_ribbon_by_any_flag_an_old_game_carrie
 			assert_false(str(n.get("from", "")).begins_with("dudu") or str(n.get("until", "")).begins_with("dudu"), "nobody of the maps comes or goes by it: %s" % n.id)
 
 
-func test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were() -> void:
+func test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco() -> void:
 	var arturo: Dictionary = LillomonJousts.knight("arturo")
-	assert_eq(arturo.team, [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]])
+	assert_eq(arturo.team, [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["torreon", 54, ["almenazo", "parapeto", "guardia"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]])
 	assert_eq(arturo.team[-1][0], "carlancon", "the mastiff is still his mount")
 	var king := LillomonMonster.new(KING, 52)
 	for t: String in arturo.team[0][2]:
@@ -530,6 +530,7 @@ func test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_
 		if k.id != "arturo":
 			for member: Array in k.team:
 				assert_false([SMALL, KING].has(member[0]), "%s rides with none" % k.id)
-	assert_eq(LillomonMaps.npc("chalet", "arturo").team, [["lucerna", 7, ["destello", "amago", "embestida"]], ["torrejin", 8], ["patuco", 8], ["cardillo", 12, ["pincho", "susto", "guardia"]]])
+	assert_eq(LillomonMaps.npc("chalet", "arturo").team[0], [SMALL, 7, ["destello", "guardia", "embestida"]], "the rabbit he sleeps with opens his first fight")
+	assert_eq(Game.challenge_team(LillomonMaps.npc("chalet", "arturo"), "cangrillo", 7, "normal")[0][0], KING, "grown by the time a player holds seven stamps")
 	assert_eq(LillomonGang.BACK.arturo.map(func(member: Array) -> Array: return [member[0], member[1]]),
-		[["farolera", 44], ["torreon", 45], ["anadon", 45], ["alpargaton", 46], ["espadanon", 47], ["cardonal", 48]])
+		[["torreon", 44], ["carlancon", 45], ["alpargaton", 46], ["escobruja", 47], ["cardonal", 47], [KING, 48]], "and its king closes the six he comes back with")

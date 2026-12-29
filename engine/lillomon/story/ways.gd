@@ -15,7 +15,7 @@ const BEHIND_SOFA := [Vector2i(2, 2), Vector2i(1, 3)]
 ## What somebody has to say before their usual lines, about a side story that is going on. True
 ## when they said it.
 func _side_word(who: Dictionary) -> bool:
-	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who) or await _dummy_word(who) or await _friendly_word(who)
+	return await _star_word(who) or await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who) or await _dummy_word(who) or await _friendly_word(who)
 
 
 ## The baby of the house whose dummy got away: it cries while the dummy is missing, and once it is found the dummy
@@ -76,7 +76,7 @@ func _friendly_word(who: Dictionary) -> bool:
 	if not await _ask_to_fight(speaker, face, id + "_reta", [texts.t("friendly_warning")]):
 		return false
 	var foes: Array = LillomonGang.friend_team(id, save.best_level()).map(func(member: Array) -> LillomonMonster:
-		return _wild(member[0], member[1]))
+		return with_plan(_wild(member[0], member[1]), member[2]))
 	var settle := func(beaten: bool) -> void:
 		if beaten:
 			save.flags[LillomonGang.FRIEND_DAY + id] = day
@@ -88,6 +88,8 @@ func _friendly_word(who: Dictionary) -> bool:
 	await _say(speaker, face, id + ("_reta_lost" if won else "_reta_won"))
 	if not won:
 		await _tell(texts.t("grade_lost"))
+		return true
+	await _star_word(who)
 	return true
 
 
