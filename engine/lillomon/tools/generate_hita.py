@@ -12,7 +12,7 @@ import random
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_lossantos import DRY, PLANK, RED_EARTH, SCRUB, STUBBLE, bell, bush, carcava, rubble  # noqa: E402
@@ -300,27 +300,30 @@ def cone(art, cx, top, base, half, seed, crown=10, haze=0.0, crag=5):
             px[x, y] = rgba(mix(tone[:3], (206, 214, 212), haze))
 
 
-def under_more_sky(art, seed, more=192):
-    """`art` with `more` rows of deeper sky and a few clouds above it: a tall screen climbs past a low picture."""
+def under_more_sky(art, seed, more=320, beside=96):
+    """`art` with `more` rows of deeper sky above it and `beside` columns more at each end, its own edge mirrored:
+    the screen shows as far as LillomonWorld.BORDER past a map's edge, and climbs its `lookout` over that."""
     wide, high = art.size
-    tall, d = sheet(wide, high + more)
+    tall, d = sheet(wide + beside * 2, high + more)
     r = random.Random(seed)
     for y in range(more):
-        d.line((0, y, wide, y), fill=rgba(mix(SKY_ZENITH, SKY_TOP, y / more)))
-    for _ in range(9):
-        x, y, long = r.randrange(wide), r.randrange(40, more - 10), r.randrange(40, 110)
+        d.line((0, y, wide + beside * 2, y), fill=rgba(mix(SKY_ZENITH, SKY_TOP, y / more)))
+    for _ in range(16):
+        x, y, long = r.randrange(wide + beside * 2), r.randrange(60, more - 10), r.randrange(40, 110)
         for _ in range(r.randrange(4, 8)):
             a, half = x + r.randrange(long), r.randrange(8, 20)
             d.ellipse((a - half, y - half // 3, a + half, y + half // 3), fill=rgba((208, 224, 234)))
             d.ellipse((a - half, y - half // 3 - 2, a + half - 3, y + half // 3 - 3), fill=rgba((248, 250, 246)))
-    tall.alpha_composite(art, (0, more))
+    tall.alpha_composite(art, (beside, more))
+    tall.alpha_composite(ImageOps.mirror(art.crop((0, 0, beside, high))), (0, more))
+    tall.alpha_composite(ImageOps.mirror(art.crop((wide - beside, 0, wide, high))), (wide + beside, more))
     return tall
 
 
 def countryside_view():
     """What rises beyond the cereal north of the stream: the sky, a far sierra, on the left a table hill with a flat
     top and banded scarps, lower than the pointed cone on the right, which carries a village and one tower on its
-    near flank; fields in strips come down to the map, 1824 x 512. Its last 24 rows are clear."""
+    near flank; fields in strips come down to the map, 2016 x 640. Its last 24 rows are clear."""
     wide, high = 1824, 320
     art, d = sheet(wide, high)
     r = random.Random("vista campina")
@@ -377,7 +380,7 @@ def countryside_view():
 def hill_view():
     """The hill over the village, close: its slopes of olive scrub and ochre earth scored by gullies, a belt of red
     clay, and the flat crown of pale rock with the white survey pillar on it; the plain and the sky to the west of it, its summit right of the middle,
-    1824 x 512. Its last 24 rows are clear."""
+    2016 x 640. Its last 24 rows are clear."""
     wide, high = 1824, 320
     art, d = sheet(wide, high)
     r = random.Random("vista cerro")
@@ -1019,6 +1022,36 @@ def quintain():
     return under(outlined(art), lambda sh: sh.ellipse((8, 66, 44, 75), fill=SHADOW))
 
 
+def straw_bales():
+    """Three straw bales tied with twine, two on the ground and one across them, 32 x 40."""
+    art, d = sheet(32, 40)
+    r = random.Random("pacas")
+    for x0, y0, x1, y1 in ((1, 22, 15, 36), (16, 22, 30, 36), (7, 7, 24, 21)):
+        d.rectangle((x0, y0, x1, y1), fill=rgba(WHEAT[1]))
+        d.rectangle((x0, y0, x1, y0 + 2), fill=rgba(WHEAT[0]))
+        d.rectangle((x0, y1 - 2, x1, y1), fill=rgba(WHEAT[2]))
+        for _ in range(26):
+            x, y = r.randrange(x0 + 1, x1), r.randrange(y0 + 3, y1 - 2)
+            d.line((x, y, x + r.choice((1, 2)), y), fill=rgba(r.choice((WHEAT[0], WHEAT[2]))))
+        for x in (x0 + 4, x1 - 4):
+            d.line((x, y0, x, y1), fill=rgba((150, 104, 52)))
+    return under(outlined(art), lambda sh: sh.ellipse((1, 32, 31, 39), fill=SHADOW))
+
+
+def dark_back_room():
+    """The dark of a room nobody has lit, one tile of it, with two round shapes that catch what light there is, 32 x 32."""
+    art, d = sheet(32, 32)
+    r = random.Random("fondo oscuro")
+    d.rounded_rectangle((0, 0, 31, 31), 5, fill=rgba((28, 22, 38)), outline=rgba((43, 35, 64)))
+    for _ in range(14):
+        x, y = r.randrange(3, 28), r.randrange(3, 28)
+        d.point((x, y), fill=rgba((43, 35, 64)))
+    for x in (9, 19):
+        d.ellipse((x, 11, x + 4, 15), fill=rgba((248, 246, 234)))
+        d.point((x + 3, 13), fill=rgba((43, 35, 64)))
+    return art
+
+
 def lectern():
     """A wooden reading stand with a big book open on it, 32 x 56."""
     art, d = sheet(32, 56)
@@ -1052,6 +1085,7 @@ PICTURES = {
     "gradas_palenque_15": (BUILDINGS, lists_steps), "valla_palenque": (OBJECTS, lists_barrier), "tela_justa": (OBJECTS, tilt),
     "muralla_lado": (OBJECTS, wall_side), "parapeto": (OBJECTS, parapet), "pilon": (OBJECTS, trough), "picota": (OBJECTS, pillory),
     "guerrero": (OBJECTS, warrior), "estafermo": (OBJECTS, quintain), "atril_libro": (OBJECTS, lectern), "talud_rojo": (OBJECTS, red_bank),
+    "pacas": (OBJECTS, straw_bales), "fondo_oscuro": (OBJECTS, dark_back_room),
 }
 
 

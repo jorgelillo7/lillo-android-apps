@@ -98,7 +98,7 @@ func test_the_countryside_lies_between_the_old_town_and_hita_and_leads_to_both()
 		assert_false(place.exits[i + 2].has("flag") or place.exits[i + 2].has("stamp"), "the way on asks for nothing")
 		assert_gt(int(place.exits[i + 2].at[0]), size.x / 2, "the road leaves high at the right: Hita is north-north-east")
 	assert_eq(LillomonMaps.MAPS.hita.exits.filter(func(e: Dictionary) -> bool: return e.to == "campina").size(), 2)
-	for map: String in ["campina", "hita", "casa_museo"]:
+	for map: String in ["campina", "hita", "casa_museo", "bodego"]:
 		for exit: Dictionary in LillomonMaps.MAPS[map].exits:
 			var land := Vector2i(exit.land[0], exit.land[1])
 			assert_true(LillomonMaps.walkable(exit.to, land), "%s lets out onto open ground of %s" % [map, exit.to])
@@ -377,3 +377,65 @@ func test_the_goal_names_the_tale_then_the_countryside_then_hita() -> void:
 	for language: String in ["es", "en"]:
 		for key: String in ["goal_patio_leones", "goal_campina", "goal_hita"]:
 			assert_true(_has(language, key), "%s in %s" % [key, language])
+
+
+## Every tile of `map` walked to from its exits with its obstacles standing, or `opened`.
+func _walked(map: String, opened: bool) -> Dictionary:
+	var shut := {}
+	for thing: Dictionary in LillomonMaps.MAPS[map].npcs + LillomonMaps.finds(map) + ([] if opened else LillomonMaps.obstacles(map)):
+		shut[Vector2i(thing.at[0], thing.at[1])] = true
+	var seen := {}
+	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
+	while not queue.is_empty():
+		var here: Vector2i = queue.pop_back()
+		if seen.has(here):
+			continue
+		seen[here] = true
+		for side: Vector2i in SIDES:
+			if LillomonMaps.walkable(map, here + side) and not shut.has(here + side):
+				queue.append(here + side)
+	return seen
+
+
+func _beside(walked: Dictionary, at: Array) -> bool:
+	return SIDES.any(func(side: Vector2i) -> bool: return walked.has(Vector2i(at[0], at[1]) + side))
+
+
+func test_the_bales_and_the_dark_room_hide_a_small_prize_and_nothing_of_the_story() -> void:
+	var bales: Dictionary = LillomonMaps.obstacles("campina")[0]
+	var dark: Dictionary = LillomonMaps.obstacles("bodego")[0]
+	assert_eq([bales.kind, bales.elements], ["pacas", ["tierra", "fuego"]], "straw bales, moved by earth or fire")
+	var crypt: Dictionary = LillomonMaps.obstacles("cripta").filter(func(o: Dictionary) -> bool: return o.id == "oscuro_cripta")[0]
+	assert_eq(dark.elements, crypt.elements, "the dark is lit by what lights the crypt's")
+	assert_false(bales.has("techniques") or dark.has("techniques"), "no one species' technique is asked for")
+	var cave := LillomonMaps.MAPS.hita.exits.filter(func(e: Dictionary) -> bool: return e.to == "bodego")
+	assert_eq(cave.size(), 1, "one of the caves is walked into")
+	assert_eq(LillomonMaps.tile("hita", Vector2i(cave[0].at[0], cave[0].at[1])), "D")
+	assert_eq(LillomonMaps.MAPS.bodego.exits.map(func(e: Dictionary) -> String: return e.to), ["hita"])
+	assert_eq(LillomonAtlas.PLACES.bodego, {"in": "hita"})
+	for pair: Array in [["campina", bales, "find_campina_2"], ["bodego", dark, "find_bodego"]]:
+		var map: String = pair[0]
+		var standing := _walked(map, false)
+		var open := _walked(map, true)
+		var place: Dictionary = LillomonMaps.MAPS[map]
+		for thing: Dictionary in place.npcs + place.signs:
+			assert_true(_beside(standing, thing.at), "%s is reached with the way still shut" % str(thing.get("id", thing.get("text"))))
+		for exit: Dictionary in place.exits:
+			assert_true(standing.has(Vector2i(exit.at[0], exit.at[1])), "no way out of %s waits behind it" % map)
+		assert_true(_beside(standing, pair[1].at), "%s can be faced" % pair[1].id)
+		for find: Dictionary in LillomonMaps.finds(map):
+			assert_eq(_beside(standing, find.at), find.id != pair[2], "%s: only the prize is behind" % find.id)
+			assert_true(_beside(open, find.at), "%s is reached once it is open" % find.id)
+		var caught := {}
+		for before: String in ["azuqueca", "guadalajara", "sanroque", "campina"] + (["hita"] if map == "bodego" else []):
+			for species: String in LillomonMaps.MAPS[before].wild + LillomonMaps.MAPS[before].night:
+				caught[species] = int(LillomonMaps.MAPS[before].levels[0])
+		var able: Array = caught.keys().filter(func(species: String) -> bool:
+			return not LillomonField.openers([LillomonMonster.new(species, caught[species])], pair[1]).is_empty())
+		assert_gt(able.size(), 0, "a creature caught on the way opens %s as it is caught" % pair[1].id)
+	for language: String in ["es", "en"]:
+		for part: String in ["_face", "_hint", "_strength", "_opened"]:
+			assert_true(_has(language, "pacas" + part) and _has(language, "fondo_oscuro" + part))
+			for word: String in ["vino", "wine", "bodega", "cellar", "barrel", "tonel", "barril"]:
+				assert_false(_words(language, "fondo_oscuro" + part).contains(word), "the cave keeps things cool, nothing more")
+	assert_true(ResourceLoader.exists("res://assets/objects/pacas.png") and ResourceLoader.exists("res://assets/objects/fondo_oscuro.png"))

@@ -2064,7 +2064,11 @@ on the left and, taller, the pointed hill with its village on the right. Past th
 part once for whoever walks by: a broad line climbs between the two hills and closes, and its wake stays
 pressed on the field. Nothing names what parted it and no creature comes of it. One of the children is
 met at the bridge, on the way and not to be fought. What is wild is between 49 and 52, and no bird of the
-steppe is claimed for this road.
+steppe is claimed for this road. Two things stand in
+the way of a small prize and of nothing else: straw bales across the west end of the monastery's lane, moved
+by earth or fire, and, in Hita, the dark of the back room of the one cave that is walked into, lit by
+what lights the crypt's. Each is opened by a creature caught on the way, as it is caught; the cave keeps
+things cool and holds nothing else.
 
 North of it there SHALL be Hita, the end of the road: the hill rises beyond the top of the map, its
 summit drawn north-east of the square; under it a slope with tall grass, a cut bank of red clay with three
@@ -2132,6 +2136,7 @@ for them.
 - **WHEN** Hita is read **THEN** the hill's picture rises from the top row over the middle of the map, the gate stands among the walkers with two feet and two tiles walked through in the west third and below the fountain, a parapet with steps lies between the two squares, the town hall is north-west of the fountain, the house of the book north-east, the roofless church east of it and the church of the tower east of that, the lists lie below and east of the gate with more than forty tiles of sand all walked, steps on their north side only and their barrier round them, the pillory, the trough, the warrior, the quintain and the tilt stand there, three cave doors are in the bank, nobody walks behind a building, and somebody heals and somebody sells
 - **WHEN** the book is read **THEN** its house's own door leads to a room that leads only back, the last page has the kitchen, pots, pans, the leek, the prawns, the Henares, the whale and the hug in both languages, and no sign of Hita or of the room, nor the guide or the keeper, names a festival, a fast, drink, a love story or a cellar
 - **WHEN** the lists are read **THEN** the keeper stands on the sand, has a portrait, neither fights nor sells, says in both languages that the jousts start tomorrow and nothing that reads as shut or unfinished, the quintain's sign is the one written, no legend is fought there and the Wayfarers are three
+- **WHEN** the bales of the countryside and the dark room of Hita's cave are read **THEN** each can be faced, every person, sign and way out is reached with it still shut, only its prize lies behind it, a creature wild on the road east opens it at the level it is met, it asks for no species' own technique, and its four lines are in both languages with no word of wine in the cave's
 - **WHEN** the people of the two places are read **THEN** each stands alone on a tile, can be spoken to, is not behind a roof, has a name and, unless fighting, healing or selling, something more to say a second time, in both languages; every sign can be read and is not behind a roof; what is found can be reached; those who fight are trainers of the road, carry creatures that exist between 49 and 52 and give something; and the signs of the cave doors and of the few houses by the bridge say nothing of their look, no hermitage is there, and no sign claims a reserve, a bustard or a stork
 - **WHEN** San Roque is read **THEN** its two ways lead back to the main street's map by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
@@ -2152,6 +2157,7 @@ for them.
   `test_the_book_is_read_in_its_house_and_tells_only_the_battle_of_the_kitchen`,
   `test_the_jousts_start_tomorrow_and_the_lists_read_as_whole`,
   `test_everybody_in_the_countryside_and_in_hita_can_be_reached_and_speaks_both_languages`,
+  `test_the_bales_and_the_dark_room_hide_a_small_prize_and_nothing_of_the_story`,
   `test_what_has_no_photograph_says_nothing_of_its_look`,
   `test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden`,
   `test_the_zoo_is_only_looked_at_and_its_people_say_so_without_naming_any_other_game`,
