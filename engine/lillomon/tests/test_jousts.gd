@@ -134,3 +134,27 @@ func test_a_game_saved_before_the_whale_loads_and_one_that_holds_it_is_read_back
 	assert_true(again.seen.has(WHALE) and again.caught.has(WHALE))
 	assert_eq(again.wayfarers(), ["mayriton"])
 	assert_eq(LillomonSave.VERSION, 8)
+
+
+func test_a_creature_keeps_whether_it_rode_last_and_one_saved_before_the_lists_did_not() -> void:
+	var m := LillomonMonster.new("acequion", 50)
+	assert_false(m.rode, "nobody has ridden before a bout")
+	assert_false(LillomonMonster.from_dict(JSON.parse_string(JSON.stringify(m.to_dict()))).rode)
+	m.rode = true
+	assert_true(m.to_dict().rode)
+	assert_true(LillomonMonster.from_dict(JSON.parse_string(JSON.stringify(m.to_dict()))).rode, "kept through a save")
+	var old := {"species": "acequion", "level": 50, "hp": 20, "aliento": 10, "xp": 0, "temperament": "madrugador", "chosen": [], "places": []}
+	assert_false(LillomonMonster.from_dict(old).rode, "a creature saved without the field has not ridden")
+	var save := LillomonSave.new()
+	save.party = [m, LillomonMonster.new("murallon", 50)]
+	save.box = [LillomonMonster.new("cardonal", 50)]
+	save.box[0].rode = true
+	var again := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	assert_eq(again.party.map(func(one: LillomonMonster) -> bool: return one.rode), [true, false])
+	assert_true(again.box[0].rode, "in the box too")
+	var before: Dictionary = save.to_dict()
+	for one: Dictionary in before.party + before.box:
+		one.erase("rode")
+	var loaded := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(before)))
+	assert_eq((loaded.party + loaded.box).filter(func(one: LillomonMonster) -> bool: return one.rode), [], "a game from before the field loads with nobody marked")
+	assert_eq(LillomonSave.VERSION, 8, "and the format is the one it was")
