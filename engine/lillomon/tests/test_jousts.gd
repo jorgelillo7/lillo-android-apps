@@ -88,8 +88,8 @@ func test_the_wayfarers_stay_three_and_the_whale_is_counted_apart() -> void:
 	assert_eq(LillomonMaps.legends(), ["mayriton", "travesierpe", "cantanoche"])
 	assert_eq(LillomonBestiary.LEGEND_PAGES, ["mayriton", "travesierpe", "cantanoche", WHALE], "its page goes last")
 	assert_eq(LillomonBestiary.pages()[-1], WHALE)
-	assert_eq(LillomonScreens.page_numbers()[WHALE], LillomonBestiary.SPECIES.size())
-	assert_eq(LillomonBestiary.SPECIES.size(), 134)
+	assert_eq(LillomonScreens.page_numbers()[WHALE], LillomonBestiary.SPECIES.size() - LillomonBestiary.LAST_PAGES.size(), "the last of the legendaries' pages")
+	assert_eq(LillomonBestiary.SPECIES.size(), 135)
 	var save := LillomonSave.new()
 	save.flags[LillomonSave.WAYFARER + WHALE] = true
 	save.caught[WHALE] = true
