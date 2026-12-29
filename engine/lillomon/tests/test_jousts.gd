@@ -1,7 +1,15 @@
 extends GutTest
 ## The lists of Hita: the creature that comes to them and the jousts' rules as data.
 
+const Game := preload("res://main.gd")
 const WHALE := "ballenares"
+
+var SAVE := "user://test-jousts-settings-%d.cfg" % OS.get_process_id()
+
+
+func after_each() -> void:
+	LilloSettings.wipe(SAVE)
+	LilloSettings.redirect = ""
 
 
 func _sum(id: String) -> int:
@@ -158,3 +166,215 @@ func test_a_creature_keeps_whether_it_rode_last_and_one_saved_before_the_lists_d
 	var loaded := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(before)))
 	assert_eq((loaded.party + loaded.box).filter(func(one: LillomonMonster) -> bool: return one.rode), [], "a game from before the field loads with nobody marked")
 	assert_eq(LillomonSave.VERSION, 8, "and the format is the one it was")
+
+
+func _champion(size := 6) -> LillomonSave:
+	var save := LillomonSave.new()
+	save.flags = {"league_champion": true, LillomonJousts.READ: true}
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	for species: String in ["acequion", "murallon", "cardonal", "relampardal", "campanaria", "hornazo"].slice(0, size):
+		save.party.append(LillomonMonster.new(species, 52))
+	return save
+
+
+func _others() -> Array:
+	return LillomonJousts.KNIGHTS.filter(func(k: Dictionary) -> bool: return not k.get("last", false))
+
+
+func test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists() -> void:
+	var ids := {}
+	var children: Array = LillomonMaps.graded()
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		assert_false(ids.has(k.id), "%s rides once" % k.id)
+		ids[k.id] = true
+		assert_has(children, k.id, "%s is one of the children who fight at home" % k.id)
+		assert_eq(LillomonJousts.knight(k.id), k)
+		assert_eq(k.inks.size(), 2, "%s: two inks" % k.id)
+		for ink: String in k.inks:
+			assert_true(ink.length() == 6 and ink.is_valid_hex_number(), "%s: %s is a colour" % [k.id, ink])
+		assert_ne(k.inks[0], k.inks[1])
+		assert_eq(k.device.size(), LillomonJousts.SIDE, "%s: the device's rows" % k.id)
+		var drawn := 0
+		for row: String in k.device:
+			assert_eq(row.length(), LillomonJousts.SIDE, "%s: %s" % [k.id, row])
+			for dot: String in row:
+				assert_has([".", "#", "o"], dot, "%s: a dot is cloth or one of the two inks" % k.id)
+				drawn += 0 if dot == "." else 1
+		assert_gt(drawn, 0, "%s: something is drawn on it" % k.id)
+		assert_eq(k.team.size(), LillomonJousts.riders(k), "%s brings as many as ride" % k.id)
+		for member: Array in k.team:
+			assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s exists" % member[0])
+			assert_false(LillomonBestiary.towers(member[0]) or LillomonJousts.GIVES.has(member[0]), "%s is an ordinary creature" % member[0])
+			assert_eq(LillomonBestiary.nexts(member[0]), [], "%s is a last form" % member[0])
+			for folder: String in ["", "poses/"]:
+				assert_true(ResourceLoader.exists("res://assets/creatures/%s%s.png" % [folder, member[0]]), "%s is drawn" % member[0])
+	assert_eq(LillomonJousts.knight("nobody"), {})
+	var devices: Array = LillomonJousts.KNIGHTS.map(func(k: Dictionary) -> Array: return k.device)
+	assert_eq(LillomonBestiary.each_once(devices.map(func(d: Array) -> String: return "".join(d))).size(), devices.size(), "no two devices are the same")
+
+
+func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written() -> void:
+	var last: Array = LillomonJousts.KNIGHTS.filter(func(k: Dictionary) -> bool: return k.get("last", false))
+	assert_eq(last.size(), 1, "exactly one closes")
+	assert_eq(LillomonJousts.KNIGHTS[-1], last[0], "and is the last of the list")
+	assert_eq(LillomonJousts.riders(last[0]), LillomonJousts.LAST)
+	assert_eq(last[0].team.map(func(member: Array) -> int: return member[1]), [53, 54, 56])
+	assert_false(_others().is_empty())
+	for k: Dictionary in _others():
+		assert_eq(LillomonJousts.riders(k), LillomonJousts.PAIR)
+		assert_eq(k.team.map(func(member: Array) -> int: return member[1]), [50, LillomonMaps.LEGEND_LEVEL], "%s: squire and mount" % k.id)
+	assert_gt(LillomonJousts.LAST, LillomonJousts.PAIR)
+	assert_gte(LillomonJousts.TEAM, LillomonJousts.LAST + 1, "a team that enters can always rest whoever rode")
+
+
+func test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level() -> void:
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		for i in k.team.size():
+			var member: Array = k.team[i]
+			assert_eq(member.size(), 3, "%s: species, level and plan" % member[0])
+			var m := LillomonMonster.new(member[0], member[1])
+			var plan: Array = member[2]
+			assert_eq(plan.size(), LillomonTechniques.KNOWN, "%s of %s" % [member[0], k.id])
+			for t: String in plan:
+				assert_has(m.learnt(), t, "%s has learnt %s by %d" % [member[0], t, member[1]])
+			assert_true(m.choose(plan), "%s can fight with its plan" % member[0])
+			var planned: LillomonMonster = Game.with_plan(LillomonMonster.new(member[0], member[1]), plan)
+			assert_eq(planned.techniques(), plan, "and it is the plan it brings")
+			if i == k.team.size() - 1:
+				assert_has(plan, LillomonTechniques.signature(member[0]), "the mount of %s brings its own technique" % k.id)
+
+
+func test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written() -> void:
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		var written: Array = k.team
+		for best: int in [1, 40, 52]:
+			var low: Array = LillomonJousts.team(k, best)
+			assert_eq(low, written, "%s at %d: as written, species, levels and plans" % [k.id, best])
+		var top: int = written[-1][1]
+		for best: int in [top + 1, top + 3, LillomonMonster.MAX_LEVEL]:
+			var moved: Array = LillomonJousts.team(k, best)
+			assert_eq(moved.size(), written.size())
+			assert_eq(moved[-1][1], maxi(top, best - LillomonJousts.UNDER), "%s at %d: the mount one under" % [k.id, best])
+			for i in moved.size():
+				assert_eq(moved[i].size(), 3)
+				assert_eq([moved[i][0], moved[i][2]], [written[i][0], written[i][2]], "the same creature with the same plan")
+				assert_eq(moved[i][1] - written[i][1], moved[-1][1] - top, "every one moved by the same levels")
+				assert_lte(moved[i][1], LillomonMonster.MAX_LEVEL)
+
+
+func test_the_lists_ask_for_the_lillostela_then_the_book_then_a_team_of_four() -> void:
+	var save := _champion(3)
+	save.flags = {}
+	assert_eq(LillomonJousts.missing(save), "lillostela", "asked first, whatever else is missing")
+	save.flags["league_champion"] = true
+	assert_eq(LillomonJousts.missing(save), "book")
+	save.flags[LillomonJousts.READ] = true
+	assert_eq(LillomonJousts.missing(save), "team")
+	save.party.append(LillomonMonster.new("relampardal", 50))
+	assert_eq(save.party.size(), LillomonJousts.TEAM)
+	assert_eq(LillomonJousts.missing(save), "")
+	save.flags.erase(LillomonJousts.READ)
+	assert_eq(LillomonJousts.missing(save), "book", "a full team does not stand for the book")
+
+
+func test_a_ribbon_stays_and_whoever_closes_waits_for_every_other() -> void:
+	var save := _champion()
+	var last: Dictionary = LillomonJousts.KNIGHTS[-1]
+	assert_eq(LillomonJousts.ribbons(save), [])
+	assert_false(LillomonJousts.offered(save, last), "shut with no ribbon held")
+	var held: Array = []
+	var others := _others()
+	others.reverse()
+	for k: Dictionary in others:
+		assert_true(LillomonJousts.offered(save, k), "%s rides in any order" % k.id)
+		assert_false(LillomonJousts.offered(save, last), "shut while %s is unbeaten" % k.id)
+		assert_false(LillomonJousts.tied(save, k.id))
+		assert_eq(LillomonJousts.win(save, k, 7), LillomonJousts.PRIZE, "the first win pays, with the ribbon")
+		assert_true(LillomonJousts.tied(save, k.id) and save.flags[LillomonJousts.RIBBON + k.id])
+		held.append(k.id)
+		assert_false(save.flags.has(LillomonJousts.WON))
+	assert_true(LillomonJousts.offered(save, last), "open with every other ribbon held")
+	assert_false(LillomonJousts.whole(save))
+	LillomonJousts.win(save, last, 7)
+	assert_true(LillomonJousts.whole(save) and save.flags[LillomonJousts.WON], "the lists are won with the one who closes them")
+	assert_eq(LillomonJousts.ribbons(save), LillomonJousts.KNIGHTS.map(func(k: Dictionary) -> String: return k.id), "in the list's order, whatever the order won")
+	var again := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	assert_eq(LillomonJousts.ribbons(again), LillomonJousts.ribbons(save), "kept in the saved game")
+	again.flags.erase(LillomonJousts.RIBBON + str(others[0].id))
+	assert_false(LillomonJousts.whole(again) or LillomonJousts.offered(again, last), "a knight whose ribbon a game lacks is a challenger before the last")
+
+
+func test_a_knight_beaten_offers_the_bout_again_once_on_each_later_day() -> void:
+	var save := _champion()
+	var k: Dictionary = LillomonJousts.KNIGHTS[0]
+	assert_true(LillomonJousts.due(save, k, 3), "until beaten, as often as wanted")
+	LillomonJousts.win(save, k, 3)
+	assert_false(LillomonJousts.due(save, k, 3), "not twice the day of the ribbon")
+	assert_true(LillomonJousts.due(save, LillomonJousts.KNIGHTS[1], 3), "each knight has a day of their own")
+	assert_true(LillomonJousts.due(save, k, 4))
+	assert_eq(LillomonJousts.win(save, k, 4), 0, "no ribbon and no coins twice")
+	assert_false(LillomonJousts.due(save, k, 4))
+	assert_true(LillomonJousts.tied(save, k.id))
+
+
+func test_whoever_rode_last_sits_the_next_bout_out_unless_too_few_would_be_left() -> void:
+	var save := _champion(4)
+	save.box = [LillomonMonster.new("praderon", 50)]
+	var party: Array = save.party
+	assert_eq(LillomonJousts.resting(party, LillomonJousts.PAIR), [], "nobody has ridden yet")
+	LillomonJousts.ride(save, [party[0], party[2]])
+	assert_eq(party.map(func(m: LillomonMonster) -> bool: return m.rode), [true, false, true, false], "exactly the ones who rode")
+	assert_eq(LillomonJousts.resting(party, LillomonJousts.PAIR), [party[0], party[2]])
+	assert_eq(LillomonJousts.resting(party, LillomonJousts.LAST), [], "two free cannot ride as three: nobody rests")
+	LillomonJousts.ride(save, [party[1], party[3]])
+	assert_eq(party.map(func(m: LillomonMonster) -> bool: return m.rode), [false, true, false, true], "the mark moves to the new pair")
+	save.box[0].rode = true
+	LillomonJousts.ride(save, [party[0], party[1], party[2]])
+	assert_false(save.box[0].rode, "and nobody in the box keeps an old one")
+	assert_eq(LillomonJousts.resting(party, LillomonJousts.PAIR), [], "one free cannot ride as a pair: nobody rests")
+	save.party.append_array([LillomonMonster.new("hornazo", 50), LillomonMonster.new("campanaria", 50)])
+	assert_eq(LillomonJousts.resting(save.party, LillomonJousts.LAST), [party[0], party[1], party[2]], "with six, three rest and three ride")
+	for size: int in [LillomonJousts.PAIR, LillomonJousts.LAST]:
+		for count in range(LillomonJousts.TEAM, 7):
+			for rode in range(0, count + 1):
+				var team: Array = []
+				for i in count:
+					var m := LillomonMonster.new("acequion", 50)
+					m.rode = i < rode
+					team.append(m)
+				assert_gte(count - LillomonJousts.resting(team, size).size(), size, "a team that entered can always ride (%d of %d rode, %d ride)" % [rode, count, size])
+
+
+func test_when_the_sitting_ends_nobody_is_left_marked() -> void:
+	var save := _champion()
+	save.box = [LillomonMonster.new("praderon", 50), LillomonMonster.new("liebarro", 5)]
+	LillomonJousts.ride(save, [save.party[0], save.party[1]])
+	save.box[1].rode = true
+	LillomonJousts.win(save, LillomonJousts.KNIGHTS[0], 2)
+	LillomonJousts.rise(save)
+	assert_eq((save.party + save.box).filter(func(m: LillomonMonster) -> bool: return m.rode), [], "in the team and in the box")
+	assert_true(LillomonJousts.tied(save, LillomonJousts.KNIGHTS[0].id), "the ribbon is not a mark: it stays")
+	assert_eq(LillomonJousts.resting(save.party, LillomonJousts.PAIR), [])
+
+
+func test_a_day_of_bouts_fought_again_is_worth_no_more_than_a_daily_rematch() -> void:
+	var save := _champion()
+	assert_lte(LillomonJousts.PRIZE, Game.REMATCH_PRIZE, "a ribbon pays no more than a rematch")
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		assert_eq(LillomonJousts.prize(save, k), LillomonJousts.PRIZE)
+		assert_eq(LillomonJousts.teaches(save, k), 1.0, "the bout for the ribbon teaches as any fight")
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		LillomonJousts.win(save, k, 1)
+	var coins := 0
+	var taught := 0.0
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		coins += LillomonJousts.prize(save, k)
+		assert_between(LillomonJousts.teaches(save, k), 0.05, 1.0, "fought again it still teaches something")
+		taught += LillomonJousts.teaches(save, k) * k.team.size()
+	assert_lte(coins, Game.REMATCH_PRIZE, "every knight again in a day pays no more than the day's rematch")
+	var most := 0
+	for id: String in LillomonGang.BACK:
+		most = maxi(most, LillomonGang.BACK[id].size())
+	assert_eq(LillomonJousts.REMATCH_FOES, most, "a rematch brings six at most")
+	assert_lte(taught, float(LillomonJousts.REMATCH_FOES) + 0.001, "and teaches no more than the creatures of one")
+
