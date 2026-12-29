@@ -509,8 +509,49 @@ def pattyreina():
     im.save(OUT / "pattyreina.png")
 
 
+def rabbit_mouths():
+    """A pink tongue in the open mouth of Patty and Pattyreina when they strike, where the cut left it blue and grey."""
+    for name, box in (("patty", (127, 30, 135, 35)), ("pattyreina", (78, 27, 85, 31))):
+        im = Image.open(DRAWN / "poses" / f"{name}.png").convert("RGBA"); p = im.load()
+        for y in range(box[1], box[3]):
+            for x in range(box[0], box[2]):
+                if p[x, y][:3] in ((92, 112, 136), (159, 161, 158), (68, 87, 117), (127, 163, 171), (72, 100, 131)): p[x, y] = PINK_DARK
+        if name == "patty":
+            for x in (130, 131, 132): p[x, 29] = (246, 236, 214, 255)
+        im.save(OUT / "poses" / f"{name}.png")
+
+
+## Patty striking, seen from behind: row -> the first column, in its cell, of the head and ears over the arm and the dress.
+EARS_FROM = {24: 18, 25: 22, 26: 27, 27: 29, 28: 40, 29: 41, 30: 43, 31: 46, 32: 49}
+
+
+def patty_strike_back():
+    """Striking, seen from behind, her ears trailed behind her: her head and ears are turned about, so that they swing
+    forward as they do from the front, and the dress is drawn on where they lay. Each cell grows by 8 on both sides."""
+    im = Image.open(DRAWN / "back" / "poses" / "patty.png").convert("RGBA"); old = im.width // 3; wide = old + 16
+    out = Image.new("RGBA", (wide * 3, im.height), (0, 0, 0, 0))
+    for cell in range(3): out.paste(im.crop((cell * old, 0, (cell + 1) * old, im.height)), (cell * wide + 8, 0))
+    p = out.load(); left = wide + 8
+    fur, cream, fold, ink = (192, 213, 224, 255), (246, 236, 214, 255), (205, 196, 182, 255), (0, 0, 66, 255)
+    top = {}
+    for y in range(33):
+        for x in range(EARS_FROM.get(y, 0), old):
+            c = p[left + x, y]
+            if c[3]:
+                top[66 - x, y] = fur if c[:3] in ((219, 226, 220), (246, 236, 214), (247, 237, 215)) else c
+                p[left + x, y] = (0, 0, 0, 0)
+    for y, edge in zip(range(23, 33), (42, 43, 44, 45, 45, 46, 46, 47, 47, 48)):
+        for x in range(26, edge + 1):
+            if not p[left + x, y][3]: p[left + x, y] = ink if x == edge else fold if x > edge - 3 else cream
+    for (x, y), c in top.items(): p[left + x, y] = c
+    for x in range(39, 53):
+        low = max((y for y in range(18, 27) if (x, y) in top), default=None)
+        if low: p[left + x, low] = ink
+    out.save(OUT / "back" / "poses" / "patty.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon(); chupetoso()
     derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike(); encajon_back(); derrapon_back()
-    patty(); pattyreina()
+    patty(); pattyreina(); rabbit_mouths(); patty_strike_back()
     print("done")
