@@ -219,7 +219,7 @@ func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at
 	assert_eq(last.size(), 1, "exactly one closes")
 	assert_eq(LillomonJousts.KNIGHTS[-1], last[0], "and is the last of the list")
 	assert_eq(LillomonJousts.riders(last[0]), LillomonJousts.LAST)
-	assert_eq(last[0].team.map(func(member: Array) -> int: return member[1]), [53, 54, 56])
+	assert_eq(last[0].team.map(func(member: Array) -> int: return member[1]), [52, 54, 56])
 	assert_false(_others().is_empty())
 	for k: Dictionary in _others():
 		assert_eq(LillomonJousts.riders(k), LillomonJousts.PAIR)

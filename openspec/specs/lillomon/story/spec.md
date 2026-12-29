@@ -2486,7 +2486,7 @@ noted and no ribbon, sees no mark and gets nothing.
   `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
 
 #### Scenario: the king in the lists
-- **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 53 with Cape of Stars, a fright and a backlight, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
+- **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 52 with Cape of Stars, a shove and a daybreak, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
 - *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
 

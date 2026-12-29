@@ -491,8 +491,8 @@ What is played in the lists of `hita` after the ending. The rules are data in `g
 
 `playthrough.gd -- justas 40` is its balance (`-- justas 40 arturo` measures one knight alone): a team with one at 50 and four at 48, every group
 that can ride. On normal the thinking bot wins, of 100 bouts over every pair, 56 against Gabriel, 74
-Bruno, 92 Emma, 92 Adela, 67 Amaya, 55 Rubén and 58 against Arturo with three (64 with the team led by water, 31 by rock, 78 by lightning); its best pair wins
-88 or more against everybody but Arturo with the team led by rock (68). A knight under 55 or well over
+Bruno, 92 Emma, 92 Adela, 67 Amaya, 55 Rubén and 62 against Arturo with three (69 with the team led by water, 36 by rock, 80 by lightning; the bot that only hits wins 42, 12 and 44); its best pair wins
+88 or more against everybody but Arturo with the team led by rock (75). A knight under 55 or well over
 90 there has its levels moved; the two gentlest are left a little over it. A bout lost teaches the team about 750 experience and a wild fight
 on the road about 1,100, so losing to an unbeaten knight on purpose is no way to train; a sitting
 teaches 11,000 to 16,000 and a day of the beaten list about 3,400.
@@ -520,7 +520,7 @@ How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
   the map changes for it. Standing still beside it for `LOST_WAIT` seconds brings a Dudú at
   `LOST_LEVEL` with no fight; `dudu_joined` is set and stored before anything is said.
 - **The goal** has a line of its own, `dudu_goal`, while it is sought.
-- **Arturo's last bout** opens with a Dudurrey at 53 (`capaestelar`, `susto`, `contraluz`) where
+- **Arturo's last bout** opens with a Dudurrey at 52 (`capaestelar`, `embestida`, `clarear`) where
   an Alpargatón stood; his fights in Meco are untouched.
 
 Invented, both of them, and their names.
