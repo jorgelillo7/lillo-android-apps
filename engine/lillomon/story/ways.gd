@@ -6,7 +6,37 @@ extends "res://story/big_match.gd"
 ## What somebody has to say before their usual lines, about a side story that is going on. True
 ## when they said it.
 func _side_word(who: Dictionary) -> bool:
-	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who)
+	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who) or await _friendly_word(who)
+
+
+## A friend with a team of their own asks for a friendly before anything else, once the Lillostela is
+## won and until one is won that day. True when it was fought: said no, they go on with their usual
+## business. No coin is paid or asked for; losing leaves the game where it stood, healed.
+func _friendly_word(who: Dictionary) -> bool:
+	var id: String = who.get("actor", "")
+	if not LillomonGang.FRIENDS.has(id) or not save.won_league() or str(who.get("deal", "")) == "held" or save.worn_out():
+		return false
+	var day := _day()
+	if int(save.flags.get(LillomonGang.FRIEND_DAY + id, -1)) >= day:
+		return false
+	var speaker: String = who.get("name", who.id)
+	var face := _face(who)
+	if not await _ask_to_fight(speaker, face, id + "_reta", [texts.t("friendly_warning")]):
+		return false
+	var foes: Array = LillomonGang.friend_team(id, save.best_level()).map(func(member: Array) -> LillomonMonster:
+		return _wild(member[0], member[1]))
+	var settle := func(beaten: bool) -> void:
+		if beaten:
+			save.flags[LillomonGang.FRIEND_DAY + id] = day
+			save.flags[LillomonGang.FRIEND_WON + id] = true
+	_stays = true
+	_hall = LillomonMaps.scene(world.map)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", true, who.get("figure", who.actor), false, false, settle)
+	_stays = false
+	await _say(speaker, face, id + ("_reta_lost" if won else "_reta_won"))
+	if not won:
+		await _tell(texts.t("grade_lost"))
+	return true
 
 
 ## The first creature of the party that grows by `way`, null with none.

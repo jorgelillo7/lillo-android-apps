@@ -27,6 +27,17 @@ const BACK := {
 		["espadanon", 47, ["savia", "chorro", "guardia"], ["enredo", "buche", "brio"]],
 		["cardonal", 48, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]]],
 }
+## The friends who ask for a friendly once the Lillostela is won, by the actor who plays them: four of
+## their own, [species, level], fought as written and moved together to the player's height.
+const FRIENDS := {
+	"manu": [["sedalia", 44], ["radiogrillo", 45], ["verbenal", 45], ["pregonal", 46]],
+	"alberto": [["paradon", 44], ["retrason", 45], ["adelanton", 45], ["bidoncol", 46]],
+	"pablo": [["birretin", 44], ["alcionin", 45], ["olivarro", 45], ["pretorion", 46]],
+	"diego": [["huchin", 44], ["mapachorro", 45], ["garrapinon", 45], ["extravion", 46]],
+}
+## The flags a friendly leaves, before the friend's actor: the day of the last one won, and one won ever.
+const FRIEND_DAY := "friend_day_"
+const FRIEND_WON := "friend_won_"
 ## The flag a comeback won leaves, before the trainer's id: the polished pin.
 const WON := "back_"
 ## How far under the player's best the star stands.
@@ -59,3 +70,16 @@ static func team(id: String, best: int, second := false, only := 0, under := UND
 		var plans: Array = written[i].slice(2)
 		out.append([moved[i][0], moved[i][1], [] if plans.is_empty() else plans[mini(int(second), plans.size() - 1)]])
 	return out.slice(-only) if only > 0 else out
+
+
+## The four `id` brings to a friendly against a player whose best stands at `best`: [[species, level]],
+## the species written, every level moved by the same so that the strongest stands UNDER below `best`,
+## and never under what is written.
+static func friend_team(id: String, best: int) -> Array:
+	var written: Array = FRIENDS[id]
+	var top := 0
+	for member: Array in written:
+		top = maxi(top, int(member[1]))
+	var shift := maxi(0, best - UNDER - top)
+	return written.map(func(member: Array) -> Array:
+		return [member[0], mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL)])
