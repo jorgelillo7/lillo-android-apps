@@ -224,7 +224,7 @@ def chupetoso():
     honey = lambda c: c[3] and c[0] > 190 and 100 < c[1] < 215 and c[2] < 145 and c[0] - c[2] > 95 and c[1] - c[2] > 40
     blue = lambda c: c[3] and c[2] > c[0] + 20 and sum(c[:3]) > 300
     ink = lambda c: c[3] and sum(c[:3]) < 200
-    base, dark, line, cream = (234, 168, 90, 255), (210, 120, 65, 255), (23, 16, 62, 255), (248, 225, 187, 255)
+    base, light, dark, line, cream = (234, 168, 90, 255), (250, 205, 138, 255), (210, 120, 65, 255), (23, 16, 62, 255), (248, 225, 187, 255)
     for left in range(0, cell * 3, cell):
         inside = lambda n: left <= n[0] < left + cell and 0 <= n[1] < high
         patches, seen = [], set()
@@ -258,13 +258,18 @@ def chupetoso():
             a = rows.setdefault(y, [x, x]); a[0] = min(a[0], x); a[1] = max(a[1], x)
             b = columns.setdefault(x, [y, y]); b[0] = min(b[0], y); b[1] = max(b[1], y)
         top, bottom = min(rows), max(rows)
+        ears = top + (bottom - top) * 0.3
+        # Between the tilted ears the shape takes in a notch of nothing and the line under it: both stay.
+        clear = {n for n in covered if not p[n][3]}
+        edge = clear | {(x, y) for x, y in covered if ink(p[x, y]) and any((x + i, y + j) in clear or not inside((x + i, y + j)) or not p[x + i, y + j][3] for i in (-1, 0, 1) for j in (-1, 0, 1))}
         for x, y in covered:
-            deep = min(x - rows[y][0], rows[y][1] - x, y - columns[x][0], columns[x][1] - y) > 3
-            # The ears' own lines, in the top of the head, stay.
-            if (honey(p[x, y]) and not (deep and p[x, y][0] < 225)) or (ink(p[x, y]) and y < top + (bottom - top) * 0.3): continue
-            p[x, y] = base
+            # The top of the head, with the ears and the line between them, stays as drawn.
+            if y >= ears and (x, y) not in edge: p[x, y] = base
         for x, y in covered:
-            if y > top + (bottom - top) * 0.55 and (columns[x][1] - y < 2 or rows[y][1] - x < 2): p[x, y] = dark
+            u, v = (x - rows[y][0]) / max(1, rows[y][1] - rows[y][0]), (y - top) / max(1, bottom - top)
+            if y >= ears and (x, y) not in edge and (u - 0.3) ** 2 + ((v - 0.42) * 1.6) ** 2 < 0.02: p[x, y] = light
+        for x, y in covered:
+            if y > top + (bottom - top) * 0.55 and (columns[x][1] - y < 2 or rows[y][1] - x < 2) and (x, y) not in edge: p[x, y] = dark
         for y, (west, east) in rows.items():
             for x in (west - 1, east + 1):
                 if inside((x, y)) and p[x, y][3] and not ink(p[x, y]) and (x, y) not in covered: p[x, y] = line
