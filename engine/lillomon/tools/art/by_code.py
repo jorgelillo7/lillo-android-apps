@@ -447,7 +447,70 @@ def derrapon_back():
     for name, im in pictures.items(): im.save(OUT / name)
 
 
+## A small five-point star of the rabbits' dresses.
+STAR = ("..#..", "#####", ".###.", ".#.#.")
+
+
+def starred(p, places):
+    """Stamps STAR on `p` at each (left, top, colour) of `places`."""
+    for left, top, colour in places:
+        for j, row in enumerate(STAR):
+            for i, c in enumerate(row):
+                if c == "#": p[left + i, top + j] = colour
+
+
+def patty():
+    """The stars of her dress whole and evenly set, pale blue and warm grey."""
+    im = Image.open(DRAWN / "patty.png").convert("RGBA"); p = im.load()
+    cream, blue, grey, fold = p[24, 45], p[30, 42], (184, 174, 163, 255), p[20, 50]
+    for left, top, right, bottom in ((21, 37, 25, 41), (28, 41, 35, 45), (34, 50, 41, 54), (24, 52, 29, 55), (18, 48, 22, 50), (42, 52, 43, 53)):
+        for y in range(top, bottom):
+            for x in range(left, right):
+                if p[x, y] in (blue, (159, 161, 158, 255)): p[x, y] = fold if p[x - 1, y] == fold else cream
+    starred(p, ((21, 37, blue), (30, 41, blue), (23, 51, blue), (37, 50, blue), (16, 48, grey), (30, 51, grey), (23, 44, grey)))
+    im.save(OUT / "patty.png")
+
+
+def pattyreina():
+    """Her fur in her first form's blue, her long ears seen to loop into the bow and fall from it as one piece, the mouth the cut lost, whole stars on the gown, and the shoulder piece as two plain plates of armour."""
+    im = Image.open(DRAWN / "pattyreina.png").convert("RGBA"); p = im.load()
+    small = Image.open(DRAWN / "patty.png").convert("RGBA").load()
+    ink = (0, 0, 66, 255)
+    fur, shade, line = (166, 196, 215, 255), (125, 158, 183, 255), (88, 119, 148, 255)
+    cream, gown, deep = (235, 226, 211, 255), (40, 155, 99, 255), (23, 106, 69, 255)
+    silver, steel, gold = (209, 213, 220, 255), (154, 160, 170, 255), (239, 194, 69, 255)
+    # Each loop of the bow runs on into the ear that falls beside the head, with no line between them.
+    for x, y, colour in ((22, 12, fur), (22, 13, ink), (23, 13, fur), (24, 13, fur), (25, 13, fur), (42, 12, shade), (43, 12, ink),
+            (38, 13, shade), (39, 13, shade), (40, 13, shade), (41, 13, shade), (42, 13, ink)): p[x, y] = colour
+    # Eyes as black as her first form's, and the stitched mouth.
+    black = small[18, 20]
+    for y in range(18, 23):
+        for x in (*range(21, 26), *range(33, 38)):
+            if p[x, y] == (18, 22, 55, 255): p[x, y] = black
+    for y in (24, 25, 26):
+        for x in range(26, 31): p[x, y] = cream
+    for at in ((27, 23), (28, 23), (28, 24), (26, 25), (28, 25), (30, 25), (27, 26), (29, 26)): p[at] = black
+    p[29, 23] = black
+    # The shoulder: no strap, a smooth dome and a second plate below it with one gold rivet.
+    for at in ((32, 34), (33, 34), (31, 35), (30, 36), (31, 34), (32, 35), (33, 35), (30, 35), (31, 36)): p[at] = gown
+    for y in range(30, 35):
+        for x in range(34, 41):
+            if p[x, y][:3] in (silver[:3], steel[:3], (178, 182, 191)): p[x, y] = steel if x > 38 or y == 34 else silver
+    for x in range(35, 43): p[x, 35] = silver if x < 40 else steel; p[x, 36] = steel; p[x, 37] = (18, 22, 55, 255)
+    for y in (35, 36): p[34, y] = (18, 22, 55, 255); p[43, y] = ink
+    p[42, 34] = ink; p[37, 35] = gold
+    for y in range(46, 56):
+        for x in range(18, 43):
+            if p[x, y] == cream: p[x, y] = deep if x > 37 else gown
+    starred(p, ((21, 46, cream), (32, 47, cream), (26, 51, cream), (38, 52, cream)))
+    same = {fur: small[14, 41], shade: small[12, 38], line: small[8, 38]}
+    for y in range(64):
+        for x in range(64): p[x, y] = same.get(p[x, y], p[x, y])
+    im.save(OUT / "pattyreina.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon(); chupetoso()
     derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike(); encajon_back(); derrapon_back()
+    patty(); pattyreina()
     print("done")
