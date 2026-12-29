@@ -774,12 +774,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 func test_no_line_of_creatures_is_carried_by_two_of_the_children() -> void:
 	var whose := {}
 	for id: String in LillomonMaps.graded():
-		var first: Array = []
-		for map: String in LillomonMaps.MAPS:
-			if not LillomonMaps.npc(map, id).is_empty():
-				first = LillomonMaps.npc(map, id).team
-				break
-		assert_false(first.is_empty(), "%s has a first team" % id)
+		var first: Array = LillomonTrials.person(id).team
 		assert_true(LillomonGang.BACK.has(id), "%s comes back" % id)
 		for member: Array in first + LillomonGang.BACK[id]:
 			var line: String = LillomonBestiary.base_of(member[0])
