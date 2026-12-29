@@ -276,6 +276,7 @@ strong, and smaller with an arrow down when weak.
 - **WHEN** the player's health bar goes down **THEN** its number goes down with it
 - **WHEN** a hit reads as strong, weak or plain **THEN** its number has an arrow up, an arrow down or none
 - **WHEN** a child brings a creature taller than them on a sideways screen **THEN** their head and chest are seen beside it, or in front of it where the screen has no room beside; a grown trainer stays behind, head over the creature
+- **WHEN** a pair brings a creature that would cover the second of them on a sideways screen **THEN** the first stays where they stand and the second steps out to the creature's other side, or in front of its far end where the screen has no room beside, as tall and on the same line; upright, and with one trainer alone, the picture is one as it was
 - *Verifies:* `test_the_boxes_count_both_teams_and_number_only_the_player_s_own_bars`,
   `test_the_teams_are_counted_in_seals_and_only_the_player_s_tell_who_is_hurt`,
   `test_full_teams_fit_every_screen_in_spanish`, `test_full_teams_fit_every_screen_in_english`,
@@ -283,6 +284,7 @@ strong, and smaller with an arrow down when weak.
   `test_laid_out_again_in_mid_turn_the_choices_stay_resting`,
   `test_a_pair_and_a_trainer_from_the_walking_sheet_stand_whole_with_full_teams`,
   `test_a_child_is_seen_head_and_chest_beside_a_creature_taller_than_them_on_a_sideways_screen`,
+  `test_both_faces_of_a_pair_are_seen_beside_a_creature_taller_than_them_on_a_sideways_screen`,
   `test_a_strong_hit_s_number_carries_a_mark_and_a_plain_one_none`
 
 ### Requirement: A fight is staged near and far

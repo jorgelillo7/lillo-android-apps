@@ -205,3 +205,32 @@ func test_a_child_is_seen_head_and_chest_beside_a_creature_taller_than_them_on_a
 			_check(view, shape, said)
 	game.battle_view.visible = false
 
+
+
+func test_both_faces_of_a_pair_are_seen_beside_a_creature_taller_than_them_on_a_sideways_screen() -> void:
+	for who: String in ["primos", "diego"]:
+		for shape: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(720, 1280)]:
+			screen.size = shape
+			game.save.party = _team("cangrillo", 1)
+			var view: LillomonBattleView = game.battle_view
+			view.texts = game.texts
+			view.trainer = who
+			view.start(LillomonBattle.new(game.save.party, _team("acequion", 2), false, 0, game.save.bag), "")
+			await get_tree().create_timer(1.2).timeout
+			var said := "%s at %s" % [who, shape]
+			var figure: TextureRect = view._sides.foe.spot.get_node("Trainer")
+			var partner: TextureRect = figure.get_node_or_null("Partner")
+			var screen_rect := Rect2(Vector2.ZERO, Vector2(shape)).grow(1.0)
+			assert_true(screen_rect.encloses(figure.get_global_rect()), said + ": the figure is whole on the screen")
+			if who == "diego" or shape.x < shape.y:
+				assert_null(partner, said + ": one picture, as it was")
+			else:
+				assert_not_null(partner, said + ": the second of the pair steps out")
+				if partner != null:
+					assert_true(screen_rect.encloses(partner.get_global_rect()), said + ": the second is whole on the screen, at %s" % partner.get_global_rect())
+					assert_eq(partner.size.y, figure.size.y, said + ": both are drawn as tall")
+					assert_almost_eq(partner.global_position.y, figure.global_position.y, 0.5, said + ": and stand on one line")
+					var face := view._face(partner.global_position, Vector2(partner.size.x * partner.texture.atlas.get_size().x / partner.texture.region.size.x, partner.size.y), partner.texture.atlas, partner.texture.region)
+					assert_true(not view._covered(face) or partner.z_index > 0, said + ": the second face is beside the creature or in front of it")
+			_check(view, shape, said)
+	game.battle_view.visible = false

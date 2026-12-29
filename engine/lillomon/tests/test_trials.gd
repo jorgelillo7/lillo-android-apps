@@ -697,7 +697,7 @@ func test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_for
 
 func test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts() -> void:
 	var boxed: int = game.save.box.size() + game.save.party.size()
-	_talk_to("realsitio", "amaya")
+	_talk_to("trebol", "amaya")
 	await _answer(_idle, _fell)
 	assert_true(game.save.flags.get("beat_amaya", false), "the first pin")
 	assert_true(LillomonGang.won(game.save, "amaya"), "and the polished one")

@@ -772,7 +772,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 
 
 func test_the_special_trainers_fight_at_a_leader_s_grade() -> void:
-	var where := {"gabriel": "puerto", "adela": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio", "arturo": "chalet"}
+	var where := {"gabriel": "estacion", "adela": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "trebol", "ruben": "realsitio", "arturo": "chalet"}
 	assert_eq(LillomonMaps.graded(), where.keys(), "in the order of the maps")
 	var gang: Array = LillomonMaps.graded()
 	gang.sort()
@@ -805,7 +805,7 @@ func test_the_special_trainers_fight_at_a_leader_s_grade() -> void:
 				crafty = crafty or m.techniques().any(func(t: String) -> bool: return not LillomonTechniques.hits(t) or LillomonTechniques.is_support(t))
 			assert_gte(planned, 2)
 			assert_true(crafty, "part of %s's plan is not a plain hit" % id)
-		assert_eq(who.get("spares", 0), 1 if where[id] == "realsitio" else 0, "the two of the Real Sitio hold one back")
+		assert_eq(who.get("spares", 0), 1 if id in ["amaya", "ruben"] else 0, "the two of San Fernando hold one back")
 		assert_eq(game.challenge_team(who, "cangrillo", 0, "easy").back()[1], LillomonMaps.LEADER_BASE + game.GRADE_OVER - 1, "one level less on easy, as a leader")
 		for language: String in ["es", "en"]:
 			var texts := LillomonTexts.for_language(language)
@@ -849,7 +849,7 @@ func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_
 func test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_shape() -> void:
 	var game: Script = load("res://main.gd")
 	assert_eq(game.mark_of(LillomonMaps.npc("realsitio", "hilaria")), "leader")
-	assert_eq(game.mark_of(LillomonMaps.npc("realsitio", "amaya")), "grade")
+	assert_eq(game.mark_of(LillomonMaps.npc("trebol", "amaya")), "grade")
 	assert_eq(game.mark_of(LillomonMaps.npc("puerto", "pescador")), "")
 	var world := LillomonWorld.new()
 	add_child_autofree(world)
@@ -865,7 +865,7 @@ func test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_s
 		shapes[outline] = kind
 	assert_gt(world._fight_mark("grade").get_height(), plain.get_height(), "the star stands over the bubble")
 	assert_gt(world._fight_mark("leader").get_height(), plain.get_height(), "and so does the crown")
-	for id: String in ["gabriel"]:
+	for id: String in ["adela"]:
 		var who := LillomonMaps.npc("puerto", id)
 		world.mark(id, true, game.mark_of(who))
 		var sprite: Sprite2D = world.people[id].sprite
