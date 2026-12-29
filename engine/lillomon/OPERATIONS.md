@@ -239,6 +239,7 @@ Sun ability name, and names must also read clearly to any player.
   wheat, which carries on to the horizon.
 - A trainer added to a road already in balance carries `pays`, the share of the usual coins and experience they are worth.
 - `tools/generate_coslada.py` draws the landmarks of Coslada.
+- `tools/generate_east_obstacles.py` draws what is in the way on the road east (the drift of sand and its beach hut in Alovera, the bank under the play ship and its bollard in Azuqueca, the stuck door of Guadalajara). Each opens for an element, hides a small prize and nothing else, and is gone once opened.
 - `tools/generate_madrid.py [name ...]` draws what stands by the lake and in the Puerta del Sol, the bulbs of the fair
   and the person who stands still for a living.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:

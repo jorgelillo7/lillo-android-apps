@@ -2102,6 +2102,14 @@ for them.
   `test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at_the_new_edge`,
   `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
 
+#### Scenario: what is in the way on the road east
+- **WHEN** Alovera, Azuqueca and Guadalajara are read **THEN** each has one thing in the way that yields to an element and names no technique: sand blown against a beach hut to wind, the bank the play ship sits on to water, a stuck door between the palace and the old wall to metal or rock; each has its four lines in both languages and a drawn picture
+- **WHEN** none of the three is opened **THEN** every person, sign, way out and other find of its town is still reached, and only a small prize of food and drink waits behind it, which its words name
+- **WHEN** one is walked up to with a creature of the tall grass that brings its element, as it is caught **THEN** it opens, breath is paid, it is gone, the prize is taken and the saved game keeps it open; one that has not grown opens nothing
+- **WHEN** the creatures caught before the road east are tried as they are caught **THEN** more than one of them opens each
+- *Verifies:* `test_what_is_in_the_way_on_the_road_east_opens_for_its_element_and_hides_only_a_small_prize`,
+  `test_what_is_in_the_way_on_the_road_east_yields_to_creatures_caught_before_it`
+
 #### Scenario: Azuqueca and its ponds
 - **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
 - **WHEN** the ways on are read **THEN** Azuqueca leads to Villanueva, Alovera and the ponds, the ponds back and on to the old bridge with nothing asked, there is no map of the beach, the float stands from the end of the main street to the edge and nobody walks through it or leaves by the east, the nest lies off the river path and the path is walked to the map's edge, and beside each there is somebody who does not fight, can be asked, has more to say a second time in both languages, and a sign; every line of the birdwatcher is a whisper
