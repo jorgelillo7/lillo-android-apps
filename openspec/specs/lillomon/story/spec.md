@@ -2458,6 +2458,10 @@ is noted as joined before anything is said, so it comes once a game and cannot b
 not count while the player moves, pushes on or is held. Standing by the mark SHALL never bring the
 whale, nor standing by the wake the brother, while both are there.
 
+That knight's last bout SHALL open with a Dudurrey, at the level and with the three techniques
+written, the mastiff still his mount; no other knight rides with one, and his fight at home and his
+comeback keep the teams they had.
+
 The goal SHALL name the search only between his word and the finding, in a line no wider than the
 goals a phone already shows. No map changes for it, and a game with no such flag, or with the word
 noted and no ribbon, sees no mark and gets nothing.
@@ -2480,6 +2484,11 @@ noted and no ribbon, sees no mark and gets nothing.
 - *Verifies:* `test_the_mark_stands_at_the_corner_of_the_wheat_only_while_the_lost_one_is_sought`,
   `test_two_seconds_of_standing_still_beside_the_mark_bring_the_lost_one_for_good_and_only_once`,
   `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
+
+#### Scenario: the king in the lists
+- **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 53 with Cape of Stars, a fright and a backlight, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
+- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were`,
+  `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
 
 #### Scenario: the wake and the mark apart
 - **WHEN** the whale waits, with Arturo heard or not **THEN** no tile beside the mark is beside the wake, nor the other way round

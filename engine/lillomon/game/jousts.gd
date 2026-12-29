@@ -89,7 +89,7 @@ const KNIGHTS := [
 		"team": [["caniculon", 49, ["fogonazo", "rafaga", "amago"]], ["mangaviento", 51, ["cernida", "pedrada", "fichar"]]]},
 	{"id": "arturo", "last": true, "inks": ["d2402f", "26305c"], "device": [
 		".....#.....", "....##.o...", "...###.oo..", "..####.ooo.", ".#####.oooo", ".....#.....", "###########", ".#########.", "..#######..", "...........", "..........."],
-		"team": [["alpargaton", 53, ["savia", "lodazo", "zancadilla"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
+		"team": [["dudurrey", 53, ["capaestelar", "susto", "contraluz"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
 ]
 
 
