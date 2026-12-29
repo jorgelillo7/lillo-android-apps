@@ -372,6 +372,7 @@ func test_the_goal_names_the_tale_then_the_countryside_then_hita() -> void:
 	save.flags[LillomonAtlas.SEEN + "campina"] = true
 	assert_eq(save.goal()[0], "goal_hita")
 	save.flags[LillomonAtlas.SEEN + "hita"] = true
+	save.flags[LillomonSave.DUMMY_JOINED] = true
 	assert_eq(save.goal()[0], "goal_done" if save.beat_old_ones() else "goal_casa_luisin", "until the road has been walked whole")
 	assert_eq([LillomonAtlas.GOALS.goal_patio_leones[0], LillomonAtlas.GOALS.goal_campina[0], LillomonAtlas.GOALS.goal_hita[0]], ["patio_leones", "campina", "hita"])
 	for language: String in ["es", "en"]:
