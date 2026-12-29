@@ -1,7 +1,6 @@
-Beta 0.26.0
-- Hita: el cerro, las cuevas, la muralla y un palenque que espera sus justas
-- La campiña, camino de Hita desde Guadalajara
-- Mapa de la línea de Lejanías al sacar billete
-- Crecen Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca y Mejorada. Nuevo: Los Hueros
-- Cinco obstáculos nuevos que quitan tus lillomon
-- En apaisado, los entrenadores ya no se esconden tras criaturas grandes
+Beta 0.27.0
+- ¡Las Justas de Hita! Siete caballeros con cazuela, siete lazos y una sorpresa al final
+- Pistas por todo el camino desde Meco
+- Dudú, un conejo de trapo perdido en el trigo, y el rey en que se convierte
+- Ataques nuevos en niveles altos para todos los elementos, y uno que pega varias veces
+- Tus lillomon ya no olvidan solos su golpe más fuerte

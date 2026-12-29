@@ -1,7 +1,6 @@
-Beta 0.26.0
-- Hita: its hill, its caves, its wall and lists that wait for the jousts
-- The countryside, from Guadalajara to Hita
-- A map of the Lejanías line when you buy a ticket
-- Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca and Mejorada grow. New: Los Hueros
-- Five new obstacles for your lillomon to clear
-- Sideways, trainers no longer hide behind large creatures
+Beta 0.27.0
+- The Jousts of Hita! Seven knights with pans for helmets, seven ribbons and a surprise at the end
+- Clues all along the road from Meco
+- Dudú, a rag rabbit lost in the wheat, and the king it grows into
+- New high-level attacks for every element, and one that hits several times
+- Your lillomon no longer drop their hardest hit by themselves
