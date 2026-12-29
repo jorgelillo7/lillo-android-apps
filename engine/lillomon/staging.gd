@@ -283,7 +283,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_interacted("sign", "sign_incidents")
 		elif screen == "halts":
 			_cover_world()
-			screens.show_halts(LillomonMaps.halts(LillomonMaps.STATIONS.keys().reduce(func(seen: Dictionary, halt: String) -> Dictionary: return seen.merged({LillomonAtlas.SEEN + halt: true}), {}), save.map))
+			var all_walked: Dictionary = LillomonMaps.STATIONS.keys().reduce(func(seen: Dictionary, halt: String) -> Dictionary: return seen.merged({LillomonAtlas.SEEN + halt: true}), {})
+			var staged: bool = LilloArgs.has("--stamps", args)
+			screens.show_halts(LillomonMaps.halts(save.flags if staged else all_walked, save.map), save.map, LillomonAtlas.known(save), not staged or LillomonMaps.trains_run(save.stamps))
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)
