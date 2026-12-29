@@ -74,6 +74,7 @@ func _fall() -> void:
 		save.heal()
 	elif save.worn_out():
 		_waking = true
+		LillomonJousts.rise(save)
 		save.wake()
 
 

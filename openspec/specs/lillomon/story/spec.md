@@ -2329,7 +2329,9 @@ Lillostela one for the Rural once the lists are won. The gold Lillostela is as i
 
 #### Scenario: the ending
 - **WHEN** the last knight falls, with three riding against three **THEN** every line of the ending is said, the whale is seen and not fought or had, everybody is healed, the coming is saved as seen, the sheet is shown with every ribbon, and on closing it the map is lit and the board is not brought back
-- **WHEN** the keeper is spoken to afterwards **THEN** she speaks of the ending and shows the board, and the whale does not come again
+- **WHEN** the keeper is spoken to afterwards **THEN** she speaks of the ending and shows the board, and the whale does not come again; with the whale joined she says so and sends nobody to the bridge
+- **WHEN** a knight is spoken to afterwards **THEN** they say their line about the ending, each has one in both languages, and an ending seen from the sand does not shut the board the next time it is opened
+- **WHEN** a fight lost wakes the player elsewhere **THEN** nobody is left marked as having ridden
 - **WHEN** a game that won the lists without seeing the ending speaks to the keeper **THEN** the ending is played
 - *Verifies:* `test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown`,
   `test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper`
@@ -2344,7 +2346,7 @@ Lillostela one for the Rural once the lists are won. The gold Lillostela is as i
 
 ### Requirement: The wake that is waited for
 
-From the lists won until the whale has joined, a wake of parted cereal SHALL rest on the countryside
+From the ending of the Jousts seen until the whale has joined, a wake of parted cereal SHALL rest on the countryside
 by the bridge over the stream, on open walked ground with nobody, no sign and nothing found on it.
 Walking past it does nothing. Standing still beside it for three seconds SHALL bring the whale: the
 wheat parts, the line that it is waited for and not looked for is said, and it is fought at the level
@@ -2356,7 +2358,7 @@ not counted among the creatures that live on the road, seen or had.
 
 #### Scenario: where the wake rests and when
 - **WHEN** the map is read **THEN** the wake's tile is open walked ground by the bridge, with nothing on it and room to stand beside, and its picture exists
-- **WHEN** the lists are not won **THEN** there is no wake and waiting brings nothing; won, one wake lies there however often the map is looked over; joined, it is gone and waiting brings nothing
+- **WHEN** the lists are not won, or their ending has not been seen **THEN** there is no wake and waiting brings nothing; seen, one wake lies there however often the map is looked over; joined, it is gone and waiting brings nothing
 - *Verifies:* `test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_the_whale_joins`
 
 #### Scenario: waiting

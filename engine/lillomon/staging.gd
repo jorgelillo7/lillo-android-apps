@@ -151,6 +151,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 				save.flags[flag] = true
 			for k: Dictionary in LillomonJousts.KNIGHTS.slice(0, int(LilloArgs.value("--jousts", "0", args))):
 				LillomonJousts.win(save, k, _day() - 1)
+			if save.flags.get(LillomonJousts.WON, false) and LilloArgs.value("--screen", "", args) != "whale":
+				save.flags[LillomonJousts.HUGGED] = true
 			LillomonJousts.ride(save, save.party.slice(0, int(LilloArgs.value("--rode", "0", args))))
 		if LilloArgs.has("--stamps", args):
 			save.stamps = Array(LilloArgs.value("--stamps", "pano", args).split(",", false))

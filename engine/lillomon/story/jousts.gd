@@ -128,7 +128,9 @@ func _keeper(who: Dictionary) -> void:
 		await _whale_ends_it()
 		_whale_came = false
 		return
-	if save.flags.get(LillomonJousts.WON, false):
+	if save.flags.get(LillomonJousts.JOINED, false):
+		await _say(KEEPER, _face(who), KEEPER + "_whole")
+	elif save.flags.get(LillomonJousts.WON, false):
 		await _say(KEEPER, _face(who), KEEPER + "_won")
 	elif save.flags.get(LillomonJousts.OPEN, false):
 		await _say(KEEPER, _face(who), KEEPER)
@@ -149,6 +151,7 @@ func _knights_come() -> void:
 
 ## Shows the board until it is left, and rides against each knight picked on it.
 func _joust_board() -> void:
+	_whale_came = false
 	while true:
 		_cover_world()
 		screens.show_jousts(save, _day())
@@ -166,7 +169,7 @@ func _joust_board() -> void:
 ## A knight on the sand speaks, and offers the bout when there is one to give.
 func _knight(who: Dictionary, k: Dictionary) -> void:
 	var speaker: String = who.get("name", who.id)
-	var key: String = str(who.id) + ("_tied" if LillomonJousts.tied(save, k.id) else "")
+	var key: String = str(who.id) + ("_after" if save.flags.get(LillomonJousts.HUGGED, false) else "_tied" if LillomonJousts.tied(save, k.id) else "")
 	if LillomonJousts.missing(save) != "" or not LillomonJousts.offered(save, k) or not LillomonJousts.due(save, k, _day()):
 		await _say(speaker, _face(who), key)
 		return

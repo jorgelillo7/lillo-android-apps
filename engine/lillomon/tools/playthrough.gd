@@ -1014,14 +1014,14 @@ func _jousts(runs: int) -> void:
 			sums.wild[0] += learnt - before_wild
 		print("   %-9s sitting: %6.0f exp %4.0f coins %4.1f bouts   a day after: %6.0f exp %3.0f coins %4.1f bouts   seven wild fights on the road at 51: %6.0f exp" % [team,
 			float(sums.first[0]) / runs, float(sums.first[1]) / runs, float(sums.first[2]) / runs, float(sums.day[0]) / runs, float(sums.day[1]) / runs, float(sums.day[2]) / runs, float(sums.wild[0]) / runs])
-	print("== the whale in a team of five and each Wayfarer in its place, at %d against the six Old Ones, thinker: fights won of 100 (how many of the six fall)" % LillomonMonster.MAX_LEVEL)
+	print("== the whale in a team of five and each Wayfarer in its place, at %d against the six Old Ones as the game rests the team, thinker on normal: visits won of 100 (how many of the six fall)" % LillomonMonster.MAX_LEVEL)
 	for team: String in ["water", "rock", "lightning"]:
 		var line := "   %-9s" % team
 		for guest: String in [""] + LillomonJousts.GIVES + LillomonMaps.legends():
 			var five: Array = CHALLENGERS[team].duplicate()
 			if guest != "":
 				five[-1] = [guest]
-			var result := _challenge("thinker", five, LillomonMonster.MAX_LEVEL, CHALLENGER_BAG, runs, "whale " + team, "", true)
+			var result := _visit("thinker", five, LillomonMonster.MAX_LEVEL, LillomonMaps.CHAMPION_LEVEL, "normal", LillomonMaps.OLD_ONES_REST, runs, "whale " + team)
 			line += "  %s %3.0f (%.1f)" % [guest if guest != "" else "as it is", result[0] * 100.0 / runs, float(result[1]) / runs]
 		print(line)
 

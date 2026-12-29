@@ -190,9 +190,9 @@ static func team(k: Dictionary, best: int) -> Array:
 	return out
 
 
-## True while the whale's wake rests by the bridge: from the lists won until the whale has joined.
+## True while the whale's wake rests by the bridge: from the ending of the Jousts seen until the whale has joined.
 static func waits(flags: Dictionary) -> bool:
-	return flags.get(WON, false) and not flags.get(JOINED, false)
+	return flags.get(HUGGED, false) and not flags.get(JOINED, false)
 
 
 ## True when `at` on `map` is beside the wake or on it.

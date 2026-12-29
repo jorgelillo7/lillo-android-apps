@@ -807,6 +807,29 @@ func test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rura
 	assert_eq(after, game.texts.lines("librada_won"), "the day after she speaks of it, and it does not come twice")
 	game.screens.joust_picked.emit("")
 	await _hear(game, free)
+	game._whale_came = true
+	game._interacted("person", LillomonJousts.PERSON + last.id)
+	var later: Array = await _hear(game, free)
+	assert_eq(later, game.texts.lines(LillomonJousts.PERSON + last.id + "_after"), "a knight speaks of the ending afterwards")
+	game._joust_board()
+	await _hear(game, func() -> bool: return _board(game) != null)
+	assert_false(game._whale_came, "an ending seen from the sand does not shut the board the next time")
+	game.screens.joust_picked.emit("")
+	await _hear(game, free)
+	save.flags[LillomonJousts.JOINED] = true
+	game._interacted("person", "librada")
+	assert_eq(await _hear(game, func() -> bool: return _board(game) != null), game.texts.lines("librada_whole"), "and with the whale joined she no longer sends anybody to the bridge")
+	game.screens.joust_picked.emit("")
+	await _hear(game, free)
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		for language: String in ["es", "en"]:
+			assert_true(LillomonTexts.WORDS[language].has(LillomonJousts.PERSON + k.id + "_after"), "%s speaks of it in %s" % [k.id, language])
+	save.party[0].rode = true
+	for m: LillomonMonster in save.party:
+		m.hp = 0
+	game._fall()
+	assert_eq(save.party.filter(func(m: LillomonMonster) -> bool: return m.rode), [], "a fight lost that wakes the player elsewhere ends the sitting")
+	game._waking = false
 
 
 func test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper() -> void:
@@ -981,8 +1004,9 @@ func test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_t
 	assert_true(LillomonMaps.MAPS[map].over.any(func(o: Dictionary) -> bool: return o.picture == "puente_badiel" and absf(float(o.floor[0]) - at.x) <= 6.0 and absf(float(o.floor[1]) - at.y) <= 2.0), "by the bridge")
 	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonJousts.WAKE_PICTURE))
 	assert_false(LillomonJousts.waits({}))
-	assert_true(LillomonJousts.waits({LillomonJousts.WON: true}))
-	assert_false(LillomonJousts.waits({LillomonJousts.WON: true, LillomonJousts.JOINED: true}))
+	assert_false(LillomonJousts.waits({LillomonJousts.WON: true}), "not before the ending has been seen")
+	assert_true(LillomonJousts.waits({LillomonJousts.HUGGED: true}))
+	assert_false(LillomonJousts.waits({LillomonJousts.HUGGED: true, LillomonJousts.JOINED: true}))
 	assert_false(LillomonJousts.JOINED.begins_with(LillomonSave.WAYFARER), "it is no Wayfarer")
 	var game: Node = await _in_the_lists(4)
 	_stand(game, at + Vector2i.LEFT)
@@ -990,6 +1014,9 @@ func test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_t
 	_wait(game, 9)
 	assert_false(game.dialog.visible or game.battle_view.visible, "and nothing to wait for")
 	game.save.flags[LillomonJousts.WON] = true
+	game._people()
+	assert_false(_wake_lies(game), "nor before their ending has been seen")
+	game.save.flags[LillomonJousts.HUGGED] = true
 	game._people()
 	assert_true(_wake_lies(game))
 	var first: Node = game._wake_shape

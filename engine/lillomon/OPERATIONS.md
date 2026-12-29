@@ -462,8 +462,8 @@ What is played in the lists of `hita` after the ending. The rules are data in `g
 `playthrough.gd -- justas 40` is its balance: a team with one at 50 and four at 48, every group
 that can ride. On normal the thinking bot wins, of 100 bouts over every pair, 56 against Gabriel, 74
 Bruno, 92 Emma, 92 Adela, 67 Amaya, 55 Rubén and 57 against Arturo with three; its best pair wins
-88 or more against everybody but Arturo with the team led by rock (72). A knight under 55 or over
-90 there has its levels moved. A bout lost teaches the team about 750 experience and a wild fight
+88 or more against everybody but Arturo with the team led by rock (72). A knight under 55 or well over
+90 there has its levels moved; the two gentlest are left a little over it. A bout lost teaches the team about 750 experience and a wild fight
 on the road about 1,100, so losing to an unbeaten knight on purpose is no way to train; a sitting
 teaches 11,000 to 16,000 and a day of the beaten list about 3,400.
 
