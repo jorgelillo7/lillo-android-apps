@@ -126,3 +126,17 @@ func test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at
 				fail_test("a game kept at %d,%d wakes on %s %s" % [x, y, again.map, again.at])
 				return
 	pass_test("a game kept on any tile of the old town wakes on ground with a way out")
+
+
+func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() -> void:
+	for map: String in ["villanueva", "alovera", "tractores", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque"]:
+		var size := LillomonMaps.size(map)
+		var things: Array = LillomonMaps.MAPS[map].npcs + LillomonMaps.MAPS[map].signs + LillomonMaps.finds(map)
+		for thing: Dictionary in things:
+			var at := Vector2i(thing.at[0], thing.at[1])
+			var said := "%s %s" % [map, thing.get("id", thing.get("text", ""))]
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "l", said + ": no lamp stands right before it")
+			for under: Vector2i in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(-1, 2), Vector2i(1, 2)]:
+				assert_ne(LillomonMaps.tile(map, at + under), "A", said + ": no tree's crown is over it")
+			if at.y + 2 == size.y:
+				assert_false("T".contains(LillomonMaps.tile(map, at + Vector2i.DOWN)), said + ": not under the wood that closes the map")

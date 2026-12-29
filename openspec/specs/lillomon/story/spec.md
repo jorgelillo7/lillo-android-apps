@@ -2093,11 +2093,13 @@ for them.
 - **WHEN** a new neighbour of those towns or of Villanueva is spoken to **THEN** they only talk, twice, in both languages
 - **WHEN** the houses of the towns are counted **THEN** the bigger town has more: Azuqueca, Paracuellos, Mejorada, Meco, Alovera, Velilla, Villanueva, in that order, and Villanueva has as many neighbours as Los Santos
 - **WHEN** Mejorada is left for the river **THEN** the way starts at the new south edge, past a street of houses, still asks for the boat, and the way back lands beside it; a game kept on any tile of the old town wakes on ground with a way out
+- **WHEN** the maps of the road east are read **THEN** nobody, no sign and no find stands behind a lamp, under a tree's crown or under the wood that closes the map
 - *Verifies:* `test_the_new_houses_stand_on_their_lots_with_a_door_that_is_walked_up_to`,
   `test_the_new_neighbours_are_reached_and_speak_twice_in_both_languages`,
   `test_no_way_person_sign_or_find_of_the_old_towns_is_shut_by_a_new_house`,
   `test_the_bigger_town_has_more_houses`,
-  `test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at_the_new_edge`
+  `test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at_the_new_edge`,
+  `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
 
 #### Scenario: Azuqueca and its ponds
 - **WHEN** Azuqueca is read **THEN** its church, town hall, moved church, hermitage, station, glassworks and bandstand have their pictures, each whole under the top of the map and before its east edge; the town hall is south-west of the church and the moved church west of and below the town hall; the railway crosses the whole map with the station on the town's side and the glassworks beyond; the rails are crossed on four tiles only, all under the one footbridge, whose steps come down on each side and which the standing train does not touch; the palm, the pencils and the stone ball are there; and the train sells a ticket to it only once it has been walked into
