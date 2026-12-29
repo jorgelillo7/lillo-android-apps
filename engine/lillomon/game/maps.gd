@@ -2045,7 +2045,7 @@ const MAPS := {
 			{"id": "guia_alovera", "at": [28, 9], "actor": "funcionario", "facing": "down", "name": "guia", "says": "guia_alovera"},
 			{"id": "nina_alovera", "at": [16, 28], "actor": "nina", "facing": "down", "name": "nina", "says": "nina_alovera"},
 			{"id": "pescador_canal", "at": [11, 10], "actor": "pescador", "facing": "left", "team": [["barrizal", 48], ["campanaria", 48], ["trashumon", 49]], "pays": 0.1, "gives": "tortilla"},
-			{"id": "exploradora_alovera", "at": [30, 23], "actor": "exploradora", "facing": "left", "team": [["abejarrayo", 49], ["sisonazo", 49], ["caniculon", 50]], "pays": 0.1, "gives": "bocata"},
+			{"id": "exploradora_alovera", "at": [30, 23], "actor": "exploradora", "facing": "left", "team": [["abejarrayo", 49], ["sisonazo", 49], ["caniculon", 49]], "pays": 0.1, "gives": "bocata"},
 			{"id": "banista_playa", "at": [25, 27], "actor": "joven", "facing": "right", "name": "banista_playa", "says": "banista_playa"},
 			{"id": "vecina_pisos_alovera", "at": [28, 6], "actor": "vecina", "facing": "right", "name": "vecina", "says": "vecina_pisos_alovera"},
 			{"id": "jubilado_alovera", "at": [28, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_alovera"},
