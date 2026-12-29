@@ -107,6 +107,8 @@ const PARTNER := "partner_"
 const PARTNERS := 8
 ## Before a species: how many treats its kind has eaten and left.
 const FED := "fed_"
+## Set once a game has been told of the techniques its creatures knew before it had seen them.
+const TOLD_TECHNIQUES := "told_techniques"
 ## Set when the Last Stage is won, until its ending has been told to the end.
 const ENDING_OWED := "ending_owed"
 ## The creature left at a station's counter, with the day it was left: {creature, day}.

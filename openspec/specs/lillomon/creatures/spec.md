@@ -73,19 +73,57 @@ before, and a beaten trainer's creature still grows by level along its line.
 
 Every element SHALL have two technique families with different jobs. A creature learns more
 techniques than the three it uses; its trainer picks them from its page at any time (one to three it has learnt, one of them a
-hit), the choice is saved and survives growing. Untouched, it uses its newest hit of its own
-element, its newest other hit and the newest of the rest. Every technique explains itself in both
-languages. A technique learnt in a fight is announced, and once the creature knows more than it
+hit), the choice is saved and survives growing. Untouched, it uses the hardest hit it knows (by
+power and accuracy, more for its own element, never one with recoil), its newest hit of its own
+element when that one is not, its newest other hit and the newest of the rest; this holds for the
+player's creatures and for a rival's alike, and a choice its trainer made is never changed. Every
+technique explains itself in both languages. A technique learnt in a fight is announced, and once the creature knows more than it
 uses the game says where to choose.
 
 #### Scenario: picking three
 - **WHEN** four techniques are picked, or none that hits, or one not learnt **THEN** the choice is refused and nothing changes
 - **WHEN** nothing was picked **THEN** the creature uses three, two of them hits, one of its own element when it has learnt one
+- **WHEN** nothing was picked, at any level **THEN** one of the three is the hardest hit it knows that does not hurt its user
+- **WHEN** three were picked and the creature's level has since brought more **THEN** it still uses those three
 - **WHEN** a creature learns its fourth technique in a fight **THEN** the technique is named and its page is pointed to
 - *Verifies:* `test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three`,
   `test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_many`,
   `test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages`,
-  `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`
+  `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`,
+  `test_the_usual_three_keep_the_hardest_hit_and_never_one_that_hurts_its_user`
+
+### Requirement: Common techniques by element
+
+Besides what is written for its line, every creature SHALL learn the common techniques of its
+elements, the first and the second alike, at the level each has (`LillomonTechniques.BY_ELEMENT`):
+Light's second hit at 22 and one late technique an element from 38 to 47. No two of them come at
+the same level, so a creature's two never arrive together, and a creature added later takes its
+own with nothing written for it. None costs as much as a last form's own technique or hits as hard
+as the one of its element. What a creature knows is worked out from its level and never saved: a
+game saved before these techniques loads with them already known, and is told so once, with a
+word more when a creature nobody picked techniques for now uses another three.
+
+#### Scenario: the common ones
+- **WHEN** a creature of an element reaches that element's level **THEN** it knows the element's technique, and not the level before
+- **WHEN** the common techniques are listed **THEN** every element has its own and no two share a level
+- **WHEN** a last form's own technique is set beside the common ones of its element **THEN** it hits harder at every rank
+- **WHEN** a game saved before them is loaded with a creature that knows one **THEN** it is told once, and never again
+- *Verifies:* `test_every_creature_learns_the_common_techniques_of_its_elements_at_their_levels`,
+  `test_a_game_saved_before_the_common_techniques_is_told_of_them_once`
+
+### Requirement: Several hits
+
+A technique MAY deal its power in several hits (`times`, by rank). Each hit SHALL have its own
+roll and its own chance of a direct hit and be covered by a rest on its own; what one hit spends
+(a mark, a state that reacts, the strength of a rest) the first one spends. The hits stop when
+their target falls, the fight shows one number for all of them and says how many landed, and the
+damage a creature expects of it is that of all its hits together.
+
+#### Scenario: Tembleque
+- **WHEN** it is used at its third rank **THEN** it lands three hits worth its power together, told as one number and "3 hits"
+- **WHEN** its target is marked **THEN** the first hit spends the mark
+- **WHEN** its target falls to the first hit **THEN** no more land
+- *Verifies:* `test_a_technique_of_several_hits_deals_its_power_in_them_and_spends_a_mark_once`
 
 ### Requirement: A name for each rank
 
@@ -116,7 +154,9 @@ elements that costs more breath than any family at every rank, hits harder than 
 of that element (one with recoil aside) and does something of its own. The creature has it for
 being that form, whatever its level: it is announced in the fight where it grows into the form,
 and a creature saved in that form before the technique existed has it to choose, what was chosen
-for it left as it was. A creature that grows into nothing and from nothing has none.
+for it left as it was. A creature that grows into nothing and from nothing has none. No two own
+techniques do the same but for their element, and the three neutral hits by body (beak, claw and
+bite) each do something the others do not.
 
 #### Scenario: the last form's own
 - **WHEN** the species are listed **THEN** exactly those something grows into and that grow no further have a signature, each a different one, none in any species' list
@@ -128,7 +168,8 @@ for it left as it was. A creature that grows into nothing and from nothing has n
   `test_a_creature_gets_its_signature_on_growing_into_its_last_form_and_an_old_one_has_it_to_choose`,
   `test_each_signature_does_what_its_card_says`,
   `test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say`,
-  `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
+  `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`,
+  `test_no_two_techniques_of_one_species_do_the_same`
 
 ### Requirement: A form added to a line that was whole
 

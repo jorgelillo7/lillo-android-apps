@@ -671,38 +671,47 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			return
 		masks = who == "mine" and mask and not _mask_spent and actor == _opener
 		_mask_spent = _mask_spent or masks
-		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
-		if who == "foe":
-			dealt = maxi(1, int(dealt * float(rules.get("foe_hits", 1.0))))
-		if was_primed:
-			dealt = int(dealt * LillomonTechniques.REST_BOOST)
-			event.primed = true
-		if last_awake(actor):
-			dealt = int(dealt * LAST_AWAKE)
-		if _resting[other] and not family.get("pierce", false) and target.state != "abollado":
-			var cover := LillomonTechniques.REST_COVER
-			if target.don() == "caparazon":
-				cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER
-			dealt = maxi(1, int(dealt * cover))
-		var burst := target.state if LillomonTechniques.reacts(LillomonTechniques.element(technique), target.state) else ""
-		var marked := target.state == "fichado"
-		if marked:
-			dealt = int(dealt * LillomonTechniques.MARKED)
-			event.crit = true
-			event.marked = true
-		elif actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target):
-			dealt = int(dealt * CRIT)
-			event.crit = true
-		if marked:
-			target.state = ""
-			target.state_turns = 0
-			events.append({"type": "recovered", "who": other, "state": "fichado"})
-		if burst != "":
-			target.state = ""
-			target.state_turns = 0
-			event.reacted = burst
-		dealt = mini(dealt, target.hp)
-		target.hp -= dealt
+		var times := maxi(1, LillomonTechniques.by_rank(technique, "times", r))
+		var dealt := 0
+		for blow in times:
+			var one := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
+			if times > 1:
+				one = maxi(1, one / times)
+				event.times = blow + 1
+			if who == "foe":
+				one = maxi(1, int(one * float(rules.get("foe_hits", 1.0))))
+			if was_primed and blow == 0:
+				one = int(one * LillomonTechniques.REST_BOOST)
+				event.primed = true
+			if last_awake(actor):
+				one = int(one * LAST_AWAKE)
+			if _resting[other] and not family.get("pierce", false) and target.state != "abollado":
+				var cover := LillomonTechniques.REST_COVER
+				if target.don() == "caparazon":
+					cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER
+				one = maxi(1, int(one * cover))
+			var burst := target.state if LillomonTechniques.reacts(LillomonTechniques.element(technique), target.state) else ""
+			var marked := target.state == "fichado"
+			if marked:
+				one = int(one * LillomonTechniques.MARKED)
+				event.crit = true
+				event.marked = true
+			elif actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target):
+				one = int(one * CRIT)
+				event.crit = true
+			if marked:
+				target.state = ""
+				target.state_turns = 0
+				events.append({"type": "recovered", "who": other, "state": "fichado"})
+			if burst != "":
+				target.state = ""
+				target.state_turns = 0
+				event.reacted = burst
+			one = mini(one, target.hp)
+			target.hp -= one
+			dealt += one
+			if target.fainted():
+				break
 		event.damage = dealt
 		event.effect = felt(actor, LillomonTechniques.element(technique), target)
 		event.left = target.hp
