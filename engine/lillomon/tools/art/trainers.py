@@ -35,7 +35,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "and modest. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
 NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo", "reme", "primos", "sereno",
-               "fermin", "marga", "elvira", "presidente", "javi", "diego", "manu", "adela"}
+               "fermin", "marga", "elvira", "presidente", "javi", "diego", "manu", "adela", "alberto", "pablo"}
 ## sheet -> two people drawn in one picture: the words for both, the two names left to right, and the canvas the
 ## picture is fitted into, feet on its bottom edge. Each half is kept as a source of its own for its portrait.
 PAIRS = {
@@ -92,6 +92,8 @@ TRAINERS = {
   "javi": ("javi", "About to hit a padel ball: side-on with his weight on the back foot, the plain racket drawn back at shoulder height in one hand, the other hand pointing at a small yellow ball in the air in front of him at shoulder height, never above his head; a wide grin. Clearly a grown-up with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. A padel shirt, not a football kit. No text, no number, no logo, no crest, no badge.", "green"),
   "diego": ("diego", "Standing relaxed with his feet a little apart, the folder of coloured bar charts held under one arm, the other hand held out open, palm up, inviting you in; a bright smile. Clearly a grown-up with a grown-up's proportions and a small head for the body, tall and slim. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no numbers, no logo, no badge.", "green"),
   "manu": ("manu", "Standing easy with his weight on one leg, the mate gourd held at chest height in one hand, its metal straw upright, the small closed notebook held low at his side in the other hand; an easy smile. Clearly a grown-up with a grown-up's proportions and a small head for the body. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
+  "alberto": ("alberto", "Standing with his weight on one leg, one hand on the back of his neck, the other held low in front of him with a small plain car key dangling from one finger; amiable and resigned, a calm half smile, eyebrows a little raised. Dark charcoal trousers and plain black shoes. Clearly a grown-up with a grown-up's proportions and a small head for the body, broad-shouldered. Drawn at the same fine pixel grain as the reference, small crisp pixels. No car, no text, no logo, no badge.", "green"),
+  "pablo": ("pablo", "Standing with his feet apart and both arms held open wide at chest height, palms up, like a mayor who welcomes everybody; a wide friendly smile. A simple plain sash of one flat deep blue across his chest from shoulder to hip, cream shorts, white trainers with no logo. Clearly a grown-up with a grown-up's proportions and a small head for the body, broad-shouldered. Drawn at the same fine pixel grain as the reference, small crisp pixels. No flag, no coat of arms, no medal, no number, no text, no logo, no crest, no badge.", "green"),
   "primos": ("primos", "Both stand relaxed with their feet on one line, the gap between them clear all the way down.", "green"),
 }
 
