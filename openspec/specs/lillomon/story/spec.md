@@ -2199,6 +2199,61 @@ for them.
   `test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it`,
   `test_the_goal_names_the_tale_then_the_countryside_then_hita`
 
+### Requirement: The rules of the Frying Pan Jousts
+
+The jousts of the lists of Hita SHALL be held as data, in one list of knights that is open: nothing
+that reads it says how many there are. Each knight SHALL be one of the children who fight at a
+leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
+inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 50 and a
+mount at 52, each with a plan of three techniques it has learnt by that level, the mount's holding its
+own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
+56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
+creature moved by the same levels so that its strongest is one under the player's best, never lower.
+
+The lists SHALL ask, in this order, for the Lillostela, for the book's last page read and for a team
+of four. Two creatures ride in a bout and three in the last one. Whoever rode last SHALL sit the next
+bout out, unless too few would then be left to ride, when nobody rests; a creature keeps that mark in
+the saved game, one saved without it has not ridden, and when the sitting ends nobody in the team or
+the box is left marked. A knight beaten SHALL leave a ribbon that stays, whatever the order they are
+beaten in, and the lists are won with the one who closes them; a game that lacks a ribbon of the list
+as it stands has that knight to beat before the last. A knight offers the bout as often as wished
+until beaten and then once on each later day.
+
+The first win over a knight SHALL pay, with the ribbon, no more than a daily rematch pays, and teach
+as any fight; fought again a bout SHALL pay nothing, and all the knights fought again in a day SHALL
+teach, between them, no more than the creatures of one daily rematch would.
+
+#### Scenario: the knights
+- **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a squire at 50 and a mount at the level the legendaries are met at
+- **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
+- **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
+- *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
+  `test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written`,
+  `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`,
+  `test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written`
+
+#### Scenario: entering, ribbons and days
+- **WHEN** a game without the Lillostela, the book read or four creatures asks to enter **THEN** it is told the first of those it lacks, in that order, and nothing with all three
+- **WHEN** knights are beaten in any order **THEN** each ribbon is kept, also in the saved game, the last knight is shut until every other is held, the lists are won with the last one, and a game that lacks one ribbon of the list is neither whole nor offered the last
+- **WHEN** a knight has been beaten **THEN** the bout is not offered again that day and is on each later day, each knight with a day of their own, with no coins a second time
+- *Verifies:* `test_the_lists_ask_for_the_lillostela_then_the_book_then_a_team_of_four`,
+  `test_a_ribbon_stays_and_whoever_closes_waits_for_every_other`,
+  `test_a_knight_beaten_offers_the_bout_again_once_on_each_later_day`
+
+#### Scenario: who rests
+- **WHEN** a pair has ridden **THEN** exactly those two are marked, in the team and the box, and they sit the next bout out; with too few left free for the bout's size nobody rests, so a team that entered can always ride
+- **WHEN** the sitting ends **THEN** nobody in the team or the box is marked and the ribbons stay
+- **WHEN** a creature is saved and read **THEN** it keeps whether it rode, in the team and in the box, and a creature or a game saved without the field loads with nobody marked, in the same format
+- *Verifies:* `test_whoever_rode_last_sits_the_next_bout_out_unless_too_few_would_be_left`,
+  `test_when_the_sitting_ends_nobody_is_left_marked`,
+  `test_a_creature_keeps_whether_it_rode_last_and_one_saved_before_the_lists_did_not`
+
+#### Scenario: what a bout gives
+- **WHEN** a knight is beaten for the first time **THEN** the coins paid are no more than a daily rematch's and the bout teaches whole
+- **WHEN** every knight is fought again in one day **THEN** no coins are paid and what they teach, by the creatures they bring, is no more than the six of a daily rematch
+- *Verifies:* `test_a_day_of_bouts_fought_again_is_worth_no_more_than_a_daily_rematch`
+
 ### Requirement: The train between halts already walked
 
 Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de

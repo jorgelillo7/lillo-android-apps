@@ -323,6 +323,47 @@ dented, Ojos de brasa may scare it, Pedorreta goes first and may ruffle it, Avis
   `test_a_creature_handed_over_is_the_one_its_giver_names`,
   `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
+### Requirement: The wheat whale
+
+Ballenares SHALL be a legendary of one form, of water and plant, which no other legendary or Old One
+is: health 124, attack 84, defence 96 and speed 60, worth what each Wayfarer is and less than any Old
+One, and slower than all of them. Its don is the shell, it is eighteen metres long, and once beaten it
+takes a treat as readily as a Wayfarer does. It SHALL know seven techniques from the start, all of them
+ones other creatures learn (hits of water, of plant and of no element, one that fills its breath, one
+that heals it, a guard and a soaking), and one of its own, Whale Hug, of water, which may leave the foe
+penned as often as a Wayfarer's own technique leaves its state.
+
+It SHALL live in no grass, be in nobody's team, be put up by nobody and have no place of its own on
+any map: the lists of Hita are what brings it, and they are named as that in one place. The Wayfarers
+SHALL stay three wherever they are counted or named, whatever a game holds, and its page SHALL be the
+last of the bestiary, with words that call it no Wayfarer. A game saved before it existed SHALL load,
+and one that holds it SHALL be read back as saved, in the same format.
+
+#### Scenario: its figures, its techniques and its pictures
+- **WHEN** its row is read **THEN** it has those figures, elements, don and length, one form, the legendaries' mark and a total equal to each Wayfarer's and under every Old One's, and every other legendary and Old One is faster and of other elements
+- **WHEN** its techniques are read **THEN** they are seven that exist, known from the start, none of them anybody's own, with water, plant and no element among them, one that sets the fight up and one that only steadies it; met at its level it has learnt eight, its own last, and fights with three
+- **WHEN** Whale Hug is read **THEN** it is named in both languages, is of water with the strength and cost written, may pen the foe, and every technique that leaves a state says how often
+- **WHEN** its pictures and page are looked for **THEN** it has its picture on the legendaries' grid, its poses and both from behind, and its page in both languages
+- *Verifies:* `test_the_wheat_whale_is_a_legendary_of_water_and_plant_worth_what_a_wayfarer_is`,
+  `test_the_whale_knows_seven_techniques_that_exist_from_the_start_and_they_are_those_of_a_sturdy_one`,
+  `test_the_whale_hug_is_its_own_and_pens_whoever_it_hugs`,
+  `test_the_whale_has_its_pictures_and_its_page_in_both_languages`,
+  `test_every_technique_name_fits_its_fight_button`
+
+#### Scenario: counted apart from the three
+- **WHEN** the legendaries of the maps are read **THEN** they are the three Wayfarers, and a game that holds the whale, with any flag, counts no fourth
+- **WHEN** the pages are read **THEN** the whale's is the last, after the three, and every creature marked as a legendary has a page among theirs
+- **WHEN** every species is read **THEN** one is a legendary only with a place of its own on a map or with the lists to bring it, and the whale has no such place
+- **WHEN** the grass, the teams, what is given, what is put up and the dealer's stock are read **THEN** the whale is in none, and it comes to no trial of first forms
+- *Verifies:* `test_the_wayfarers_stay_three_and_the_whale_is_counted_apart`,
+  `test_the_whale_is_met_only_through_the_lists`,
+  `test_every_legendary_has_a_place_its_words_and_its_pictures`,
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`
+
+#### Scenario: games from before it
+- **WHEN** a game saved before the whale is read **THEN** it loads with what it held and without the whale; with the whale added and saved again it is read back the same, in the same format
+- *Verifies:* `test_a_game_saved_before_the_whale_loads_and_one_that_holds_it_is_read_back`
+
 ### Requirement: A technique keeps its place
 
 The techniques a creature uses SHALL keep the place each had before it last grew, by level or by
