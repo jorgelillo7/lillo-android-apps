@@ -886,11 +886,11 @@ def furrow():
                 if edge <= 0.84 and r.random() < 0.06:
                     tone = (250, 228, 168)
             elif edge > 0.8:
-                tone = EARTH[0] if y > mid else EARTH[5]
+                tone = EARTH[2] if y > mid else EARTH[5]
             else:
-                tone = EARTH[3] if (x + 2 * y) % 11 else EARTH[4]
+                tone = EARTH[4] if (x + 2 * y) % 11 else EARTH[5]
                 if r.random() < 0.05:
-                    tone = EARTH[2]
+                    tone = EARTH[3]
             px[x, y] = rgba(tone)
     for x in range(10, 122, 14):
         mid = 16 + 2.2 * math.sin(x / 19)
@@ -898,8 +898,8 @@ def furrow():
         d.line((x, mid, x - 5, mid + 5), fill=rgba((196, 150, 70)))
     for x in range(140, 276, 17):
         mid = 16 + 2.2 * math.sin(x / 19)
-        d.line((x - 3, mid - 3, x, mid), fill=rgba(EARTH[2]))
-        d.line((x, mid, x - 3, mid + 3), fill=rgba(EARTH[2]))
+        d.line((x - 3, mid - 3, x, mid), fill=rgba(EARTH[3]))
+        d.line((x, mid, x - 3, mid + 3), fill=rgba(EARTH[3]))
     return art
 
 
