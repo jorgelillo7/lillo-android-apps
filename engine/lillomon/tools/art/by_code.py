@@ -218,7 +218,8 @@ def praderon():
 def chupetoso():
     """Its three poses seen from behind are its front poses with the face gone: what the honey of the head holds (eyes,
     muzzle, cheeks, the bubble, the paw at the mouth) is painted the head's own honey, with a darker rim below, as its
-    back at rest is. The shield, the ears, the ring and the tilt of each pose stay."""
+    back at rest is. The shield, the ears, the ring and the tilt of each pose stay. Run again after backs.py cuts its sheet,
+    whose three poses are not used."""
     im = Image.open(OUT / "poses" / "chupetoso.png").convert("RGBA"); p = im.load()
     wide, high = im.size; cell = wide // 3
     honey = lambda c: c[3] and c[0] > 190 and 100 < c[1] < 215 and c[2] < 145 and c[0] - c[2] > 95 and c[1] - c[2] > 40

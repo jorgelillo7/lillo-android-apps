@@ -250,7 +250,7 @@ func _stepped(at: Vector2i) -> void:
 		return
 	if await _glimpse(at):
 		return
-	if world.map == BEHIND_SOFA[0] and at == BEHIND_SOFA[1] and save.dummy() == "missing":
+	if world.map == SOFA_MAP and BEHIND_SOFA.has(at) and save.dummy() == "missing":
 		await _sofa()
 		return
 	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):

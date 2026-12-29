@@ -559,7 +559,7 @@ game changes: no creature hurt, no experience, no coin, no flag. It can be asked
 
 With the stamp of Meco the baby's dummy SHALL be missing: the baby cries each time it is spoken to and
 offers no fight, whatever was played with it before. The dummy SHALL be found behind the sofa, by
-looking at the sofa or by standing behind it, once; before the stamp the sofa says nothing. Handed back,
+looking at the sofa or by standing behind it (by its back or by its side), once; before the stamp the sofa says nothing. Handed back,
 it turns out to be Chupetoso and comes along at level 25 with no fight, to the team or, when the team is
 full, to the box; then the baby offers its fight that is none again, with another line first. Two flags
 keep it (found, come along) and no save format changes. Once the Way is complete, and until Chupetoso

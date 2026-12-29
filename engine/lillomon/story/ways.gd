@@ -3,12 +3,13 @@ extends "res://story/big_match.gd"
 ## of the office and the wall.
 
 
-## The creature that was a dummy, the level it comes at, whose it was, the sign of the sofa and the tile behind it.
+## The creature that was a dummy, the level it comes at, whose it was, the sign of the sofa, its map and the tiles behind it: by its back and by its side.
 const DUMMY := "chupetoso"
 const DUMMY_LEVEL := 25
 const DUMMY_BABY := "bebe"
 const SOFA := "sign_chalet_sofa"
-const BEHIND_SOFA := ["chalet", Vector2i(1, 3)]
+const SOFA_MAP := "chalet"
+const BEHIND_SOFA := [Vector2i(2, 2), Vector2i(1, 3)]
 
 
 ## What somebody has to say before their usual lines, about a side story that is going on. True
