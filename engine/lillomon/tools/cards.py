@@ -100,7 +100,7 @@ class Game:
         where = {
             "maps": (rf'\{{"id": "{who}", "at"[^\n]*?"team": (\[\[[^\n]*)', self.maps),
             "back": (rf'\n\t"{who}": (.*?)\]\]\]', self.gang),
-            "friendly": (rf'\n\t"{who}": ([^\n]*)', self.friends),
+            "friendly": (rf'\n\t"{who}": (.*?)\]\]\]', self.friends),
             "jousts": (rf'\{{"id": "{who}", .*?"team": ([^\n]*)', self.jousts),
             "match": (rf'"id": "{who}".*?"team": ([^\n]*)', self.stage),
         }[kind]
