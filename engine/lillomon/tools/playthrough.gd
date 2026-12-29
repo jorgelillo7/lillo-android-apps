@@ -19,7 +19,7 @@ extends SceneTree
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- keepers [fights] [picked] [level]  every Stampkeeper and everybody on the road east, against a team that uses its usual three, or its strongest when "picked";
-##                                   "level" plays the keepers alone, the team's first a level under her strongest
+##                                   "level" brings the team's first a level under the strongest of whoever it meets
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
@@ -506,11 +506,11 @@ func _keepers(runs: int, picked := false, level := false) -> void:
 				continue
 			if person.has("stamp"):
 				keepers.append(person)
-			elif EAST.has(map) and not level:
+			elif EAST.has(map):
 				east.append(person)
 	keepers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Game.STAMPS.find(a.stamp) < Game.STAMPS.find(b.stamp))
 	for difficulty: String in ["normal", "hard"]:
-		print("== keepers%s, %s: fights won of 100, %d fights each, by bot%s" % [", the team's first a level under her strongest" if level else " and the road east", difficulty, runs, ", its strongest techniques picked" if picked else ""])
+		print("== keepers and the road east%s, %s: fights won of 100, %d fights each, by bot%s" % [", the team's first a level under each one's strongest" if level else "", difficulty, runs, ", its strongest techniques picked" if picked else ""])
 		for person: Dictionary in keepers + east:
 			var keeper: bool = person.has("stamp")
 			var stamps: int = Game.STAMPS.find(person.stamp) if keeper else Game.STAMPS.size()
@@ -526,7 +526,7 @@ func _keepers(runs: int, picked := false, level := false) -> void:
 						save.stamps.append(Game.STAMPS[i])
 					var starter: String = LillomonBestiary.STARTERS[run % LillomonBestiary.STARTERS.size()]
 					var top := EAST_AT
-					if keeper:
+					if keeper or level:
 						top = 1
 						for member: Array in Game.team_of(person, starter):
 							top = maxi(top, int(member[1]))
