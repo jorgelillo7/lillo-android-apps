@@ -472,13 +472,12 @@ def patty():
 
 
 def pattyreina():
-    """Her fur in her first form's blue, her long ears seen to loop into the bow and fall from it as one piece, the mouth the cut lost, whole stars on the gown, and the shoulder piece as two plain plates of armour."""
+    """Her fur in her first form's blue, her long ears seen to loop into the bow and fall from it as one piece, the mouth the cut lost, whole stars on the gown, a plain green shoulder, and the open paw clean."""
     im = Image.open(DRAWN / "pattyreina.png").convert("RGBA"); p = im.load()
     small = Image.open(DRAWN / "patty.png").convert("RGBA").load()
     ink = (0, 0, 66, 255)
     fur, shade, line = (166, 196, 215, 255), (125, 158, 183, 255), (88, 119, 148, 255)
     cream, gown, deep = (235, 226, 211, 255), (40, 155, 99, 255), (23, 106, 69, 255)
-    silver, steel, gold = (209, 213, 220, 255), (154, 160, 170, 255), (239, 194, 69, 255)
     # Each loop of the bow runs on into the ear that falls beside the head, with no line between them.
     for x, y, colour in ((22, 12, fur), (22, 13, ink), (23, 13, fur), (24, 13, fur), (25, 13, fur), (42, 12, shade), (43, 12, ink),
             (38, 13, shade), (39, 13, shade), (40, 13, shade), (41, 13, shade), (42, 13, ink)): p[x, y] = colour
@@ -491,14 +490,15 @@ def pattyreina():
         for x in range(26, 31): p[x, y] = cream
     for at in ((27, 23), (28, 23), (28, 24), (26, 25), (28, 25), (30, 25), (27, 26), (29, 26)): p[at] = black
     p[29, 23] = black
-    # The shoulder: no strap, a smooth dome and a second plate below it with one gold rivet.
+    # The shoulder plate and its strap go, for the green shoulder and sleeve that were under them; the open paw is drawn
+    # clean. (left, top) -> rows of: g gown, d its shadow, m a fold, # outline, f fur, s its shadow, . nothing, space as it is.
     for at in ((32, 34), (33, 34), (31, 35), (30, 36), (31, 34), (32, 35), (33, 35), (30, 35), (31, 36)): p[at] = gown
-    for y in range(30, 35):
-        for x in range(34, 41):
-            if p[x, y][:3] in (silver[:3], steel[:3], (178, 182, 191)): p[x, y] = steel if x > 38 or y == 34 else silver
-    for x in range(35, 43): p[x, 35] = silver if x < 40 else steel; p[x, 36] = steel; p[x, 37] = (18, 22, 55, 255)
-    for y in (35, 36): p[34, y] = (18, 22, 55, 255); p[43, y] = ink
-    p[42, 34] = ink; p[37, 35] = gold
+    paint = {"g": gown, "d": deep, "m": (26, 43, 75, 255), "#": ink, "f": fur, "s": shade, ".": (0, 0, 0, 0)}
+    for (left, top), rows in {(33, 30): ("##......", " gg#.....", "gggg#.....", "ggggg#.....", "gggggd#.....", "ggggggd#....", "ggmgggggd#..", "gggmgggggd#", "ggddmgg"),
+            (42, 39): ("  ####", "  mfff#", " mfffff#", "mffffff#", "mfffffs#", " msffs#.", "  ####")}.items():
+        for y, row in enumerate(rows, top):
+            for x, c in enumerate(row, left):
+                if c != " ": p[x, y] = paint[c]
     for y in range(46, 56):
         for x in range(18, 43):
             if p[x, y] == cream: p[x, y] = deep if x > 37 else gown
