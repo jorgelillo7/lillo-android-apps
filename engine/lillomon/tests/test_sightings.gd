@@ -120,7 +120,9 @@ func test_nobody_reaches_the_road_past_villanueva_without_entering_it() -> void:
 func test_what_the_children_say_on_the_way() -> void:
 	var es: Dictionary = LillomonTexts.WORDS.es
 	assert_eq(es.arturo_trigo, ["El trigo se ha movido. Yo no he sido.", "Todavía no es mío."])
-	assert_false(_words("es", "arturo_trigo").contains("mi papá"), "what he says in the chalet is not said again")
+	for home: String in ["arturo", "arturo_after", "arturo_after_2"]:
+		for line: String in es[home]:
+			assert_false(es.arturo_trigo.has(line), "what he says in the chalet is not said again")
 	assert_eq(es.gabriel_resalto, ["El palo casi llega al coche.", "Casi es mucho, para un palo."])
 	assert_eq(es.bruno_rotonda[-1], "Voy a ciegas, como siempre.")
 	assert_eq(es.emma_playa, ["Contenido de playa.", "El pájaro baila mejor que yo. Esto no lo subo."])
