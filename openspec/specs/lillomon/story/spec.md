@@ -1434,10 +1434,11 @@ the dart is unused that day and would change an offer, an offer made without it 
 another, and it makes no offer certain and does nothing for a kind that never joins or a
 legendary. The whistle says on screen when it has acted. Nobody here fights, and none of it is needed for the road.
 
-Once the Lillostela is won, every day's request that is met SHALL also bring a Parlotín of a low
-level, with no end to it. Its temperament is one whose last form the game has never had and that
+Once the Lillostela is won, with every day's request that is met he SHALL also offer a Parlotín of
+a low level, with no end to it, and it joins only on a yes: nothing here can be let go, so none is
+handed over unasked. Its temperament is one whose last form the game has never had and that
 no creature of that line it holds already has, while there is any, and any of the three after
-that; it is said when it is handed over. None of that line is ever put up in the back room.
+that; it is said before the answer. None of that line is ever put up in the back room.
 
 #### Scenario: shown, not given
 - **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
@@ -1446,8 +1447,9 @@ that; it is said when it is handed over. None of that line is ever put up in the
 - *Verifies:* `test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player`, `test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure`
 
 #### Scenario: one more every day after the Lillostela
-- **WHEN** the day's request is met after the Lillostela **THEN** a Parlotín joins at a low level with the temperament of a last form still missing, said on screen, once that day, and the request is paid as ever
-- **WHEN** all three last forms are had **THEN** he goes on handing one over, of any temperament
+- **WHEN** the day's request is met after the Lillostela **THEN** a Parlotín is offered with the temperament of a last form still missing, said before the answer, and on a yes joins at a low level, once that day, and the request is paid as ever
+- **WHEN** the answer is no **THEN** none joins and the request is paid all the same
+- **WHEN** all three last forms are had **THEN** he goes on offering one, of any temperament
 - *Verifies:* `test_the_scout_hands_over_one_with_the_temperament_still_missing_and_never_stops`,
   `test_the_scout_s_temperament_is_one_whose_last_form_is_missing_and_not_being_raised`
 

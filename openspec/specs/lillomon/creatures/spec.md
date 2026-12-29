@@ -307,8 +307,10 @@ SHALL open on its number, its shape in flat ink and one line that says where to 
 name, its element or its figures: a place it lives in and whether by night, rarely or fishing, only
 once the player has been to such a place, and otherwise that it lives where the player has not been;
 for one that somebody hands over, that somebody of that town carries one, the town named only once
-visited; for a grown form, that it comes from another one, named only once that one was met, with the
-temperament it takes where the line branches. A legendary, the one that swims under the wheat and an
+visited; for a grown form that lives nowhere the player has been, that it comes from another one, named with
+the temperament it takes where the line branches, once that one was met; while it was not, one that
+also lives wild reads as living where the player has not been, and one that only grows as coming
+from another. A legendary, the one that swims under the wheat and an
 Old One SHALL keep their shape hidden and have a line of their own. The box SHALL also open straight
 from a capture with the team full.
 

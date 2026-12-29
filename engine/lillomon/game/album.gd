@@ -147,7 +147,7 @@ static func owed_starters(save: LillomonSave) -> Array:
 	return LillomonBestiary.STARTERS.filter(func(species: String) -> bool: return not save.caught.has(species))
 
 
-## The temperament of the one the scout hands `save` on `day`: one whose last form the game has
+## The temperament of the one the scout offers `save` on `day`: one whose last form the game has
 ## not had and no creature of the line it holds would grow into, while there is any; any after that.
 static func signed_temper(save: LillomonSave, day: int) -> String:
 	var branches := {}
@@ -193,7 +193,7 @@ static func clue(save: LillomonSave, species: String) -> Dictionary:
 				out.key = "clue_lives" if home.when == "" else "clue_lives_" + str(home.when)
 				out.map = home.map
 				return out
-		kind = "grown" if grows_from(species) != "" else "far"
+		kind = "grown" if save.seen.has(grows_from(species)) else "far"
 	if kind == "given":
 		var map: String = given()[species].map
 		out.key = "clue_given" if known.has(map) else "clue_given_far"

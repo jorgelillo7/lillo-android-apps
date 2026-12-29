@@ -110,23 +110,31 @@ func _scout(who: Dictionary) -> void:
 	save.flags[SCOUT_DAY] = _day()
 	save.flags[SIGNINGS] = int(save.flags.get(SIGNINGS, 0)) + 1
 	save.money += pay
-	var signed: LillomonMonster = null
-	var joined := false
-	if save.won_league():
-		signed = LillomonMonster.new(LillomonAlbum.SIGNED, LillomonAlbum.RAISED_FROM)
-		signed.temperament = LillomonAlbum.signed_temper(save, _day())
-		joined = save.keep(signed)
-		save.note_owned()
 	_keep()
 	await _say(who.id, face, "manu_ficha")
 	await _tell(texts.t("scout_paid") % pay)
-	if signed != null:
-		await _say(who.id, face, "manu_cede")
-		LillomonSound.play("caught")
-		await _tell(texts.t("signed_given") % [signed.name(), texts.t("temper_is_" + signed.temperament)])
-		await _tell(texts.t("joined" if joined else "boxed") % signed.name())
+	if save.won_league():
+		await _signed(who)
 	if stage == 1 or stage == 3:
 		await _say(who.id, face, "manu_espera_%d" % stage)
+
+
+## The scout offers the one he hands over with a day's request met, its temperament said before
+## the answer; taken, it joins the team or the box.
+func _signed(who: Dictionary) -> void:
+	var signed := LillomonMonster.new(LillomonAlbum.SIGNED, LillomonAlbum.RAISED_FROM)
+	signed.temperament = LillomonAlbum.signed_temper(save, _day())
+	var lines: Array = texts.lines("manu_cede").duplicate()
+	lines[-1] = str(lines[-1]) % texts.t("temper_is_" + signed.temperament)
+	if not await _asks(who.id, _face(who), lines):
+		await _say(who.id, _face(who), "manu_cede_no")
+		return
+	var joined := save.keep(signed)
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("signed_given") % signed.name())
+	await _tell(texts.t("joined" if joined else "boxed") % signed.name())
 
 
 ## What a stake in the deals of the park is, for a game with so many `stamps`.

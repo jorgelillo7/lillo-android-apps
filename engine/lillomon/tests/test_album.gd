@@ -46,7 +46,7 @@ func _talk_to(map: String, id: String) -> void:
 
 ## Goes through whatever is said, answering yes, until the world is the player's again. Returns
 ## every line that was shown. A fight is won, and the back room takes the first of the team.
-func _through() -> Array:
+func _through(yes := true) -> Array:
 	var said: Array = []
 	var quiet := 0
 	for i in 4000:
@@ -58,7 +58,7 @@ func _through() -> Array:
 				said.append(line)
 			if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
 				if game.dialog.answers_ready():
-					game.dialog.answer(0)
+					game.dialog.answer(0 if yes else 1)
 				else:
 					await get_tree().create_timer(0.05).timeout
 			else:
@@ -125,6 +125,9 @@ func test_what_the_grass_does_not_hold_is_handed_over_by_somebody_of_a_map() -> 
 	for starter: String in LillomonBestiary.STARTERS:
 		assert_eq(given[starter].map, "granja")
 	assert_eq(LillomonAlbum.back_room_only(), ["madejo"], "the one first form only the back room has")
+	for handed: String in [game.MASCOT, game.DEAL_BRINGS, game.DUMMY]:
+		assert_true(LillomonAlbum.HANDED.has(handed), "%s is handed over by the story" % handed)
+	assert_eq(LillomonAlbum.HANDED.size(), 3)
 	assert_true(given.parlotin.again and given.madejo.again, "the two that can be had again")
 	assert_false(given.cubitin.again or given.huchin.again)
 	assert_true(LillomonBackRoom.never("parlotin"), "the one handed out for ever is never put up in the back room")
@@ -197,12 +200,25 @@ func test_the_scout_hands_over_one_with_the_temperament_still_missing_and_never_
 		assert_eq(signed.size(), got, "one more on day %d" % day)
 		assert_eq(signed[-1].temperament, wanted)
 		assert_eq(signed[-1].level, LillomonAlbum.RAISED_FROM)
-		assert_true(said.has(game.texts.t("signed_given") % [signed[-1].name(), game.texts.t("temper_is_" + wanted)]), "and its temperament is said")
+		assert_true(said.has(game.texts.lines("manu_cede")[-1] % game.texts.t("temper_is_" + wanted)), "its temperament is said before the answer")
 		assert_gt(game.save.money, money, "the day's request is paid as ever")
 		tempers.append(wanted)
 		_talk_to("casco", "manu")
 		await _through()
 		assert_eq((game.save.party + game.save.box).filter(func(m: LillomonMonster) -> bool: return m.species == "parlotin").size(), got, "once a day")
+	day += 1
+	while not shown.call(day):
+		day += 1
+	game.today = day
+	game.save.flags[LillomonGang.FRIEND_DAY + "manu"] = day
+	var coins: int = game.save.money
+	_talk_to("casco", "manu")
+	var refused: Array = await _through(false)
+	assert_true(refused.has(game.texts.lines("manu_cede_no")[0]))
+	assert_eq((game.save.party + game.save.box).filter(func(m: LillomonMonster) -> bool: return m.species == "parlotin").size(), got, "a no takes none")
+	assert_gt(game.save.money, coins, "and the request is paid all the same")
+	assert_eq(game.MASCOT, LillomonAlbum.SIGNED, "the one he hands over is the one that joined on the road")
+	assert_eq(LillomonTexts.for_language("en").lines("manu_cede")[-1] % LillomonTexts.for_language("en").t("temper_is_madrugador"), "This one is an early bird. Do not thank me: it talks for three. Will you take it?")
 	assert_eq(tempers.slice(0, 3).map(func(t: String) -> String: return str(LillomonBestiary.SPECIES.parlanchon.branches[t])), ["pregonal", "siestal", "verbenal"], "each last form's first")
 	for row: Dictionary in LillomonBackRoom.rows(game.save):
 		if row.who.species == "parlotin":
@@ -256,12 +272,16 @@ func test_a_page_never_met_opens_on_its_shape_and_a_clue_and_never_names_it() ->
 	var far: String = LillomonAlbum.wild().keys().filter(func(species: String) -> bool:
 		return LillomonMaps.homes(species).all(func(home: Dictionary) -> bool: return not ["granja", "humedal"].has(home.map)) and LillomonAlbum.grows_from(species) == "")[0]
 	assert_eq(clue.call(far), game.texts.t("clue_far"), "and no place the player has not been to")
+	var grown_far: String = LillomonAlbum.wild().keys().filter(func(species: String) -> bool:
+		return LillomonMaps.homes(species).all(func(home: Dictionary) -> bool: return not ["granja", "humedal"].has(home.map)) and LillomonAlbum.grows_from(species) != "" and not game.save.seen.has(LillomonAlbum.grows_from(species)))[0]
+	assert_eq(clue.call(grown_far), game.texts.t("clue_far"), "nor is one that lives wild said to be only grown")
 	assert_eq(clue.call("chispin"), game.texts.t("clue_given") % game.texts.t("map_granja"), "one handed over: somebody of that town")
 	assert_eq(clue.call("galletin"), game.texts.t("clue_given_far"))
 	assert_eq(clue.call("pregonal"), game.texts.t("clue_grown"), "a grown one: from another, not named while never met")
 	game.save.meet("parlanchon")
 	assert_eq(clue.call("pregonal"), game.texts.t("clue_grown_temper") % ["Parlanchón", "madrugador"], "named once met, with the temperament it takes")
 	assert_eq(clue.call(LillomonBestiary.nexts("lagarroca")[0]), game.texts.t("clue_grown_of") % LillomonBestiary.SPECIES.lagarroca.name, "from the one the player has")
+	assert_eq(LillomonTexts.for_language("en").clue_line(LillomonAlbum.clue(game.save, "pregonal")), "It comes from Parlanchón when it shoots up, if it is an early bird.")
 	assert_eq(clue.call(LillomonMaps.legends()[0]), game.texts.t("clue_wayfarer"))
 	assert_eq(clue.call(LillomonJousts.GIVES[0]), game.texts.t("clue_whale"))
 	assert_eq(clue.call(LillomonBestiary.OLD_ONES[0]), game.texts.t("clue_old"))
