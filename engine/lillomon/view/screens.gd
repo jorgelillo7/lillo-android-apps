@@ -1976,20 +1976,11 @@ static func device(k: Dictionary, side: float) -> TextureRect:
 	return shown
 
 
-## The ribbon of knight `k`, `tall` high: a band of each of its inks.
-static func ribbon(k: Dictionary, tall: float) -> HBoxContainer:
-	var bands := HBoxContainer.new()
-	bands.name = "Ribbon_" + str(k.id)
-	bands.add_theme_constant_override("separation", 0)
-	bands.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bands.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for ink: String in k.inks:
-		var band := ColorRect.new()
-		band.color = Color(ink)
-		band.custom_minimum_size = Vector2(tall * 0.3, tall)
-		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bands.add_child(band)
-	return bands
+## The ribbon of knight `k`, `tall` high, in its two inks.
+static func ribbon(k: Dictionary, tall: float) -> Control:
+	var one := LillomonWidgets.ribbon(k.inks, tall)
+	one.name = "Ribbon_" + str(k.id)
+	return one
 
 
 ## What the board says under knight `k` for `save` on `day`.
@@ -2202,6 +2193,15 @@ static func rural_columns(knights: int) -> int:
 	return maxi(1, ceili(sqrt(float(knights))))
 
 
+## Where the ribbon of the knight at `place` of a list of `knights` hangs, in cells from the paper's corner to its
+## middle: row after row, the last row centred when it is not full.
+static func rural_slot(place: int, knights: int) -> Vector2:
+	var columns := rural_columns(knights)
+	var row := place / columns
+	var held := knights - row * columns if row == (knights - 1) / columns else columns
+	return Vector2(place % columns + 0.5 + (columns - held) * 0.5, row + 0.5)
+
+
 ## The Rural Lillostela over the whole screen: the title, "dryland" by hand, who, the ribbons `save`
 ## holds each in the place its knight has on the list, the whale noted and who signs.
 func _show_rural(save: LillomonSave, from_pass: bool) -> void:
@@ -2259,7 +2259,7 @@ func _show_rural(save: LillomonSave, from_pass: bool) -> void:
 			continue
 		var one := ribbon(k, tall * scale)
 		hung.add_child(one)
-		one.position = (RURAL_RIBBONS.position + Vector2(i % columns + 0.5, i / columns + 0.5) * cell - Vector2(tall * 0.3, tall * 0.5)) * scale
+		one.position = (RURAL_RIBBONS.position + rural_slot(i, LillomonJousts.KNIGHTS.size()) * cell - Vector2(tall * 0.3, tall * 0.5)) * scale
 	var on := LillomonWidgets.button(texts.t("back" if from_pass else "demo_go_on"), func() -> void:
 		if from_pass:
 			show_pass(save)

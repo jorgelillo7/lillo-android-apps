@@ -2318,7 +2318,9 @@ player: the sand shakes, its shape rises over the lists far larger than any crea
 the team and the box is healed, the lines of the book's ending are said, and it leaves with no fight;
 it is noted as seen and not as had. Then the Rural Lillostela SHALL be shown over the whole screen:
 a sheet of its own drawn by code in the gold one's size, with its title, "dryland" written under it,
-who, the ribbons held each in the place its knight has on the list in a grid sized from the list,
+who, the ribbons held each in the place its knight has on the list in a grid sized from the list, its last row
+centred when it is not full, each drawn as a ribbon (a pin, two bands in the knight's inks, a swallowtail end) as
+on the board and the pass,
 the whale noted, and the keeper signing for the author of the book, who could not come. The coming
 is noted as seen before the sheet is closed, never comes twice, and a game that won the lists and
 has not seen it sees it from the keeper. From then on the keeper speaks of the ending and each knight
@@ -2337,7 +2339,7 @@ Lillostela one for the Rural once the lists are won. The gold Lillostela is as i
   `test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper`
 
 #### Scenario: the sheet and the pass
-- **WHEN** the Rural Lillostela is shown **THEN** its picture exists at the gold one's size, it says its title, "dryland", who, the whale's name and who signs, the ribbons held hang inside the paper kept for them each in a place of its own, the grid has as many columns as the list asks for, no line counts anything, and the gold one is shown as before when asked for
+- **WHEN** the Rural Lillostela is shown **THEN** its picture exists at the gold one's size, it says its title, "dryland", who, the whale's name and who signs, the ribbons held hang inside the paper kept for them each in a place of its own, the grid has as many columns as the list asks for, a last row that is not full hangs centred, a ribbon is drawn as one and not as a flag, no line counts anything, and the gold one is shown as before when asked for
 - **WHEN** the pass is shown **THEN** a game with no ribbon shows none, one with a ribbon shows the row with it, and only a game that won the lists has the button to the Rural Lillostela, which opens it and comes back
 - **WHEN** the sheet is laid out **THEN** the line of who signs lies wholly on it, in a few lines
 - *Verifies:* `test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs`,

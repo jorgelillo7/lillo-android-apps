@@ -86,6 +86,44 @@ static func cloth() -> Control:
 	return Cloth.new()
 
 
+## A ribbon tied to a lance: two bands of cloth side by side under a pin, cut in a swallowtail at the foot, outlined.
+class Ribbon extends Control:
+	const OUTLINE := Color("4a2f1a")
+	const PIN := Color("e2b23a")
+	var inks: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var line := maxf(1.0, roundf(size.y / 22.0))
+		var knot := size.x * 0.24
+		var top := knot * 0.9
+		var left := line * 0.5
+		var right := size.x - line * 0.5
+		var mid := size.x * 0.5
+		var foot := size.y - line * 0.5
+		var cut := foot - size.x * 0.34
+		var first := Color(str(inks[0])) if inks.size() > 0 else OUTLINE
+		var second := Color(str(inks[1])) if inks.size() > 1 else first
+		draw_colored_polygon(PackedVector2Array([Vector2(left, top), Vector2(mid, top), Vector2(mid, cut), Vector2(left, foot)]), first)
+		draw_colored_polygon(PackedVector2Array([Vector2(mid, top), Vector2(right, top), Vector2(right, foot), Vector2(mid, cut)]), second)
+		draw_polyline(PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, foot), Vector2(mid, cut), Vector2(left, foot), Vector2(left, top)]), OUTLINE, line)
+		draw_circle(Vector2(mid, knot), knot, OUTLINE)
+		draw_circle(Vector2(mid, knot), maxf(1.0, knot - line), PIN)
+
+
+## A ribbon of those two `inks`, `tall` high.
+static func ribbon(inks: Array, tall: float) -> Control:
+	var one := Ribbon.new()
+	one.inks = inks
+	one.custom_minimum_size = Vector2(roundf(tall * 0.6), tall)
+	one.size = one.custom_minimum_size
+	one.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return one
+
+
 static func bar(colour: Color, height := 14.0) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.show_percentage = false
