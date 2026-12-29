@@ -2,8 +2,9 @@
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
 Cangrillo and Pinzarro seen from behind, the closed thistle bud on Cardillo's head, the lamb asleep on Carlancón's
 back, the first black band on Sisillo's neck, one pose each of Granducón and Taludín put right, and Praderón's cream
-ruff turned to the fur of its body, with its ear flowers set again where the cut lost them. Sisillo's band
-goes before its sheets are drawn, which copy it.
+ruff turned to the fur of its body, with its ear flowers set again where the cut lost them; a clear mouth and a pink tongue on Derrapón, Relatón's
+slate body lighter, Algodogo's ears paler with a clean edge and a flatter topknot, a coral band round
+Piruetina's head, and Palosaurio's bark kept to its shoulder. Sisillo's band and these last five go before their sheets are drawn, which copy them.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -214,6 +215,76 @@ def praderon():
         im.save(OUT / folder / "praderon.png")
 
 
+PINK, PINK_DARK = (243, 144, 150, 255), (207, 90, 109, 255)
+
+
+def derrapon():
+    """The mouth as one long line that turns up at its end, with a pink tongue out below it."""
+    im = Image.open(DRAWN / "derrapon.png").convert("RGBA"); p = im.load()
+    ink, skin = p[21, 36], p[17, 37]
+    for y in range(35, 39):
+        for x in range(17, 30): p[x, y] = skin
+    for x in range(18, 29): p[x, 36] = ink
+    p[29, 35] = ink
+    for y, row in enumerate(("#ooo#", "#oOo#", ".###."), 37):
+        for x, c in enumerate(row, 23):
+            if c != ".": p[x, y] = {"#": ink, "o": PINK, "O": PINK_DARK}[c]
+    im.save(OUT / "derrapon.png")
+
+
+def relaton():
+    """The slate of its body, arms and feet a step lighter, so that it holds on a dark backdrop; the face stays."""
+    im = Image.open(DRAWN / "relaton.png").convert("RGBA"); p = im.load()
+    lighter = {(74, 93, 115): (101, 130, 172, 255), (47, 61, 85): (69, 92, 134, 255), (136, 151, 166): (166, 189, 214, 255)}
+    for y in range(64):
+        for x in range(64):
+            if p[x, y][3] and not (18 <= x <= 35 and y < 37): p[x, y] = lighter.get(p[x, y][:3], p[x, y])
+    im.save(OUT / "relaton.png")
+
+
+def algodogo():
+    """Ears nearly as pale as the coat, no burr on the right one, and the topknot cut lower with its curl softened."""
+    im = Image.open(DRAWN / "algodogo.png").convert("RGBA"); p = im.load()
+    ink, coat, shade, ear, fold = p[22, 4], p[22, 5], p[28, 7], p[36, 14], p[37, 30]
+    for y in range(4, 6):
+        for x in range(20, 30): p[x, y] = (0, 0, 0, 0)
+    for x in range(17, 28): p[x, 6] = ink
+    for y in range(11, 17):
+        for x in range(16, 28):
+            if p[x, y][:3] == (137, 150, 183): p[x, y] = shade
+            elif p[x, y] == shade: p[x, y] = coat
+    p[43, 15] = (0, 0, 0, 0)
+    for y in range(15, 21):
+        for x in range(38, 46):
+            if p[x, y][:3] in ((126, 80, 67), (178, 128, 88), (123, 123, 143)): p[x, y] = ear
+    pale = {ear[:3]: (250, 240, 220, 255), fold[:3]: (238, 222, 196, 255), (141, 111, 104): (176, 160, 146, 255)}
+    for y in range(64):
+        for x in range(64):
+            if p[x, y][3]: p[x, y] = pale.get(p[x, y][:3], p[x, y])
+    im.save(OUT / "algodogo.png")
+
+
+def piruetina():
+    """A coral band painted round the head, above the eyes, like the bands of its body."""
+    im = Image.open(DRAWN / "piruetina.png").convert("RGBA"); p = im.load()
+    ink = p[22, 19]
+    for y in (15, 16):
+        row = [x for x in range(24, 41) if p[x, y][3] and p[x, y] != ink]
+        for x in row:
+            p[x, y] = (243, 148, 116, 255) if x < row[0] + 5 else (190, 72, 74, 255) if x > row[-1] - 4 else (231, 110, 83, 255)
+    im.save(OUT / "piruetina.png")
+
+
+def palosaurio():
+    """The bark down its back becomes green skin below the shoulder: beside the wooden tail it read as a second stick."""
+    im = Image.open(DRAWN / "palosaurio.png").convert("RGBA"); p = im.load()
+    skin = {(188, 130, 76): (122, 163, 91, 255), (132, 79, 58): (76, 117, 81, 255), (66, 36, 34): (17, 22, 53, 255)}
+    for y in range(36, 48):
+        for x in range(10, 21): p[x, y] = skin.get(p[x, y][:3], p[x, y]) if p[x, y][3] else p[x, y]
+    im.save(OUT / "palosaurio.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon()
+    derrapon(); relaton(); algodogo(); piruetina(); palosaurio()
     print("done")
