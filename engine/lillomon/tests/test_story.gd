@@ -3040,9 +3040,11 @@ func test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met() -> 
 	assert_string_contains(says.call("chivasco"), game.texts.t("map_granja") + " (rara vez)")
 	assert_eq(says.call("murallon"), game.texts.t("lives_nowhere"), "one that only grows into it")
 	game.screens.show_bestiary(game.save)
-	var cards: Array = game.screens.get_child(game.screens.get_child_count() - 1).find_children("*", "Button", true, false).filter(
-		func(b: Button) -> bool: return b.disabled)
-	assert_eq(cards.size(), LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size() - game.save.seen.size(), "a page never met does not open")
+	var unnamed: Array = game.screens.get_child(game.screens.get_child_count() - 1).find_children("*", "Label", true, false).filter(
+		func(l: Label) -> bool: return l.text == game.texts.t("unknown"))
+	assert_eq(unnamed.size(), LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size() - game.save.seen.size(), "a page never met has no name")
+	game.screens.show_entry(game.save, "sedalia", 1)
+	assert_null(game.screens.get_child(game.screens.get_child_count() - 1).find_child("Home", true, false), "and it opens on a clue, not on where every one of them lives")
 
 
 func test_the_chart_and_the_help_fit_every_screen_over_a_fight() -> void:

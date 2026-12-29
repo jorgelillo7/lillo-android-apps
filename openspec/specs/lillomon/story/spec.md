@@ -1350,6 +1350,11 @@ has nothing and another is chosen. The creature that fights is shown, with its l
 and the names of what can be lost, before the last question; its temperament is settled with
 the offer, and kept in the save while he keeps something.
 
+A first form that lives in no grass or water while a form grown from it does, and that nobody
+hands over, SHALL be his alone: once the Lillostela is won and while the game has never had one,
+he says before the choice that he brings it, and puts it up as it is, at the player's level,
+whatever is put up against it. Once had, it can be put up like what lives wild.
+
 The fight SHALL be fought as a trial is: a rested copy of the player's creature, alone, the bag
 shut, no experience and no coins. The day's try is written before the fight, the first and the
 one to win them back alike, so closing the game half-way costs that day's try and never a
@@ -1381,6 +1386,11 @@ is used in its texts.
 - **WHEN** the choice is shown **THEN** a gift, one of a kind, the last able fighter and the only opener of a closed way are dimmed under their reason, a common one asks for three and the rest go alone
 - **WHEN** he puts one up **THEN** it is a rare line of a place reached, the same for the same day and creature, at the player's level and not strong against it by element
 - *Verifies:* `test_only_what_lives_wild_and_was_not_given_is_ever_put_up`, `test_what_the_dealer_puts_up_is_rare_of_the_places_reached_and_never_forbidden`, `test_what_he_puts_up_is_settled_by_the_day_and_never_beats_the_player_s_by_element`, `test_a_common_one_goes_in_threes_and_the_rest_alone`, `test_the_last_fighter_a_gift_and_the_only_opener_stay_out`, `test_the_board_marks_three_common_ones_and_picks_a_lone_one_at_a_touch`, `test_every_row_of_the_choice_holds_its_lines_in_both_languages_and_dims_what_cannot_go`, `test_every_reason_is_drawn_inside_its_row_in_both_languages`, `test_only_the_line_the_player_started_with_stays_out_of_the_starters`, `test_a_third_common_one_that_would_leave_nobody_to_fight_is_not_taken`, `test_a_full_box_does_not_hold_the_choice_up`
+
+#### Scenario: the one only he has
+- **WHEN** the Lillostela is won and the game never had the first form only he has **THEN** he says so before the choice, puts it up at the player's level, and won it joins as that first form with no coin changing hands
+- **WHEN** the game has had one **THEN** the back room puts up its rare lines as ever
+- *Verifies:* `test_the_back_room_puts_up_the_one_only_it_has_while_the_game_never_had_it`
 
 #### Scenario: the fight and what it leaves
 - **WHEN** the player says no at any question or walks away from the choice **THEN** nothing changes and the offer is still there
@@ -1424,11 +1434,22 @@ the dart is unused that day and would change an offer, an offer made without it 
 another, and it makes no offer certain and does nothing for a kind that never joins or a
 legendary. The whistle says on screen when it has acted. Nobody here fights, and none of it is needed for the road.
 
+Once the Lillostela is won, every day's request that is met SHALL also bring a Parlotín of a low
+level, with no end to it. Its temperament is one whose last form the game has never had and that
+no creature of that line it holds already has, while there is any, and any of the three after
+that; it is said when it is handed over. None of that line is ever put up in the back room.
+
 #### Scenario: shown, not given
 - **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
 - **WHEN** eight stamps are held **THEN** the line-ups go from one to the other through the player, each paid once
 - **WHEN** the last matchday is played **THEN** the cost of the choice is told before choosing, who is helped gives his prize, and a season later the other's comes
 - *Verifies:* `test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player`, `test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure`
+
+#### Scenario: one more every day after the Lillostela
+- **WHEN** the day's request is met after the Lillostela **THEN** a Parlotín joins at a low level with the temperament of a last form still missing, said on screen, once that day, and the request is paid as ever
+- **WHEN** all three last forms are had **THEN** he goes on handing one over, of any temperament
+- *Verifies:* `test_the_scout_hands_over_one_with_the_temperament_still_missing_and_never_stops`,
+  `test_the_scout_s_temperament_is_one_whose_last_form_is_missing_and_not_being_raised`
 
 #### Scenario: the whistle and the dart
 - **WHEN** the whistle is held and grass with a rare creature is walked **THEN** the day's first meeting there is with the rare one
@@ -2601,6 +2622,20 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** a halt is added to the line **THEN** it is one more entry: the map takes its halts and their order from the line and no number of them is written in it
 - **WHEN** Stay or Back is pressed **THEN** the player stays, as before
 - *Verifies:* `test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the_screen`, `test_a_halt_more_is_one_entry_more_and_the_map_takes_its_order_from_the_line`, `test_the_map_marks_where_the_player_is_sells_to_walked_halts_only_and_keeps_untold_names`, `test_before_the_trains_run_the_map_is_only_looked_at_and_says_so`, `test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line`, `test_a_finger_on_a_wide_name_picks_its_own_halt_and_a_fold_loses_no_halt_to_the_arrows`
+
+### Requirement: The first creatures not chosen
+
+Once the Lillostela is won, aunt Tere SHALL hand over, at the next talk and all at once, every
+creature a game can begin with that the game has never had, at a low level: the two not chosen,
+or all three for a game begun with one retired from the first choice. Each is given once, and a
+game already past the Lillostela gets them the next time she is spoken to.
+
+#### Scenario: handed over to be raised
+- **WHEN** she is spoken to before the Lillostela **THEN** nothing is handed over
+- **WHEN** she is spoken to after it **THEN** the first creatures never had join at a low level, it is saved, and the next talk hands over nothing more
+- **WHEN** the game began with a creature retired from the first choice **THEN** all three join
+- *Verifies:* `test_aunt_tere_hands_over_the_first_creatures_never_had_once_the_lillostela_is_won`,
+  `test_a_game_begun_with_a_former_first_creature_gets_all_three`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 

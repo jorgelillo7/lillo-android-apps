@@ -110,9 +110,21 @@ func _scout(who: Dictionary) -> void:
 	save.flags[SCOUT_DAY] = _day()
 	save.flags[SIGNINGS] = int(save.flags.get(SIGNINGS, 0)) + 1
 	save.money += pay
+	var signed: LillomonMonster = null
+	var joined := false
+	if save.won_league():
+		signed = LillomonMonster.new(LillomonAlbum.SIGNED, LillomonAlbum.RAISED_FROM)
+		signed.temperament = LillomonAlbum.signed_temper(save, _day())
+		joined = save.keep(signed)
+		save.note_owned()
 	_keep()
 	await _say(who.id, face, "manu_ficha")
 	await _tell(texts.t("scout_paid") % pay)
+	if signed != null:
+		await _say(who.id, face, "manu_cede")
+		LillomonSound.play("caught")
+		await _tell(texts.t("signed_given") % [signed.name(), texts.t("temper_is_" + signed.temperament)])
+		await _tell(texts.t("joined" if joined else "boxed") % signed.name())
 	if stage == 1 or stage == 3:
 		await _say(who.id, face, "manu_espera_%d" % stage)
 
@@ -279,7 +291,8 @@ func _back_room(who: Dictionary) -> void:
 	var last := int(save.flags.get(LillomonBackRoom.DAY, -1))
 	var kept := LillomonBackRoom.kept(save)
 	if kept.is_empty():
-		if not LillomonBackRoom.played(last, _day()) and await _dealer_asks(who, texts.lines("trastienda"), "trastienda_pasar"):
+		var lines: Array = texts.lines("trastienda") + (texts.lines("trastienda_unico") if not LillomonAlbum.back_room_first(save).is_empty() else [])
+		if not LillomonBackRoom.played(last, _day()) and await _dealer_asks(who, lines, "trastienda_pasar"):
 			await _back_room_deal(who)
 		return
 	if last == _day():
@@ -322,12 +335,13 @@ func _back_room_deal(who: Dictionary) -> void:
 		if group.is_empty():
 			return
 		var mine: LillomonMonster = group[0]
-		var base := LillomonBackRoom.rival(LillomonBackRoom.stock(LillomonAtlas.known(save).keys()), mine, _day())
-		if base == "":
+		var only: Array = LillomonAlbum.back_room_first(save)
+		var base := LillomonBackRoom.rival(LillomonBackRoom.stock(LillomonAtlas.known(save).keys()), mine, _day()) if only.is_empty() else ""
+		if base == "" and only.is_empty():
 			await _dealer_says(who, [texts.t("trastienda_nada") % mine.name()])
 			continue
-		var his := LillomonBackRoom.fighter(base, mine, _day())
-		if not await _back_room_sure(who, group, his):
+		var his := LillomonBackRoom.fighter(base, mine, _day()) if only.is_empty() else LillomonBackRoom.first_fighter(only[0], mine, _day())
+		if not await _back_room_sure(who, group, his, not only.is_empty()):
 			continue
 		var prize := LillomonMonster.from_dict(his.to_dict())
 		var joined := [false]
@@ -360,8 +374,8 @@ func _back_room_pick(lent: bool) -> Array:
 
 ## What the dealer puts up is shown as it fights and would join, and the question that names what
 ## can be lost is asked.
-func _back_room_sure(who: Dictionary, group: Array, his: LillomonMonster) -> bool:
-	var lines: Array = texts.lines("trastienda_pone" if LillomonBackRoom.rarity(his.species) == LillomonBackRoom.RARE else "trastienda_pone_poco").duplicate()
+func _back_room_sure(who: Dictionary, group: Array, his: LillomonMonster, only := false) -> bool:
+	var lines: Array = texts.lines("trastienda_pone_unico" if only else "trastienda_pone" if LillomonBackRoom.rarity(his.species) == LillomonBackRoom.RARE else "trastienda_pone_poco").duplicate()
 	lines[0] = str(lines[0]) % [his.name(), his.level]
 	lines.append(texts.t(_one_or_more("trastienda_seguro", group)) % [group[0].name(), _names(group)])
 	return await _dealer_asks(who, lines, "trastienda_seguro_si", "trastienda_no")

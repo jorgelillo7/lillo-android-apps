@@ -133,7 +133,19 @@ func _interacted(kind: String, id: String) -> void:
 	match id:
 		"tere":
 			if save.started():
-				await _say("tere", "tere", "tere_campeon" if save.won_league() else "tere_again")
+				var owed: Array = LillomonAlbum.owed_starters(save)
+				if not owed.is_empty():
+					await _say("tere", "tere", "tere_resto")
+					for species: String in owed:
+						await _hand_over(species, LillomonAlbum.RAISED_FROM)
+				elif LillomonAlbum.missing(save).is_empty() and not save.flags.get(LillomonAlbum.DIPLOMA, false):
+					save.flags[LillomonAlbum.DIPLOMA] = true
+					_keep()
+					await _say("tere", "tere", "tere_diploma")
+					LillomonSound.play("levelup")
+					await _tell(texts.t("album_diploma"))
+				else:
+					await _say("tere", "tere", "tere_campeon" if save.won_league() else "tere_again")
 				var baskets := save.top_up(LillomonItems.PIPAS, TERE_BASKETS)
 				if baskets > 0:
 					_keep()

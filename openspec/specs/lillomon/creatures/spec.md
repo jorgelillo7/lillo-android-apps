@@ -302,21 +302,54 @@ Every species SHALL have a name, figures, a picture and a bestiary page in both 
 bestiary keeps what was met and what was had; the box opens anywhere and never takes the last
 creature able to fight. The page of a creature of two elements SHALL say what either of them beats,
 and what beats it with both taken together. The page of a creature met or had SHALL say where it
-lives: each place, and whether it only comes out by night or rarely there; one never met has no page,
-and nothing names it. The box SHALL also open straight from a capture with the team full.
+lives: each place, and whether it only comes out by night or rarely there. The page of one never met
+SHALL open on its number, its shape in flat ink and one line that says where to look, and never on its
+name, its element or its figures: a place it lives in and whether by night, rarely or fishing, only
+once the player has been to such a place, and otherwise that it lives where the player has not been;
+for one that somebody hands over, that somebody of that town carries one, the town named only once
+visited; for a grown form, that it comes from another one, named only once that one was met, with the
+temperament it takes where the line branches. A legendary, the one that swims under the wheat and an
+Old One SHALL keep their shape hidden and have a line of their own. The box SHALL also open straight
+from a capture with the team full.
 
 #### Scenario: whole and kept
 - **WHEN** any species is read **THEN** it has every field, a page in Spanish and English and a don
 - **WHEN** the page of a creature of wind and light is open **THEN** it beats earth and darkness and loses to rock and darkness
 - **WHEN** the page of a creature met but never had is open **THEN** it says its places, "by night" or "rarely" where so; one that only bites says its waters ("fishing"); one that lives in neither says that
+- **WHEN** the page of a creature never met is open **THEN** it shows a shape and a clue and no name; the clue names only a place the player has been to and a form the player has met
 - **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
 - *Verifies:* `test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met`,
+  `test_a_page_never_met_opens_on_its_shape_and_a_clue_and_never_names_it`,
   `test_one_that_only_bites_is_sent_to_its_water`,
   `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
   `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,
   `test_a_page_reads_both_elements_of_a_creature_together`,
   `test_a_bestiary_page_shows_what_both_elements_say`,
   `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`
+
+### Requirement: A bestiary that can be completed
+
+Every page SHALL be within reach of one single game, whichever creature it began with, one retired
+from the first choice included: each species lives wild (in the grass of a map that has such grass,
+or in a water that is fished), is handed over by somebody of a map, grows from one of those, is a
+legendary or the one given at the Jousts, or is an Old One, which counts as had once the six are
+beaten. A line that branches by temperament SHALL have every branch only from a kind that can be had
+more than once. `LillomonAlbum` holds where each comes from, and the clues of the pages read the
+same lists. The bestiary SHALL say how many pages are still missing, the Old Ones among them, and
+that none is. With none missing, aunt Tere SHALL sign a diploma, once, and the pass shows it.
+
+#### Scenario: every page, in one game
+- **WHEN** what a game begun with any first creature can come by is worked out from the maps and the story's lists **THEN** it holds every page
+- **WHEN** a first form is taken out of those lists, or one handed over once stands alone before a branch **THEN** it, or the branches, are out of reach
+- **WHEN** the lists of what is handed over are read **THEN** each names a map, and the one handed out for ever is never put up in the back room
+- *Verifies:* `test_every_page_can_be_had_in_one_game_whatever_it_began_with`,
+  `test_a_species_with_no_source_or_only_one_of_its_branches_is_told_apart`,
+  `test_what_the_grass_does_not_hold_is_handed_over_by_somebody_of_a_map`
+
+#### Scenario: what is missing, and the diploma
+- **WHEN** the bestiary is open **THEN** it says how many pages are missing, or that none is
+- **WHEN** every page is had and the Old Ones are beaten **THEN** aunt Tere signs the diploma at the next talk, once, it is saved, and the pass shows it
+- *Verifies:* `test_the_bestiary_counts_what_is_missing_and_aunt_tere_signs_a_diploma_for_all_of_it`
 
 ### Requirement: How large a creature is
 
