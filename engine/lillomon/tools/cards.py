@@ -8,7 +8,8 @@ the Jousts are read from the game's files, so a card is never behind the game; t
 of texts.gd, checked to be there still), the notes and the friends' titles are written in PEOPLE.
 Writes one PNG a person, 1400 px wide and in Spanish, and two sheets with all of them, only into a new
 temporary folder or DIR. --game reads another checkout's `engine/lillomon`. --shared prints no picture:
-it lists each creature two children carry in the same set of teams, and exits 1 when there is any.
+it lists each line of creatures (a creature and all it grows into) that two of the children and the
+four friends of the friendlies carry, whatever the set of teams, and exits 1 when there is any.
 Needs Pillow.
 """
 import argparse
@@ -27,6 +28,7 @@ ELEMENTS = {
 }
 CHILDREN = ["arturo", "emma", "amaya", "ruben", "bruno", "gabriel", "adela"]
 FRIENDS = ["javi", "primos", "luisin", "diego", "manu", "alberto", "pablo"]
+OF_THE_FRIENDLIES = ["diego", "manu", "alberto", "pablo"]
 # says: [key of texts.gd, the words taken from it]. rows: [heading, set of teams, id in it, size of a creature].
 # art: pictures under assets/ and how many times their size they are drawn (a backdrop: its width in px).
 PEOPLE = {
@@ -51,18 +53,22 @@ PEOPLE = {
               "says": ["deal_taken_sistema", "No puede fallar. Lo pone en el nombre."],
               "notes": ["Tres oportunidades al día. Las tres, buenísimas.", "El Sistema Infalible, los libros escritos por una",
                         "máquina y las entradas que no quiere nadie.", "También limonada: la primera es de la casa.", "En la trastienda pone cada día un lillomon raro."],
+              "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "diego", 192]],
               "art": [["objects/mesa_negocios", 6], ["objects/mesa_limonada", 6]]},
     "manu": {"name": "Manu", "inks": ["6fb4e0", "ffffff"], "figure": "trainers/manu", "title": "El Mánager del Lillomunio",
              "says": ["manu", "Un juego de mánager entre amigos. Bueno: entre amigos y Fabio."],
              "notes": ["Ficha. Cada día te pide un lillomon, se lo", "enseñas, lo apunta y te paga el mate.",
-                       "Su rival de toda la vida es Fabio, y te manda", "a espiarle la alineación a Vallecas."], "art": [["battle/barrio", 900]]},
+                       "Su rival de toda la vida es Fabio, y te manda", "a espiarle la alineación a Vallecas."], "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "manu", 192]],
+             "art": [["battle/barrio", 900]]},
     "alberto": {"name": "Alberto", "inks": ["2f62b8", "c8a46a"], "faces": ["alberto"], "title": "El del Coche Azul",
                 "says": ["alberto", "El coche hizo lo que pudo."],
                 "notes": ["El navegador dijo: «continúe recto». Continuó.", "Ahí sigue el coche, encima del resalto.", "Va todas las tardes a hacerle compañía."],
+                "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "alberto", 192]],
                 "art": [["buildings/resalto_coche_10", 2.8]]},
     "pablo": {"name": "Pablo", "inks": ["c8322c", "f2c53a"], "faces": ["pablo"], "title": "El Alcalde de Villanueva",
               "says": ["pablo_2", "Si preguntan por el resalto: es de Meco."],
               "notes": ["La casa, azul, blanca y roja. La camiseta, roja.", "Tiene una rotonda con una estatua sin cabeza.", "Están muy orgullosos."],
+              "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "pablo", 192]],
               "art": [["buildings/chalet_frances_4", 3], ["buildings/victoria_3", 3]]},
 }
 PAIR = re.compile(r'\["(\w+)", (\d+)')
@@ -77,6 +83,8 @@ class Game:
         self.bestiary, self.maps, self.stage = read("game/bestiary.gd"), read("game/maps.gd"), read("story/stage.gd")
         self.texts = read("game/texts.gd").split('\n\t"en": {')[0]
         self.gang, jousts = read("game/gang.gd"), read("game/jousts.gd")
+        self.friends = self.gang[self.gang.index("const FRIENDS"):self.gang.index("const STARS")]
+        self.stars = self.gang[self.gang.index("const STARS"):self.gang.index("const STAR_LEVEL")]
         self.jousts = jousts[jousts.index("const KNIGHTS"):]
 
     def _find(self, pattern: str, text: str) -> str:
@@ -86,12 +94,13 @@ class Game:
         return found.group(1)
 
     def team(self, kind: str, who: str) -> list:
-        """[[species, level]] of `who` in a set: maps, back (after the Lillostela), jousts, match or house."""
+        """[[species, level]] of `who` in a set: maps, back (after the Lillostela), friendly, jousts, match or house."""
         if kind == "house":
             return [(s, 60) for s in re.findall(r'"(\w+)"', self._find(rf'"{who}": \[([^\]]*)\]', self.maps))]
         where = {
             "maps": (rf'\{{"id": "{who}", "at"[^\n]*?"team": (\[\[[^\n]*)', self.maps),
             "back": (rf'\n\t"{who}": (.*?)\]\]\]', self.gang),
+            "friendly": (rf'\n\t"{who}": ([^\n]*)', self.friends),
             "jousts": (rf'\{{"id": "{who}", .*?"team": ([^\n]*)', self.jousts),
             "match": (rf'"id": "{who}".*?"team": ([^\n]*)', self.stage),
         }[kind]
@@ -110,6 +119,14 @@ class Game:
         second = re.search(r'"second": "(\w+)"', line)
         return self._find(r'"name": "([^"]+)"', line), [self._find(r'"element": "(\w+)"', line)] + ([second.group(1)] if second else [])
 
+    def first_of(self, species: str) -> str:
+        """The first form of the line `species` belongs to."""
+        for before, line in re.findall(r'\n\t"(\w+)": (\{"name"[^\n]*(?:\n\t\t[^\n]*)*)', self.bestiary):
+            branches = re.search(r'"branches": \{([^}]*)\}', line)
+            if species in (re.findall(r': "(\w+)"', branches.group(1)) if branches else re.findall(r'"evolves": "(\w+)"', line)):
+                return self.first_of(before)
+        return species
+
     def text(self, key: str) -> str:
         return self._find(rf'"{key}": (\[[^\n]*?"\]|"[^"]*")', self.texts)
 
@@ -123,15 +140,17 @@ class Game:
 
 
 def shared(game: Game) -> dict:
-    """{set of teams: {species: the children who carry it}} for what more than one carries."""
-    out = {}
-    for kind in ("maps", "back", "jousts"):
-        who = defaultdict(list)
-        for child in CHILDREN:
-            for species in dict.fromkeys(s for s, _ in game.team(kind, child)):
-                who[species].append(child)
-        out[kind] = {s: names for s, names in who.items() if len(names) > 1}
-    return out
+    """{first form of a line: {who: [what they carry of it, by set of teams]}} for the lines more than one carries,
+    among the children and the friends who ask for a friendly."""
+    who = defaultdict(lambda: defaultdict(list))
+    for person in CHILDREN + OF_THE_FRIENDLIES:
+        for kind in ("maps", "back", "jousts") if person in CHILDREN else ("friendly",):
+            for species in dict.fromkeys(s for s, _ in game.team(kind, person)):
+                who[game.first_of(species)][person].append(f"{game.creature(species)[0]} in {kind}")
+        star = re.search(rf'"{person}": "(\w+)"', game.stars)
+        if star:
+            who[game.first_of(star.group(1))][person].append(f"{game.creature(star.group(1))[0]} to hand over")
+    return {line: dict(names) for line, names in who.items() if len(names) > 1}
 
 
 def drawer(game: Game):
@@ -268,10 +287,9 @@ def main() -> int:
     game = Game(args.game)
     if args.shared:
         found = shared(game)
-        for kind, creatures in found.items():
-            for species, names in creatures.items():
-                print(f"{kind}: {game.creature(species)[0]} · {', '.join(names)}")
-        return int(any(found.values()))
+        for line, names in found.items():
+            print(f"the line of {game.creature(line)[0]} · " + " · ".join(f"{PEOPLE[who]['name']}: {', '.join(what)}" for who, what in names.items()))
+        return int(bool(found))
     out = args.out or Path(tempfile.mkdtemp(prefix="lillomon-cards-"))
     out.mkdir(parents=True, exist_ok=True)
     card, sheet = drawer(game)

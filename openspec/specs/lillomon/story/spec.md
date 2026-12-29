@@ -1992,16 +1992,28 @@ distance to it, and nobody under the level written. The fight is a leader's. Los
 the game stays where it stood, healed. Winning SHALL pay coins and polish that trainer's pin, which the
 pass counts; whoever had never beaten that trainer SHALL also get the first pin and what the first win
 gives. Before the Lillostela nothing of this shows: they bring the team they always had. The day's
-rematch with one of them SHALL bring the six once they have come back. A creature on one trainer's
-bench MAY be of the line of another's star: it grows with its team as any creature does, carries no
-plan and is never that trainer's star.
+rematch with one of them SHALL bring the six once they have come back.
+
+No line of creatures (a creature and all it grows into) SHALL be carried by two of the special
+trainers and the four friends of the friendlies, in the four a child first brings, the six they come
+back with, their mounts at the Jousts, a friend's five or the star any of them hands over: who meets
+them all meets a different team each time. The captain of the Big Match, the cousins and the champion
+are outside this rule.
+
+The sixth, who waits in Meco, SHALL open his first fight with the rag rabbit he sleeps with, which is
+its king by the time the fight stands at a level where it has grown, and SHALL come back with that
+king as the last of his six, with its own technique in both plans; the first creature he always had
+stays in both teams as one more.
 
 #### Scenario: the teams that come back
 - **WHEN** the teams are read **THEN** there is one for every special trainer of the maps, in the maps' order, and each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
-- **WHEN** Bruno's team comes back **THEN** the hare on his bench has grown as his team has, with no plan, and his star is his own
+- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them, and the hare's line is on nobody's bench but its owner's
+- **WHEN** the sixth's teams are read **THEN** the rag rabbit opens his first fight, grown into its king with seven stamps, and the king closes the six he comes back with
 - **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with the hare in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
 - *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
-  `test_the_hare_on_another_bench_grows_with_its_team_and_is_nobody_else_s_star`,
+  `test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench`,
+  `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends`,
+  `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
   `test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form`
 
 #### Scenario: the fight, its pin and what a first win gives
@@ -2011,6 +2023,49 @@ plan and is never that trainer's star.
 - *Verifies:* `test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin`,
   `test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts`,
   `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
+
+
+### Requirement: Friendlies with four friends after the Lillostela
+
+Once the Lillostela is won, four friends who stand on the maps for other business (the manager in the
+Casco, the one by the car on the hump, the mayor of Villanueva and the one who deals in the park) SHALL
+each ask for a friendly before anything else when spoken to, until one is won that day. Each brings
+four creatures of their own, all last forms, and a fifth of one form with its own technique, their
+star, of lines no other of the four carries, each fighting to a plan of its own, all five two
+levels over the player's best, nobody under the level written nor past the highest. The fight is a leader's, in the street. No coin SHALL be asked for, staked or paid.
+Losing SHALL cost nothing: the game stays where it stood, healed, and the friendly can be asked for
+again the same day. Said no, the friend goes on with their usual business in the same talk. Before
+the Lillostela, and while the one who deals is held in Meco, nothing of this shows.
+
+#### Scenario: the four and their teams
+- **WHEN** the teams are read **THEN** there are four friends with four last forms and their star each, no line in two teams, the creatures written at any height and each with a plan it knows, all five two levels over the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
+- *Verifies:* `test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
+
+#### Scenario: a friendly a day
+- **WHEN** one of them is spoken to with the Lillostela won and the friendly is won **THEN** the four fought as a leader's team at the player's height, the day is kept, no coin changed hands, the same day they only say their usual lines, and the day after they ask again
+- **WHEN** the friendly is lost **THEN** the day is not spent, the team is healed where it stood and no coin is lost
+- **WHEN** the Lillostela is not won, or the one who deals is held in Meco **THEN** nobody asks for a friendly
+- *Verifies:* `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
+  `test_no_friendly_is_asked_before_the_lillostela_nor_of_the_one_held_in_meco`
+
+
+### Requirement: A star handed over once
+
+Eight people SHALL each hand over, once, a creature of one form that only they carry, at level 40: three
+of the special trainers when their comeback is won, the four friends when a friendly of theirs is
+won, and the captain of the Big Match once the match is won. It SHALL be given in the same talk as
+that win, or, to a game that had already won it, the next time that person is spoken to, before
+anything else they say. It joins the team, or the box when the team is full, and is counted as owned.
+Who gives which is one list, and one more is one more row in it.
+
+#### Scenario: given once, also to a game past the moment
+- **WHEN** the list is read **THEN** eight give one of one form each, with its page among the last and words for it in both languages; a child beaten since coming back, a friend beaten in a friendly and the captain with the match won have theirs to give, and nobody else
+- **WHEN** a game that had already beaten one of them speaks to them with a full team **THEN** the creature goes to the box at level 40, is counted as owned and is not given again
+- **WHEN** a friend's first friendly is won **THEN** the star is handed over in that talk and joins the team
+- **WHEN** the Big Match is won with a full team **THEN** the captain hands his own over in that talk and it goes to the box
+- *Verifies:* `test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team`,
+  `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
+  `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`
 
 ### Requirement: The road east of Meco
 
@@ -2506,7 +2561,7 @@ noted and no ribbon, sees no mark and gets nothing.
 
 #### Scenario: the king in the lists
 - **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 52 with Cape of Stars, a shove and a daybreak, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
-- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were`,
+- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
 
 #### Scenario: the wake and the mark apart

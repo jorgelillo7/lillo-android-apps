@@ -434,6 +434,24 @@ func _back_team(id: String) -> Array:
 		return with_plan(_wild(member[0], member[1]), member[2]))
 
 
+## Whoever has a star to hand over (LillomonGang.star_due) says so and gives it, once: it joins the team,
+## or the box when the team is full. True when it was given.
+func _star_word(who: Dictionary) -> bool:
+	var giver: String = who.get("actor", who.id)
+	if not LillomonGang.star_due(giver, save):
+		return false
+	await _say(who.get("name", who.id), _face(who), giver + "_estrella")
+	var star := _wild(LillomonGang.STARS[giver], LillomonGang.STAR_LEVEL)
+	var joined := save.keep(star)
+	save.flags[LillomonGang.STAR_GIVEN + giver] = true
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("star_joins") % star.name())
+	await _tell(texts.t("joined" if joined else "boxed") % star.name())
+	return true
+
+
 ## One of the gang, once the Lillostela is won: the fight with their six, as a leader's. Losing leaves
 ## the game where it stood, healed. Winning pays, polishes their pin and, for whoever had never beaten
 ## them, gives what the first win gives.
@@ -475,6 +493,7 @@ func _comeback(who: Dictionary) -> void:
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
 	if _owes(who):
 		await _bring(who)
+	await _star_word(who)
 	_show_goal()
 
 

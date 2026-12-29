@@ -636,6 +636,7 @@ func test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once() -> 
 	assert_false(game.world.people.has(game.BIG_MATCH.id), "he goes back to his court")
 	assert_eq(game.save.big_match(), -1, "and the goal says no more of it")
 	assert_eq(game.save.flags.get(game.JAVI_DAY), 399, "and the day of the match has no rematch")
+	assert_eq(game.save.box.map(func(m: LillomonMonster) -> String: return m.species), ["tumbon"], "and he hands his own over, to the box of a full team")
 	assert_true(LillomonSave.load_from().flags.get("has_trofeo", false), "all of it stored with the fight")
 	var held: int = game.save.money
 	game.today = 400

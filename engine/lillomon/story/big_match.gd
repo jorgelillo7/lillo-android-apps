@@ -128,6 +128,7 @@ func _javi(who: Dictionary) -> void:
 		await _bring({"id": BIG_MATCH.id, "brings": BIG_MATCH_BRINGS})
 	_show_goal()
 	await _say(who.id, face, "partido_grande")
+	await _star_word(who)
 	await _play_padel(who)
 
 

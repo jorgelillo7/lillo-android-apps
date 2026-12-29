@@ -5,32 +5,57 @@ extends RefCounted
 
 ## id -> the team as written, weakest first and the star last: [species, level, first plan, second plan].
 const BACK := {
-	"gabriel": [["anadon", 44], ["barbazo", 45], ["bidoncol", 45], ["libelulon", 46, ["descarga", "chorro", "amago"], ["buche", "calambre", "rociada"]],
+	"gabriel": [["anadon", 44], ["barbazo", 45], ["charquin", 45], ["libelulon", 46, ["descarga", "chorro", "amago"], ["buche", "calambre", "rociada"]],
 		["bocarriega", 47, ["buche", "chatarrazo", "rociada"], ["chorro", "limadura", "zancadilla"]],
 		["acequion", 48, ["riada", "rociada", "guardia"], ["riada", "chatarrazo", "brio"]]],
-	"adela": [["raposal", 44], ["espadanon", 45], ["mangaviento", 45], ["somierana", 46, ["lodazo", "chatarrazo", "zancadilla"], ["polvareda", "chatarrazo", "brio"]],
-		["alpargaton", 47, ["savia", "polvareda", "zancadilla"], ["enredo", "lodazo", "pincho"]],
+	"adela": [["raposal", 44], ["espadanon", 45], ["trashumon", 45], ["sisonazo", 46, ["pedorreta", "pincho", "despeine"], ["rafaga", "savia", "amago"]],
+		["atardecin", 47, ["fogonazo", "contraluz", "amago"], ["chamusquina", "clarear", "destello"]],
 		["praderon", 48, ["atolladero", "zancadilla", "brio"], ["atolladero", "polvareda", "soplido"]]],
-	"bruno": [["somierana", 44], ["torreon", 45], ["barrizal", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
+	"bruno": [["somierana", 44], ["trasnochon", 45], ["miliarin", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
 		["rosayeso", 47, ["pedrada", "destello", "guardia"], ["parapeto", "contraluz", "brio"]],
 		["murallon", 48, ["derrumbe", "fichar", "guardia"], ["derrumbe", "polvareda", "brio"]]],
-	"emma": [["vencejet", 44], ["farolera", 45], ["urracero", 45], ["radiogrillo", 46, ["descarga", "zancadilla", "chatarrazo"], ["calambre", "limadura", "amago"]],
+	"emma": [["tiovivon", 44], ["farolera", 45], ["urracero", 45], ["abejarrayo", 46, ["avispero", "lodazo", "zancadilla"], ["descarga", "polvareda", "amago"]],
 		["bafleton", 47, ["descarga", "susto", "brio"], ["coco", "calambre", "amago"]],
 		["relampardal", 48, ["tormenton", "calambre", "fichar"], ["tormenton", "soplido", "brio"]]],
-	"amaya": [["tejagato", 44], ["vencejet", 45], ["incunablo", 45], ["mangaviento", 46, ["soplido", "pedrada", "fichar"], ["rafaga", "parapeto", "brio"]],
+	"amaya": [["tejagato", 44], ["vencejet", 45], ["incunablo", 45], ["estelilla", 46, ["contraluz", "rafaga", "amago"], ["clarear", "despeine", "soplido"]],
 		["navileon", 47, ["contraluz", "destello", "guardia"], ["clarear", "mordisco", "brio"]],
 		["campanaria", 48, ["campanada", "calambre", "zancadilla"], ["campanada", "destello", "brio"]]],
-	"ruben": [["tortillin", 44], ["castanazo", 45], ["farolera", 45], ["porrazo", 46, ["fogonazo", "zancadilla", "parapeto"], ["chamusquina", "pedrada", "brio"]],
+	"ruben": [["tortillin", 44], ["castanazo", 45], ["granducon", 45], ["porrazo", 46, ["fogonazo", "zancadilla", "parapeto"], ["chamusquina", "pedrada", "brio"]],
 		["caniculon", 47, ["fogonazo", "amago", "soplido"], ["chamusquina", "rafaga", "brio"]],
 		["hornazo", 48, ["hornada", "amago", "parapeto"], ["hornada", "pedrada", "brio"]]],
-	"arturo": [["farolera", 44], ["torreon", 45], ["anadon", 45], ["alpargaton", 46, ["savia", "lodazo", "zancadilla"], ["enredo", "polvareda", "pincho"]],
-		["espadanon", 47, ["savia", "chorro", "guardia"], ["enredo", "buche", "brio"]],
-		["cardonal", 48, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]]],
+	"arturo": [["torreon", 44], ["carlancon", 45], ["alpargaton", 46, ["savia", "lodazo", "zancadilla"], ["enredo", "polvareda", "pincho"]],
+		["escobruja", 47, ["acecho", "rafaga", "amago"], ["coco", "soplido", "susto"]], ["cardonal", 47, ["cardazo", "susto", "guardia"], ["cardazo", "savia", "polvareda"]],
+		["dudurrey", 48, ["capaestelar", "contraluz", "amago"], ["capaestelar", "clarear", "susto"]]],
 }
+## The friends who ask for a friendly once the Lillostela is won, by the actor who plays them: four of
+## their own and their star last, [species, level, plan (optional)], fought as written or raised to
+## the player's height.
+const FRIENDS := {
+	"manu": [["sedalia", 44, ["urdimbre", "polvareda", "guardia"]], ["radiogrillo", 45, ["interferencia", "quitamiedos", "amago"]], ["verbenal", 45, ["verbenazo", "coco", "amago"]],
+		["pregonal", 46, ["pregon", "portazo", "clarear"]], ["relaton", 48, ["golcantado", "calambrazo", "soplido"]]],
+	"alberto": [["paradon", 44, ["horamuerta", "bachazo", "guardia"]], ["retrason", 45, ["retrasoindefinido", "quitamiedos", "guardia"]], ["adelanton", 45, ["antesdehora", "quitamiedos", "amago"]],
+		["bidoncol", 46, ["bidonazo", "bolardazo", "guardia"]], ["derrapon", 48, ["aceleron", "limadura", "amago"]]],
+	"pablo": [["birretin", 44, ["intermitente", "contraluz", "guardia"]], ["alcionin", 45, ["goteron", "intermitente", "amago"]], ["olivarro", 45, ["vareo", "bolardazo", "guardia"]],
+		["pretorion", 46, ["formacion", "quitamiedos", "brio"]], ["encajon", 48, ["piezasuelta", "contraluz", "guardia"]]],
+	"diego": [["huchin", 44, ["sablazo", "tembleque", "guardia"]], ["mapachorro", 45, ["mangazo", "bachazo", "amago"]], ["garrapinon", 45, ["caramelazo", "pelusilla", "guardia"]],
+		["extravion", 46, ["facturazo", "quitamiedos", "guardia"]], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
+}
+## The one each of these hands over, once, to whoever has beaten them where it says in `star_due`: a
+## creature of one form at STAR_LEVEL. One more is one more row.
+const STARS := {"gabriel": "palosaurio", "bruno": "algodogo", "emma": "piruetina", "manu": "relaton", "alberto": "derrapon",
+	"pablo": "encajon", "diego": "pelotazo", "javi": "tumbon"}
+const STAR_LEVEL := 40
+## The flag that keeps a star handed over, before its giver.
+const STAR_GIVEN := "star_"
+## The flags a friendly leaves, before the friend's actor: the day of the last one won, and one won ever.
+const FRIEND_DAY := "friend_day_"
+const FRIEND_WON := "friend_won_"
 ## The flag a comeback won leaves, before the trainer's id: the polished pin.
 const WON := "back_"
 ## How far under the player's best the star stands.
 const UNDER := 1
+## How far over the player's best a friend's five stand in a friendly.
+const FRIEND_OVER := 2
 
 
 ## True when `id` comes back, for a player who has won the Lillostela.
@@ -59,3 +84,22 @@ static func team(id: String, best: int, second := false, only := 0, under := UND
 		var plans: Array = written[i].slice(2)
 		out.append([moved[i][0], moved[i][1], [] if plans.is_empty() else plans[mini(int(second), plans.size() - 1)]])
 	return out.slice(-only) if only > 0 else out
+
+
+## Those `id` brings to a friendly against a player whose best stands at `best`: [[species, level, plan]],
+## the species written, every one FRIEND_OVER over `best`, nobody under
+## what is written nor past the highest level.
+static func friend_team(id: String, best: int) -> Array:
+	var written: Array = FRIENDS[id]
+	return written.map(func(member: Array) -> Array:
+		return [member[0], clampi(best + FRIEND_OVER, int(member[1]), LillomonMonster.MAX_LEVEL), member[2] if member.size() > 2 else []])
+
+
+## True when `giver` has a star to hand over to this game: beaten after the Lillostela (a child's
+## comeback, a friend's friendly) or, for the captain of the Big Match, with the match won.
+static func star_due(giver: String, save: LillomonSave) -> bool:
+	if not STARS.has(giver) or save.flags.get(STAR_GIVEN + giver, false):
+		return false
+	if giver == "javi":
+		return bool(save.flags.get(LillomonSave.BIG_MATCH_WON, false))
+	return won(save, giver) if BACK.has(giver) else bool(save.flags.get(FRIEND_WON + giver, false))
