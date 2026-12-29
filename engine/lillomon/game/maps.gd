@@ -2467,7 +2467,7 @@ const MAPS := {
 		"exits": [{"at": [0, 24], "to": "guadalajara", "land": [44, 7]}, {"at": [0, 25], "to": "guadalajara", "land": [44, 8]}, {"at": [24, 0], "to": "hita", "land": [1, 33]}, {"at": [25, 0], "to": "hita", "land": [2, 33]}],
 		"npcs": [
 			{"id": "corredor_tortola", "at": [6, 22], "actor": "corredor", "facing": "left", "team": [["trashumon", 50], ["abejarrayo", 51]], "pays": 0.1, "gives": "bocata"},
-			{"id": "ciclista_campina", "at": [14, 17], "actor": "ciclista", "facing": "left", "team": [["alpargaton", 51], ["barrizal", 52], ["caniculon", 52]], "pays": 0.1, "gives": "cantimplora"},
+			{"id": "ciclista_campina", "at": [14, 17], "actor": "ciclista", "facing": "left", "team": [["alpargaton", 50], ["barrizal", 51], ["caniculon", 51]], "pays": 0.1, "gives": "cantimplora"},
 			{"id": "hortelana_burgo", "at": [7, 14], "actor": "hortelana", "facing": "right", "team": [["olivarro", 51], ["trashumon", 52]], "pays": 0.1, "gives": "tortilla"},
 			{"id": "parapentista_muela", "at": [22, 6], "actor": "viajero", "facing": "left", "team": [["mangaviento", 52], ["incunablo", 52]], "pays": 0.1, "gives": "palomitas"},
 			{"id": "vecina_tortola", "at": [17, 25], "actor": "vecina", "facing": "left", "name": "vecina", "says": "vecina_tortola"},
