@@ -226,6 +226,11 @@ func test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_join
 	assert_true(ResourceLoader.exists("res://assets/objects/lomo_carrizo.png"))
 	var at := Vector2i(sight.at[0], sight.at[1])
 	assert_false(LillomonMaps.walkable("carrizal", at), "where nobody walks")
+	var drawn: Image = load("res://assets/objects/lomo_carrizo.png").get_image()
+	var painted := drawn.get_used_rect()
+	var left := at.x * LillomonTiles.SIZE + (LillomonTiles.SIZE - drawn.get_width()) / 2 + painted.position.x
+	for x in range(left / LillomonTiles.SIZE, (left + painted.size.x - 1) / LillomonTiles.SIZE + 1):
+		assert_true("wj".contains(LillomonMaps.tile("carrizal", Vector2i(x, at.y))), "all of it lies in the river, none on the bank: column %d" % x)
 	var near: Array = _reached("carrizal", []).keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)
 	var north: Array = place.exits.filter(func(exit: Dictionary) -> bool: return exit.to == "puente_arabe")
 	assert_eq(north.size(), 2)

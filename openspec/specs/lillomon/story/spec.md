@@ -2099,7 +2099,7 @@ filed and a line more on the sign of the winged statue, which says nothing of wh
 looks; a hollow in the sand of Alovera's beach works, told by a post outside its fence, and one line more from the
 explorer once she has been beaten; one wake of pressed wheat that runs out of Azuqueca by its edge over
 a field nobody walks, a witness and a sign at the field's edge; a line in the logbook of the hide, and,
-in the river's reeds by the ponds' north way out, a back that shows once and is gone; nobody leaves by
+in the river's reeds by the ponds' north way out, a back that shows once, all of it in the water, and is gone; nobody leaves by
 that way without coming near it. The guard of Meco, once the
 Lillostela is held and not before, has heard that the stamps over there are ribbons. No other of these
 words names ribbons, and none names a whale, the lists or their town; none is taken back later, since

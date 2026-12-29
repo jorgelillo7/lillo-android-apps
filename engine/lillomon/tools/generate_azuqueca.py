@@ -585,13 +585,14 @@ def picnic_table():
 
 def reed_back():
     """What shows once over the reeds of the ponds: a long low back the colour of straw, furrowed along its length,
-    with the reeds it rises through standing before it, 112 x 48."""
-    art, d = sheet(112, 48)
+    with the reeds it rises through standing before it, 96 x 48 at the right of a sheet 160 wide: hung centred over the
+    water tile beside a bank, it starts at that tile's edge and all of it lies in the water."""
+    art, d = sheet(96, 48)
     r = random.Random("lomo")
     px = art.load()
     straw = [(176, 128, 52), (206, 162, 84), (228, 190, 108), (242, 212, 138), (250, 228, 168)]
-    for x in range(6, 106):
-        t = (x - 6) / 99
+    for x in range(5, 91):
+        t = (x - 5) / 85
         rise = 22 * math.sin(math.pi * t ** 0.8) ** 0.55
         top = 44 - round(rise)
         for y in range(top, 46):
@@ -601,19 +602,21 @@ def reed_back():
         if top < 44:
             px[x, top] = px[x, top + 1] = rgba((132, 96, 48))
     for lift in (6, 11):
-        for x in range(22, 96):
-            t = (x - 6) / 99
+        for x in range(19, 82):
+            t = (x - 5) / 85
             y = 44 - round(22 * math.sin(math.pi * t ** 0.8) ** 0.55) + lift
             if y < 40 and x % 9 != 0:
                 px[x, y] = rgba((168, 96, 64))
     reed, head = ((122, 168, 84), (78, 128, 64), (46, 88, 56)), ((201, 178, 90), (150, 128, 62))
-    for x in range(1, 111, 3):
+    for x in range(1, 95, 3):
         tall = r.randrange(12, 24)
         lean = r.choice((-1, 0, 0, 1))
         d.line((x, 47, x + lean, 47 - tall), fill=rgba(r.choice(reed)))
         if r.random() < 0.5:
             d.line((x + lean, 47 - tall, x + lean, 44 - tall), fill=rgba(r.choice(head)))
-    return art
+    hung, _ = sheet(160, 48)
+    hung.paste(art, (64, 0))
+    return hung
 
 
 PICTURES = {
