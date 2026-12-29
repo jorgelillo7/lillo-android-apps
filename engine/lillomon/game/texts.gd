@@ -3659,6 +3659,24 @@ const WORDS := {
 		"box_last": "Alguien tiene que poder luchar.",
 		"bestiary": "Bestiario", "bestiary_count": "Vistos %d · Tuyos %d · Por aquí viven %d", "unknown": "???",
 		"only_seen": "Lo has visto, pero aún no has tenido uno.", "beats": "Gana a", "loses_to": "Pierde contra",
+		"tere_resto": ["¡La Lillostela! Enmarcada la quiero. Y ahora que ya sabes cuidar de uno…", "Los que no elegiste llevan desde aquel día mirando por la ventana. Llévatelos, que me dejan la huerta sin lechugas.", "Son pequeños todavía. Tú ya sabes lo que hay que hacer."],
+		"tere_diploma": ["A ver ese bestiario… Página, página, página… ¡No falta ni una!", "Esto no lo había visto yo nunca. Y mira que he visto concursos de calabazas.", "Te he hecho un diploma. Lo firmo yo, que para algo los girasoles son míos."],
+		"album_diploma": "¡Tía Tere te da el Diploma del Bestiario!", "pass_album": "Diploma del Bestiario, firmado por tía Tere",
+		"bestiary_missing": "Te faltan %d páginas", "bestiary_missing_one": "Te falta 1 página", "bestiary_whole": "No te falta ninguna. Enséñaselo a tía Tere.", "bestiary_signed": "Completo, y con diploma.",
+		"manu_cede": ["Y ya que tenés la Lillostela: en el club me sobran canteranos.", "Este es %s. No me lo agradezcas: habla por tres. ¿Te lo llevás?"],
+		"manu_cede_no": ["Otro día será. Canteranos no me faltan."],
+		"signed_given": "¡Manu te cede a %s!",
+		"trastienda_unico": ["Y hoy, pongas lo que pongas, saco uno que no has tenido en tu vida. De los que no pisan la hierba."],
+		"trastienda_pone_unico": ["Yo pongo a %s, nivel %d, como el tuyo. Este no lo vas a encontrar en la hierba: solo sale de aquí.", "Viene de merendar, eso sí. Si me ganas, te lo llevas tal cual."],
+		"clue_lives": "Vive en %s. Todavía no os habéis cruzado.", "clue_lives_night": "Sale de noche en %s. De día, ni rastro.", "clue_lives_rare": "Se deja ver muy de vez en cuando en %s. Paciencia.",
+		"clue_lives_fish": "Pica en las aguas de %s. Hace falta caña y no tener prisa.", "clue_far": "Vive donde todavía no has estado. El Camino es largo.",
+		"clue_given": "En %s hay quien lleva uno encima. Hablando se entiende la gente.", "clue_given_far": "Lo lleva alguien de un sitio donde todavía no has estado.",
+		"clue_given_later": "En %s alguien te dará uno cuando tengas la Lillostela. Antes, ni preguntes.", "clue_given_beat": "En %s hay quien lleva uno encima. Hay que ganarle a quien lo lleva.",
+		"clue_given_beat_later": "En %s hay quien lleva uno. Hay que ganarle, y no querrá pelear hasta que tengas la Lillostela.",
+		"clue_lost_later": "Anda perdido por %s. Nadie te hablará de él hasta que tengas la Lillostela.", "clue_lost": "Anda perdido por %s. Quien lo echa de menos te dirá dónde esperarlo.",
+		"clue_grown": "No se encuentra: sale de otro lillomon cuando pega el estirón.", "clue_grown_of": "Sale de %s cuando pega el estirón.", "clue_grown_temper": "Sale de %s cuando pega el estirón, si es %s.",
+		"clue_wayfarer": "Anda su camino. De este solo hay rumores, y ninguno coincide.", "clue_whale": "Dicen que algo nada por debajo del trigo. Dicen.",
+		"clue_old": "Más viejo que el Camino. Quien los guarda no se los enseña a cualquiera.",
 		"height_of": "Altura %s", "length_of": "Largo %s", "wingspan_of": "Envergadura %s",
 		"becomes": "Pega el estirón a %s en el nivel %d.",
 		"page_ciguin": "Cría de cigüeña que aún no sabe volar recto. Castañetea el pico cuando se enfada.",
@@ -7555,6 +7573,24 @@ const WORDS := {
 		"box_last": "Someone has to be able to fight.",
 		"bestiary": "Bestiary", "bestiary_count": "Seen %d · Yours %d · %d live round here", "unknown": "???",
 		"only_seen": "You have seen it, but have not had one yet.", "beats": "Beats", "loses_to": "Loses to",
+		"tere_resto": ["The Lillostela! I want it framed. And now that you know how to look after one…", "The ones you did not pick have been staring out of the window since that day. Take them, they are leaving me without lettuces.", "They are still small. You know what to do."],
+		"tere_diploma": ["Let me see that bestiary… Page, page, page… Not one missing!", "I had never seen this. And I have seen pumpkin contests.", "I made you a diploma. I sign it myself: the sunflowers are mine, after all."],
+		"album_diploma": "Aunt Tere gives you the Bestiary Diploma!", "pass_album": "Bestiary Diploma, signed by aunt Tere",
+		"bestiary_missing": "%d pages missing", "bestiary_missing_one": "1 page missing", "bestiary_whole": "None missing. Show it to aunt Tere.", "bestiary_signed": "Complete, with a diploma.",
+		"manu_cede": ["And since you hold the Lillostela: the club has youngsters to spare.", "This one is %s. Do not thank me: it talks for three. Will you take it?"],
+		"manu_cede_no": ["Another day, then. I am never short of youngsters."],
+		"signed_given": "Manu lets you have %s!",
+		"trastienda_unico": ["And today, whatever you put up, I bring one you have never had. The kind that never sets foot in the grass."],
+		"trastienda_pone_unico": ["I put up %s, level %d, like yours. You will not find this one in the grass: it only comes out of here.", "It has just had its tea, mind. If you beat me, you take it as it is."],
+		"clue_lives": "It lives in %s. You have not crossed paths yet.", "clue_lives_night": "It comes out by night in %s. By day, not a trace.", "clue_lives_rare": "It shows itself once in a while in %s. Patience.",
+		"clue_lives_fish": "It bites in the waters of %s. It takes a rod and no hurry.", "clue_far": "It lives where you have not been yet. The Way is long.",
+		"clue_given": "Somebody in %s carries one. People sort things out by talking.", "clue_given_far": "Somebody carries it, in a place where you have not been yet.",
+		"clue_given_later": "Somebody in %s will give you one once you hold the Lillostela. Not before, so do not ask.", "clue_given_beat": "Somebody in %s carries one. You have to beat whoever carries it.",
+		"clue_given_beat_later": "Somebody in %s carries one. You have to beat them, and they will not fight until you hold the Lillostela.",
+		"clue_lost_later": "It wanders lost round %s. Nobody will speak of it until you hold the Lillostela.", "clue_lost": "It wanders lost round %s. Whoever misses it will tell you where to wait.",
+		"clue_grown": "It is not found: it comes from another lillomon when it shoots up.", "clue_grown_of": "It comes from %s when it shoots up.", "clue_grown_temper": "It comes from %s when it shoots up, if it is %s.",
+		"clue_wayfarer": "It walks its road. There are only rumours of this one, and no two agree.", "clue_whale": "They say something swims under the wheat. They say.",
+		"clue_old": "Older than the Way. Whoever keeps them does not show them to just anybody.",
 		"height_of": "Height %s", "length_of": "Length %s", "wingspan_of": "Wingspan %s",
 		"becomes": "Grows up into %s at level %d.",
 		"page_ciguin": "A stork chick that cannot fly straight yet. It clatters its beak when cross.",
@@ -7827,6 +7863,16 @@ func home_line(species: String) -> String:
 	return t("lives_in") % ", ".join(homes.map(func(home: Dictionary) -> String:
 		var place := t("map_" + home.map)
 		return place if home.when == "" else t("lives_" + home.when) % place))
+
+
+## The one line of the page of a species never met, from `clue` as LillomonAlbum.clue gives it.
+func clue_line(clue: Dictionary) -> String:
+	if clue.map != "":
+		return t(clue.key) % t("map_" + clue.map)
+	if clue.from != "":
+		var from: String = LillomonBestiary.SPECIES[clue.from].name
+		return t(clue.key) % ([from, t("temper_is_" + clue.temper)] if clue.temper != "" else [from])
+	return t(clue.key)
 
 
 ## The heading of the first win over the champion: how long the game had been played by then.

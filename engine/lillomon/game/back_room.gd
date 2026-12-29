@@ -24,7 +24,8 @@ const TOO_WEAK := "trastienda_corto"
 
 
 ## Every species met wild somewhere (grass by day and by night, the rare one of a place, what a
-## rod brings up) and every form grown from one of them.
+## rod brings up) and every form grown from one of them; and the whole line of what lives in the
+## grass, the forms it grew from too.
 static func met_wild() -> Dictionary:
 	var out := {}
 	for map: String in LillomonMaps.MAPS:
@@ -34,6 +35,9 @@ static func met_wild() -> Dictionary:
 			if LillomonBestiary.SPECIES.has(species):
 				for form: String in LillomonBestiary.line_of(species):
 					out[form] = true
+		for species: String in LillomonMaps.residents(map):
+			for form: String in LillomonBestiary.line_of(LillomonBestiary.base_of(species)):
+				out[form] = true
 	return out
 
 
@@ -383,6 +387,14 @@ static func lend_rows(save: LillomonSave) -> Array:
 	if nearest >= 0 and not out.any(func(row: Dictionary) -> bool: return row.why == ""):
 		out[nearest].why = ""
 	return out
+
+
+## The creature of `species` the dealer brings as it is, at the level of `mine`: a first form only
+## he has, for a game that never had one.
+static func first_fighter(species: String, mine: LillomonMonster, day := 0) -> LillomonMonster:
+	var m := LillomonMonster.new(species, mine.level)
+	m.temperament = temper(species, day)
+	return m
 
 
 ## The creature that fights for the dealer against `mine` on `day`, and joins if it is beaten: the
