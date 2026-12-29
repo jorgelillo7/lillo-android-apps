@@ -1,6 +1,6 @@
 extends SceneTree
 ## Loads a saved game standing on every tile that could be stood on in an OLDER version's maps, and says
-## which would wake shut in or on something. Run it whenever a map changes shape.
+## which would wake shut in, on something, or on a way out when it was kept on none. Run it whenever a map changes shape.
 ## git show lillomon/v49:engine/lillomon/game/maps.gd > /tmp/old_maps.gd
 ## scripts/godot.sh --headless --path engine/lillomon --script tools/old_saves.gd -- /tmp/old_maps.gd [VERSION]
 ## VERSION is the save format that version of the game wrote (2 when left out): it decides which moved maps apply.
@@ -34,7 +34,7 @@ func _initialize() -> void:
 						"bag": {"pipas": 2}, "seen": ["cangrillo"], "caught": ["cangrillo"], "map": map, "x": x, "y": y, "flags": flags.duplicate(), "played": 100})
 					save.mend()
 					moved += int(save.map != map or save.at != at)
-					if not LillomonMaps.stands(save.map, save.at, save.flags) or LillomonMaps.shut_in(save.map, save.at, save.flags):
+					if not LillomonMaps.stands(save.map, save.at, save.flags) or LillomonMaps.shut_in(save.map, save.at, save.flags) or (old.exit_at(map, at).is_empty() and not LillomonMaps.exit_at(save.map, save.at).is_empty()):
 						bad += 1
 						print("BAD %s %s wakes on %s %s" % [map, at, save.map, save.at])
 	print("%d loads, %d moved to another tile, %d bad" % [tiles, moved, bad])
