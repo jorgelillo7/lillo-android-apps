@@ -5,7 +5,8 @@ back, the first black band on Sisillo's neck, one pose each of Granducón and Ta
 ruff turned to the fur of its body, with its ear flowers set again where the cut lost them; a clear mouth and a pink tongue on Derrapón, Relatón's
 slate body lighter, Algodogo's ears paler with a clean edge and a flatter topknot, a coral band round
 Piruetina's head, and Palosaurio's bark kept to its shoulder and its
-tail made one with its stick when it strikes. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
+tail made one with its stick when it strikes, and seen from behind the specks off Encajón's cream back and a grey
+patch off the ground by Derrapón's shoe. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -313,7 +314,34 @@ def palosaurio_strike():
     im.save(OUT / "poses" / "palosaurio.png")
 
 
+def encajon_back():
+    """The greenish specks the cut left on the cream of its back take the colour most common round them."""
+    for folder in ("back", "back/poses"):
+        im = Image.open(DRAWN / folder / "encajon.png").convert("RGBA"); p = im.load(); w, h = im.size
+        cream = lambda c: c[3] and c[0] > 195 and c[0] > c[2] + 25 and c[2] > 115
+        specks = {}
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                r, g, b, a = p[x, y]
+                if a and g > r and r > 85 and g > b:
+                    near = [p[x + i, y + j] for i in (-1, 0, 1) for j in (-1, 0, 1) if cream(p[x + i, y + j])]
+                    if len(near) >= 3: specks[x, y] = max(near, key=near.count)
+        for at, c in specks.items(): p[at] = c
+        im.save(OUT / folder / "encajon.png")
+
+
+def derrapon_back():
+    """Striking, seen from behind, a flat grey patch lay on the ground by its shoe: it goes, the puff of smoke stays."""
+    im = Image.open(DRAWN / "back" / "poses" / "derrapon.png").convert("RGBA"); p = im.load(); left = im.width // 3
+    ink = (17, 22, 53, 255)
+    for y in range(46, im.height):
+        for x in range(left + 50, 2 * left):
+            r, g, b, a = p[x, y]
+            if a and r > 130 and b > r: p[x, y] = ink if p[x - 1, y][0] > 130 and p[x - 1, y][3] else (0, 0, 0, 0)
+    im.save(OUT / "back" / "poses" / "derrapon.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon()
-    derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike()
+    derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike(); encajon_back(); derrapon_back()
     print("done")

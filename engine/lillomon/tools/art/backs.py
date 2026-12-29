@@ -133,9 +133,9 @@ NOTES = {
   "algodogo": " The creature, the same in all four frames: a big fluffy cream-white dog made of soft puffs, long hanging pale cream ears, a big round cotton puff of a tail, one blade of green grass in the coat of its chest. No collar, no spikes. From behind we see its broad fluffy white back, the back of its puffy head with the two long pale cream ears hanging at the sides, and nearest to us its big round cotton tail held up: no face, no eyes, no nose, no tongue, no blade of grass.",
   "piruetina": " The creature, the same in all four frames: a wooden spinning top: a round honey-wood head with a coral band round it and a knob on top, slim wooden arms, a wide body with coral, teal and gold painted bands narrowing to ONE metal point, no legs, and one long gold ribbon sweeping round its waist. From behind we see the smooth back of its wooden head with the coral band running round it and the knob on top, its slim arms raised, the painted bands of its body and the gold ribbon round its waist: no face. To attack it leans far to the left spinning, arms stretched out wide.",
 }
-## Creatures whose back must not stand taller than their front picture: open wings seen from behind are
+## Creatures whose back must not stand taller than their front picture: open wings and round bodies seen from behind are
 ## taller than wide, and scaling by the longer side would blow them up.
-NO_TALLER = {"cernillo", "planeon", "mangaviento"}
+NO_TALLER = {"cernillo", "planeon", "mangaviento", "pelotazo", "derrapon"}
 ## Creatures of one colour with a few small marks of another: their back is cut in their front picture's own colours
 ## first, or the cut of the palette would lose the marks.
 FRONT_COLOURS = {"ballenares", "praderon", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"}

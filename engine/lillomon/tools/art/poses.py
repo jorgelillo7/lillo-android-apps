@@ -118,6 +118,8 @@ NOTES = {
 ## Poses drawn too upright: pose (0 to 2) -> how many degrees it is tipped to the left before it is cut, and how many
 ## pixels it is lifted off the ground.
 TILT = {"pelotazo": {1: (24, 7)}, "derrapon": {1: (20, 0)}}
+## Creatures whose sheet drew the poses smaller than the one at rest: how much larger they are cut.
+LARGER = {"pelotazo": 1.12}
 
 
 def figures(sheet):
@@ -189,7 +191,7 @@ def cut(name):
     rest, *poses = figures(Image.open(SHEETS / f"{name}.png").convert("RGBA"))
     picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
     box = picture.getbbox()
-    scale = (box[3] - box[1]) / rest.height
+    scale = (box[3] - box[1]) / rest.height * LARGER.get(name, 1)
     # The picture is centred on its width, not on its feet: a pose leans as far as it does.
     lean = feet(rest) - rest.width / 2
     small, lifts = [], []
