@@ -11,7 +11,7 @@ const SIDES := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const SEEN := {
 	"arturo_trigo": ["meco", "arturo", [28, 9], "up", "seen_villanueva"],
 	"gabriel_resalto": ["tractores", "gabriel", [13, 23], "up", OPEN],
-	"bruno_rotonda": ["villanueva", "bruno", [20, 17], "down", OPEN],
+	"bruno_rotonda": ["villanueva", "bruno", [20, 16], "down", OPEN],
 	"emma_playa": ["alovera", "emma", [31, 25], "down", OPEN],
 	"amaya_observatorio": ["carrizal", "amaya", [14, 25], "left", OPEN],
 	"ruben_palacio": ["guadalajara", "ruben", [16, 9], "up", OPEN],
@@ -126,7 +126,18 @@ func test_what_the_children_say_on_the_way() -> void:
 	assert_ne(LillomonMaps.tile("tractores", Vector2i(gabriel.at[0], gabriel.at[1])), "~", "he stands off the one-tile way round the hump")
 	assert_eq(LillomonMaps.tile("tractores", Vector2i(gabriel.at[0], gabriel.at[1] - 2)), "B", "under the hump")
 	assert_eq(es.bruno_rotonda[-1], "Voy a ciegas, como siempre.")
-	assert_eq(es.emma_playa, ["Contenido de playa.", "El pájaro baila mejor que yo. Esto no lo subo."])
+	assert_eq(es.emma_playa, ["Contenido de playa.", "Hace un momento bailaba aquí un pájaro. Mejor que yo. Esto no lo subo."])
+	assert_eq(es.adela_puente[-1], "Yo he pasado seis veces. Voy ganando. Una oveja pasó tres y se fue.")
+	assert_eq(LillomonTexts.WORDS.en.emma_playa[-1], "A moment ago a bird was dancing here. Better than I do. I am not posting this.")
+	assert_eq(LillomonTexts.WORDS.en.adela_puente[-1], "I have crossed six times. I am winning. A sheep crossed three times and left.")
+	for key: String in ["emma_playa_2", "adela_puente_2"]:
+		for creature: String in ["pájaro", "oveja", "bird", "sheep"]:
+			assert_false(_words("es", key).contains(creature) or _words("en", key).contains(creature), "%s speaks of no creature beside her" % key)
+	var bruno := LillomonMaps.npc("villanueva", "bruno_rotonda")
+	var skater := LillomonMaps.npc("villanueva", "patinadora_villanueva")
+	assert_gte(maxi(absi(int(bruno.at[0]) - int(skater.at[0])), absi(int(bruno.at[1]) - int(skater.at[1]))), 2, "he stands clear of the skater who fights")
+	var statue: Array = LillomonMaps.MAPS.villanueva.signs.filter(func(s: Dictionary) -> bool: return s.text == "sign_victoria")
+	assert_lte(maxi(absi(int(bruno.at[0]) - int(statue[0].at[0])), absi(int(bruno.at[1]) - int(statue[0].at[1]))), 1, "and still by the statue's sign")
 	assert_eq(es.amaya_observatorio[0], "Chss. Han apuntado un chorro.")
 	assert_eq(es.ruben_palacio[0], "Tiene como mil pinchos. Llevo cuatro.")
 	assert_true(_words("es", "adela_puente").begins_with("dicen que"), "the legend of the bridge is told as a legend")
@@ -188,8 +199,21 @@ func test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_ther
 	var told: Array = LillomonMaps.MAPS.alovera.signs.filter(func(s: Dictionary) -> bool: return s.text == "sign_hueco_arena")
 	assert_eq(told.size(), 1)
 	var at := Vector2i(told[0].at[0], told[0].at[1])
-	assert_eq(LillomonMaps.tile("alovera", at), "f", "it is read over the fence")
-	assert_true(SIDES.any(func(side: Vector2i) -> bool: return _reached("alovera", []).has(at + side)), "from outside")
+	assert_eq(LillomonMaps.tile("alovera", at), "s", "it has a post of its own")
+	assert_eq(LillomonMaps.tile("alovera", at + Vector2i.DOWN), "f", "outside the fence, right before it")
+	var walked := _reached("alovera", [])
+	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT]:
+		assert_true(walked.has(at + side), "it is read from %s and the way goes on round it" % (at + side))
+	for other: Dictionary in LillomonMaps.MAPS.alovera.npcs + LillomonMaps.finds("alovera"):
+		assert_true(SIDES.any(func(side: Vector2i) -> bool: return walked.has(Vector2i(other.at[0], other.at[1]) + side)), "%s is still reached" % other.id)
+	var kept := LillomonSave.new()
+	kept.party = [LillomonMonster.new("cangrillo", 50)]
+	kept.stamps = NINE.duplicate()
+	kept.flags = STAGES[1].duplicate()
+	kept.map = "alovera"
+	kept.at = at
+	var again := LillomonSave.from_dict(kept.to_dict())
+	assert_true(again.map == "alovera" and again.at != at and walked.has(again.at) and maxi(absi(again.at.x - at.x), absi(again.at.y - at.y)) <= 1, "a game kept where the post now stands wakes beside it")
 	assert_true(_words("es", "sign_hueco_arena").contains("como de haberse tumbado algo grande"))
 	assert_true(_words("en", "sign_hueco_arena").contains("as if something big had lain down"))
 
@@ -203,12 +227,18 @@ func test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_join
 	var at := Vector2i(sight.at[0], sight.at[1])
 	assert_false(LillomonMaps.walkable("carrizal", at), "where nobody walks")
 	var near: Array = _reached("carrizal", []).keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)
-	assert_false(near.is_empty(), "whoever goes to the hide comes near enough")
-	var log: Array = place.signs.filter(func(s: Dictionary) -> bool: return s.text == "sign_cuaderno_aves")
-	for side: Vector2i in SIDES:
-		var reader := Vector2i(log[0].at[0], log[0].at[1]) + side
-		if _reached("carrizal", []).has(reader):
-			assert_true(near.has(reader), "whoever reads the logbook from %s sees it" % reader)
+	var north: Array = place.exits.filter(func(exit: Dictionary) -> bool: return exit.to == "puente_arabe")
+	assert_eq(north.size(), 2)
+	for exit: Dictionary in north:
+		var before := Vector2i(exit.at[0], exit.at[1]) + Vector2i.DOWN
+		assert_true(near.has(before), "nobody leaves by the north without coming near: %s" % before)
+		assert_gt(maxi(absi(int(exit.at[0]) - at.x), absi(int(exit.at[1]) - at.y)), LillomonMaps.SIGHT_NEAR, "and it is not on top of the way out")
+		for other: Vector2i in [before + Vector2i.LEFT, before + Vector2i.RIGHT, before + Vector2i.DOWN]:
+			assert_true(not _reached("carrizal", []).has(other) or near.has(other) or other.x < before.x, "the step before is near too: %s" % other)
+	assert_true(SIDES.any(func(side: Vector2i) -> bool: return LillomonMaps.tile("carrizal", at + side) == LillomonTiles.REEDS), "reeds stand beside it, as its words say")
+	assert_true(place.rows.any(func(row: String) -> bool: return row.contains("F")), "and the ponds have their coots")
+	for word: String in ["carrizos", "fochas"]:
+		assert_true(_words("es", "saw_lomo_carrizal").contains(word))
 	assert_eq(LillomonMaps.MAPS.campina.sightings[0].get("until", ""), JOINED, "the one of the two hills too")
 	assert_eq(LillomonMaps.homes("ballenares"), [], "no creature comes of it")
 

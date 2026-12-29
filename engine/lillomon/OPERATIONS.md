@@ -435,16 +435,17 @@ underground. `LillomonTown.SQUARES` is what carries its paving and its houses on
 ## What is seen on the road before the lists
 
 Traces of what moves the wheat and the children on their way to Hita, all in places that were already
-there. No tile of a map changes for any of it: a trace is a piece of `over` with a `floor` (laid on the
-ground, walked over), a sign entry, or a `sightings` entry.
+there. A trace is a piece of `over` with a `floor` (laid on the ground, walked over), a sign, or a
+`sightings` entry. One tile changed for it: the post of `sign_hueco_arena` in `alovera`, grass before;
+a game kept on it wakes beside it.
 
 | Map | The child (`from` `league_champion`) | Gone with | The trace |
 |---|---|---|---|
 | `meco` | `arturo_trigo`, at the east end, his back to the player | `seen_villanueva` | the guard's last line of `guardia_paso`, said only with the Lillostela |
 | `tractores` | `gabriel_resalto`, below the hump | `jousts_open` | `surco_camino`, a furrow across the track; the second pen line of `sign_resalto` |
 | `villanueva` | `bruno_rotonda`, by the roundabout | `jousts_open` | the report in `jubilado_villanueva`; the last sentences of `sign_victoria` |
-| `alovera` | `emma_playa`, at the fence of the works | `jousts_open` | `hueco_arena` on the sand and `sign_hueco_arena`, read over the east fence; the second line of `exploradora_alovera_after_2` |
-| `carrizal` | `amaya_observatorio`, by the logbook | `jousts_open` | the sighting `lomo_carrizal` (picture `lomo_carrizo`), in the reeds south of the hide |
+| `alovera` | `emma_playa`, at the fence of the works | `jousts_open` | `hueco_arena` on the sand and `sign_hueco_arena`, a post outside the north fence; the second line of `exploradora_alovera_after_2` |
+| `carrizal` | `amaya_observatorio`, by the logbook | `jousts_open` | the sighting `lomo_carrizal` (picture `lomo_carrizo`), in the river's reeds by the north way out, where nobody passes without coming near |
 | `guadalajara` | `ruben_palacio` before the palace, `adela_puente` on the little bridge | `jousts_open` | |
 | `campina` | `arturo_badiel` | `jousts_open` | the sighting `estela_badiel` |
 
@@ -458,7 +459,7 @@ ground, walked over), a sign entry, or a `sightings` entry.
   `tools/generate_azuqueca.py lomo_carrizo`.
 - **To look at them**: `scripts/engine-shot.sh ... -- --league=1 --at=<map>,<x>,<y>`; add
   `--flags=seen_villanueva` to see Meco without Arturo, `--flags=jousts_open` to see the road without
-  the children, and `--glimpse=1` beside the hide for the back over the reeds.
+  the children, and `--glimpse=1` at `carrizal,23,2` for the back over the reeds.
 
 ## The Frying Pan Jousts
 

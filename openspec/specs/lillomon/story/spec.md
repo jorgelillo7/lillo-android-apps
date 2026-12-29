@@ -2096,15 +2096,17 @@ The wheat that moves without wind SHALL leave traces all along the road, in plac
 before, and nothing but traces: a furrow one tile wide across the track, laid on the ground and walked
 over, with a second line in pen on the hump's sign; the one report the retired guard of Villanueva never
 filed and a line more on the sign of the winged statue, which says nothing of which way the real one
-looks; a hollow in the sand of Alovera's beach works, read over its fence, and one line more from the
+looks; a hollow in the sand of Alovera's beach works, told by a post outside its fence, and one line more from the
 explorer once she has been beaten; one wake of pressed wheat that runs out of Azuqueca by its edge over
-a field nobody walks, a witness and a sign at the field's edge; a line in the logbook of the hide, and
-beside the hide a back that shows once over the reeds and is gone. The guard of Meco, once the
+a field nobody walks, a witness and a sign at the field's edge; a line in the logbook of the hide, and,
+in the river's reeds by the ponds' north way out, a back that shows once and is gone; nobody leaves by
+that way without coming near it. The guard of Meco, once the
 Lillostela is held and not before, has heard that the stamps over there are ribbons. No other of these
 words names ribbons, and none names a whale, the lists or their town; none is taken back later, since
 each tells of something that happened. What shows once, by the hide and between the two hills, SHALL no
 longer show to a game the whale has joined. No creature comes with any of it: what parts the wheat
-lives in no grass. No tile of a map changes for a trace.
+lives in no grass. The one tile that changes for a trace is the post of the hollow, and a game kept
+on it SHALL wake beside it.
 
 From the Lillostela until the lists of Hita open, each of the seven children SHALL be seen once on the
 road, only to be spoken to: one at the east end of Meco with his back to whoever comes, facing the
@@ -2212,11 +2214,11 @@ for them.
 
 #### Scenario: the traces of what moves the wheat
 - **WHEN** the track is read **THEN** one piece lies on its ground, one tile wide, from the wheat across the verge and the whole track, nothing stands on it and the track is walked as before
-- **WHEN** the beach works are read **THEN** a hollow lies on their sand only, and its words are read over the fence from outside, in both languages
+- **WHEN** the beach works are read **THEN** a hollow lies on their sand only, its words are on a post of their own right outside the fence, in both languages, read from two sides with everybody and every find still reached, and a game kept where the post stands wakes beside it
 - **WHEN** the new words are read **THEN** each is in both languages, the guard's line of ribbons is said only with the Lillostela, the pen line, the report, the statue's line and the explorer's are the ones written, and no other names a whale, the lists, their town or ribbons
-- **WHEN** the ponds are read **THEN** one thing shows once where nobody walks, near enough to whoever reads the logbook, and it and the one between the two hills are kept from a game the whale has joined
+- **WHEN** the ponds are read **THEN** one thing shows once where nobody walks, with reeds beside it, near the tile before each way out to the north and not on top of those ways, and it and the one between the two hills are kept from a game the whale has joined
 - **WHEN** a game the whale has joined comes near either **THEN** nothing shows and nothing is noted; after the hug and before it joins, it shows
-- **WHEN** the back shows to a player coming down from the lane, on a phone held upright or lying **THEN** it is whole on screen and clear of the words
+- **WHEN** the back shows to a player about to leave by the north, on a phone held upright or lying **THEN** it is whole on screen and clear of the words
 - *Verifies:* `test_a_furrow_crosses_the_track_and_stays_ground`,
   `test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_there`,
   `test_no_new_word_names_the_whale_the_lists_or_their_town_and_only_the_guard_has_heard_of_ribbons`,
@@ -2227,10 +2229,10 @@ for them.
 #### Scenario: the children seen on the way
 - **WHEN** the road is read **THEN** each of the eight places has its child with their own figure and name, no team, stamp, pay or gift, shown from the Lillostela until the lists open (the one of Meco until Villanueva is entered), each still fights at home and never leaves it, and the last of them is in the lists once they open
 - **WHEN** the ways of the maps are followed from Meco without entering Villanueva **THEN** no map of the road past it is reached, the road itself asks for the Lillostela, and the train only stops where the player has walked
-- **WHEN** their words are read **THEN** they are the ones written, in both languages, the one of Meco does not repeat what he says at home, and the legend of the bridge is told as what people say
+- **WHEN** their words are read **THEN** they are the ones written, in both languages, neither of the two who speak of a creature says it is beside her, the one by the roundabout stands clear of the skater who fights and by the statue's sign, the one of Meco does not repeat what he says at home, and the legend of the bridge is told as what people say
 - **WHEN** each stands on the map **THEN** only their own tile is shut, they can be walked up to, nobody arrives there on foot or by train, no trainer stands right before them, and no sign or find shares the tile
 - **WHEN** a game kept on one of their tiles is opened at each stage of the road **THEN** it wakes on free ground beside them while they are there, and on the same tile when they are not
-- **WHEN** their figures, what shows once, the furrow, the hollow and the fence it is read over are set against every picture that stands or hangs on their maps **THEN** none is painted over
+- **WHEN** their figures, what shows once, the furrow, the hollow and the hollow's post are set against every picture that stands or hangs on their maps **THEN** none is painted over
 - *Verifies:* `test_each_child_is_seen_on_the_road_from_the_lillostela_until_the_lists_open_and_is_never_fought`,
   `test_what_the_children_say_on_the_way`,
   `test_nobody_reaches_the_road_past_villanueva_without_entering_it`,

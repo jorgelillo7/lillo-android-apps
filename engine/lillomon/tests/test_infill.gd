@@ -219,7 +219,7 @@ func test_nothing_stands_over_the_children_and_the_traces_seen_on_the_road_befor
 				assert_eq(_hidden_by(standing, Rect2(Vector2(piece.floor[0], piece.floor[1]) * tile, art.get_size()), int(piece.floor[1]), true), "", "%s lies in the open" % piece.picture)
 		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
 			if sign.text == "sign_hueco_arena":
-				assert_eq(_hidden_by(standing, Rect2(Vector2(sign.at[0], sign.at[1]) * tile, Vector2(tile, tile)), int(sign.at[1])), "", "the fence it is read over is seen")
+				assert_eq(_hidden_by(standing, Rect2(Vector2(sign.at[0], sign.at[1]) * tile, Vector2(tile, tile)), int(sign.at[1])), "", "the post that tells of it is seen")
 	assert_eq(children, 8, "the seven children, one of them twice")
 	assert_ne(_hidden_by(_standing("guadalajara"), Rect2(10 * tile, 7 * tile, tile, tile), 7), "", "the rule sees a building over whoever stood behind it")
 
