@@ -105,7 +105,21 @@ NOTES = {
   "galletin": " The creature, the same in all four frames: A low squat straight-sided glass tumbler, wider than tall, full to the brim of creamy white milk so that it looks solid white; the face is on the milk at the front: two closed happy eyes like upturned arcs, round pink cheeks, a small blissful smile and a milk moustache; out of the top stick three large round thin golden tea biscuits with a ring of tiny dots near the edge and a blank middle, and a fourth lies tilted on top like a beret; two small splashes of milk at the sides of the rim like tiny hands. The whole glass leans and hops; the milk splashes a little and nothing spills out of the frame; when it is hit its biscuit hat jumps up above it and is caught again. No letters on the biscuits.",
   "mapillo": " The creature, the same in all four frames: A small cheeky raccoon cub with plain soft grey fur, a cream muzzle and belly, the natural dark mask of a raccoon round two big shining eyes, small round ears and a short fluffy tail with two soft dark rings, holding a shiny silver teaspoon in its paws. In these frames it stands on its own with no heap in front of it. No stripes or zigzags on its body, no tongue showing, no spiky fur. To attack it swipes with the teaspoon.",
   "mapachorro": " The creature, the same in all four frames: A big burly raccoon standing upright, with a barrel chest and broad cream belly, plain soft grey fur, the natural dark mask round its eyes, small round ears, a silver teaspoon tucked behind one ear and a thick fluffy tail with soft dark rings, pushing with both paws a big wire shopping trolley heaped with a table lamp with a cream shade, a brown boot and a blue and white checked tile. The trolley is in every frame and nothing falls out of the frame; to attack it rams the trolley forward. No stripes or zigzags on its body, no tongue showing, no spiky fur.",
+  "pelotazo": " The creature, the same in all four frames: a round classic football of ivory-white panels with dark navy pentagons that is head and belly in one, one eyebrow raised, short arms in tan leather gloves, short legs in tan leather boots. It winds up by crouching low like a spring, one boot drawn back and a sly grin; its attack is to shoot itself: it flies to the left like a kicked ball, its whole round body tilted forward and off the ground, arms and boots trailing behind it, a daring open grin; when hit it wobbles back with one side dented in, eyes squeezed shut. Its hands are empty: no gold glint in any frame.",
+  "derrapon": " The creature, the same in all four frames: a wide fat black tyre with one turquoise ring round its side, a pale silver-grey face in the hub, two short black arms with orange gloves, two short black legs with orange shoes. It winds up standing back on its heels, fists drawn in; its attack is a skid: the whole tyre leans hard over to the left, almost lying down, both orange shoes braced out in front sideways, fists gripping a wheel that is not there, mouth open in a shout, one small solid puff of pale grey smoke touching its rear shoe as in the reference; when hit it bounces back upright, eyes squeezed shut. The tongue is pink. No loose smoke.",
+  "encajon": " The creature, the same in all four frames: a sturdy fellow of big plain building blocks: a square blue head block, a small red pitched roof on it, a cream house-front chest, one green arm and one orange arm ending in plain mittens, one blue leg and one yellow leg, and one loose yellow block. No round studs anywhere, no claw hands. It winds up by lifting the loose yellow block high over its head in the green hand; it attacks by stomping forward to the left and thrusting the yellow block out in front of it, mouth wide open and happy; when hit its roof and its blocks jolt a little out of line, still touching each other, eyes squeezed shut. The door and windows stay on its chest.",
+  "tumbon": " The creature, the same in all four frames: a plump burgundy recliner armchair come alive, its tall padded backrest its head, rolled armrests, padded arms, two short burgundy legs in mustard-yellow slippers resting on its footrest, a small cream cushion beside its head, little wooden feet. It winds up by sinking back deeper into itself with its feet drawn in, cheeks puffed; its attack is to snap upright and kick its footrest straight up and out to the left, both mustard slippers flying high in front of it and staying on its feet, mouth open in a big lazy laugh; when hit it tips back to the right on its rear wooden feet, eyes squeezed shut. Nobody sits in it: the face is on the backrest.",
+  "relaton": " The creature, the same in all four frames: a stand microphone with a big round silver mesh head, violet headphones with a band over the top, a slim slate-blue body on a round flat base with two small feet, two thin slate-blue arms, and one long violet cable from its back as a tail, ending in a silver plug. It winds up by breathing in, leaning back with its chest out, its mouth shut and its cheeks full; its attack is a shout: it leans far forward to the left with both arms flung wide and its mouth enormously open, dark red with a pink tongue, taking up most of its face; when hit it bends back to the right on its stand, eyes squeezed shut, its headphones slipping. No sound rings, no notes, no letters.",
+  "palosaurio": " The creature, the same in all four frames: a plump moss-green dinosaur with a cream-yellow belly, a crest of pale green buds along the top of its head and brown bark on its shoulders. Its ONE long tail is green skin where it leaves the body and turns halfway into a knotted brown wooden stick with a forked tip and two green leaves; there is never a separate stick and never a second tail. At rest it hugs the wooden end of its own tail. It winds up by turning a little and drawing its tail back behind it, wooden end raised; its attack is a swing of its tail: the whole tail sweeps round in front of it to the left like a bat, the green half joined to its body and the wooden end with its two leaves out at the far left, its mouth open in a proud shout without teeth; when hit it flinches back hugging its own tail tight, eyes squeezed shut.",
+  "algodogo": " The creature, the same in all four frames: a big fluffy cream-white dog made of soft puffs, long hanging pale cream ears, a big round cotton puff of a tail, one blade of green grass in the coat of its chest. No collar, no spikes. It winds up crouched playfully with its chest down and its tail up; it attacks by bounding forward to the left with both front paws out and a wide happy open mouth, pink tongue out, no teeth, as if to jump on a friend; when hit it sits back with its ears flying and its eyes squeezed shut. Never fierce: no frown, no growl.",
+  "piruetina": " The creature, the same in all four frames: a wooden spinning top: a round honey-wood head with a coral band round it and a knob on top, slim wooden arms, a wide body with coral, teal and gold painted bands narrowing to ONE metal point, no legs, and one long gold ribbon sweeping round its waist. It winds up by twisting round itself, leaning back with its arms wrapped round its body and the ribbon wound tight; its attack is a spin: it leans far over to the left whirling on its point, arms stretched out wide to both sides, the gold ribbon flying in one big loop round it, mouth open and laughing; when hit it totters back to the right, tilted on its point, arms up for balance, eyes squeezed shut. The ribbon always touches its body.",
 }
+
+## Poses drawn too upright: pose (0 to 2) -> how many degrees it is tipped to the left before it is cut, and how many
+## pixels it is lifted off the ground.
+TILT = {"pelotazo": {1: (24, 7)}, "derrapon": {1: (20, 0)}}
+## Creatures whose sheet drew the poses smaller than the one at rest: how much larger they are cut.
+LARGER = {"pelotazo": 1.12}
 
 
 def figures(sheet):
@@ -177,20 +191,25 @@ def cut(name):
     rest, *poses = figures(Image.open(SHEETS / f"{name}.png").convert("RGBA"))
     picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
     box = picture.getbbox()
-    scale = (box[3] - box[1]) / rest.height
+    scale = (box[3] - box[1]) / rest.height * LARGER.get(name, 1)
     # The picture is centred on its width, not on its feet: a pose leans as far as it does.
     lean = feet(rest) - rest.width / 2
-    small = []
-    for pose in poses:
+    small, lifts = [], []
+    for index, pose in enumerate(poses):
+        tip, lift = TILT.get(name, {}).get(index, (0, 0))
+        lifts.append(lift)
+        if tip:
+            pose = pose.rotate(tip, Image.BICUBIC, expand=True)
+            pose = pose.crop(pose.getchannel("A").point(lambda a: 255 if a > 120 else 0).getbbox())
         size = (max(1, round(pose.width * scale)), max(1, round(pose.height * scale)))
         shrunk = pose.resize(size, Image.LANCZOS)
         shrunk.putalpha(shrunk.getchannel("A").point(lambda a: 255 if a > 110 else 0))
         small.append((shrunk, round((feet(pose) - lean) * scale)))
     half = max(max(stand, image.width - stand) for image, stand in small) + 1
-    wide, tall = half * 2, max(image.height for image, _ in small) + 1
+    wide, tall = half * 2, max(image.height + lift for (image, _), lift in zip(small, lifts)) + 1
     strip = Image.new("RGBA", (wide * 3, tall), (0, 0, 0, 0))
     for index, (image, stand) in enumerate(small):
-        strip.alpha_composite(image, (index * wide + half - stand, tall - image.height))
+        strip.alpha_composite(image, (index * wide + half - stand, tall - image.height - lifts[index]))
     # The picture's own colours come first, so a pose does not change shade when it replaces it.
     own = [c for _, c in picture.convert("RGB").getcolors(4096) or []][:40]
     extra = strip.convert("RGB").quantize(16, method=Image.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:48]
