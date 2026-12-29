@@ -25,6 +25,7 @@ extends SceneTree
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
 ##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
+##   … -- justas [bouts]             the Frying Pan Jousts: ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
 ##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
 ##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
 ##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
@@ -147,6 +148,8 @@ var limit := 0
 var lessons := true
 ## The turns of the last fight played.
 var last_turns := 0
+## The experience every fight has taught, in all.
+var learnt := 0
 ## The level the modes that compare grown creatures play at.
 var top_level := LillomonMonster.MAX_LEVEL
 ## A player who walks on without the vet or the shop and does not think about the technique.
@@ -241,6 +244,11 @@ func _init() -> void:
 	if args.has("partidazo"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_big_match(int(asked[0]) if not asked.is_empty() else 200)
+		quit()
+		return
+	if args.has("justas"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_jousts(int(asked[0]) if not asked.is_empty() else 40)
 		quit()
 		return
 	if args.has("andariegos"):
@@ -638,11 +646,11 @@ static func given() -> Array:
 
 
 ## The creatures a finished game can field: every last form that grew from another, the
-## legendaries that can be caught and those of one form that are handed over.
+## legendaries that can be caught, the one the lists bring and those of one form that are handed over.
 static func fielded() -> Array:
 	var out: Array = []
 	for id: String in LillomonBestiary.SPECIES:
-		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or given().has(id)):
+		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or LillomonJousts.GIVES.has(id) or given().has(id)):
 			out.append(id)
 	return out
 
@@ -892,6 +900,130 @@ func _wayfarers(runs: int, level: int) -> void:
 						won += int(_fight(save, [_foe(species, level)], true, false))
 					line += "  %s/%s %3.0f" % [team, bot, won * 100.0 / runs]
 			print(line)
+
+
+## The places of every group of `size` out of a team of `of`.
+static func groups(of: int, size: int) -> Array:
+	var out: Array = [[]]
+	for step in size:
+		var longer: Array = []
+		for group: Array in out:
+			for place in range(group[-1] + 1 if not group.is_empty() else 0, of):
+				longer.append(group + [place])
+		out = longer
+	return out
+
+
+## A team of five as the story leaves it, on `difficulty`, with nothing in the bag.
+func _jouster(team: String, difficulty: String) -> LillomonSave:
+	var save := LillomonSave.new()
+	save.difficulty = difficulty
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	save.party = _challengers(CHALLENGERS[team], ENDS[1])
+	save.party[0] = _challengers([CHALLENGERS[team][0]], ENDS[0])[0]
+	return save
+
+
+## A bout of the lists as the game plays it: the creatures of `save` at `places` against the team of
+## `k`, which teaches `share`, everybody healed before and after, the bag shut. True when won.
+func _bout(save: LillomonSave, k: Dictionary, places: Array, share: float) -> bool:
+	save.heal()
+	var seat := LillomonSave.new()
+	seat.difficulty = save.difficulty
+	seat.stamps = save.stamps
+	seat.party = places.map(func(place: int) -> LillomonMonster: return save.party[place])
+	var foes: Array = LillomonJousts.team(k, save.best_level()).map(func(member: Array) -> LillomonMonster:
+		var m: LillomonMonster = Game.with_plan(_foe(member[0], member[1]), member[2])
+		m.pays = share
+		return m)
+	var won := _fight(seat, foes, false, false)
+	LillomonJousts.ride(save, seat.party)
+	save.heal()
+	return won
+
+
+## The places of whoever rides next for `save`: the first `size` of the team that do not rest.
+func _next_riders(save: LillomonSave, size: int) -> Array:
+	var resting: Array = LillomonJousts.resting(save.party, size)
+	var places: Array = []
+	for place in save.party.size():
+		if places.size() < size and not resting.has(save.party[place]):
+			places.append(place)
+	return places
+
+
+## The Frying Pan Jousts. Each knight against ordinary teams of five as the story leaves them, with
+## every group a player can pick: bouts won of 100 by the worst group, by all of them and by the
+## best. Then what a sitting leaves (every knight ridden at until beaten, whoever rode resting the
+## next bout) beside a day of the seven bouts a beaten list gives, and what a bout lost teaches. Then
+## the whale in a team of five against the same team with each Wayfarer in its place.
+func _jousts(runs: int) -> void:
+	print("== the Frying Pan Jousts: a team at %d, the rest %d; bouts won of 100, worst group / every group / best group, %d bouts a group" % [ENDS[0], ENDS[1], runs])
+	var lost_taught := 0
+	var lost := 0
+	for difficulty: String in ["easy", "normal", "hard"]:
+		for bot: String in ["naive", "thinker"]:
+			if bot == "naive" and difficulty != "normal":
+				continue
+			for k: Dictionary in LillomonJousts.KNIGHTS:
+				var line := "   %-6s %-7s %-8s" % [difficulty, bot, k.id]
+				for team: String in ["water", "rock", "lightning"]:
+					var rates: Array = []
+					for group: Array in groups(5, LillomonJousts.riders(k)):
+						policy = bot
+						var won := 0
+						for run in runs:
+							rng.seed = hash([k.id, team, group, run])
+							var save := _jouster(team, difficulty)
+							var before := learnt
+							if _bout(save, k, group, 1.0):
+								won += 1
+							else:
+								lost += 1
+								lost_taught += learnt - before
+						rates.append(won * 100.0 / runs)
+					line += "  %s %3.0f /%3.0f /%3.0f" % [team, rates.min(), rates.reduce(func(sum: float, rate: float) -> float: return sum + rate, 0.0) / rates.size(), rates.max()]
+				print(line)
+	print("   a bout lost teaches %.0f experience on average (%d bouts lost)" % [lost_taught / maxf(1.0, lost), lost])
+	print("== a sitting (every knight until beaten, the first riders that do not rest) and a day of a beaten list, on normal, thinker: experience of the whole team, coins, bouts")
+	policy = "thinker"
+	for team: String in ["water", "rock", "lightning"]:
+		var sums := {"first": [0, 0, 0], "day": [0, 0, 0], "wild": [0, 0, 0]}
+		for run in runs:
+			rng.seed = hash(["sitting", team, run])
+			var save := _jouster(team, "normal")
+			for round: String in ["first", "day"]:
+				var before := learnt
+				LillomonJousts.rise(save)
+				for k: Dictionary in LillomonJousts.KNIGHTS:
+					for attempt in (30 if round == "first" else 1):
+						sums[round][2] += 1
+						var share := LillomonJousts.teaches(save, k)
+						var coins := LillomonJousts.prize(save, k)
+						if _bout(save, k, _next_riders(save, LillomonJousts.riders(k)), share):
+							LillomonJousts.win(save, k, 0)
+							sums[round][1] += coins
+							break
+				sums[round][0] += learnt - before
+			var fresh := _jouster(team, "normal")
+			var before_wild := learnt
+			for fight in LillomonJousts.KNIGHTS.size():
+				fresh.heal()
+				_fight(fresh, [_foe("trashumon", 51)], true, false)
+				sums.wild[2] += 1
+			sums.wild[0] += learnt - before_wild
+		print("   %-9s sitting: %6.0f exp %4.0f coins %4.1f bouts   a day after: %6.0f exp %3.0f coins %4.1f bouts   seven wild fights on the road at 51: %6.0f exp" % [team,
+			float(sums.first[0]) / runs, float(sums.first[1]) / runs, float(sums.first[2]) / runs, float(sums.day[0]) / runs, float(sums.day[1]) / runs, float(sums.day[2]) / runs, float(sums.wild[0]) / runs])
+	print("== the whale in a team of five and each Wayfarer in its place, at %d against the six Old Ones as the game rests the team, thinker on normal: visits won of 100 (how many of the six fall)" % LillomonMonster.MAX_LEVEL)
+	for team: String in ["water", "rock", "lightning"]:
+		var line := "   %-9s" % team
+		for guest: String in [""] + LillomonJousts.GIVES + LillomonMaps.legends():
+			var five: Array = CHALLENGERS[team].duplicate()
+			if guest != "":
+				five[-1] = [guest]
+			var result := _visit("thinker", five, LillomonMonster.MAX_LEVEL, LillomonMaps.CHAMPION_LEVEL, "normal", LillomonMaps.OLD_ONES_REST, runs, "whale " + team)
+			line += "  %s %3.0f (%.1f)" % [guest if guest != "" else "as it is", result[0] * 100.0 / runs, float(result[1]) / runs]
+		print(line)
 
 
 ## The levels a careful player holds with nine stamps: the first of the team, and the rest.
@@ -1303,12 +1435,14 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 				if e.type == "next" and e.has("fallen"):
 					for share: Array in battle.rewards(e.fallen):
 						share[0].gain(share[1])
+						learnt += int(share[1])
 					battle.paid.append(e.fallen)
 	var won := battle.won()
 	last_turns = battle.turns
 	if won:
 		for share: Array in battle.rewards():
 			share[0].gain(share[1])
+			learnt += int(share[1])
 	if battle.refused:
 		save.feed(foes[0].species)
 	if battle.caught != null:

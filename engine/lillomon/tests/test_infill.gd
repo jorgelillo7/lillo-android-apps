@@ -132,6 +132,9 @@ func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() 
 	for map: String in ["villanueva", "alovera", "tractores", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "campina", "hita"]:
 		var size := LillomonMaps.size(map)
 		var things: Array = LillomonMaps.MAPS[map].npcs + LillomonMaps.MAPS[map].signs + LillomonMaps.finds(map)
+		if map == LillomonJousts.WAKE_MAP:
+			for across: int in [-1, 0, 1]:
+				things.append({"id": "the whale's wake", "at": [LillomonJousts.WAKE_AT.x + across, LillomonJousts.WAKE_AT.y]})
 		for thing: Dictionary in things:
 			var at := Vector2i(thing.at[0], thing.at[1])
 			var said := "%s %s" % [map, thing.get("id", thing.get("text", ""))]

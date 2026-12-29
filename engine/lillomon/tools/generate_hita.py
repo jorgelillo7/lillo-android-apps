@@ -430,6 +430,37 @@ def wheat_wake():
     return art
 
 
+def wake_resting():
+    """The wake that stays: a low strip of cereal lying parted along its middle, the stalks combed to
+    both sides, chaff over it and two poppies bent with it, 88 x 30."""
+    art, d = sheet(88, 30)
+    r = random.Random("estela en reposo")
+    px = art.load()
+    for x in range(88):
+        t = x / 87
+        rise = 12 * math.sin(math.pi * t) ** 0.8
+        top = 28 - round(rise)
+        for y in range(top, 30):
+            depth = (y - top) / max(1.0, 30 - top)
+            fade = min(1.0, min(x, 87 - x) / 10)
+            light = 0.9 - 0.5 * depth + (0.2 if (x * 2 + y * 3) % 7 == 0 else 0)
+            if r.random() < fade:
+                px[x, y] = toned([WHEAT[2], WHEAT[1], WHEAT[0], (252, 236, 176)], light, x, y)
+        if rise > 5 and x % 2 == 0:
+            lean = -3 if x < 44 else 3
+            d.line((x, top + 1, x + lean, top - r.randrange(2, 6)), fill=rgba(WHEAT[1] if x % 4 else WHEAT[2]))
+    d.line((16, 24, 72, 24), fill=rgba((176, 128, 52)))
+    d.line((22, 26, 66, 26), fill=rgba((150, 104, 40)))
+    for _ in range(14):
+        x, y = r.randrange(14, 74), r.randrange(8, 18)
+        d.point((x, y), fill=rgba(r.choice(((250, 232, 160), (226, 190, 100)))))
+    for x, y, lean in ((30, 13, -3), (58, 12, 3)):
+        d.line((x, y + 8, x + lean, y + 2), fill=rgba((84, 128, 62)))
+        d.ellipse((x + lean - 2, y - 1, x + lean + 2, y + 3), fill=rgba((222, 56, 52)))
+        d.point((x + lean, y + 1), fill=rgba((52, 40, 48)))
+    return art
+
+
 def wake_alive():
     """What is seen for a moment in the cereal: the wheat heaved up in a long low swell with its crest parted,
     chaff thrown over it and three poppies riding it, 160 x 56."""
@@ -1078,7 +1109,7 @@ PICTURES = {
     "sopetran_7": (BUILDINGS, monastery), "iglesia_tortola_5": (BUILDINGS, gable_church),
     "casa_hita_4": (BUILDINGS, village_house), "casa_ladrillo_4": (BUILDINGS, village_house_brick),
     "estela_campina": (BUILDINGS, wheat_wake), "puente_badiel": (BUILDINGS, stream_bridge),
-    "estela_viva": (OBJECTS, wake_alive), "espartero": (OBJECTS, plaiter), "mastin_capa": (OBJECTS, mastiff),
+    "estela_viva": (OBJECTS, wake_alive), "estela_reposo": (OBJECTS, wake_resting), "espartero": (OBJECTS, plaiter), "mastin_capa": (OBJECTS, mastiff),
     "bodego_3": (BUILDINGS, cave_door), "ayuntamiento_hita_3": (BUILDINGS, town_hall), "casa_museo_5": (BUILDINGS, book_house),
     "san_pedro_5": (BUILDINGS, roofless_church), "san_juan_7": (BUILDINGS, tower_church), "casa_soportal_4": (BUILDINGS, arcaded_house),
     "muralla_hita_4": (BUILDINGS, wall_four), "muralla_hita_2": (BUILDINGS, wall_two), "puerta_hita": (BUILDINGS, gate),

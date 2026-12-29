@@ -918,13 +918,16 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq([numbers["vellocin"], numbers["abejarrayo"]], [113, 122])
 	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "the two of the bar close the ordinary ones")
 	assert_eq(order.slice(124, 130), LillomonBestiary.OLD_ONES)
-	assert_eq(order.slice(130), ["mayriton", "travesierpe", "cantanoche"])
+	assert_eq(order.slice(130), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
 	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
-	var legends: Array = LillomonMaps.legends()
+	var legends: Array = LillomonMaps.legends() + LillomonJousts.GIVES
 	legends.sort()
 	var written: Array = LillomonBestiary.LEGEND_PAGES.duplicate()
 	written.sort()
-	assert_eq(written, legends, "every legendary of the maps has its page")
+	assert_eq(written, legends, "every legendary, of the maps or of the lists, has its page")
+	var marked: Array = LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonBestiary.legendary(id))
+	marked.sort()
+	assert_eq(written, marked, "and nobody else has one among theirs")
 
 
 func test_every_grown_form_stands_beside_its_line_in_the_bestiary() -> void:
