@@ -31,7 +31,7 @@ const BACK := {
 ## their own and their star last, [species, level, plan (optional)], fought as written or raised to
 ## the player's height.
 const FRIENDS := {
-	"manu": [["sedalia", 44, ["urdimbre", "portazo", "guardia"]], ["radiogrillo", 45, ["interferencia", "quitamiedos", "amago"]], ["verbenal", 45, ["verbenazo", "sombrajo", "amago"]],
+	"manu": [["sedalia", 44, ["urdimbre", "polvareda", "guardia"]], ["radiogrillo", 45, ["interferencia", "quitamiedos", "amago"]], ["verbenal", 45, ["verbenazo", "coco", "amago"]],
 		["pregonal", 46, ["pregon", "portazo", "clarear"]], ["relaton", 48, ["golcantado", "calambrazo", "soplido"]]],
 	"alberto": [["paradon", 44, ["horamuerta", "bachazo", "guardia"]], ["retrason", 45, ["retrasoindefinido", "quitamiedos", "guardia"]], ["adelanton", 45, ["antesdehora", "quitamiedos", "amago"]],
 		["bidoncol", 46, ["bidonazo", "bolardazo", "guardia"]], ["derrapon", 48, ["aceleron", "limadura", "amago"]]],
