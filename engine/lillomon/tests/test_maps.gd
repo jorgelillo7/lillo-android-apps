@@ -771,6 +771,22 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
 
 
+func test_no_line_of_creatures_is_carried_by_two_of_the_children() -> void:
+	var whose := {}
+	for id: String in LillomonMaps.graded():
+		var first: Array = []
+		for map: String in LillomonMaps.MAPS:
+			if not LillomonMaps.npc(map, id).is_empty():
+				first = LillomonMaps.npc(map, id).team
+				break
+		assert_false(first.is_empty(), "%s has a first team" % id)
+		assert_true(LillomonGang.BACK.has(id), "%s comes back" % id)
+		for member: Array in first + LillomonGang.BACK[id]:
+			var line: String = LillomonBestiary.base_of(member[0])
+			assert_eq(whose.get(line, id), id, "the line of %s is carried by one child alone" % member[0])
+			whose[line] = id
+
+
 func test_the_special_trainers_fight_at_a_leader_s_grade() -> void:
 	var where := {"gabriel": "estacion", "adela": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "trebol", "ruben": "realsitio", "arturo": "chalet"}
 	assert_eq(LillomonMaps.graded(), where.keys(), "in the order of the maps")

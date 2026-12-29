@@ -8,7 +8,8 @@ the Jousts are read from the game's files, so a card is never behind the game; t
 of texts.gd, checked to be there still), the notes and the friends' titles are written in PEOPLE.
 Writes one PNG a person, 1400 px wide and in Spanish, and two sheets with all of them, only into a new
 temporary folder or DIR. --game reads another checkout's `engine/lillomon`. --shared prints no picture:
-it lists each creature two children carry in the same set of teams, and exits 1 when there is any.
+it lists each line of creatures (a creature and all it grows into) that two children carry, whatever
+the set of teams, and exits 1 when there is any.
 Needs Pillow.
 """
 import argparse
@@ -110,6 +111,14 @@ class Game:
         second = re.search(r'"second": "(\w+)"', line)
         return self._find(r'"name": "([^"]+)"', line), [self._find(r'"element": "(\w+)"', line)] + ([second.group(1)] if second else [])
 
+    def first_of(self, species: str) -> str:
+        """The first form of the line `species` belongs to."""
+        for before, line in re.findall(r'\n\t"(\w+)": (\{"name"[^\n]*(?:\n\t\t[^\n]*)*)', self.bestiary):
+            branches = re.search(r'"branches": \{([^}]*)\}', line)
+            if species in (re.findall(r': "(\w+)"', branches.group(1)) if branches else re.findall(r'"evolves": "(\w+)"', line)):
+                return self.first_of(before)
+        return species
+
     def text(self, key: str) -> str:
         return self._find(rf'"{key}": (\[[^\n]*?"\]|"[^"]*")', self.texts)
 
@@ -123,15 +132,13 @@ class Game:
 
 
 def shared(game: Game) -> dict:
-    """{set of teams: {species: the children who carry it}} for what more than one carries."""
-    out = {}
-    for kind in ("maps", "back", "jousts"):
-        who = defaultdict(list)
-        for child in CHILDREN:
+    """{first form of a line: {child: [what they carry of it, by set of teams]}} for the lines more than one carries."""
+    who = defaultdict(lambda: defaultdict(list))
+    for child in CHILDREN:
+        for kind in ("maps", "back", "jousts"):
             for species in dict.fromkeys(s for s, _ in game.team(kind, child)):
-                who[species].append(child)
-        out[kind] = {s: names for s, names in who.items() if len(names) > 1}
-    return out
+                who[game.first_of(species)][child].append(f"{game.creature(species)[0]} in {kind}")
+    return {line: dict(names) for line, names in who.items() if len(names) > 1}
 
 
 def drawer(game: Game):
@@ -268,10 +275,9 @@ def main() -> int:
     game = Game(args.game)
     if args.shared:
         found = shared(game)
-        for kind, creatures in found.items():
-            for species, names in creatures.items():
-                print(f"{kind}: {game.creature(species)[0]} · {', '.join(names)}")
-        return int(any(found.values()))
+        for line, names in found.items():
+            print(f"the line of {game.creature(line)[0]} · " + " · ".join(f"{PEOPLE[who]['name']}: {', '.join(what)}" for who, what in names.items()))
+        return int(bool(found))
     out = args.out or Path(tempfile.mkdtemp(prefix="lillomon-cards-"))
     out.mkdir(parents=True, exist_ok=True)
     card, sheet = drawer(game)
