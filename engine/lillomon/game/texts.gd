@@ -3669,7 +3669,7 @@ const WORDS := {
 		"trastienda_pone_unico": ["Yo pongo a %s, nivel %d, como el tuyo. Este no lo vas a encontrar en la hierba: solo sale de aquí.", "Viene de merendar, eso sí. Si me ganas, te lo llevas tal cual."],
 		"clue_lives": "Vive en %s. Todavía no os habéis cruzado.", "clue_lives_night": "Sale de noche en %s. De día, ni rastro.", "clue_lives_rare": "Se deja ver muy de vez en cuando en %s. Paciencia.",
 		"clue_lives_fish": "Pica en las aguas de %s. Hace falta caña y no tener prisa.", "clue_far": "Vive donde todavía no has estado. El Camino es largo.",
-		"clue_given": "Alguien de %s lleva uno encima. Hablando se entiende la gente.", "clue_given_far": "Lo lleva alguien de un sitio donde todavía no has estado.",
+		"clue_given": "En %s hay quien lleva uno encima. Hablando se entiende la gente.", "clue_given_far": "Lo lleva alguien de un sitio donde todavía no has estado.",
 		"clue_grown": "No se encuentra: sale de otro lillomon cuando pega el estirón.", "clue_grown_of": "Sale de %s cuando pega el estirón.", "clue_grown_temper": "Sale de %s cuando pega el estirón, si es %s.",
 		"clue_wayfarer": "Anda su camino. De este solo hay rumores, y ninguno coincide.", "clue_whale": "Dicen que algo nada por debajo del trigo. Dicen.",
 		"clue_old": "Más viejo que el Camino. Quien los guarda no se los enseña a cualquiera.",

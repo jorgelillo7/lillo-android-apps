@@ -133,6 +133,7 @@ func _interacted(kind: String, id: String) -> void:
 	match id:
 		"tere":
 			if save.started():
+				save.note_owned()
 				var owed: Array = LillomonAlbum.owed_starters(save)
 				if not owed.is_empty():
 					await _say("tere", "tere", "tere_resto")
