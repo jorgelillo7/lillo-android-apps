@@ -176,7 +176,7 @@ func test_the_wheat_parts_once_more_between_the_two_hills() -> void:
 	assert_true(reached.keys().any(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR), "and whoever walks the road comes near enough to see it")
 	var wake := _over("campina", "estela_campina")
 	assert_true(wake.has("floor"), "its wake stays pressed on the wheat")
-	assert_false(LillomonBestiary.SPECIES.has("ballenares"), "no creature comes with it yet")
+	assert_eq(LillomonMaps.homes("ballenares"), [], "no creature comes of it in the wheat")
 	for language: String in ["es", "en"]:
 		assert_true(_has(language, "saw_estela_badiel"), language)
 		for said: String in ["ballena", "whale"]:

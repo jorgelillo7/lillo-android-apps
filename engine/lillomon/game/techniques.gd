@@ -132,6 +132,8 @@ const FAMILIES := {
 		"state": "quemado", "chance": [50, 60, 70]},
 	"nocturno": {"es": "Nocturno", "en": "Nocturne", "of": "cantanoche", "element": "oscuridad", "power": [55, 80, 130], "cost": [6, 10, 16],
 		"state": "sofocado", "chance": [50, 60, 70]},
+	"abrazo": {"es": "Gran abrazo", "en": "Whale Hug", "of": "ballenares", "element": "agua", "power": [55, 80, 130], "cost": [6, 10, 16],
+		"state": "acorralado", "chance": [50, 60, 70]},
 	"leccion": {"es": "Lección", "en": "Master Class", "of": "incunablo", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [60, 70, 80]},
 	"alpargatazo": {"es": "Alpargatazo", "en": "Sandal Smack", "of": "alpargaton", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16],

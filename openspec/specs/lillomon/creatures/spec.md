@@ -225,12 +225,12 @@ fight says so in a line when it wakes.
 
 The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
 with its line, then the other ordinary creatures line by line with the two given at the bar last, then
-the six Old Ones, then the three legendaries. Every form SHALL stand right after the line it grows
+the six Old Ones, then the legendaries: the three Wayfarers and, last, the one of the lists. Every form SHALL stand right after the line it grows
 from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones and 131 to 133 the legendaries, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers and 134, the last, the wheat whale, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones

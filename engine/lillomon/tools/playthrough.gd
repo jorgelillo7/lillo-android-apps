@@ -638,11 +638,11 @@ static func given() -> Array:
 
 
 ## The creatures a finished game can field: every last form that grew from another, the
-## legendaries that can be caught and those of one form that are handed over.
+## legendaries that can be caught, the one the lists bring and those of one form that are handed over.
 static func fielded() -> Array:
 	var out: Array = []
 	for id: String in LillomonBestiary.SPECIES:
-		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or given().has(id)):
+		if LillomonBestiary.nexts(id).is_empty() and (LillomonBestiary.base_of(id) != id or LillomonMaps.legends().has(id) or LillomonJousts.GIVES.has(id) or given().has(id)):
 			out.append(id)
 	return out
 

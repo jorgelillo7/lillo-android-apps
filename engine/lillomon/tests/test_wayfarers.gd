@@ -162,7 +162,9 @@ func test_every_legendary_has_a_place_its_words_and_its_pictures() -> void:
 	assert_eq(LillomonMaps.legends(), ["mayriton", "travesierpe", "cantanoche"])
 	assert_eq(seen.size(), 4, "the snake has two platforms")
 	for id: String in LillomonBestiary.SPECIES:
-		assert_eq(bool(LillomonBestiary.SPECIES[id].get("legend", false)), seen.has(id), "%s is a legendary only with a place to be met" % id)
+		assert_eq(bool(LillomonBestiary.SPECIES[id].get("legend", false)), seen.has(id) or LillomonJousts.GIVES.has(id), "%s is a legendary only with a place to be met, or the lists to bring it" % id)
+	for id: String in LillomonJousts.GIVES:
+		assert_false(seen.has(id), "%s has no place of its own: the lists bring it" % id)
 
 
 func test_before_the_ending_the_place_is_only_a_sign() -> void:
