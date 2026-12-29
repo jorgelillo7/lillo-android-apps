@@ -71,7 +71,7 @@ const SIDE := 11
 const KNIGHTS := [
 	{"id": "gabriel", "inks": ["3f6fc4", "f4f1e6"], "device": [
 		"...........", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....o.....", "..........."],
-		"team": [["libelulon", 50, ["descarga", "chorro", "amago"]], ["espadanon", 52, ["espadanazo", "chorro", "guardia"]]]},
+		"team": [["libelulon", 50, ["descarga", "chorro", "amago"]], ["acequion", 52, ["riada", "chorro", "guardia"]]]},
 	{"id": "bruno", "inks": ["e8842c", "8d8f98"], "device": [
 		"...........", "..##...##..", ".####.####.", ".#########.", ".#########.", "..#######..", "...#####...", "....###....", ".....#.....", "...........", "..........."],
 		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["abejarrayo", 52, ["avispero", "lodazo", "zancadilla"]]]},

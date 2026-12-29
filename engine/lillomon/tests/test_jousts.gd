@@ -229,6 +229,16 @@ func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at
 	assert_gte(LillomonJousts.TEAM, LillomonJousts.LAST + 1, "a team that enters can always rest whoever rode")
 
 
+func test_no_two_knights_ride_the_same_creature() -> void:
+	var ridden := {}
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		for member: Array in k.team:
+			assert_false(ridden.has(member[0]), "%s rides with %s and with %s" % [member[0], ridden.get(member[0], ""), k.id])
+			ridden[member[0]] = k.id
+	assert_eq(LillomonJousts.knight("gabriel").team[-1][0], "acequion", "Gabriel's mount is the one he leads with when he comes back")
+	assert_eq(LillomonGang.BACK.gabriel[-1][0], "acequion")
+
+
 func test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level() -> void:
 	for k: Dictionary in LillomonJousts.KNIGHTS:
 		for i in k.team.size():

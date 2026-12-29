@@ -2262,7 +2262,7 @@ that reads it says how many there are. Each knight SHALL be one of the children 
 leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
 inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 49 to 51 and a
 mount two levels over it, each with a plan of three techniques it has learnt by that level, the mount's holding its
-own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
+own. No two knights SHALL ride the same creature. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 52, 54 and
 56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
 creature moved by the same levels so that its strongest is one under the player's best, never lower.
 
@@ -2281,10 +2281,12 @@ teach, between them, no more than the creatures of one daily rematch would.
 
 #### Scenario: the knights
 - **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
-- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 52, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
 - **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
 - **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
+- **WHEN** every team is read **THEN** no creature is in two of them, and the first knight's mount is the one he leads with when he comes back
 - *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
+  `test_no_two_knights_ride_the_same_creature`,
   `test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`,
   `test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written`
