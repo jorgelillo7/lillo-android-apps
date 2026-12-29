@@ -8,8 +8,8 @@ the Jousts are read from the game's files, so a card is never behind the game; t
 of texts.gd, checked to be there still), the notes and the friends' titles are written in PEOPLE.
 Writes one PNG a person, 1400 px wide and in Spanish, and two sheets with all of them, only into a new
 temporary folder or DIR. --game reads another checkout's `engine/lillomon`. --shared prints no picture:
-it lists each line of creatures (a creature and all it grows into) that two children carry, whatever
-the set of teams, and exits 1 when there is any.
+it lists each line of creatures (a creature and all it grows into) that two of the children and the
+four friends of the friendlies carry, whatever the set of teams, and exits 1 when there is any.
 Needs Pillow.
 """
 import argparse
@@ -28,6 +28,7 @@ ELEMENTS = {
 }
 CHILDREN = ["arturo", "emma", "amaya", "ruben", "bruno", "gabriel", "adela"]
 FRIENDS = ["javi", "primos", "luisin", "diego", "manu", "alberto", "pablo"]
+OF_THE_FRIENDLIES = ["diego", "manu", "alberto", "pablo"]
 # says: [key of texts.gd, the words taken from it]. rows: [heading, set of teams, id in it, size of a creature].
 # art: pictures under assets/ and how many times their size they are drawn (a backdrop: its width in px).
 PEOPLE = {
@@ -82,7 +83,8 @@ class Game:
         self.bestiary, self.maps, self.stage = read("game/bestiary.gd"), read("game/maps.gd"), read("story/stage.gd")
         self.texts = read("game/texts.gd").split('\n\t"en": {')[0]
         self.gang, jousts = read("game/gang.gd"), read("game/jousts.gd")
-        self.friends = self.gang[self.gang.index("const FRIENDS"):self.gang.index("const FRIEND_DAY")]
+        self.friends = self.gang[self.gang.index("const FRIENDS"):self.gang.index("const STARS")]
+        self.stars = self.gang[self.gang.index("const STARS"):self.gang.index("const STAR_LEVEL")]
         self.jousts = jousts[jousts.index("const KNIGHTS"):]
 
     def _find(self, pattern: str, text: str) -> str:
@@ -138,12 +140,16 @@ class Game:
 
 
 def shared(game: Game) -> dict:
-    """{first form of a line: {child: [what they carry of it, by set of teams]}} for the lines more than one carries."""
+    """{first form of a line: {who: [what they carry of it, by set of teams]}} for the lines more than one carries,
+    among the children and the friends who ask for a friendly."""
     who = defaultdict(lambda: defaultdict(list))
-    for child in CHILDREN:
-        for kind in ("maps", "back", "jousts"):
-            for species in dict.fromkeys(s for s, _ in game.team(kind, child)):
-                who[game.first_of(species)][child].append(f"{game.creature(species)[0]} in {kind}")
+    for person in CHILDREN + OF_THE_FRIENDLIES:
+        for kind in ("maps", "back", "jousts") if person in CHILDREN else ("friendly",):
+            for species in dict.fromkeys(s for s, _ in game.team(kind, person)):
+                who[game.first_of(species)][person].append(f"{game.creature(species)[0]} in {kind}")
+        star = re.search(rf'"{person}": "(\w+)"', game.stars)
+        if star:
+            who[game.first_of(star.group(1))][person].append(f"{game.creature(star.group(1))[0]} to hand over")
     return {line: dict(names) for line, names in who.items() if len(names) > 1}
 
 
