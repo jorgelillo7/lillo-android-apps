@@ -557,6 +557,14 @@ In the chalet a baby in a pram, with a Parlotín beside it, SHALL offer a fight 
 yes or no, a few lines go by with the Parlotín shown, no fight screen opens, and nothing of the
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
+With the stamp of Meco the baby's dummy SHALL be missing: the baby cries each time it is spoken to and
+offers no fight, whatever was played with it before. The dummy SHALL be found behind the sofa, by
+looking at the sofa or by standing behind it, once; before the stamp the sofa says nothing. Handed back,
+it turns out to be Chupetoso and comes along at level 25 with no fight, to the team or, when the team is
+full, to the box; then the baby offers its fight that is none again, with another line first. Two flags
+keep it (found, come along) and no save format changes. Once the Way is complete, and until Chupetoso
+has come along, the goal SHALL be that errand, shown at Meco.
+
 #### Scenario: the long walk to Meco
 - **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province is shut for the whole story with a guard beside it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
@@ -573,6 +581,15 @@ same day they say so and heal nobody.
 #### Scenario: the baby's fight
 - **WHEN** the baby is asked three times, yes, no and yes **THEN** each time its Parlotín is shown, its lines go by, no fight screen opens, the player walks on and the game kept is the same to the letter
 - *Verifies:* `test_the_baby_s_fight_hurts_rewards_and_traps_nobody`
+
+#### Scenario: the dummy that got away
+- **WHEN** a game with six stamps looks at the sofa or stands behind it **THEN** nothing is said and the game kept is the same
+- **WHEN** a game that had played with the baby holds the stamp of Meco **THEN** the baby cries each time and gives nothing, the sofa gives the dummy up once, the baby's Parlotín translates and Chupetoso joins at level 25 with no fight screen, it is kept, the baby then says another line before its fight that is none, and the sofa holds only fluff
+- **WHEN** the dummy is found by standing behind the sofa with a full team **THEN** it is found once and Chupetoso goes to the box
+- **WHEN** the Way is complete **THEN** the goal is the errand until Chupetoso has come along, and then that the Way is complete
+- *Verifies:* `test_the_dummy_of_the_house_goes_missing_with_the_stamp_of_meco_and_comes_along_once_handed_back`,
+  `test_the_dummy_is_found_by_standing_behind_the_sofa_and_goes_to_the_box_of_a_full_team`,
+  `test_the_goal_follows_the_story`
 
 ### Requirement: The eighth stamp, in Rivas
 

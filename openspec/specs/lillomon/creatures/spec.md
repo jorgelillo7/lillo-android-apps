@@ -267,12 +267,12 @@ fight says so in a line when it wakes.
 
 The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
 with its line, then the other ordinary creatures line by line with the two given at the bar last, then
-the six Old Ones, then the legendaries: the three Wayfarers and, last, the one of the lists. Every form SHALL stand right after the line it grows
+the six Old Ones, then the legendaries: the three Wayfarers and the one of the lists, and last those that came after them. Every form SHALL stand right after the line it grows
 from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers and 134, the last, the wheat whale, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and after it those that came later, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
@@ -406,6 +406,22 @@ and one that holds it SHALL be read back as saved, in the same format.
 #### Scenario: games from before it
 - **WHEN** a game saved before the whale is read **THEN** it loads with what it held and without the whale; with the whale added and saved again it is read back the same, in the same format
 - *Verifies:* `test_a_game_saved_before_the_whale_loads_and_one_that_holds_it_is_read_back`
+
+### Requirement: The dummy that is a creature
+
+Chupetoso SHALL be a creature of one form, of darkness alone, a tenth of a metre, with the don of the nap
+and figures worth what the last form of a short line is (296). It SHALL live in no grass, be in nobody's
+team and be given once, by the errand of the house in Meco. Its own technique, Hush, of darkness, SHALL
+hit harder than any other of darkness it learns and may leave the foe winded, which is the state that
+gets no breath back. Like every creature it takes the common techniques of its element at their levels.
+Its page SHALL come after the legendaries'. A dummy shown in the bag out of a fight while it leads the
+team SHALL say that it wears its own, and the dummy stays in the bag.
+
+#### Scenario: what it is
+- **WHEN** its data are read **THEN** it is of darkness with no second element, does not grow, is given nowhere wild and carried by nobody, its figures add up to 296, Hush is its own and leaves the foe winded six, seven and eight times in ten, at fifty it knows Hush and the late technique of darkness, and its page follows the whale's
+- **WHEN** the dummy in the bag is pressed with Chupetoso first in the team **THEN** it says it wears its own; with another first, what a dummy is for
+- *Verifies:* `test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dummy_it_will_not_take`,
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`
 
 ### Requirement: A technique keeps its place
 
