@@ -4,7 +4,8 @@ Cangrillo and Pinzarro seen from behind, the closed thistle bud on Cardillo's he
 back, the first black band on Sisillo's neck, one pose each of Granducón and Taludín put right, and Praderón's cream
 ruff turned to the fur of its body, with its ear flowers set again where the cut lost them; a clear mouth and a pink tongue on Derrapón, Relatón's
 slate body lighter, Algodogo's ears paler with a clean edge and a flatter topknot, a coral band round
-Piruetina's head, and Palosaurio's bark kept to its shoulder. Sisillo's band and these last five go before their sheets are drawn, which copy them.
+Piruetina's head, and Palosaurio's bark kept to its shoulder and its
+tail made one with its stick when it strikes. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -284,7 +285,35 @@ def palosaurio():
     im.save(OUT / "palosaurio.png")
 
 
+def palosaurio_strike():
+    """Striking, it was drawn with a green tail behind it and a stick in its hands: the one behind goes, and the stick's
+    near end runs on as green tail across its belly and round its hip."""
+    im = Image.open(DRAWN / "poses" / "palosaurio.png").convert("RGBA"); p = im.load(); left = im.width // 3
+    ink, light, mid, dark = (17, 22, 53, 255), (122, 163, 91, 255), (115, 162, 80, 255), (76, 117, 81, 255)
+    clear = (0, 0, 0, 0)
+    for y in range(28, 38):
+        gap = min(x for x in range(46, 58) if not p[left + x, y][3])
+        for x in range(gap, 86): p[left + x, y] = clear
+    for y, edge in zip(range(38, 48), (53, 53, 54, 55, 55, 56, 57, 58, 59, 59)):
+        for x in range(edge, 86): p[left + x, y] = clear
+        p[left + edge, y] = ink
+    # It leaves the hip on the right, thicker there and with no line over it, and thins toward the wood.
+    for x in range(39, 61):
+        middle, half = 48 - round((x - 39) * 0.1), 2 + (x > 46) + (x > 53)
+        for j in range(-half, half + 1):
+            p[left + x, middle + j] = ink if x == 60 else light if j == -half and x < 53 else dark if j > half - 2 else mid
+        if x < 60:
+            p[left + x, middle + half + 1] = ink
+            if x < 53: p[left + x, middle - half - 1] = ink
+    for y, edge in zip(range(41, 52), (54, 56, 57, 58, 59, 59, 59, 59, 58, 57, 56)):
+        for x in range(edge, 64): p[left + x, y] = ink if x == edge else clear
+    p[left + 55, 42] = ink
+    # A ragged edge where the skin turns to wood.
+    for x, y in ((39, 47), (40, 48), (39, 49), (41, 48), (40, 50)): p[left + x, y] = (188, 130, 76, 255)
+    im.save(OUT / "poses" / "palosaurio.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon()
-    derrapon(); relaton(); algodogo(); piruetina(); palosaurio()
+    derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike()
     print("done")

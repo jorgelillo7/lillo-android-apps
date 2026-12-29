@@ -115,6 +115,10 @@ NOTES = {
   "piruetina": " The creature, the same in all four frames: a wooden spinning top: a round honey-wood head with a coral band round it and a knob on top, slim wooden arms, a wide body with coral, teal and gold painted bands narrowing to ONE metal point, no legs, and one long gold ribbon sweeping round its waist. It winds up by twisting round itself, leaning back with its arms wrapped round its body and the ribbon wound tight; its attack is a spin: it leans far over to the left whirling on its point, arms stretched out wide to both sides, the gold ribbon flying in one big loop round it, mouth open and laughing; when hit it totters back to the right, tilted on its point, arms up for balance, eyes squeezed shut. The ribbon always touches its body.",
 }
 
+## Poses drawn too upright: pose (0 to 2) -> how many degrees it is tipped to the left before it is cut, and how many
+## pixels it is lifted off the ground.
+TILT = {"pelotazo": {1: (24, 7)}, "derrapon": {1: (20, 0)}}
+
 
 def figures(sheet):
     """The four figures of a sheet, left to right, each cropped to itself; ValueError when one comes out empty."""
@@ -188,17 +192,22 @@ def cut(name):
     scale = (box[3] - box[1]) / rest.height
     # The picture is centred on its width, not on its feet: a pose leans as far as it does.
     lean = feet(rest) - rest.width / 2
-    small = []
-    for pose in poses:
+    small, lifts = [], []
+    for index, pose in enumerate(poses):
+        tip, lift = TILT.get(name, {}).get(index, (0, 0))
+        lifts.append(lift)
+        if tip:
+            pose = pose.rotate(tip, Image.BICUBIC, expand=True)
+            pose = pose.crop(pose.getchannel("A").point(lambda a: 255 if a > 120 else 0).getbbox())
         size = (max(1, round(pose.width * scale)), max(1, round(pose.height * scale)))
         shrunk = pose.resize(size, Image.LANCZOS)
         shrunk.putalpha(shrunk.getchannel("A").point(lambda a: 255 if a > 110 else 0))
         small.append((shrunk, round((feet(pose) - lean) * scale)))
     half = max(max(stand, image.width - stand) for image, stand in small) + 1
-    wide, tall = half * 2, max(image.height for image, _ in small) + 1
+    wide, tall = half * 2, max(image.height + lift for (image, _), lift in zip(small, lifts)) + 1
     strip = Image.new("RGBA", (wide * 3, tall), (0, 0, 0, 0))
     for index, (image, stand) in enumerate(small):
-        strip.alpha_composite(image, (index * wide + half - stand, tall - image.height))
+        strip.alpha_composite(image, (index * wide + half - stand, tall - image.height - lifts[index]))
     # The picture's own colours come first, so a pose does not change shade when it replaces it.
     own = [c for _, c in picture.convert("RGB").getcolors(4096) or []][:40]
     extra = strip.convert("RGB").quantize(16, method=Image.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:48]
