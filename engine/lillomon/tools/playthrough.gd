@@ -18,7 +18,7 @@ extends SceneTree
 ##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- backroom [fights] [teams]  the back room of the stall: one of the player's against the rare one the dealer puts up for it, which fights on a rush, by level and difficulty
 ##   … -- duel                       each bot against each trainer with the same team
-##   … -- keepers [fights]           every Stampkeeper and everybody on the road east, against a team that uses its techniques by default
+##   … -- keepers [fights] [picked]  every Stampkeeper and everybody on the road east, against a team that uses its usual three, or its strongest when "picked"
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
@@ -224,7 +224,7 @@ func _init() -> void:
 		return
 	if args.has("keepers"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
-		_keepers(int(asked[0]) if not asked.is_empty() else 300)
+		_keepers(int(asked[0]) if not asked.is_empty() else 300, args.has("picked"))
 		quit()
 		return
 	if args.has("grade"):
@@ -483,17 +483,20 @@ const EAST := ["tractores", "villanueva", "alovera", "azuqueca", "carrizal", "pu
 
 
 ## A team nobody has picked techniques for: a starter's line at `level` and `others` of COMPANY a level under.
-func _plain_team(starter: String, level: int, others: int) -> Array:
+func _plain_team(starter: String, level: int, others: int, picked := false) -> Array:
 	var party: Array = [LillomonMonster.new(LillomonBestiary.grown(starter, level), level)]
 	for other: String in COMPANY.slice(0, others):
 		party.append(LillomonMonster.new(LillomonBestiary.grown(other, level - 1), level - 1))
+	if picked:
+		for m: LillomonMonster in party:
+			m.train()
 	return party
 
 
 ## Every Stampkeeper who fights, met by a team at her strongest's level that uses what it knows by
 ## default, and everybody who fights on the road east, met by such a team as the story leaves it:
 ## fights won of 100, by difficulty and bot.
-func _keepers(runs: int) -> void:
+func _keepers(runs: int, picked := false) -> void:
 	var keepers: Array = []
 	var east: Array = []
 	for map: String in LillomonMaps.MAPS:
@@ -506,7 +509,7 @@ func _keepers(runs: int) -> void:
 				east.append(person)
 	keepers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Game.STAMPS.find(a.stamp) < Game.STAMPS.find(b.stamp))
 	for difficulty: String in ["normal", "hard"]:
-		print("== keepers and the road east, %s: fights won of 100, %d fights each, by bot" % [difficulty, runs])
+		print("== keepers and the road east, %s: fights won of 100, %d fights each, by bot%s" % [difficulty, runs, ", its strongest techniques picked" if picked else ""])
 		for person: Dictionary in keepers + east:
 			var keeper: bool = person.has("stamp")
 			var stamps: int = Game.STAMPS.find(person.stamp) if keeper else Game.STAMPS.size()
@@ -527,7 +530,7 @@ func _keepers(runs: int) -> void:
 						for member: Array in Game.team_of(person, starter):
 							top = maxi(top, int(member[1]))
 						top += int(KEEPER_OVER.get(person.id, 0))
-					save.party = _plain_team(starter, top, mini(COMPANY.size(), 2 + stamps / 2))
+					save.party = _plain_team(starter, top, mini(COMPANY.size(), 2 + stamps / 2), picked)
 					save.give({LillomonItems.BOCATA: 1 + stamps / 3})
 					if _fight(save, _team(person.id, save, keeper), false, keeper):
 						won += 1
