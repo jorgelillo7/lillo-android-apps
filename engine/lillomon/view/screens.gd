@@ -1761,7 +1761,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	column.add_child(title)
 	var legends: Array = LillomonMaps.legends()
 	var old: Array = LillomonBestiary.OLD_ONES
-	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id) and not LillomonJousts.GIVES.has(id)
+	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id)
 	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)

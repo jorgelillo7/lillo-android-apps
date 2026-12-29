@@ -569,10 +569,9 @@ func test_the_knights_and_the_judge_stand_on_the_sand_once_the_lists_are_open_an
 	assert_false(judge.has("team") or judge.has("plays") or judge.has("name"), "he only sleeps")
 	assert_eq(LillomonTexts.WORDS.es.juez_justas, ["EL JUEZ. Duerme. Nadie le discute."])
 	assert_eq(LillomonTexts.WORDS.en.juez_justas, ["THE JUDGE. Asleep. Nobody argues with him."])
-	for language: String in ["es", "en"]:
-		var said: String = (" ".join(LillomonTexts.WORDS[language].juez_justas + LillomonTexts.WORDS[language].juez_justas_2) + " " + str(LillomonTexts.WORDS[language].name_juez_justas)).to_lower()
-		for word: String in ["hermano", "hijo", "bebé", "brother", "son ", "baby", "años", "years"] + LillomonJousts.KNIGHTS.map(func(k: Dictionary) -> String: return str(k.id)):
-			assert_false(said.contains(word), "the judge is nobody's: %s (%s)" % [word, language])
+	assert_eq(LillomonTexts.WORDS.es.juez_justas_2, ["EL JUEZ. Sigue dormido. La sentencia es firme."])
+	assert_eq(LillomonTexts.WORDS.en.juez_justas_2, ["THE JUDGE. Still asleep. The ruling stands."])
+	assert_eq([LillomonTexts.WORDS.es.name_juez_justas, LillomonTexts.WORDS.en.name_juez_justas], ["El juez", "The judge"], "he has no other name")
 	assert_eq(taken.size(), town.npcs.size(), "everybody stands alone on a tile")
 	assert_eq(LillomonMaps.trainers().size(), 282, "nobody of the sand is a trainer of the road")
 	for id: String in LillomonMaps.trainers().keys() + LillomonMaps.graded():
@@ -1008,9 +1007,9 @@ func test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_t
 	assert_true(LillomonMaps.npc_at(map, at).is_empty() and LillomonMaps.sign_at(map, at) == "" and LillomonMaps.exit_at(map, at).is_empty())
 	for thing: Dictionary in LillomonMaps.finds(map) + LillomonMaps.obstacles(map) + LillomonMaps.MAPS[map].npcs:
 		assert_gt(maxi(absi(int(thing.at[0]) - at.x), absi(int(thing.at[1]) - at.y)), 0, "nothing stands on it: %s" % thing.id)
-	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 		assert_true(LillomonMaps.walkable(map, at + side), "and it can be stood beside")
-	assert_true(LillomonMaps.MAPS[map].over.any(func(o: Dictionary) -> bool: return o.picture == "puente_badiel" and absf(float(o.floor[0]) - at.x) <= 6.0 and absf(float(o.floor[1]) - at.y) <= 2.0), "by the bridge")
+	assert_true(LillomonMaps.MAPS[map].over.any(func(o: Dictionary) -> bool: return o.picture == "puente_badiel" and absf(float(o.floor[0]) - at.x) <= 6.0 and absf(float(o.floor[1]) - at.y) <= 4.0), "by the bridge")
 	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonJousts.WAKE_PICTURE))
 	assert_false(LillomonJousts.waits({}))
 	assert_false(LillomonJousts.waits({LillomonJousts.WON: true}), "not before the ending has been seen")
@@ -1044,7 +1043,7 @@ func test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_sti
 	var save: LillomonSave = game.save
 	var beside := LillomonJousts.WAKE_AT + Vector2i.LEFT
 	_wait(game, 2)
-	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.DOWN)
 	_wait(game, 2)
 	_stand(game, LillomonJousts.WAKE_AT + Vector2i.RIGHT)
 	_wait(game, 2)
@@ -1073,7 +1072,7 @@ func test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_sti
 	assert_true(_wake_lies(game), "the wake stays for the next time")
 	_wait(game, 9)
 	assert_false(game.dialog.visible or game.battle_view.visible, "it does not come again to whoever has not moved")
-	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.DOWN)
 	_wait(game, 1)
 	_stand(game, beside)
 	_wait(game, 3)
@@ -1081,7 +1080,7 @@ func test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_sti
 	await _meet(game, "fed", heard)
 	assert_eq(heard[-1], game.texts.t("whale_fed"), "a treat eaten is remembered")
 	assert_eq(save.fed(WHALE), 1)
-	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.DOWN)
 	_wait(game, 1)
 	_stand(game, beside)
 	_wait(game, 3)
@@ -1093,7 +1092,7 @@ func test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_sti
 	assert_eq(save.wayfarers().size(), 0, "and the Wayfarers are who they were")
 	await get_tree().process_frame
 	assert_false(_wake_lies(game), "the wake is gone")
-	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.DOWN)
 	_stand(game, beside)
 	_wait(game, 9)
 	assert_false(game.dialog.visible or game.battle_view.visible)
@@ -1110,7 +1109,7 @@ func test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_w
 	save.bag = {"palomitas": 2}
 	for m: LillomonMonster in save.party:
 		m.hp = 0
-	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.DOWN)
 	_wait(game, 3)
 	assert_eq(await _hear(game, free), [game.texts.t("tired")])
 	save.heal()
@@ -1125,15 +1124,14 @@ func test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_w
 	assert_true(_wake_lies(game), "and the wake is there on coming back")
 
 
-func test_the_album_counts_the_whale_apart_and_says_it_is_waited_for() -> void:
+func test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for() -> void:
 	var game: Node = await _in_the_lists(4)
 	var save: LillomonSave = game.save
 	assert_eq(game.texts.home_line(WHALE), game.texts.t("lives_whale"))
 	assert_string_contains(LillomonTexts.WORDS.en.lives_whale, "wait")
-	save.seen = {}
-	save.caught = {}
-	for id: String in LillomonMaps.locals():
-		save.seen[id] = true
+	assert_eq(LillomonBestiary.pages()[-1], WHALE, "the last page")
+	save.seen = {"acequion": true}
+	save.caught = {"acequion": true}
 	var said := func() -> String:
 		game.screens.show_bestiary(save)
 		await get_tree().process_frame
@@ -1141,11 +1139,88 @@ func test_the_album_counts_the_whale_apart_and_says_it_is_waited_for() -> void:
 			if label.text.begins_with(game.texts.t("bestiary_count").get_slice("%", 0)):
 				return label.text
 		return ""
-	var before: String = await said.call()
-	assert_ne(before, "")
+	assert_eq(await said.call(), game.texts.t("bestiary_count") % [1, 1, LillomonMaps.locals().size()])
 	save.meet(WHALE)
+	assert_eq(await said.call(), game.texts.t("bestiary_count") % [2, 1, LillomonMaps.locals().size()], "seen in the ending, it counts as seen")
 	save.caught[WHALE] = true
-	assert_eq(await said.call(), before, "the whale is not one of the creatures of the road: it never takes the count past its end")
+	assert_eq(await said.call(), game.texts.t("bestiary_count") % [2, 2, LillomonMaps.locals().size()], "and as the player's once it joins")
+
+
+func test_the_knights_come_to_the_sand_at_once_and_nobody_lands_on_the_player_or_beside_the_keeper() -> void:
+	var game: Node = await _in_the_lists(4)
+	var town: Dictionary = LillomonMaps.MAPS[LillomonJousts.MAP]
+	var keeper := LillomonMaps.npc(LillomonJousts.MAP, "librada")
+	var beside: Array = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].map(func(d: Vector2i) -> Vector2i: return Vector2i(keeper.at[0], keeper.at[1]) + d)
+	var late: Array = town.npcs.filter(func(n: Dictionary) -> bool: return n.get("from", "") == LillomonJousts.OPEN)
+	assert_eq(late.size(), LillomonJousts.KNIGHTS.size() + 1, "the knights and the judge")
+	for n: Dictionary in late:
+		assert_false(beside.has(Vector2i(n.at[0], n.at[1])), "%s does not appear where the keeper is spoken to from, which is where the player stands" % n.id)
+		assert_false(game.world.people.has(n.id), "%s is not there before" % n.id)
+	for from: Vector2i in beside:
+		if not LillomonMaps.walkable(LillomonJousts.MAP, from):
+			continue
+		game.save.flags.erase(LillomonJousts.OPEN)
+		game.world.show_map(LillomonJousts.MAP, from, "up")
+		game._people()
+		game._interacted("person", "librada")
+		await _hear(game, func() -> bool: return _board(game) != null)
+		for n: Dictionary in late:
+			assert_true(game.world.people.has(n.id), "%s is on the sand at once" % n.id)
+			assert_true(is_instance_valid(game.world.people[n.id].sprite) and game.world.people[n.id].sprite.visible, "%s is drawn" % n.id)
+			assert_eq(game.world.people[n.id].at, Vector2i(n.at[0], n.at[1]))
+			assert_ne(game.world.people[n.id].at, game.world.player_at, "nobody on the player")
+			assert_eq(game.world.person_at(Vector2i(n.at[0], n.at[1])), n.id, "%s can be walked up to and spoken to" % n.id)
+		game.screens.joust_picked.emit("")
+		await _hear(game, func() -> bool: return not game.dialog.visible and not game.world.locked and not game.screens.visible)
+	assert_eq(game.world.map, LillomonJousts.MAP, "all without leaving Hita")
+	game._interacted("person", LillomonJousts.JUDGE)
+	assert_eq(await _hear(game, func() -> bool: return not game.dialog.visible and not game.world.locked), game.texts.lines(LillomonJousts.JUDGE))
+	var stood: Array = game.world.people.keys()
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		LillomonJousts.win(game.save, k, 1)
+	game._interacted("person", "librada")
+	await _hear(game, func() -> bool: return _rural(game) != null)
+	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
+	await _hear(game, func() -> bool: return not game.dialog.visible and not game.world.locked and not game.screens.visible)
+	assert_eq(game.world.people.keys(), stood, "the ending brings nobody to Hita and takes nobody away")
+	for id: String in stood:
+		assert_true(is_instance_valid(game.world.people[id].sprite), "%s still stands" % id)
+
+
+func test_the_wait_beside_the_wake_does_not_count_under_a_menu_a_dialog_or_a_fight_and_starts_again_after() -> void:
+	var game: Node = await _by_the_wake()
+	var quiet := func() -> bool: return not game.dialog.visible and not game.battle_view.visible
+	_wait(game, 2)
+	game.screens.show_pass(game.save)
+	_wait(game, 9)
+	assert_true(quiet.call(), "no count under a menu")
+	game.screens.close()
+	_wait(game, 2)
+	assert_true(quiet.call(), "and from nothing once it is shut")
+	game.dialog.say("", "", ["…"])
+	_wait(game, 9)
+	assert_eq(game.dialog._lines, ["…"], "no count under a dialog")
+	game.dialog.advance()
+	game.dialog.advance()
+	assert_false(game.dialog.visible)
+	_wait(game, 2)
+	assert_true(quiet.call(), "and from nothing once it is read")
+	game.battle_view.visible = true
+	_wait(game, 9)
+	game.battle_view.visible = false
+	_wait(game, 2)
+	assert_true(quiet.call(), "nor under a fight, and from nothing after it")
+	game.world.locked = true
+	_wait(game, 9)
+	game.world.locked = false
+	_wait(game, 2)
+	assert_true(quiet.call(), "nor while the player is held")
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.RIGHT)
+	_wait(game, 2)
+	assert_true(quiet.call(), "a step starts it again")
+	_wait(game, 1)
+	assert_true(game.dialog.visible, "three whole seconds bring it")
+	await _meet(game, "gone", [])
 
 
 func test_who_signs_the_rural_lillostela_is_written_inside_the_sheet() -> void:

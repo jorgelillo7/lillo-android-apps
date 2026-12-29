@@ -31,7 +31,7 @@ const WATCHED_ABOVE := 2
 ## the wake, how near the player stands to be beside it, and the seconds of standing still that bring it.
 const JOINED := "whale_joined"
 const WAKE_MAP := "campina"
-const WAKE_AT := Vector2i(24, 7)
+const WAKE_AT := Vector2i(14, 12)
 const WAKE_PICTURE := "estela_reposo"
 const WAKE_NEAR := 1
 const WAKE_WAIT := 3.0

@@ -2272,8 +2272,8 @@ is kept) and then, that time and every later one, shows the board. From that mom
 the judge stand on the sand: each knight with the figure and name they have at home, a line, another
 the second time and one of good losing once their ribbon is held; they are nobody's trainer of the
 road, of no leader's grade and give no stamp, so the trainers of the road and the children who fight
-at home are who they were. The judge is a pram that says one thing and does nothing; no word of his
-says whose he is.
+at home are who they were. The judge is a pram that says its lines and does nothing, with no
+name but the judge.
 
 The board SHALL show a row a knight, read from the list: the device drawn dot by dot in its two inks,
 the title, the mount with its elements, the ribbon once won, and a line that says whether the knight
@@ -2293,7 +2293,7 @@ Leaving Hita SHALL end the sitting: nobody in the team or the box stays marked, 
 - **WHEN** the last page is read **THEN** it reads as it did, the game notes it and saves it, and the lists no longer ask for it
 - **WHEN** the keeper is spoken to by a game that lacks something **THEN** she says which, the Lillostela before the book and the book before the team, and neither a board nor anybody new on the sand comes of it
 - **WHEN** nothing is lacking **THEN** she lends the pot and reads the rules, once, the knights and the judge come to the sand, and the board is shown that time and each later one
-- **WHEN** the people of the sand are read **THEN** every knight of the list stands on sand with the figure of home, from the lists' opening only, with no team, grade, stamp or gift, three texts and a title in both languages; the judge is a pram with the line written and no word of whose he is; and the trainers of the road are as many as they were
+- **WHEN** the people of the sand are read **THEN** every knight of the list stands on sand with the figure of home, from the lists' opening only, with no team, grade, stamp or gift, three texts and a title in both languages; the judge is a pram with the lines written and no name but the judge; and the trainers of the road are as many as they were
 - *Verifies:* `test_the_last_page_read_in_its_house_is_what_the_lists_ask_for`,
   `test_the_keeper_says_what_is_missing_and_opens_the_lists_only_with_all_of_it`,
   `test_the_knights_and_the_judge_stand_on_the_sand_once_the_lists_are_open_and_are_nobody_s_fight`
@@ -2355,8 +2355,10 @@ wheat parts, the line that it is waited for and not looked for is said, and it i
 of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
 their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
 no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
-whoever has taken a step and waited again. The album says of it that it is waited for, and it is
-not counted among the creatures that live on the road, seen or had.
+whoever has taken a step and waited again. The album keeps it as its last page, says of it that it is waited for, and counts
+it as any other creature: seen once the ending is seen, the player's once it joins. The wait SHALL
+not count while a menu, a dialog or a fight is open or the player is held, and starts from nothing
+after each and after a step. The wake, three tiles across, SHALL be covered by no tree or lamp.
 
 #### Scenario: where the wake rests and when
 - **WHEN** the map is read **THEN** the wake's tile is open walked ground by the bridge, with nothing on it and room to stand beside, and its picture exists
@@ -2374,8 +2376,20 @@ not counted among the creatures that live on the road, seen or had.
 
 #### Scenario: the whale in the album
 - **WHEN** its page is asked where it lives **THEN** the line says it is waited for
-- **WHEN** every creature of the road is seen and the whale is then seen and had **THEN** the album's count reads as before
-- *Verifies:* `test_the_album_counts_the_whale_apart_and_says_it_is_waited_for`
+- **WHEN** the whale is seen, and then had **THEN** the album's count of seen, and then of the player's, goes up by one, and its page is the last
+- *Verifies:* `test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for`
+
+#### Scenario: the wait is the player's own
+- **WHEN** a menu, a dialog or a fight is open, or the player is held, for longer than the wait **THEN** nothing comes, and after each two seconds more bring nothing either
+- **WHEN** the player steps to another tile beside the wake **THEN** the count starts again, and three whole seconds bring the whale
+- **WHEN** the wake's three tiles are read with the people, signs and finds of the road **THEN** no lamp stands before them and no crown is over them
+- *Verifies:* `test_the_wait_beside_the_wake_does_not_count_under_a_menu_a_dialog_or_a_fight_and_starts_again_after`,
+  `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
+
+#### Scenario: what changes while the player stands there
+- **WHEN** the keeper first opens the lists, spoken to from each tile beside her **THEN** the knights and the judge are on the sand at once, drawn, each on its own tile, none on the player's or on a tile the keeper is spoken to from, and they can be spoken to without leaving Hita
+- **WHEN** the ending is seen **THEN** nobody comes to Hita and nobody leaves it
+- *Verifies:* `test_the_knights_come_to_the_sand_at_once_and_nobody_lands_on_the_player_or_beside_the_keeper`
 
 ### Requirement: The train between halts already walked
 
