@@ -326,3 +326,28 @@ func test_the_mark_points_only_at_ways_that_are_open_and_walked_to() -> void:
 					for d: Vector2i in DIRS:
 						walked = walked or flood.seen.has(_id(map, at + d))
 				assert_true(walked, "at '%s' nobody walks to what the mark of %s shows" % [STAGES[upto][0], map])
+
+
+func test_what_is_in_the_way_on_the_road_east_yields_to_creatures_caught_before_it() -> void:
+	var east: Array = STAGES.filter(func(stage: Array) -> bool: return stage[3].has("alovera"))[0][3]
+	var before: Array = []
+	for stage: Array in STAGES:
+		if stage[3] == east:
+			break
+		before.append_array(stage[3])
+	var met := 0
+	for map: String in east:
+		for o: Dictionary in LillomonMaps.obstacles(map):
+			if not ["duna_alovera", "varada_azuqueca", "porton_guadalajara"].has(o.id):
+				continue
+			met += 1
+			var able := {}
+			for from: String in before:
+				var place: Dictionary = LillomonMaps.MAPS[from]
+				for species: String in LillomonBestiary.each_once(place.wild + place.night + ([place.rare] if place.rare != "" else [])):
+					for level: int in [int(place.levels[0]), int(place.levels[1])]:
+						if not LillomonField.openers([LillomonMonster.new(species, level)], o).is_empty():
+							able[species] = true
+			assert_gte(able.size(), 2, "%s opens for more than one creature caught before the road east, as caught: %s" % [o.id, able.keys()])
+	assert_eq(met, 3, "the hut's sand, the ship's bank and the stuck door")
+

@@ -176,3 +176,74 @@ func test_every_side_way_is_walked_opened_and_kept() -> void:
 				again.queue_free()
 				break
 			assert_true(arrived, "%s is reached from an edge of %s" % [o.id, map])
+
+
+## The first creature of the tall grass, away from the road east, that opens `o` as it is caught there.
+func _caught_opener(o: Dictionary) -> LillomonMonster:
+	for map: String in LillomonMaps.MAPS:
+		if LillomonAtlas.sheet_of(map) == LillomonAtlas.sheet_of("alovera"):
+			continue
+		var place: Dictionary = LillomonMaps.MAPS[map]
+		for species: String in LillomonBestiary.each_once(place.wild + place.night):
+			var caught := LillomonMonster.new(species, int(place.levels[1]))
+			if not LillomonField.openers([caught], o).is_empty():
+				return caught
+	return null
+
+
+func test_what_is_in_the_way_on_the_road_east_opens_for_its_element_and_hides_only_a_small_prize() -> void:
+	Engine.time_scale = 6.0
+	for side: Array in [["alovera", "duna_alovera", "find_duna", "viento"], ["azuqueca", "varada_azuqueca", "find_varada", "agua"], ["guadalajara", "porton_guadalajara", "find_porton", "metal"]]:
+		var map: String = side[0]
+		var o: Dictionary = LillomonMaps.obstacles(map).filter(func(one: Dictionary) -> bool: return one.id == side[1])[0]
+		var at := Vector2i(o.at[0], o.at[1])
+		assert_false(o.has("techniques") or o.has("item"), "%s yields to an element, whoever brings it" % o.id)
+		assert_true(o.elements.has(side[3]))
+		for line: String in ["_face", "_hint", "_strength", "_opened"]:
+			for language: String in ["es", "en"]:
+				assert_true(LillomonTexts.WORDS[language].has(str(o.kind) + line), "%s%s is written in %s" % [o.kind, line, language])
+		assert_true(ResourceLoader.exists(LillomonWorld.obstacle_picture(o.kind)), "%s is drawn" % o.kind)
+		var owner := _caught_opener(o)
+		assert_not_null(owner, "%s: a creature of the tall grass opens it as caught" % o.id)
+		if owner == null:
+			continue
+		game.save.flags = {"rival": true, "has_barca": true, "has_cana": true, "league_champion": true}
+		game.save.stamps = game.STAMPS.duplicate()
+		game.save.party = [owner]
+		game.save.slot = 0
+		if not game.in_world:
+			game._enter_world()
+			await _through()
+		var land: Vector2i = _landings(map)[0]
+		await game._travel(map, land, "up")
+		await _through()
+		var name := "%s with %s" % [o.id, owner.species]
+		var before := _roads()
+		var by := func(roads: Dictionary, spot: Vector2i) -> bool: return WAYS.any(func(d: Vector2i) -> bool: return roads.has(spot + d))
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			assert_true(by.call(before, Vector2i(n.at[0], n.at[1])), "%s: %s is met without opening it" % [name, n.id])
+		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
+			assert_true(by.call(before, Vector2i(sign.at[0], sign.at[1])), "%s: %s is read without opening it" % [name, sign.text])
+		for e: Dictionary in LillomonMaps.MAPS[map].exits:
+			assert_true(by.call(before, Vector2i(e.at[0], e.at[1])), "%s: the way to %s is walked without opening it" % [name, e.to])
+		var prize: Dictionary = LillomonMaps.finds(map).filter(func(f: Dictionary) -> bool: return f.id == side[2])[0]
+		for f: Dictionary in LillomonMaps.finds(map):
+			assert_eq(by.call(before, Vector2i(f.at[0], f.at[1])), f.id != prize.id, "%s: only its prize waits behind it (%s)" % [name, f.id])
+		for item: String in prize.gives:
+			assert_true(["tortilla", "cantimplora", "palomitas", "bocata", "pipas"].has(item) and int(prize.gives[item]) <= 2, "%s: a small prize" % name)
+			assert_true(str(LillomonTexts.WORDS.es[prize.text]).to_lower().contains(str(LillomonTexts.WORDS.es["item_" + item]).to_lower().split(" ")[0].trim_suffix("s")), "%s: its words name the %s" % [name, item])
+		var breath := owner.aliento
+		assert_true(await _walk_and_press(at), "%s: walked up to" % name)
+		assert_true(game.save.flags.get(LillomonMaps.OPENED + str(o.id), false), "%s: opened" % name)
+		assert_lt(owner.aliento, breath, "%s: paid in breath" % name)
+		assert_false(game.world.people.has(o.id), "%s: gone" % name)
+		var had: int = int(game.save.bag.get(prize.item, 0))
+		assert_true(await _walk_and_press(Vector2i(prize.at[0], prize.at[1])), "%s: through it to the prize" % name)
+		assert_true(game.save.flags.get("found_" + str(prize.id), false), "%s: taken" % name)
+		assert_eq(int(game.save.bag.get(prize.item, 0)), had + int(prize.gives[prize.item]), "%s: it is in the bag" % name)
+		assert_true(await _walk(land), "%s: back out the way they came" % name)
+		var kept := LillomonSave.load_from()
+		assert_true(kept.flags.get(LillomonMaps.OPENED + str(o.id), false), "%s: kept open" % name)
+		var weak := LillomonMonster.new(owner.species, 5)
+		assert_true(LillomonField.openers([weak], o).is_empty(), "%s: not for one that has not grown" % name)
+
