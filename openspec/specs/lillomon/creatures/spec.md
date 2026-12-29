@@ -116,7 +116,8 @@ word more when a creature nobody picked techniques for now uses another three.
 A technique MAY deal its power in several hits (`times`, by rank). Each hit SHALL have its own
 roll and its own chance of a direct hit and be covered by a rest on its own; what one hit spends
 (a mark, a state that reacts, the strength of a rest) the first one spends. The hits stop when
-their target falls, the fight shows one number for all of them and says how many landed, and the
+their target falls, the fight shows one number for all of them and says how many landed when two
+or more did, and the
 damage a creature expects of it is that of all its hits together.
 
 #### Scenario: Tembleque

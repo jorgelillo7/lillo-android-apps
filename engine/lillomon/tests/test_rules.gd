@@ -3076,8 +3076,19 @@ func test_a_technique_of_several_hits_deals_its_power_in_them_and_spends_a_mark_
 	var strong := LillomonMonster.new("somierana", 50)
 	strong.choose(["tembleque"])
 	var short: Dictionary = _plain(strong, weak).turn("tembleque").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
-	assert_eq(short.times, 1, "it stops when its target falls")
+	assert_false(short.has("times"), "it stops when its target falls, and one hit is not counted")
 	assert_true(short.fainted)
+	var whole_of_three := LillomonBattle.damage(again, foe, "tembleque", 1.0, 2)
+	var seen_two := false
+	for i in 60:
+		var hurt := LillomonMonster.new("acequion", 40)
+		hurt.hp = int(whole_of_three / 3.0 * 1.3)
+		var rider := LillomonMonster.new("somierana", 40)
+		rider.choose(["tembleque"])
+		var told: Dictionary = _plain(rider, hurt, i).turn("tembleque").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+		assert_true(not told.has("times") or told.times >= 2, "a count is said from two hits up")
+		seen_two = seen_two or (told.get("times", 0) == 2 and told.fainted)
+	assert_true(seen_two, "a fall on the second of three says two")
 
 
 func test_no_two_techniques_of_one_species_do_the_same() -> void:

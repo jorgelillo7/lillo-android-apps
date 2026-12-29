@@ -677,7 +677,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			var one := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
 			if times > 1:
 				one = maxi(1, one / times)
-				event.times = blow + 1
+				if blow > 0:
+					event.times = blow + 1
 			if who == "foe":
 				one = maxi(1, int(one * float(rules.get("foe_hits", 1.0))))
 			if was_primed and blow == 0:
