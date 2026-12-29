@@ -623,16 +623,13 @@ func _idle() -> bool:
 	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
 
 
-func test_the_hare_on_another_bench_grows_with_its_team_and_is_nobody_else_s_star() -> void:
+func test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench() -> void:
 	var stars: Array = LillomonGang.BACK.values().map(func(written: Array) -> String: return written[-1][0])
 	assert_eq(LillomonGang.BACK.adela[-1][0], "praderon", "her rabbit in its last form")
 	assert_eq(stars.count("praderon"), 1)
-	var bruno: Array = LillomonGang.team("bruno", 50)
-	var bench: Array = bruno.filter(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) == "liebarro")
-	assert_eq(bench.size(), 1, "Bruno still carries one of the line")
-	assert_eq(bench[0][0], LillomonBestiary.grown("liebarro", int(bench[0][1])), "grown as any creature of a team is")
-	assert_eq(bench[0][2], [], "with no plan written for it")
-	assert_ne(bruno[-1][0], bench[0][0], "and his star is his own")
+	for id: String in LillomonGang.BACK:
+		var of_the_line: Array = LillomonGang.team(id, 50).filter(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) == "liebarro")
+		assert_eq(of_the_line.size(), int(id == "adela"), "nobody else carries one of the hare's line (%s)" % id)
 
 
 func test_a_diploma_of_the_row_won_before_the_gang_grew_is_kept() -> void:
