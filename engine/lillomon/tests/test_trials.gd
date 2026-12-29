@@ -721,8 +721,8 @@ func test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_t
 	assert_eq([game.save.box[-1].species, game.save.box[-1].level], ["piruetina", LillomonGang.STAR_LEVEL])
 	assert_true(game.save.caught.has("piruetina"))
 	_talk_to("valleaguado", "emma")
-	await _answer(_idle)
-	assert_eq(game.save.box.size(), owned + 1, "once")
+	await _answer(_idle, func(_battle: LillomonBattle) -> void: pass)
+	assert_eq(game.save.box.size(), owned + 1, "once, whatever comes of fighting her again")
 
 
 func test_no_friendly_is_asked_before_the_lillostela_nor_of_the_one_held_in_meco() -> void:

@@ -915,25 +915,30 @@ func _back(runs: int) -> void:
 						both.append("%3.0f" % _back_won(id, team, level, difficulty, runs, second, false))
 					line += "  %s%d %s" % [team[0], level, "/".join(both)]
 			print(line)
-		print("== the friendlies, %s: fights won of 100" % difficulty)
+		print("== the friendlies, %s: fights won of 100, thinker / naive" % difficulty)
 		for id: String in friends:
 			var line := "   %-10s" % id
 			for team: String in ["water", "rock", "lightning"]:
 				for level: int in levels:
-					line += "  %s%d %3.0f" % [team[0], level, _back_won(id, team, level, difficulty, runs, false, true)]
+					var both: Array = []
+					for bot: String in ["thinker", "naive"]:
+						both.append("%3.0f" % _back_won(id, team, level, difficulty, runs, false, true, bot))
+					line += "  %s%d %s" % [team[0], level, "/".join(both)]
 			print(line)
 
 
-func _back_won(id: String, team: String, level: int, difficulty: String, runs: int, second: bool, friendly: bool) -> float:
-	policy = "thinker"
+func _back_won(id: String, team: String, level: int, difficulty: String, runs: int, second: bool, friendly: bool, bot := "thinker") -> float:
+	policy = bot
 	var won := 0
 	for run in runs:
 		rng.seed = hash([id, team, level, second, run])
 		var save := _arrived(CHALLENGERS[team], level, difficulty)
 		save.give(CHALLENGER_BAG)
-		var written: Array = LillomonGang.call("friend_team", id, save.best_level()) if friendly else LillomonGang.team(id, save.best_level(), second)
+		var written: Array = (LillomonGang as Script).call("friend_team", id, save.best_level()) if friendly else LillomonGang.team(id, save.best_level(), second)
 		var foes: Array = written.map(func(member: Array) -> LillomonMonster:
 			return Game.with_plan(_foe(member[0], member[1]), member[2]))
+		if friendly and run == 0 and bot == "thinker" and level == ENDS[0] and team == "water" and difficulty == "normal":
+			print("   (%s against a best of %d: %s)" % [id, save.best_level(), ", ".join(foes.map(func(m: LillomonMonster) -> String: return "%s %d %s" % [m.species, m.level, m.plan]))])
 		won += int(_fight(save, foes, false, true))
 	return won * 100.0 / runs
 
