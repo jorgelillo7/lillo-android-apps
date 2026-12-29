@@ -18,25 +18,34 @@ const RAISED_FROM := 5
 const BACK_ROOM_AT := "parque"
 
 
-## Every species somebody hands over: species -> {map, again (true when it can be had more than once)}.
+## Every species somebody hands over: species -> {map, again (it can be had more than once), after
+## (it waits for the Lillostela), beat (whoever has it must be beaten first), lost (nobody hands it
+## over: it is waited for there)}. A species with more than one giver keeps the one met first.
 static func given() -> Dictionary:
 	var out := {}
 	for species: String in LillomonBestiary.STARTERS:
-		out[species] = {"map": STARTERS_AT, "again": false}
+		out[species] = _gift(STARTERS_AT, true, false)
 	for species: String in HANDED:
-		out[species] = {"map": HANDED[species], "again": species == SIGNED}
-	out[LillomonJousts.LOST] = {"map": LillomonJousts.LOST_MAP, "again": false}
+		out[species] = _gift(HANDED[species], false, false)
+	out[SIGNED].again = true
+	out[LillomonJousts.LOST] = _gift(LillomonJousts.LOST_MAP, LillomonMaps.LEGEND_AFTER == LillomonSave.LEAGUE_WON, false)
+	out[LillomonJousts.LOST].lost = true
 	for map: String in LillomonMaps.MAPS:
 		for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
 			for species: String in npc.get("offers", []) + ([npc.brings] if npc.has("brings") else []):
 				if not out.has(species):
-					out[species] = {"map": map, "again": false}
+					out[species] = _gift(map, false, npc.has("team"))
 	for giver: String in LillomonGang.STARS:
-		out[LillomonGang.STARS[giver]] = {"map": _stands(giver), "again": false}
+		out[LillomonGang.STARS[giver]] = _gift(_stands(giver), LillomonGang.BACK.has(giver) or LillomonGang.FRIENDS.has(giver), true)
 	for species: String in back_room_only():
 		if not out.has(species):
-			out[species] = {"map": BACK_ROOM_AT, "again": true}
+			out[species] = _gift(BACK_ROOM_AT, true, true)
+			out[species].again = true
 	return out
+
+
+static func _gift(map: String, after: bool, beat: bool) -> Dictionary:
+	return {"map": map, "again": false, "after": after, "beat": beat, "lost": false}
 
 
 ## The first map somebody played by `actor`, or called so, stands on.
@@ -182,7 +191,8 @@ static func grows_from(species: String) -> String:
 
 ## The clue of the page of `species` for `save`, which never met it: {key (of the texts), map,
 ## from, temper}, each "" when the clue does not say it. A place is only named once the player has
-## been there, and the form it grows from only once that one was met.
+## been there, and the form it grows from only once that one was met. One handed over says whether
+## its giver must be beaten, and, while the Lillostela is not won, that it waits for it.
 static func clue(save: LillomonSave, species: String) -> Dictionary:
 	var out := {"key": "", "map": "", "from": "", "temper": ""}
 	var kind := source(species)
@@ -196,8 +206,12 @@ static func clue(save: LillomonSave, species: String) -> Dictionary:
 		kind = "grown" if save.seen.has(grows_from(species)) else "far"
 	if kind == "given":
 		var map: String = given()[species].map
-		out.key = "clue_given" if known.has(map) else "clue_given_far"
-		out.map = map if known.has(map) else ""
+		if not known.has(map):
+			out.key = "clue_given_far"
+			return out
+		var gift: Dictionary = given()[species]
+		out.key = ("clue_lost" if gift.lost else "clue_given_beat" if gift.beat else "clue_given") + ("_later" if gift.after and not save.won_league() else "")
+		out.map = map
 		return out
 	out.key = "clue_" + (kind if kind != "" else "grown")
 	var before := grows_from(species)

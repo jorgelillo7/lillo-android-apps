@@ -307,7 +307,10 @@ SHALL open on its number, its shape in flat ink and one line that says where to 
 name, its element or its figures: a place it lives in and whether by night, rarely or fishing, only
 once the player has been to such a place, and otherwise that it lives where the player has not been;
 for one that somebody hands over, that somebody of that town carries one, the town named only once
-visited; for a grown form that lives nowhere the player has been, that it comes from another one, named with
+visited, that whoever carries it must be beaten where that is so, and, while the Lillostela is not
+won, that it waits for it where it does (the first creatures not chosen, the one of the back room,
+the stars of those who fight again after it, the lost one of the Jousts); with more than one giver
+the clue is of the one met first; for a grown form that lives nowhere the player has been, that it comes from another one, named with
 the temperament it takes where the line branches, once that one was met; while it was not, one that
 also lives wild reads as living where the player has not been, and one that only grows as coming
 from another. A legendary, the one that swims under the wheat and an
@@ -319,9 +322,11 @@ from a capture with the team full.
 - **WHEN** the page of a creature of wind and light is open **THEN** it beats earth and darkness and loses to rock and darkness
 - **WHEN** the page of a creature met but never had is open **THEN** it says its places, "by night" or "rarely" where so; one that only bites says its waters ("fishing"); one that lives in neither says that
 - **WHEN** the page of a creature never met is open **THEN** it shows a shape and a clue and no name; the clue names only a place the player has been to and a form the player has met
+- **WHEN** the page is of one handed over only after the Lillostela **THEN** before it the clue says it waits for the Lillostela, and after it the clue drops that and says only whether its giver must be beaten
 - **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
 - *Verifies:* `test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met`,
   `test_a_page_never_met_opens_on_its_shape_and_a_clue_and_never_names_it`,
+  `test_the_clue_of_a_gift_says_what_it_waits_for_and_whether_its_giver_must_be_beaten`,
   `test_one_that_only_bites_is_sent_to_its_water`,
   `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
   `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,

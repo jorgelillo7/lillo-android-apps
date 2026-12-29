@@ -275,7 +275,7 @@ func test_a_page_never_met_opens_on_its_shape_and_a_clue_and_never_names_it() ->
 	var grown_far: String = LillomonAlbum.wild().keys().filter(func(species: String) -> bool:
 		return LillomonMaps.homes(species).all(func(home: Dictionary) -> bool: return not ["granja", "humedal"].has(home.map)) and LillomonAlbum.grows_from(species) != "" and not game.save.seen.has(LillomonAlbum.grows_from(species)))[0]
 	assert_eq(clue.call(grown_far), game.texts.t("clue_far"), "nor is one that lives wild said to be only grown")
-	assert_eq(clue.call("chispin"), game.texts.t("clue_given") % game.texts.t("map_granja"), "one handed over: somebody of that town")
+	assert_eq(clue.call("chispin"), game.texts.t("clue_given_later") % game.texts.t("map_granja"), "one handed over: somebody of that town, and that it waits for the Lillostela")
 	assert_eq(clue.call("galletin"), game.texts.t("clue_given_far"))
 	assert_eq(clue.call("pregonal"), game.texts.t("clue_grown"), "a grown one: from another, not named while never met")
 	game.save.meet("parlanchon")
@@ -331,3 +331,60 @@ func test_the_bestiary_counts_what_is_missing_and_aunt_tere_signs_a_diploma_for_
 	_talk_to("granja", "tere")
 	said = await _through()
 	assert_false(said.has(game.texts.lines("tere_diploma")[0]), "once")
+
+
+func test_the_clue_of_a_gift_says_what_it_waits_for_and_whether_its_giver_must_be_beaten() -> void:
+	var given := LillomonAlbum.given()
+	var stars := {}
+	for giver: String in LillomonGang.STARS:
+		stars[LillomonGang.STARS[giver]] = giver
+	for map: String in LillomonMaps.MAPS:
+		game.save.flags[LillomonAtlas.SEEN + map] = true
+	game.save.seen = {}
+	game.save.caught = {}
+	for won: bool in [false, true]:
+		game.save.flags[LillomonSave.LEAGUE_WON] = won
+		for species: String in given:
+			var gift: Dictionary = given[species]
+			var clue: Dictionary = LillomonAlbum.clue(game.save, species)
+			if LillomonAlbum.source(species) != "given":
+				assert_true(str(clue.key).begins_with("clue_lives"), "%s also lives wild, and the clue is of what can be done now" % species)
+				continue
+			var open := true
+			var fought := false
+			if LillomonBestiary.STARTERS.has(species):
+				open = LillomonAlbum.owed_starters(game.save).has(species)
+			elif LillomonAlbum.back_room_only().has(species):
+				open = LillomonAlbum.back_room_first(game.save).has(species)
+				fought = true
+			elif stars.has(species):
+				var giver: String = stars[species]
+				fought = true
+				if LillomonGang.BACK.has(giver):
+					open = LillomonGang.back(giver, game.save)
+				elif LillomonGang.FRIENDS.has(giver):
+					open = game.save.won_league()
+				for flag: String in [LillomonGang.WON + giver, LillomonGang.FRIEND_WON + giver, LillomonSave.BIG_MATCH_WON]:
+					game.save.flags[flag] = true
+				assert_true(LillomonGang.star_due(giver, game.save), "%s comes with its giver beaten" % species)
+				for flag: String in [LillomonGang.WON + giver, LillomonGang.FRIEND_WON + giver, LillomonSave.BIG_MATCH_WON]:
+					game.save.flags.erase(flag)
+			elif species == LillomonJousts.LOST:
+				open = bool(game.save.flags.get(LillomonMaps.LEGEND_AFTER, false))
+			elif LillomonAlbum.HANDED.has(species):
+				pass
+			else:
+				var keepers: Array = LillomonMaps.MAPS[gift.map].npcs.filter(func(npc: Dictionary) -> bool:
+					return npc.get("brings", "") == species or npc.get("offers", []).has(species))
+				assert_eq(keepers.size(), 1, "%s has its giver on that map" % species)
+				fought = keepers[0].has("team")
+			assert_eq(str(clue.key).ends_with("_later"), not open, "%s, Lillostela %s: %s" % [species, won, clue.key])
+			assert_eq(str(clue.key).contains("_beat"), fought, "%s: %s" % [species, clue.key])
+			assert_eq(clue.map, gift.map)
+			for language: String in ["es", "en"]:
+				var line: String = LillomonTexts.for_language(language).clue_line(clue)
+				assert_false(line.contains(LillomonBestiary.SPECIES[species].name) or line.contains("%") or line.begins_with("clue_"), "%s in %s: %s" % [species, language, line])
+				assert_eq(line.contains("Lillostela"), not open, "%s in %s names the Lillostela only while it waits for it" % [species, language])
+	game.save.flags.erase(LillomonAtlas.SEEN + given.madejo.map)
+	game.save.map = "casco"
+	assert_eq(LillomonAlbum.clue(game.save, "madejo").key, "clue_given_far", "a place never visited says no more")
