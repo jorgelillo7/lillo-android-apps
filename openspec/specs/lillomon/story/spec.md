@@ -2229,9 +2229,10 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 #### Scenario: the map of the line
 - **WHEN** the panel of a halt has been read **THEN** the line is drawn with every halt in the order the train meets them, each by the name on its panel: the one the player is at is marked, the others walked are picked by finger, controller or keyboard when the trains run, and the rest show as shut, with a name only if the atlas has the place or the goal lies there
 - **WHEN** the screen is upright **THEN** the line runs down it; sideways it runs across, folding into rows when the halts would stand too close; every halt and Stay are on the screen and of a size for a finger, no name is cut, and the sheet is not made smaller to fit; turning the phone lays it out again and a halt picked then is where the train goes
+- **WHEN** a name is wider than its halt **THEN** a finger anywhere on it picks that halt and no other, and in a folded line with few halts walked the arrows still reach each of them
 - **WHEN** a halt is added to the line **THEN** it is one more entry: the map takes its halts and their order from the line and no number of them is written in it
 - **WHEN** Stay or Back is pressed **THEN** the player stays, as before
-- *Verifies:* `test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the_screen`, `test_a_halt_more_is_one_entry_more_and_the_map_takes_its_order_from_the_line`, `test_the_map_marks_where_the_player_is_sells_to_walked_halts_only_and_keeps_untold_names`, `test_before_the_trains_run_the_map_is_only_looked_at_and_says_so`, `test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line`
+- *Verifies:* `test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the_screen`, `test_a_halt_more_is_one_entry_more_and_the_map_takes_its_order_from_the_line`, `test_the_map_marks_where_the_player_is_sells_to_walked_halts_only_and_keeps_untold_names`, `test_before_the_trains_run_the_map_is_only_looked_at_and_says_so`, `test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line`, `test_a_finger_on_a_wide_name_picks_its_own_halt_and_a_fold_loses_no_halt_to_the_arrows`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 

@@ -50,7 +50,10 @@ static func layout(count: int, room: Vector2, across: bool) -> Dictionary:
 		for i in count:
 			var middle := cell * (i + 1.0)
 			stops.append(Vector2(middle, band / 2.0))
-			boxes.append(Rect2(middle - cell / 2.0, 0, cell, band))
+			# A halt's ground is its stop and the strip its own name stands in: the strip on the other
+			# side is under its neighbours' names.
+			var reach := band / 2.0 + STOP_ROOM / 2.0
+			boxes.append(Rect2(middle - cell / 2.0, 0.0 if i % 2 == 0 else band - reach, cell, reach))
 			above.append(i % 2 == 0)
 			names.append(Rect2(middle - cell + 4.0, 0.0 if i % 2 == 0 else band - NAME_ROOM, cell * 2.0 - 8.0, NAME_ROOM))
 		return {"size": Vector2(room.x, band), "across": true, "rows": 1, "stops": stops, "boxes": boxes, "names": names, "above": above}
@@ -107,6 +110,18 @@ func show_line(halts: Array, room: Vector2, across: bool, here_words: String) ->
 			words.name = "Name"
 			words.position -= go.position
 			go.add_child(words)
+			if not (_plan.boxes[i] as Rect2).encloses(where):
+				# The name is wider than its halt: a finger on any of it picks the halt too.
+				var over := Button.new()
+				over.name = "NameTap"
+				over.flat = true
+				over.focus_mode = Control.FOCUS_NONE
+				for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+					over.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+				over.position = where.position - go.position
+				over.size = where.size
+				over.pressed.connect(func() -> void: picked.emit(str(halt.map)))
+				go.add_child(over)
 		else:
 			words.name = "Here" if halt.state == "here" else "Off_%d" % i
 			add_child(words)
@@ -147,11 +162,16 @@ func tie_focus(stay: Control) -> void:
 	for i in halts.size():
 		var b: Control = halts[i]
 		var sides := {"left": b, "right": b, "top": b, "bottom": stay}
+		var taken := ""
 		for other: int in [i - 1, i + 1]:
 			if other < 0 or other >= halts.size():
 				continue
 			var toward: Vector2 = at[other] - at[i]
 			var side := ("right" if toward.x > 0.0 else "left") if absf(toward.x) > absf(toward.y) else ("bottom" if toward.y > 0.0 else "top")
+			if side == taken:
+				# Both neighbours lie to one side of a fold: the one in the other row is up or down.
+				side = "bottom" if toward.y > 0.0 else "top"
+			taken = side
 			sides[side] = halts[other]
 		for side: String in sides:
 			b.set("focus_neighbor_" + side, b.get_path_to(sides[side]))

@@ -90,6 +90,9 @@ func test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the
 					assert_true(box.has_point(plan.stops[i]), what)
 					assert_gte(minf(box.size.x, box.size.y), 48.0, "%s: a finger finds halt %d" % [what, i])
 					assert_gte(name.size.x, 88.0, "%s: room for a name" % what)
+					for j in count:
+						if j != i:
+							assert_false(name.grow(-0.5).intersects(plan.boxes[j]), "%s: the name of %d is not on the ground of %d" % [what, i, j])
 					for j in i:
 						assert_false(box.grow(-0.5).intersects(plan.boxes[j]), "%s: halts %d and %d share no ground" % [what, j, i])
 						assert_false(name.grow(-0.5).intersects(plan.names[j]), "%s: names %d and %d do not cross" % [what, j, i])
@@ -221,8 +224,7 @@ func test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line() -
 					if to == b:
 						continue
 					var toward := to.get_global_rect().get_center() - from
-					var lies := ("right" if toward.x > 0.0 else "left") if absf(toward.x) > absf(toward.y) and to != stay and b != stay else ("bottom" if toward.y > 0.0 else "top")
-					assert_eq(lies, side, "%s: %s of %s is where the arrow points" % [what, to.name, b.name])
+					assert_gt({"left": -toward.x, "right": toward.x, "top": -toward.y, "bottom": toward.y}[side], 0.0, "%s: %s lies %s of %s" % [what, to.name, side, b.name])
 					if b != stay and to != stay:
 						assert_eq(absi(chain.find(to) - chain.find(b)), 1, "%s: an arrow moves one halt along the line" % what)
 					if not reached.has(to):
@@ -249,3 +251,62 @@ func test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line() -
 			game.dialog.advance()
 		await get_tree().process_frame
 	assert_eq(game.world.map, "lago", "a halt picked after the turn is where the train goes")
+
+
+func test_a_finger_on_a_wide_name_picks_its_own_halt_and_a_fold_loses_no_halt_to_the_arrows() -> void:
+	game.save.stamps = game.STAMPS.duplicate()
+	for map: String in LillomonMaps.STATIONS:
+		game.save.flags["seen_" + map] = true
+	port.size = Vector2i(1280, 720)
+	await wait_process_frames(3)
+	await _read("sign_estacion")
+	var drawn := _line()
+	assert_eq(int(drawn._plan.rows), 1)
+	var buttons: Array = drawn.open_halts()
+	for b: Button in buttons:
+		var whole: Rect2 = (b.get_node("Name") as Label).get_global_rect()
+		for other: Button in buttons:
+			if other != b:
+				assert_false(whole.grow(-0.5).intersects(other.get_global_rect()), "the name of %s is not over %s" % [b.name, other.name])
+		var tap := b.get_node_or_null("NameTap") as Button
+		assert_not_null(tap, "%s: all of a wide name is pressed" % b.name)
+		assert_true(tap.get_global_rect().grow(0.5).encloses(whole))
+		assert_false(game.keys.choices().has(tap), "and the ring never rests on it")
+	watch_signals(drawn)
+	(buttons[0].get_node("NameTap") as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(drawn, "picked", [str(buttons[0].name).trim_prefix("Halt_")])
+	for i in 3000:
+		if not game.world.locked and not game.dialog.visible and not game.screens.visible:
+			break
+		if game.dialog.visible:
+			game.dialog.advance()
+		await get_tree().process_frame
+	await wait_process_frames(4)
+	port.size = Vector2i(1000, 720)
+	await wait_process_frames(3)
+	var line: Array = LillomonMaps.STATIONS.keys()
+	var per := ceili(line.size() / 2.0)
+	var sparse: Array = [line[0], line[per - 1], line[per + 2]]
+	game.screens.show_halts(sparse, line[1], {}, true)
+	await wait_process_frames(6)
+	drawn = _line()
+	assert_eq(int(drawn._plan.rows), 2, "a narrow sideways screen folds the line")
+	var stay := game.screens.find_child("NoHalt", true, false) as Button
+	var reached := {stay: true}
+	var walk: Array = [stay]
+	while not walk.is_empty():
+		var b: Button = walk.pop_back()
+		for side: String in ["left", "right", "top", "bottom"]:
+			var to := b.get_node(b.get("focus_neighbor_" + side)) as Button
+			if to == b:
+				continue
+			var toward := to.get_global_rect().get_center() - b.get_global_rect().get_center()
+			assert_gt({"left": -toward.x, "right": toward.x, "top": -toward.y, "bottom": toward.y}[side], 0.0, "%s lies %s of %s" % [to.name, side, b.name])
+			if not reached.has(to):
+				reached[to] = true
+				walk.append(to)
+	assert_eq(reached.size(), sparse.size() + 1, "with few halts walked the arrows still reach each of them")
+	var middle: Button = drawn.open_halts()[1]
+	var around := ["left", "right", "top", "bottom"].map(func(side: String) -> Node: return middle.get_node(middle.get("focus_neighbor_" + side)))
+	assert_true(around.has(drawn.open_halts()[0]) and around.has(drawn.open_halts()[2]), "the halt at the fold goes back and on")
+	game.screens.close()
