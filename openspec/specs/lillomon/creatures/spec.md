@@ -273,7 +273,7 @@ from. The numbers SHALL be the same whether or not the Old Ones are shown, and a
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and 135 and 136 the rag rabbit and its king and 137, the last, the dummy, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and 135 and 136 the rag rabbit and its king and 137 the dummy and, from 138 on, the eight of one form that somebody carries, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
@@ -281,6 +281,20 @@ keeps creatures by id, SHALL hold what it saw and caught whatever the numbers ar
   `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
   `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`,
   `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`
+
+
+### Requirement: Eight creatures of one form that somebody carries
+
+Eight creatures SHALL have one form and no home in any grass or water: Pelotazo (earth and wind),
+Derrapón (fire and metal), Encajón (rock and light), Tumbón (earth), Relatón (lightning and wind),
+Palosaurio (plant and rock), Algodogo (light) and Piruetina (wind and lightning). Each stands with the
+last forms of the lines in its figures and has a technique of its own, of one of its elements, that
+costs and hits as every own technique does. Their pages come after the legendaries', in that order.
+
+#### Scenario: the eight
+- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages are the last ones
+- *Verifies:* `test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries`,
+  `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
 ### Requirement: Pages, bestiary and box
 
