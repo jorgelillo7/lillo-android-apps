@@ -583,17 +583,19 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	var rest: Variant = d.get("rest", [])
 	if rest is Array and rest.size() == 3 and LillomonMaps.MAPS.has(str(rest[0])):
 		var bed := _grown(d, str(rest[0]), Vector2i(int(rest[1]), int(rest[2])))
-		var slept := s._good(str(bed[0]), bed[1])
+		var slept := s._good(str(bed[0]), bed[1], bed != [str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))])
 		if slept != -Vector2i.ONE:
 			s.rest_map = str(bed[0])
 			s.rest_at = slept
 	var where := str(d.get("map", LillomonMaps.START_MAP))
 	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	var moved := false
 	if LillomonMaps.MAPS.has(where):
 		var now := _grown(d, where, spot)
+		moved = now != [where, spot]
 		where = str(now[0])
 		spot = now[1]
-	var good := s._good(where, spot) if LillomonMaps.MAPS.has(where) else -Vector2i.ONE
+	var good := s._good(where, spot, moved) if LillomonMaps.MAPS.has(where) else -Vector2i.ONE
 	if good != -Vector2i.ONE:
 		s.map = where
 		s.at = good
@@ -614,11 +616,11 @@ static func _grown(d: Dictionary, map: String, at: Vector2i) -> Array:
 	return [map, at + (moved[1] as Vector2i)]
 
 
-## `spot` when the player can stand there and it is no doorway and no way out, else the nearest tile of `where` that is
-## good; (-1, -1) on water sailed without the boat, and where nothing is.
-func _good(where: String, spot: Vector2i) -> Vector2i:
-	if LillomonMaps.stands(where, spot, flags) and LillomonMaps.tile(where, spot) != "D" and LillomonMaps.exit_at(where, spot).is_empty() \
-			and not LillomonMaps.shut_in(where, spot, flags):
+## `spot` when the player can stand there and it is no doorway, else the nearest tile of `where` that is good; (-1, -1) on
+## water sailed without the boat, and where nothing is. `carried` is a tile a map that grew moved: a way out is not good then.
+func _good(where: String, spot: Vector2i, carried := false) -> Vector2i:
+	if LillomonMaps.stands(where, spot, flags) and LillomonMaps.tile(where, spot) != "D" and not LillomonMaps.shut_in(where, spot, flags) \
+			and not (carried and not LillomonMaps.exit_at(where, spot).is_empty()):
 		return spot
 	if LillomonMaps.sailed(where) and LillomonMaps.tile(where, spot) == LillomonMaps.WATER and not flags.get("has_barca", false):
 		return -Vector2i.ONE

@@ -1792,8 +1792,9 @@ player back on the tile they came from. A train SHALL leave the player on free g
 panel. There SHALL be ground beside whoever heals, and the mark of a map SHALL point only at ways that
 are open and walked to. No rim tile that can be walked SHALL be a way out nobody can step on.
 
-A game kept on a tile that is now a wall, a doorway or a way out SHALL wake on ground beside it, and
-never on a way out, open or shut; one kept on the rim of a street stays where it is.
+A game kept on a tile that is now a wall or a doorway SHALL wake on ground beside it, and never on a
+way out, open or shut; a tile that a map's growth carries onto a way out wakes beside it too, while a game
+kept on a way out that is still one goes on there; one kept on the rim of a street stays where it is.
 
 #### Scenario: the ways, stage by stage
 - **WHEN** the story is walked from home at each of its stages **THEN** every place is in one stage, each stage reaches what it opens and nothing later, home is walked back to from everywhere, and at the end no tile is left unwalked but the twelve of El Cerro
@@ -1815,9 +1816,9 @@ never on a way out, open or shut; one kept on the rim of a street stays where it
 
 #### Scenario: a game kept on a door or a wall
 - **WHEN** a game kept on a tile of the avenue that is now a wall or on a door of Paracuellos or Rivas is opened, with no stamp and with nine **THEN** it wakes in the same place, on ground, and on no way out
-- **WHEN** a game kept on a tile that is a way out of any map is opened **THEN** it wakes in that map on ground, and on no way out
+- **WHEN** a game kept on a way out of any map is opened **THEN** it goes on there; **WHEN** a game written before a map grew is carried by that growth onto a way out **THEN** it wakes on ground beside it, on no way out
 - *Verifies:* `test_a_game_kept_on_a_tile_that_is_now_a_door_or_a_wall_wakes_beside_it`,
-  `test_a_game_kept_on_a_way_out_wakes_on_the_ground_beside_it_in_every_map`
+  `test_a_game_kept_on_a_way_out_stays_and_one_carried_onto_it_by_a_map_that_grew_wakes_beside_it`
 
 #### Scenario: Torrejón is three maps and the bike lane is asked for at the last of them
 - **WHEN** the map is looked at **THEN** the centre's two roads east both lead to the east end, the west end leads only back to the centre, only the east end's upper way leads to La Garena and both its tiles ask for the Cliff Stamp with the notice of the bike, the way to the park and every other way among the three maps asks for nothing, La Garena opens back on the east end, with three stamps no way on foot leads from any of them or from the park to La Garena, the halt of Torrejón is on the centre's platform under its sign and offers no halt that has not been walked to, the three maps lie side by side on the atlas with the park south of the east end, no wild creature lives in them, and who was in the old town is in its centre
