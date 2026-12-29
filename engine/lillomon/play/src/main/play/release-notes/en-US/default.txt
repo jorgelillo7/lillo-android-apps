@@ -1,6 +1,6 @@
-Beta 0.27.0
-- The Jousts of Hita! Seven knights with pans for helmets, seven ribbons and a surprise at the end
-- Clues all along the road from Meco
-- Dudú, a rag rabbit lost in the wheat, and the king it grows into
-- New high-level attacks for every element, and one that hits several times
-- Your lillomon no longer drop their hardest hit by themselves
+Beta 0.28.0
+- Nine new lillomon: a football, a tyre, an armchair, a microphone, a dinosaur with a stick...
+- Every special trainer now has a team of their own, with no repeats
+- After the Lillostela, a friendly a day with Diego, Manu, Alberto and Pablo
+- Beat its owner and they give you their star lillomon
+- A dummy has gone missing in Meco. And it is breathing
