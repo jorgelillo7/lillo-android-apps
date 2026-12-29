@@ -432,6 +432,35 @@ The Casa de los Sellos keeps the outline of the building with the clock and noth
 no coat of arms, a rubber stamp in the gable. The square leaves out the bear, the neon sign and any mark of the
 underground. `LillomonTown.SQUARES` is what carries its paving and its houses on past the edge.
 
+## What is seen on the road before the lists
+
+Traces of what moves the wheat and the children on their way to Hita, all in places that were already
+there. A trace is a piece of `over` with a `floor` (laid on the ground, walked over), a sign, or a
+`sightings` entry. One tile changed for it: the post of `sign_hueco_arena` in `alovera`, grass before;
+a game kept on it wakes beside it.
+
+| Map | The child (`from` `league_champion`) | Gone with | The trace |
+|---|---|---|---|
+| `meco` | `arturo_trigo`, at the east end, his back to the player | `seen_villanueva` | the guard's last line of `guardia_paso`, said only with the Lillostela |
+| `tractores` | `gabriel_resalto`, below the hump | `jousts_open` | `surco_camino`, a furrow across the track; the second pen line of `sign_resalto` |
+| `villanueva` | `bruno_rotonda`, by the roundabout | `jousts_open` | the report in `jubilado_villanueva`; the last sentences of `sign_victoria` |
+| `alovera` | `emma_playa`, at the fence of the works | `jousts_open` | `hueco_arena` on the sand and `sign_hueco_arena`, a post outside the north fence; the second line of `exploradora_alovera_after_2` |
+| `carrizal` | `amaya_observatorio`, by the logbook | `jousts_open` | the sighting `lomo_carrizal` (picture `lomo_carrizo`), in the river's reeds by the north way out, where nobody passes without coming near |
+| `guadalajara` | `ruben_palacio` before the palace, `adela_puente` on the little bridge | `jousts_open` | |
+| `campina` | `arturo_badiel` | `jousts_open` | the sighting `estela_badiel` |
+
+- **The children** are second entries of the same actor with no `team`: they are not in
+  `LillomonMaps.trainers()` nor in `graded()`, and the entry at home is untouched. Their creatures are
+  only in their words.
+- **Both sightings carry `until: whale_joined`**: `_glimpse` reads it with `LillomonMaps.present`, so a
+  game the whale has joined is shown neither. Everything else stays for good: each tells of something
+  that happened.
+- **The pictures** are drawn by `tools/generate_villanueva.py surco_camino hueco_arena` and
+  `tools/generate_azuqueca.py lomo_carrizo`.
+- **To look at them**: `scripts/engine-shot.sh ... -- --league=1 --at=<map>,<x>,<y>`; add
+  `--flags=seen_villanueva` to see Meco without Arturo, `--flags=jousts_open` to see the road without
+  the children, and `--glimpse=1` at `carrizal,23,2` for the back over the reeds.
+
 ## The Frying Pan Jousts
 
 What is played in the lists of `hita` after the ending. The rules are data in `game/jousts.gd`

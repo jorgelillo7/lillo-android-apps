@@ -402,7 +402,7 @@ func test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line
 		assert_true(str(LillomonTexts.WORDS[language].sign_cuaderno_aves).contains("07:40"), language)
 		assert_false(LillomonTexts.for_language(language).lines("vigia_trigo").is_empty(), language)
 	for map: String in FURTHER:
-		assert_false(LillomonMaps.MAPS[map].has("sightings"), "only the clue: nothing is glimpsed in %s yet" % map)
+		assert_eq(LillomonMaps.MAPS[map].has("sightings"), map == "carrizal", "one thing is glimpsed before the city, by the hide: %s" % map)
 		for species: String in LillomonMaps.MAPS[map].wild + LillomonMaps.MAPS[map].get("night", []):
 			assert_ne(species, "ballenares")
 	assert_eq(LillomonMaps.homes("ballenares"), [], "and no creature comes with it")

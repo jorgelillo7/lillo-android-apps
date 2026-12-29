@@ -66,13 +66,13 @@ func test_a_touch_a_pad_and_a_half_from_its_centre_steers_in_any_window() -> voi
 
 func test_what_shows_itself_once_stands_clear_of_the_words_and_the_goal() -> void:
 	for size: Vector2i in [Vector2i(1560, 720), Vector2i(1280, 720), Vector2i(720, 1560)]:
-		for place: Array in [["rivas", Vector2i(13, 8)], ["tiopio", Vector2i(15, 12)]]:
+		for place: Array in [["rivas", Vector2i(13, 8)], ["tiopio", Vector2i(15, 12)], ["carrizal", Vector2i(22, 1)]]:
 			var game := await _game(size, place[0], place[1])
 			game._glimpse(place[1])
 			await wait_process_frames(4)
 			var shape: Sprite2D = null
 			for child: Node in game.world.standing.get_children() + game.world.get_children():
-				if child is Sprite2D and child.texture != null and child.texture.resource_path.ends_with("_niebla.png"):
+				if child is Sprite2D and child.texture != null and child.texture.resource_path.get_file() == "%s.png" % LillomonMaps.MAPS[place[0]].sightings[0].picture:
 					shape = child
 			assert_not_null(shape)
 			var rect: Rect2 = shape.get_global_transform() * shape.get_rect()
