@@ -1045,7 +1045,11 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	assert_eq(save.goal()[0], "goal_casa_luisin", "a win at his home before the Last Stage does not close it")
 	save.flags[LillomonSave.OLD_ONES_BEATEN] = true
-	assert_eq(save.goal()[0], "goal_done", "and after the six he keeps there the Way is complete")
+	assert_eq(save.goal()[0], "goal_chupete", "after the six he keeps there, the one errand left in Meco is said")
+	save.flags[LillomonSave.DUMMY_FOUND] = true
+	assert_eq(save.goal()[0], "goal_chupete", "until the dummy is handed back")
+	save.flags[LillomonSave.DUMMY_JOINED] = true
+	assert_eq(save.goal()[0], "goal_done", "and then the Way is complete")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -1100,7 +1104,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 134)
+	assert_eq(LillomonBestiary.SPECIES.size(), 145)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1366,9 +1370,25 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 			assert_false(said.contains(word), "no word of games of chance or of prisons: %s" % word)
 
 
+func test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries() -> void:
+	var eight := ["pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
+	assert_eq(LillomonBestiary.LAST_PAGES.filter(func(id: String) -> bool: return eight.has(id)), eight, "in this order among the last pages")
+	for id: String in eight:
+		assert_true(LillomonBestiary.SINGULAR.has(id), "%s has one form" % id)
+		assert_eq(LillomonBestiary.nexts(id), [], id)
+		assert_eq(LillomonBestiary.base_of(id), id)
+		assert_eq(LillomonMaps.homes(id), [], "%s is in no grass and no water" % id)
+		assert_false(LillomonBestiary.legendary(id), id)
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		assert_between(int(d.hp) + int(d.attack) + int(d.defence) + int(d.speed), 320, 336, "%s stands with the last forms of the lines" % id)
+		assert_ne(LillomonTechniques.signature(id), "", "%s has a technique of its own" % id)
+		for language: String in ["es", "en"]:
+			assert_true(LillomonTexts.WORDS[language].has("page_" + id), "the page of %s is written in %s" % [id, language])
+
+
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 51)
+	assert_eq(finals.size(), 52)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)

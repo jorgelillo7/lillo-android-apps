@@ -25,9 +25,10 @@ extends SceneTree
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
 ##   … -- antiguos [fights] [level …]  the same teams, and each with the three legendaries in it, against the six he keeps at home after the Last Stage; with levels, a player at 50 against the six at each of them
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
+##   … -- back [fights] [friends]    each of the gang come back and each friend's friendly, by difficulty, team and level
 ##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
-##   … -- justas [bouts]             the Frying Pan Jousts: ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
+##   … -- justas [bouts] [knight …]  the Frying Pan Jousts (with knights' ids, only their bouts and nothing after them): ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
 ##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
 ##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
 ##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
@@ -226,6 +227,11 @@ func _init() -> void:
 		_trials(int(asked[0]) if not asked.is_empty() else 100, args.filter(func(a: String) -> bool: return not a.is_valid_int() and a != "trials"))
 		quit()
 		return
+	if args.has("back"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_back(int(asked[0]) if not asked.is_empty() else 100, args.has("friends"))
+		quit()
+		return
 	if args.has("keepers"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_keepers(int(asked[0]) if not asked.is_empty() else 300, args.has("picked"), args.has("level"), args.filter(func(a: String) -> bool: return a.contains("_") or LillomonMaps.graded().has(a)))
@@ -255,7 +261,7 @@ func _init() -> void:
 		return
 	if args.has("justas"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
-		_jousts(int(asked[0]) if not asked.is_empty() else 40)
+		_jousts(int(asked[0]) if not asked.is_empty() else 40, args.filter(func(a: String) -> bool: return not LillomonJousts.knight(a).is_empty()))
 		quit()
 		return
 	if args.has("andariegos"):
@@ -893,6 +899,50 @@ func _trials(runs: int, only: Array = []) -> void:
 		print(old)
 
 
+## Each of the gang come back with either plan, and each friend's friendly, against ordinary teams as
+## the story leaves them and at the highest level: fights won of 100 by the bot that thinks.
+func _back(runs: int, friends_only := false) -> void:
+	var levels: Array = [ENDS[0], LillomonMonster.MAX_LEVEL]
+	var friends: Dictionary = (LillomonGang as Script).get_script_constant_map().get("FRIENDS", {})
+	for difficulty: String in ["normal", "hard"]:
+		print("== the gang come back, %s: fights won of 100, first plan / second plan" % difficulty)
+		for id: String in ([] if friends_only else LillomonGang.BACK.keys()):
+			var line := "   %-10s" % id
+			for team: String in ["water", "rock", "lightning"]:
+				for level: int in levels:
+					var both: Array = []
+					for second: bool in [false, true]:
+						both.append("%3.0f" % _back_won(id, team, level, difficulty, runs, second, false))
+					line += "  %s%d %s" % [team[0], level, "/".join(both)]
+			print(line)
+		print("== the friendlies, %s: fights won of 100, thinker / naive" % difficulty)
+		for id: String in friends:
+			var line := "   %-10s" % id
+			for team: String in ["water", "rock", "lightning"]:
+				for level: int in levels:
+					var both: Array = []
+					for bot: String in ["thinker", "naive"]:
+						both.append("%3.0f" % _back_won(id, team, level, difficulty, runs, false, true, bot))
+					line += "  %s%d %s" % [team[0], level, "/".join(both)]
+			print(line)
+
+
+func _back_won(id: String, team: String, level: int, difficulty: String, runs: int, second: bool, friendly: bool, bot := "thinker") -> float:
+	policy = bot
+	var won := 0
+	for run in runs:
+		rng.seed = hash([id, team, level, second, run])
+		var save := _arrived(CHALLENGERS[team], level, difficulty)
+		save.give(CHALLENGER_BAG)
+		var written: Array = (LillomonGang as Script).call("friend_team", id, save.best_level()) if friendly else LillomonGang.team(id, save.best_level(), second)
+		var foes: Array = written.map(func(member: Array) -> LillomonMonster:
+			return Game.with_plan(_foe(member[0], member[1]), member[2]))
+		if friendly and run == 0 and bot == "thinker" and level == ENDS[0] and team == "water" and difficulty == "normal":
+			print("   (%s against a best of %d: %s)" % [id, save.best_level(), ", ".join(foes.map(func(m: LillomonMonster) -> String: return "%s %d %s" % [m.species, m.level, m.chosen]))])
+		won += int(_fight(save, foes, false, true))
+	return won * 100.0 / runs
+
+
 ## A save with nine stamps and `team`: its first at `level` and the rest as the story leaves them,
 ## or all of them at the highest level when that is `level`.
 func _arrived(team: Array, level: int, difficulty: String) -> LillomonSave:
@@ -1030,7 +1080,7 @@ func _next_riders(save: LillomonSave, size: int) -> Array:
 ## best. Then what a sitting leaves (every knight ridden at until beaten, whoever rode resting the
 ## next bout) beside a day of the seven bouts a beaten list gives, and what a bout lost teaches. Then
 ## the whale in a team of five against the same team with each Wayfarer in its place.
-func _jousts(runs: int) -> void:
+func _jousts(runs: int, only: Array = []) -> void:
 	print("== the Frying Pan Jousts: a team at %d, the rest %d; bouts won of 100, worst group / every group / best group, %d bouts a group" % [ENDS[0], ENDS[1], runs])
 	var lost_taught := 0
 	var lost := 0
@@ -1039,6 +1089,8 @@ func _jousts(runs: int) -> void:
 			if bot == "naive" and difficulty != "normal":
 				continue
 			for k: Dictionary in LillomonJousts.KNIGHTS:
+				if not only.is_empty() and not only.has(k.id):
+					continue
 				var line := "   %-6s %-7s %-8s" % [difficulty, bot, k.id]
 				for team: String in ["water", "rock", "lightning"]:
 					var rates: Array = []
@@ -1058,6 +1110,8 @@ func _jousts(runs: int) -> void:
 					line += "  %s %3.0f /%3.0f /%3.0f" % [team, rates.min(), rates.reduce(func(sum: float, rate: float) -> float: return sum + rate, 0.0) / rates.size(), rates.max()]
 				print(line)
 	print("   a bout lost teaches %.0f experience on average (%d bouts lost)" % [lost_taught / maxf(1.0, lost), lost])
+	if not only.is_empty():
+		return
 	print("== a sitting (every knight until beaten, the first riders that do not rest) and a day of a beaten list, on normal, thinker: experience of the whole team, coins, bouts")
 	policy = "thinker"
 	for team: String in ["water", "rock", "lightning"]:

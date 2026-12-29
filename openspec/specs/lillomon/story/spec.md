@@ -557,6 +557,14 @@ In the chalet a baby in a pram, with a Parlotín beside it, SHALL offer a fight 
 yes or no, a few lines go by with the Parlotín shown, no fight screen opens, and nothing of the
 game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
 
+With the stamp of Meco the baby's dummy SHALL be missing: the baby cries each time it is spoken to and
+offers no fight, whatever was played with it before. The dummy SHALL be found behind the sofa, by
+looking at the sofa or by standing behind it (by its back or by its side), once; before the stamp the sofa says nothing. Handed back,
+it turns out to be Chupetoso and comes along at level 25 with no fight, to the team or, when the team is
+full, to the box; then the baby offers its fight that is none again, with another line first. Two flags
+keep it (found, come along) and no save format changes. Once the Way is complete, and until Chupetoso
+has come along, the goal SHALL be that errand, shown at Meco.
+
 #### Scenario: the long walk to Meco
 - **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the Santos road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province is shut for the whole story with a guard beside it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
 - **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
@@ -573,6 +581,15 @@ same day they say so and heal nobody.
 #### Scenario: the baby's fight
 - **WHEN** the baby is asked three times, yes, no and yes **THEN** each time its Parlotín is shown, its lines go by, no fight screen opens, the player walks on and the game kept is the same to the letter
 - *Verifies:* `test_the_baby_s_fight_hurts_rewards_and_traps_nobody`
+
+#### Scenario: the dummy that got away
+- **WHEN** a game with six stamps looks at the sofa or stands behind it **THEN** nothing is said and the game kept is the same
+- **WHEN** a game that had played with the baby holds the stamp of Meco **THEN** the baby cries each time and gives nothing, the sofa gives the dummy up once, the baby's Parlotín translates and Chupetoso joins at level 25 with no fight screen, it is kept, the baby then says another line before its fight that is none, and the sofa holds only fluff
+- **WHEN** the dummy is found by standing behind the sofa with a full team **THEN** it is found once and Chupetoso goes to the box
+- **WHEN** the Way is complete **THEN** the goal is the errand until Chupetoso has come along, and then that the Way is complete
+- *Verifies:* `test_the_dummy_of_the_house_goes_missing_with_the_stamp_of_meco_and_comes_along_once_handed_back`,
+  `test_the_dummy_is_found_by_standing_behind_the_sofa_and_goes_to_the_box_of_a_full_team`,
+  `test_the_goal_follows_the_story`
 
 ### Requirement: The eighth stamp, in Rivas
 
@@ -1333,6 +1350,11 @@ has nothing and another is chosen. The creature that fights is shown, with its l
 and the names of what can be lost, before the last question; its temperament is settled with
 the offer, and kept in the save while he keeps something.
 
+A first form that lives in no grass or water while a form grown from it does, and that nobody
+hands over, SHALL be his alone: once the Lillostela is won and while the game has never had one,
+he says before the choice that he brings it, and puts it up as it is, at the player's level,
+whatever is put up against it. Once had, it can be put up like what lives wild.
+
 The fight SHALL be fought as a trial is: a rested copy of the player's creature, alone, the bag
 shut, no experience and no coins. The day's try is written before the fight, the first and the
 one to win them back alike, so closing the game half-way costs that day's try and never a
@@ -1364,6 +1386,11 @@ is used in its texts.
 - **WHEN** the choice is shown **THEN** a gift, one of a kind, the last able fighter and the only opener of a closed way are dimmed under their reason, a common one asks for three and the rest go alone
 - **WHEN** he puts one up **THEN** it is a rare line of a place reached, the same for the same day and creature, at the player's level and not strong against it by element
 - *Verifies:* `test_only_what_lives_wild_and_was_not_given_is_ever_put_up`, `test_what_the_dealer_puts_up_is_rare_of_the_places_reached_and_never_forbidden`, `test_what_he_puts_up_is_settled_by_the_day_and_never_beats_the_player_s_by_element`, `test_a_common_one_goes_in_threes_and_the_rest_alone`, `test_the_last_fighter_a_gift_and_the_only_opener_stay_out`, `test_the_board_marks_three_common_ones_and_picks_a_lone_one_at_a_touch`, `test_every_row_of_the_choice_holds_its_lines_in_both_languages_and_dims_what_cannot_go`, `test_every_reason_is_drawn_inside_its_row_in_both_languages`, `test_only_the_line_the_player_started_with_stays_out_of_the_starters`, `test_a_third_common_one_that_would_leave_nobody_to_fight_is_not_taken`, `test_a_full_box_does_not_hold_the_choice_up`
+
+#### Scenario: the one only he has
+- **WHEN** the Lillostela is won and the game never had the first form only he has **THEN** he says so before the choice, puts it up at the player's level, and won it joins as that first form with no coin changing hands
+- **WHEN** the game has had one **THEN** the back room puts up its rare lines as ever
+- *Verifies:* `test_the_back_room_puts_up_the_one_only_it_has_while_the_game_never_had_it`
 
 #### Scenario: the fight and what it leaves
 - **WHEN** the player says no at any question or walks away from the choice **THEN** nothing changes and the offer is still there
@@ -1407,11 +1434,24 @@ the dart is unused that day and would change an offer, an offer made without it 
 another, and it makes no offer certain and does nothing for a kind that never joins or a
 legendary. The whistle says on screen when it has acted. Nobody here fights, and none of it is needed for the road.
 
+Once the Lillostela is won, with every day's request that is met he SHALL also offer a Parlotín of
+a low level, with no end to it, and it joins only on a yes: nothing here can be let go, so none is
+handed over unasked. Its temperament is one whose last form the game has never had and that
+no creature of that line it holds already has, while there is any, and any of the three after
+that; it is said before the answer. None of that line is ever put up in the back room.
+
 #### Scenario: shown, not given
 - **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
 - **WHEN** eight stamps are held **THEN** the line-ups go from one to the other through the player, each paid once
 - **WHEN** the last matchday is played **THEN** the cost of the choice is told before choosing, who is helped gives his prize, and a season later the other's comes
 - *Verifies:* `test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player`, `test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure`
+
+#### Scenario: one more every day after the Lillostela
+- **WHEN** the day's request is met after the Lillostela **THEN** a Parlotín is offered with the temperament of a last form still missing, said before the answer, and on a yes joins at a low level, once that day, and the request is paid as ever
+- **WHEN** the answer is no **THEN** none joins and the request is paid all the same
+- **WHEN** all three last forms are had **THEN** he goes on offering one, of any temperament
+- *Verifies:* `test_the_scout_hands_over_one_with_the_temperament_still_missing_and_never_stops`,
+  `test_the_scout_s_temperament_is_one_whose_last_form_is_missing_and_not_being_raised`
 
 #### Scenario: the whistle and the dart
 - **WHEN** the whistle is held and grass with a rare creature is walked **THEN** the day's first meeting there is with the rare one
@@ -1975,16 +2015,28 @@ distance to it, and nobody under the level written. The fight is a leader's. Los
 the game stays where it stood, healed. Winning SHALL pay coins and polish that trainer's pin, which the
 pass counts; whoever had never beaten that trainer SHALL also get the first pin and what the first win
 gives. Before the Lillostela nothing of this shows: they bring the team they always had. The day's
-rematch with one of them SHALL bring the six once they have come back. A creature on one trainer's
-bench MAY be of the line of another's star: it grows with its team as any creature does, carries no
-plan and is never that trainer's star.
+rematch with one of them SHALL bring the six once they have come back.
+
+No line of creatures (a creature and all it grows into) SHALL be carried by two of the special
+trainers and the four friends of the friendlies, in the four a child first brings, the six they come
+back with, their mounts at the Jousts, a friend's five or the star any of them hands over: who meets
+them all meets a different team each time. The captain of the Big Match, the cousins and the champion
+are outside this rule.
+
+The sixth, who waits in Meco, SHALL open his first fight with the rag rabbit he sleeps with, which is
+its king by the time the fight stands at a level where it has grown, and SHALL come back with that
+king as the last of his six, with its own technique in both plans; the first creature he always had
+stays in both teams as one more.
 
 #### Scenario: the teams that come back
 - **WHEN** the teams are read **THEN** there is one for every special trainer of the maps, in the maps' order, and each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
-- **WHEN** Bruno's team comes back **THEN** the hare on his bench has grown as his team has, with no plan, and his star is his own
+- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them, and the hare's line is on nobody's bench but its owner's
+- **WHEN** the sixth's teams are read **THEN** the rag rabbit opens his first fight, grown into its king with seven stamps, and the king closes the six he comes back with
 - **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with the hare in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
 - *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
-  `test_the_hare_on_another_bench_grows_with_its_team_and_is_nobody_else_s_star`,
+  `test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench`,
+  `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends`,
+  `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
   `test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form`
 
 #### Scenario: the fight, its pin and what a first win gives
@@ -1994,6 +2046,49 @@ plan and is never that trainer's star.
 - *Verifies:* `test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin`,
   `test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts`,
   `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
+
+
+### Requirement: Friendlies with four friends after the Lillostela
+
+Once the Lillostela is won, four friends who stand on the maps for other business (the manager in the
+Casco, the one by the car on the hump, the mayor of Villanueva and the one who deals in the park) SHALL
+each ask for a friendly before anything else when spoken to, until one is won that day. Each brings
+four creatures of their own, all last forms, and a fifth of one form with its own technique, their
+star, of lines no other of the four carries, each fighting to a plan of its own, all five two
+levels over the player's best, nobody under the level written nor past the highest. The fight is a leader's, in the street. No coin SHALL be asked for, staked or paid.
+Losing SHALL cost nothing: the game stays where it stood, healed, and the friendly can be asked for
+again the same day. Said no, the friend goes on with their usual business in the same talk. Before
+the Lillostela, and while the one who deals is held in Meco, nothing of this shows.
+
+#### Scenario: the four and their teams
+- **WHEN** the teams are read **THEN** there are four friends with four last forms and their star each, no line in two teams, the creatures written at any height and each with a plan it knows, all five two levels over the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
+- *Verifies:* `test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
+
+#### Scenario: a friendly a day
+- **WHEN** one of them is spoken to with the Lillostela won and the friendly is won **THEN** the four fought as a leader's team at the player's height, the day is kept, no coin changed hands, the same day they only say their usual lines, and the day after they ask again
+- **WHEN** the friendly is lost **THEN** the day is not spent, the team is healed where it stood and no coin is lost
+- **WHEN** the Lillostela is not won, or the one who deals is held in Meco **THEN** nobody asks for a friendly
+- *Verifies:* `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
+  `test_no_friendly_is_asked_before_the_lillostela_nor_of_the_one_held_in_meco`
+
+
+### Requirement: A star handed over once
+
+Eight people SHALL each hand over, once, a creature of one form that only they carry, at level 40: three
+of the special trainers when their comeback is won, the four friends when a friendly of theirs is
+won, and the captain of the Big Match once the match is won. It SHALL be given in the same talk as
+that win, or, to a game that had already won it, the next time that person is spoken to, before
+anything else they say. It joins the team, or the box when the team is full, and is counted as owned.
+Who gives which is one list, and one more is one more row in it.
+
+#### Scenario: given once, also to a game past the moment
+- **WHEN** the list is read **THEN** eight give one of one form each, with its page among the last and words for it in both languages; a child beaten since coming back, a friend beaten in a friendly and the captain with the match won have theirs to give, and nobody else
+- **WHEN** a game that had already beaten one of them speaks to them with a full team **THEN** the creature goes to the box at level 40, is counted as owned and is not given again
+- **WHEN** a friend's first friendly is won **THEN** the star is handed over in that talk and joins the team
+- **WHEN** the Big Match is won with a full team **THEN** the captain hands his own over in that talk and it goes to the box
+- *Verifies:* `test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team`,
+  `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
+  `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`
 
 ### Requirement: The road east of Meco
 
@@ -2262,7 +2357,7 @@ that reads it says how many there are. Each knight SHALL be one of the children 
 leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
 inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 49 to 51 and a
 mount two levels over it, each with a plan of three techniques it has learnt by that level, the mount's holding its
-own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
+own. No two knights SHALL ride the same creature. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 52, 54 and
 56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
 creature moved by the same levels so that its strongest is one under the player's best, never lower.
 
@@ -2281,10 +2376,12 @@ teach, between them, no more than the creatures of one daily rematch would.
 
 #### Scenario: the knights
 - **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
-- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 52, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
 - **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
 - **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
+- **WHEN** every team is read **THEN** no creature is in two of them, and the first knight's mount is the one he leads with when he comes back
 - *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
+  `test_no_two_knights_ride_the_same_creature`,
   `test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`,
   `test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written`
@@ -2439,6 +2536,68 @@ after each and after a step. The wake, three tiles across, SHALL be covered by n
 - **WHEN** the ending is seen **THEN** nobody comes to Hita and nobody leaves it
 - *Verifies:* `test_the_knights_come_to_the_sand_at_once_and_nobody_lands_on_the_player_or_beside_the_keeper`
 
+### Requirement: The brother lost in the wheat
+
+Once the ribbon of the knight who closes the lists is held, and never before, that knight SHALL tell
+that his Dudú has a brother lost in the wheat of the countryside, and how it is found: right after
+the bout that ties the ribbon, before the whale comes, and, in a game that already holds the ribbon,
+the first time he is spoken to on the sand, at every stage from then on: the ending not yet seen,
+seen, and the whale joined. His own Dudú is never lent nor given. Until the brother is found he says
+again where it is, and once it is found he gives thanks, once.
+
+From his word heard until the brother has joined, a mark of knotted cloth SHALL stand out of the
+corner of the wheat patch in the middle of the countryside, on a tile of wheat with open ground
+beside it, far from the whale's wake, smaller than it and with another picture, with nobody, no sign
+and nothing found beside it and no tree over it. Before his word nothing shows there and waiting
+there brings nothing. Standing still beside the mark for two seconds SHALL bring a Dudú at level 30
+that joins for good with no fight and nothing asked: the team, or the box when the team is full. It
+is noted as joined before anything is said, so it comes once a game and cannot be lost. The wait does
+not count while the player moves, pushes on or is held. Standing by the mark SHALL never bring the
+whale, nor standing by the wake the brother, while both are there.
+
+That knight's last bout SHALL open with a Dudurrey, at the level and with the three techniques
+written, the mastiff still his mount; no other knight rides with one, and his fight at home and his
+comeback keep the teams they had.
+
+The goal SHALL name the search only between his word and the finding, in a line no wider than the
+goals a phone already shows. No map changes for it, and a game with no such flag, or with the word
+noted and no ribbon, sees no mark and gets nothing.
+
+#### Scenario: Arturo's word
+- **WHEN** he is spoken to with every other ribbon held and not his **THEN** he says nothing of the brother and nothing is noted
+- **WHEN** he is spoken to with his ribbon held, whether the ending has not been seen, has been seen, or the whale has joined **THEN** he stands on the sand, tells the whole of it first and then what he says of the day, and it is noted and kept at once
+- **WHEN** he is spoken to again **THEN** he says where again and not the whole; once it is found he gives thanks, and the time after only his line of the day
+- **WHEN** his bout is won for the first time **THEN** his line, then the brother, then the whale's coming are heard in that order, and nothing is handed over there
+- *Verifies:* `test_arturo_tells_of_the_lost_brother_only_with_his_ribbon_held_and_at_every_stage_after`,
+  `test_the_bout_won_against_arturo_ends_with_his_word_of_the_brother_before_the_whale_comes`,
+  `test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown`
+
+#### Scenario: the mark and the wait
+- **WHEN** the map is read **THEN** the mark's tile is wheat at the corner of the patch with four or more tiles of plain ground beside it, nobody and nothing within reach of it, far from the wake, its picture within a tile and under half the wake's width
+- **WHEN** his word has not been heard **THEN** no mark shows and nine seconds there bring nothing; heard, one mark shows however often the map is looked over; joined, it is gone
+- **WHEN** the player stands a tile further off, walks past a tile a second, pushes on or is held **THEN** nothing comes; after two whole seconds beside it the two lines are said, a Dudú at 30 hugs the player's leg and joins the team, with no fight, a bag without treats and a creature down notwithstanding
+- **WHEN** it has joined **THEN** it is seen and had in the album, the game is kept with it, the mark is gone and waiting again brings no other; with the team full it goes to the box
+- **WHEN** the mark's tile is read with the people, signs and finds of the road **THEN** no lamp stands before it and no crown is over it
+- *Verifies:* `test_the_mark_stands_at_the_corner_of_the_wheat_only_while_the_lost_one_is_sought`,
+  `test_two_seconds_of_standing_still_beside_the_mark_bring_the_lost_one_for_good_and_only_once`,
+  `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
+
+#### Scenario: the king in the lists
+- **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 52 with Cape of Stars, a shove and a daybreak, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
+- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
+  `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
+
+#### Scenario: the wake and the mark apart
+- **WHEN** the whale waits, with Arturo heard or not **THEN** no tile beside the mark is beside the wake, nor the other way round
+- **WHEN** the player stands beside the wake for as long as it takes **THEN** no Dudú comes; beside the mark, no whale; and once the Dudú has joined the whale still waits and its wake still lies
+- *Verifies:* `test_the_wake_and_the_mark_never_answer_for_each_other`
+
+#### Scenario: the goal, and games without the ribbon
+- **WHEN** the goal is read before his word, between it and the finding, and after **THEN** it names the search only in between, as a line of its own, no wider in either language than a goal already shown
+- **WHEN** a game holds the word noted and not his ribbon **THEN** no mark shows, waiting brings nothing and the goal says nothing; nobody of any map comes or goes by the search
+- *Verifies:* `test_the_goal_names_the_search_only_between_arturo_s_word_and_the_finding_and_fits_a_phone`,
+  `test_nobody_holds_one_before_arturo_s_ribbon_by_any_flag_an_old_game_carries`
+
 ### Requirement: The train between halts already walked
 
 Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de
@@ -2465,6 +2624,20 @@ there. No part of the road SHALL need the train: every place is reached on foot 
 - **WHEN** a halt is added to the line **THEN** it is one more entry: the map takes its halts and their order from the line and no number of them is written in it
 - **WHEN** Stay or Back is pressed **THEN** the player stays, as before
 - *Verifies:* `test_the_halts_stand_in_the_order_of_the_line_whatever_their_number_and_the_screen`, `test_a_halt_more_is_one_entry_more_and_the_map_takes_its_order_from_the_line`, `test_the_map_marks_where_the_player_is_sells_to_walked_halts_only_and_keeps_untold_names`, `test_before_the_trains_run_the_map_is_only_looked_at_and_says_so`, `test_the_map_fits_every_screen_and_a_controller_walks_it_along_the_line`, `test_a_finger_on_a_wide_name_picks_its_own_halt_and_a_fold_loses_no_halt_to_the_arrows`
+
+### Requirement: The first creatures not chosen
+
+Once the Lillostela is won, aunt Tere SHALL hand over, at the next talk and all at once, every
+creature a game can begin with that the game has never had, at a low level: the two not chosen,
+or all three for a game begun with one retired from the first choice. Each is given once, and a
+game already past the Lillostela gets them the next time she is spoken to.
+
+#### Scenario: handed over to be raised
+- **WHEN** she is spoken to before the Lillostela **THEN** nothing is handed over
+- **WHEN** she is spoken to after it **THEN** the first creatures never had join at a low level, it is saved, and the next talk hands over nothing more
+- **WHEN** the game began with a creature retired from the first choice **THEN** all three join
+- *Verifies:* `test_aunt_tere_hands_over_the_first_creatures_never_had_once_the_lillostela_is_won`,
+  `test_a_game_begun_with_a_former_first_creature_gets_all_three`
 
 ### Requirement: The two creatures of the Bar de la Esquina
 

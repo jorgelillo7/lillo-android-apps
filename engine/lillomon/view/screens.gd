@@ -27,6 +27,8 @@ signal halt_picked(map: String)
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
+## The creature that is a dummy: offered one out of a fight, it says so.
+const WEARS_ITS_OWN := "chupetoso"
 const RECORD_CREATURE := 64.0
 ## The Lillostela's sheet and where things go on it, in its own pixels: the title's band, the
 ## band of who, the place of how long, the first ring's corner, the step between rings and a ring's side.
@@ -713,6 +715,22 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		named.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		named.custom_minimum_size.x = 320.0
 		column.add_child(named)
+	if save.flags.get(LillomonAlbum.DIPLOMA, false):
+		var signed := HBoxContainer.new()
+		signed.name = "AlbumDiploma"
+		signed.alignment = BoxContainer.ALIGNMENT_CENTER
+		signed.add_theme_constant_override("separation", 10)
+		var seal := TextureRect.new()
+		seal.texture = load("res://assets/stamps/diploma.png")
+		seal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		seal.custom_minimum_size = Vector2(48, 48)
+		seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		signed.add_child(seal)
+		var words := LillomonWidgets.text(texts.t("pass_album"), 22, LillomonPalette.INK, true)
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		signed.add_child(words)
+		column.add_child(signed)
 	var diplomas: Array = LillomonTrials.diplomas(save)
 	if not diplomas.is_empty():
 		var row := HBoxContainer.new()
@@ -852,6 +870,8 @@ func goal_line(save: LillomonSave) -> String:
 		line += "\n▸ " + texts.t("partido_goal") % match
 	if save.won_league() and save.wayfarers().size() < LillomonMaps.legends().size():
 		line += "\n▸ " + texts.t("andariegos_goal") % save.wayfarers().size()
+	if LillomonJousts.sought(save.flags):
+		line += "\n▸ " + texts.t("dudu_goal")
 	return line
 
 
@@ -1297,7 +1317,7 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	for item in carried:
 		var row := LillomonWidgets.item_row(item, save.bag[item], texts)
 		if LillomonItems.for_wild(item):
-			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild" if LillomonItems.is_treat(item) else "only_wild_chupete")))
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild" if LillomonItems.is_treat(item) else ("chupete_propio" if not save.party.is_empty() and save.party[0].species == WEARS_ITS_OWN else "only_wild_chupete"))))
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)
@@ -1765,10 +1785,15 @@ func show_bestiary(save: LillomonSave) -> void:
 	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
+	var lacking: int = LillomonAlbum.missing(save).size()
+	var left := LillomonWidgets.text(texts.t("bestiary_missing") % lacking if lacking > 1 else texts.t("bestiary_missing_one" if lacking == 1 else "bestiary_signed" if save.flags.get(LillomonAlbum.DIPLOMA, false) else "bestiary_whole"), 22, LillomonPalette.ACCENT if lacking == 0 else LillomonPalette.MUTED)
+	left.name = "Missing"
+	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(left)
 	var scroll := ScrollContainer.new()
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, view.y - (300.0 if wide else 380.0))
+	scroll.custom_minimum_size = Vector2(0, view.y - (334.0 if wide else 414.0))
 	column.add_child(scroll)
 	var pages := VBoxContainer.new()
 	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1803,7 +1828,6 @@ func show_bestiary(save: LillomonSave) -> void:
 		var card := Button.new()
 		card.custom_minimum_size = Vector2(0, 168)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.disabled = not known
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var style := LillomonWidgets.paper(8)
 			if save.caught.has(id):
@@ -1823,6 +1847,12 @@ func show_bestiary(save: LillomonSave) -> void:
 			if not save.caught.has(id):
 				picture.modulate = Color(0.16, 0.18, 0.3)
 			inside.add_child(picture)
+		elif ordinary.call(id) and not LillomonJousts.GIVES.has(id):
+			var shape := LillomonWidgets.creature(id, 88)
+			shape.name = "Shape"
+			shape.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			shape.material = _silhouette(Color(LillomonPalette.MUTED, 0.55))
+			inside.add_child(shape)
 		else:
 			var blank := LillomonWidgets.text("?", 60, Color(LillomonPalette.MUTED, 0.5), true)
 			blank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1878,19 +1908,51 @@ func _height_row(id: String, hero: String) -> HBoxContainer:
 	return row
 
 
-func _silhouette() -> ShaderMaterial:
+func _silhouette(ink := LillomonPalette.INK) -> ShaderMaterial:
 	var shader := Shader.new()
-	shader.code = "shader_type canvas_item;\nuniform vec4 ink : source_color;\nvoid fragment() { COLOR = vec4(ink.rgb, texture(TEXTURE, UV).a); }"
+	shader.code = "shader_type canvas_item;\nuniform vec4 ink : source_color;\nvoid fragment() { COLOR = vec4(ink.rgb, texture(TEXTURE, UV).a * ink.a); }"
 	var material := ShaderMaterial.new()
 	material.shader = shader
-	material.set_shader_parameter("ink", LillomonPalette.INK)
+	material.set_shader_parameter("ink", ink)
 	return material
 
 
+## The page of a species never met: its number, its shape in flat ink where it is not one kept a
+## mystery, and one line that says where to look. Never its name, its element or its figures.
+func _show_clue(save: LillomonSave, id: String, number: int) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 14)
+	column.custom_minimum_size.x = 560.0
+	var title := LillomonWidgets.text("%03d  %s" % [number, texts.t("unknown")], 34, LillomonPalette.INK, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var clue: Dictionary = LillomonAlbum.clue(save, id)
+	if ["clue_wayfarer", "clue_whale", "clue_old"].has(clue.key):
+		var blank := LillomonWidgets.text("?", 160, Color(LillomonPalette.MUTED, 0.5), true)
+		blank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		blank.custom_minimum_size = Vector2(0, 240)
+		column.add_child(blank)
+	else:
+		var shape := LillomonWidgets.creature(id, 240.0)
+		shape.name = "Shape"
+		shape.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		shape.material = _silhouette()
+		column.add_child(shape)
+	var line := LillomonWidgets.text(texts.clue_line(clue), 24, LillomonPalette.INK)
+	line.name = "Clue"
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(line)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))
+
+
 ## One page of the bestiary: the whole of it for a species the player has had, its shape, its element
-## and where it lives for one only met.
+## and where it lives for one only met, and a clue for one never met.
 func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	_up = func() -> void: show_bestiary(save)
+	if not save.seen.has(id):
+		_show_clue(save, id, number)
+		return
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var view := get_viewport().get_visible_rect().size
@@ -1961,7 +2023,7 @@ const DEVICE_CLOTH := Color("efe6d0")
 static func device(k: Dictionary, side: float) -> TextureRect:
 	var rows: Array = k.device
 	var inks := {"#": Color(str(k.inks[0])), "o": Color(str(k.inks[1]))}
-	var image := Image.create(rows.size(), rows.size(), false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(rows.size(), rows.size(), false, Image.FORMAT_RGBA8)
 	for y in rows.size():
 		for x in rows.size():
 			image.set_pixel(x, y, inks.get(str(rows[y])[x], DEVICE_CLOTH))

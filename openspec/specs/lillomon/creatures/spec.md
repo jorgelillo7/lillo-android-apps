@@ -267,18 +267,34 @@ fight says so in a line when it wakes.
 
 The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
 with its line, then the other ordinary creatures line by line with the two given at the bar last, then
-the six Old Ones, then the legendaries: the three Wayfarers and, last, the one of the lists. Every form SHALL stand right after the line it grows
+the six Old Ones, then the legendaries: the three Wayfarers and the one of the lists; and, closing it, those that are found
+once and live wild nowhere. Every form SHALL stand right after the line it grows
 from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers and 134, the last, the wheat whale, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and 135 and 136 the rag rabbit and its king and 137 the dummy and, from 138 on, the eight of one form that somebody carries, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
 - *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
   `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
-  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`
+  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`,
+  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`
+
+
+### Requirement: Eight creatures of one form that somebody carries
+
+Eight creatures SHALL have one form and no home in any grass or water: Pelotazo (earth and wind),
+Derrapón (fire and metal), Encajón (rock and light), Tumbón (earth), Relatón (lightning and wind),
+Palosaurio (plant and rock), Algodogo (light) and Piruetina (wind and lightning). Each stands with the
+last forms of the lines in its figures and has a technique of its own, of one of its elements, that
+costs and hits as every own technique does. Their pages come after the legendaries', in that order.
+
+#### Scenario: the eight
+- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages are the last ones
+- *Verifies:* `test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries`,
+  `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
 ### Requirement: Pages, bestiary and box
 
@@ -286,21 +302,61 @@ Every species SHALL have a name, figures, a picture and a bestiary page in both 
 bestiary keeps what was met and what was had; the box opens anywhere and never takes the last
 creature able to fight. The page of a creature of two elements SHALL say what either of them beats,
 and what beats it with both taken together. The page of a creature met or had SHALL say where it
-lives: each place, and whether it only comes out by night or rarely there; one never met has no page,
-and nothing names it. The box SHALL also open straight from a capture with the team full.
+lives: each place, and whether it only comes out by night or rarely there. The page of one never met
+SHALL open on its number, its shape in flat ink and one line that says where to look, and never on its
+name, its element or its figures: a place it lives in and whether by night, rarely or fishing, only
+once the player has been to such a place, and otherwise that it lives where the player has not been;
+for one that somebody hands over, that somebody of that town carries one, the town named only once
+visited, that whoever carries it must be beaten where that is so, and, while the Lillostela is not
+won, that it waits for it where it does (the first creatures not chosen, the one of the back room,
+the stars of those who fight again after it, the lost one of the Jousts); with more than one giver
+the clue is of the one met first; for a grown form that lives nowhere the player has been, that it comes from another one, named with
+the temperament it takes where the line branches, once that one was met; while it was not, one that
+also lives wild reads as living where the player has not been, and one that only grows as coming
+from another. A legendary, the one that swims under the wheat and an
+Old One SHALL keep their shape hidden and have a line of their own. The box SHALL also open straight
+from a capture with the team full.
 
 #### Scenario: whole and kept
 - **WHEN** any species is read **THEN** it has every field, a page in Spanish and English and a don
 - **WHEN** the page of a creature of wind and light is open **THEN** it beats earth and darkness and loses to rock and darkness
 - **WHEN** the page of a creature met but never had is open **THEN** it says its places, "by night" or "rarely" where so; one that only bites says its waters ("fishing"); one that lives in neither says that
+- **WHEN** the page of a creature never met is open **THEN** it shows a shape and a clue and no name; the clue names only a place the player has been to and a form the player has met
+- **WHEN** the page is of one handed over only after the Lillostela **THEN** before it the clue says it waits for the Lillostela, and after it the clue drops that and says only whether its giver must be beaten
 - **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
 - *Verifies:* `test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met`,
+  `test_a_page_never_met_opens_on_its_shape_and_a_clue_and_never_names_it`,
+  `test_the_clue_of_a_gift_says_what_it_waits_for_and_whether_its_giver_must_be_beaten`,
   `test_one_that_only_bites_is_sent_to_its_water`,
   `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
   `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,
   `test_a_page_reads_both_elements_of_a_creature_together`,
   `test_a_bestiary_page_shows_what_both_elements_say`,
   `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`
+
+### Requirement: A bestiary that can be completed
+
+Every page SHALL be within reach of one single game, whichever creature it began with, one retired
+from the first choice included: each species lives wild (in the grass of a map that has such grass,
+or in a water that is fished), is handed over by somebody of a map, grows from one of those, is a
+legendary or the one given at the Jousts, or is an Old One, which counts as had once the six are
+beaten. A line that branches by temperament SHALL have every branch only from a kind that can be had
+more than once. `LillomonAlbum` holds where each comes from, and the clues of the pages read the
+same lists. The bestiary SHALL say how many pages are still missing, the Old Ones among them, and
+that none is. With none missing, aunt Tere SHALL sign a diploma, once, and the pass shows it.
+
+#### Scenario: every page, in one game
+- **WHEN** what a game begun with any first creature can come by is worked out from the maps and the story's lists **THEN** it holds every page
+- **WHEN** a first form is taken out of those lists, or one handed over once stands alone before a branch **THEN** it, or the branches, are out of reach
+- **WHEN** the lists of what is handed over are read **THEN** each names a map, and the one handed out for ever is never put up in the back room
+- *Verifies:* `test_every_page_can_be_had_in_one_game_whatever_it_began_with`,
+  `test_a_species_with_no_source_or_only_one_of_its_branches_is_told_apart`,
+  `test_what_the_grass_does_not_hold_is_handed_over_by_somebody_of_a_map`
+
+#### Scenario: what is missing, and the diploma
+- **WHEN** the bestiary is open **THEN** it says how many pages are missing, or that none is
+- **WHEN** every page is had and the Old Ones are beaten **THEN** aunt Tere signs the diploma at the next talk, once, it is saved, and the pass shows it
+- *Verifies:* `test_the_bestiary_counts_what_is_missing_and_aunt_tere_signs_a_diploma_for_all_of_it`
 
 ### Requirement: How large a creature is
 
@@ -379,7 +435,7 @@ common techniques of its two elements at their levels.
 It SHALL live in no grass, be in nobody's team, be put up by nobody and have no place of its own on
 any map: the lists of Hita are what brings it, and they are named as that in one place. The Wayfarers
 SHALL stay three wherever they are counted or named, whatever a game holds, and its page SHALL be the
-last of the bestiary, with words that call it no Wayfarer. A game saved before it existed SHALL load,
+last of the legendaries', with words that call it no Wayfarer. A game saved before it existed SHALL load,
 and one that holds it SHALL be read back as saved, in the same format.
 
 #### Scenario: its figures, its techniques and its pictures
@@ -395,7 +451,7 @@ and one that holds it SHALL be read back as saved, in the same format.
 
 #### Scenario: counted apart from the three
 - **WHEN** the legendaries of the maps are read **THEN** they are the three Wayfarers, and a game that holds the whale, with any flag, counts no fourth
-- **WHEN** the pages are read **THEN** the whale's is the last, after the three, and every creature marked as a legendary has a page among theirs
+- **WHEN** the pages are read **THEN** the whale's is the last of the legendaries, after the three, and every creature marked as a legendary has a page among theirs
 - **WHEN** every species is read **THEN** one is a legendary only with a place of its own on a map or with the lists to bring it, and the whale has no such place
 - **WHEN** the grass, the teams, what is given, what is put up and the dealer's stock are read **THEN** the whale is in none, and it comes to no trial of first forms
 - *Verifies:* `test_the_wayfarers_stay_three_and_the_whale_is_counted_apart`,
@@ -406,6 +462,67 @@ and one that holds it SHALL be read back as saved, in the same format.
 #### Scenario: games from before it
 - **WHEN** a game saved before the whale is read **THEN** it loads with what it held and without the whale; with the whale added and saved again it is read back the same, in the same format
 - *Verifies:* `test_a_game_saved_before_the_whale_loads_and_one_that_holds_it_is_read_back`
+
+### Requirement: The rag rabbit and its king
+
+Dudú SHALL be a creature of light, a quarter of a metre tall, that grows at level 32, when the other
+lines of two that are handed over do, into Dudurrey, of light and darkness and a little over a metre:
+health 52, attack 40, defence 54 and speed 44, then 88, 74, 82 and 56. The king SHALL be worth what
+the last form of a line of two is and less than Navileón and than any starter's last form. Both
+have the don of the nap and one list of techniques, all of them ones other creatures learn, and take
+the common techniques of their elements at their levels: the small one those of light, the king
+those of darkness too. Once beaten they take a treat as readily as a creature that is handed over.
+
+Dudurrey's own technique SHALL be Cape of Stars, a hit of light that gives its user back part of what
+it takes and ends its user's state: no other technique does both, and no other creature's own
+technique cleans its user.
+
+The line SHALL live in no grass, be handed over by nobody, be put up by nobody and be in no dealer's
+stock, and it is nobody's on the road. Its two pages SHALL close the bestiary, after the whale's, so
+that no other page changes its number, and it is written last among the species so that nobody's
+place in that list moves. A game saved before the line existed SHALL load, and one that holds it
+SHALL be read back as saved, in the same format.
+
+#### Scenario: the line and its figures
+- **WHEN** the two rows are read **THEN** they have those names, sizes, figures, elements and don, one list between them, and the small one grows into the king at 32 and the king into nothing
+- **WHEN** their totals are read **THEN** the king is worth what the eagle owl is, between the mastiff and the raccoon with the trolley, and less than the lion of the gift box and than every starter's last form
+- **WHEN** their techniques are read **THEN** the seven written exist and are nobody's own; the small one at 30 has the common hit of light and not the king's own, and the king at 50 has the common ones of light and of darkness, its own last
+- *Verifies:* `test_the_rag_rabbit_grows_into_its_king_at_the_level_of_a_line_of_two`,
+  `test_the_king_is_worth_what_a_last_form_of_a_line_of_two_is_and_less_than_the_lion`,
+  `test_the_line_learns_light_first_and_the_common_ones_of_its_elements`
+
+#### Scenario: Cape of Stars
+- **WHEN** the technique is read **THEN** it is named in both languages, is the king's alone, of light, with the strength and cost written, heals and cleans, and no other technique does both nor any other creature's own cleans
+- **WHEN** a burnt king at half its health uses it **THEN** the burn is gone, its health is higher and the foe is hurt
+- **WHEN** a Dudú one point from level 32 gains it **THEN** it is a Dudurrey that has learnt Cape of Stars
+- *Verifies:* `test_the_cape_of_stars_is_the_king_s_own_and_heals_and_cleans_whoever_wears_it`,
+  `test_every_technique_name_fits_its_fight_button`
+
+#### Scenario: pictures, pages and where it is not
+- **WHEN** their pictures and pages are looked for **THEN** each has its picture on everybody's grid, its poses and both from behind, and its page in both languages, the king's with no word of fierceness
+- **WHEN** the pages are numbered **THEN** theirs are 135 and 136, the whale's is 134 and the two of the bar, the Old Ones and the Wayfarers keep theirs
+- **WHEN** the grass, the teams of the road, what is handed over, what is put up and the dealer's stock are read **THEN** neither is in any
+- **WHEN** a game saved before the line is read **THEN** it loads with what it held; with a Dudú added and saved again it is read back the same, in the same format
+- *Verifies:* `test_the_two_have_their_pictures_and_their_pages_in_both_languages`,
+  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`,
+  `test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_hands_it_over`,
+  `test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back`
+
+### Requirement: The dummy that is a creature
+
+Chupetoso SHALL be a creature of one form, of darkness alone, a tenth of a metre, with the don of the nap
+and figures worth what the last form of a short line is (296). It SHALL live in no grass, be in nobody's
+team and be given once, by the errand of the house in Meco. Its own technique, Hush, of darkness, SHALL
+hit harder than any other of darkness it learns and may leave the foe winded, which is the state that
+gets no breath back. Like every creature it takes the common techniques of its element at their levels.
+Its page SHALL come after the legendaries'. A dummy shown in the bag out of a fight while it leads the
+team SHALL say that it wears its own, and the dummy stays in the bag.
+
+#### Scenario: what it is
+- **WHEN** its data are read **THEN** it is of darkness with no second element, does not grow, is given nowhere wild and carried by nobody, its figures add up to 296, Hush is its own and leaves the foe winded six, seven and eight times in ten, at fifty it knows Hush and the late technique of darkness, and its page follows the whale's
+- **WHEN** the dummy in the bag is pressed with Chupetoso first in the team **THEN** it says it wears its own; with another first, what a dummy is for
+- *Verifies:* `test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dummy_it_will_not_take`,
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`
 
 ### Requirement: A technique keeps its place
 

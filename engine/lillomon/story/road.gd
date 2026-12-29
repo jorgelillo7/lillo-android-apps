@@ -135,6 +135,11 @@ func _darts_played(rival: String, mine: int, theirs: int) -> void:
 		await _tell(texts.t("darts_prize"))
 
 
+## The key of what such a one says first.
+func _play_word(who: Dictionary) -> String:
+	return who.id
+
+
 ## Somebody too small to give orders offers a fight that is none: their creature `plays` is
 ## shown, a few lines go by, and nothing of the game changes.
 func _play_at_fighting(who: Dictionary) -> void:
@@ -142,8 +147,9 @@ func _play_at_fighting(who: Dictionary) -> void:
 	world.locked = true
 	pad.release()
 	team_button.visible = false
-	var lines: Array = texts.saying(who.id, _spoken.get(who.id, 0)).duplicate()
-	_spoken[who.id] = int(_spoken.get(who.id, 0)) + 1
+	var word := _play_word(who)
+	var lines: Array = texts.saying(word, _spoken.get(word, 0)).duplicate()
+	_spoken[word] = int(_spoken.get(word, 0)) + 1
 	dialog.ask(texts.t("name_" + speaker), who.plays, lines + [texts.t(who.id + "_ask")], [texts.t("yes"), texts.t("not_now")], 1)
 	var picked: int = await dialog.answered
 	team_button.visible = save.started()
@@ -428,6 +434,24 @@ func _back_team(id: String) -> Array:
 		return with_plan(_wild(member[0], member[1]), member[2]))
 
 
+## Whoever has a star to hand over (LillomonGang.star_due) says so and gives it, once: it joins the team,
+## or the box when the team is full. True when it was given.
+func _star_word(who: Dictionary) -> bool:
+	var giver: String = who.get("actor", who.id)
+	if not LillomonGang.star_due(giver, save):
+		return false
+	await _say(who.get("name", who.id), _face(who), giver + "_estrella")
+	var star := _wild(LillomonGang.STARS[giver], LillomonGang.STAR_LEVEL)
+	var joined := save.keep(star)
+	save.flags[LillomonGang.STAR_GIVEN + giver] = true
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("star_joins") % star.name())
+	await _tell(texts.t("joined" if joined else "boxed") % star.name())
+	return true
+
+
 ## One of the gang, once the Lillostela is won: the fight with their six, as a leader's. Losing leaves
 ## the game where it stood, healed. Winning pays, polishes their pin and, for whoever had never beaten
 ## them, gives what the first win gives.
@@ -469,6 +493,7 @@ func _comeback(who: Dictionary) -> void:
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
 	if _owes(who):
 		await _bring(who)
+	await _star_word(who)
 	_show_goal()
 
 

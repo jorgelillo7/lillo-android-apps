@@ -1,7 +1,6 @@
-Beta 0.26.0
-- Hita: el cerro, las cuevas, la muralla y un palenque que espera sus justas
-- La campiña, camino de Hita desde Guadalajara
-- Mapa de la línea de Lejanías al sacar billete
-- Crecen Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca y Mejorada. Nuevo: Los Hueros
-- Cinco obstáculos nuevos que quitan tus lillomon
-- En apaisado, los entrenadores ya no se esconden tras criaturas grandes
+Beta 0.28.0
+- Nueve lillomon nuevos: un balón, un neumático, un sillón, un micrófono, un dinosaurio con palo...
+- Cada entrenador especial tiene ya su propio equipo, sin repetir
+- Tras la Lillostela, un amistoso al día con Diego, Manu, Alberto y Pablo
+- Gana a su dueño y te regala su lillomon estrella
+- En Meco se ha perdido un chupete. Y respira

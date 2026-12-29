@@ -117,6 +117,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _wall()
 		elif id == CUP_SHELF:
 			await _shelf()
+		elif id == SOFA:
+			await _sofa()
 		elif id == CHAMPION_DOOR:
 			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
@@ -131,7 +133,20 @@ func _interacted(kind: String, id: String) -> void:
 	match id:
 		"tere":
 			if save.started():
-				await _say("tere", "tere", "tere_campeon" if save.won_league() else "tere_again")
+				save.note_owned()
+				var owed: Array = LillomonAlbum.owed_starters(save)
+				if not owed.is_empty():
+					await _say("tere", "tere", "tere_resto")
+					for species: String in owed:
+						await _hand_over(species, LillomonAlbum.RAISED_FROM)
+				elif LillomonAlbum.missing(save).is_empty() and not save.flags.get(LillomonAlbum.DIPLOMA, false):
+					save.flags[LillomonAlbum.DIPLOMA] = true
+					_keep()
+					await _say("tere", "tere", "tere_diploma")
+					LillomonSound.play("levelup")
+					await _tell(texts.t("album_diploma"))
+				else:
+					await _say("tere", "tere", "tere_campeon" if save.won_league() else "tere_again")
 				var baskets := save.top_up(LillomonItems.PIPAS, TERE_BASKETS)
 				if baskets > 0:
 					_keep()
@@ -247,6 +262,9 @@ func _stepped(at: Vector2i) -> void:
 	if not save.started():
 		return
 	if await _glimpse(at):
+		return
+	if world.map == SOFA_MAP and BEHIND_SOFA.has(at) and save.dummy() == "missing":
+		await _sofa()
 		return
 	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
 		_calm -= 1

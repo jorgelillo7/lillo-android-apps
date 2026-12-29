@@ -1,7 +1,6 @@
-Beta 0.26.0
-- Hita: its hill, its caves, its wall and lists that wait for the jousts
-- The countryside, from Guadalajara to Hita
-- A map of the Lejanías line when you buy a ticket
-- Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca and Mejorada grow. New: Los Hueros
-- Five new obstacles for your lillomon to clear
-- Sideways, trainers no longer hide behind large creatures
+Beta 0.28.0
+- Nine new lillomon: a football, a tyre, an armchair, a microphone, a dinosaur with a stick...
+- Every special trainer now has a team of their own, with no repeats
+- After the Lillostela, a friendly a day with Diego, Manu, Alberto and Pablo
+- Beat its owner and they give you their star lillomon
+- A dummy has gone missing in Meco. And it is breathing

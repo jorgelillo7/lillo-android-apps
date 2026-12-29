@@ -156,6 +156,8 @@ func test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal() 
 		assert_false(game.save.beat_champion(), "the win at his home before the Last Stage is another matter")
 		assert_true(game.save.champion_record.is_empty())
 	assert_eq(_asked, 2)
+	assert_eq(game.save.goal()[0], "goal_chupete", "what is left is the errand of the house in Meco")
+	game.save.flags[LillomonSave.DUMMY_JOINED] = true
 	assert_eq(game.save.goal()[0], "goal_done")
 	for id: String in LillomonBestiary.OLD_ONES:
 		assert_true(game.save.seen.has(id), "%s is in the album once fought" % id)
