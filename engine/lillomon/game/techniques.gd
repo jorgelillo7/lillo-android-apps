@@ -246,6 +246,7 @@ const FAMILIES := {
 		"state": "asustado", "chance": [50, 60, 70]},
 	"espumillon": {"es": "Espumillón", "en": "Tinsel Whirl", "of": "navileon", "element": "luz", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [40, 50, 60]},
+	"capaestelar": {"es": "Capa estelar", "en": "Cape of Stars", "of": "dudurrey", "element": "luz", "power": [55, 80, 125], "cost": [6, 10, 16], "sip": 0.3, "cleanse": true},
 }
 
 

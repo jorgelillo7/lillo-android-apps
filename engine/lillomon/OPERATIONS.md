@@ -501,6 +501,16 @@ Invented, all of it: the Jousts, their keeper, the knights' titles and devices, 
 that is lent, the ribbons, the Rural Lillostela and the whale. No real festival is named or drawn,
 and the book's last page is told in the game's own words.
 
+## The rag rabbit and its king
+
+`dudu` and `dudurrey` are the last two rows of `SPECIES`, so nobody's place in that list moves, and
+`LillomonBestiary.LAST_PAGES` puts their pages after the legendaries': 135 and 136. The line is in no
+grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú grows at 32 as the
+other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
+`sip` and `cleanse` together, which no other technique has.
+
+Invented, both of them, and their names.
+
 ## Controller
 
 A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
