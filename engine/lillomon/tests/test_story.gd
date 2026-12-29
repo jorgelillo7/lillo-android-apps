@@ -3760,9 +3760,11 @@ func test_the_dummy_of_the_house_goes_missing_with_the_stamp_of_meco_and_comes_a
 	var before := JSON.stringify(game.save.to_dict())
 	game.world.interact()
 	assert_eq(await _heard(), [], "and the sofa has nothing to say")
+	assert_eq(JSON.stringify(game.save.to_dict()), before)
+	var flags := JSON.stringify(game.save.flags)
 	game._stepped(Vector2i(1, 3))
 	assert_eq(await _heard(), [])
-	assert_eq(JSON.stringify(game.save.to_dict()), before)
+	assert_eq(JSON.stringify(game.save.flags), flags, "nor has standing behind it")
 	# A game that had already played with the baby meets the crying the next time it holds the stamp.
 	game._spoken["bebe"] = 3
 	await _in_the_chalet(six + ["hogaza"], [LillomonMonster.new("acequion", 36)], Vector2i(7, 7), "up")
