@@ -169,8 +169,7 @@ func test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way() ->
 	assert_eq(at, Vector2i(9, 14))
 	assert_eq(LillomonMaps.tile("puerto", at), "x", "the paved corner south-east of the pond")
 	assert_eq(LillomonMaps.MAPS.puerto.npcs.filter(func(n: Dictionary) -> bool: return n.at == adela.at or n.get("walks", []) == adela.at).size(), 1, "nobody else's tile")
-	var gabriel := LillomonMaps.npc("puerto", "gabriel")
-	assert_lte(absi(at.x - int(gabriel.at[0])) + absi(at.y - int(gabriel.at[1])), 4, "a few steps from the first of them")
+	assert_eq(LillomonMaps.MAPS.puerto.npcs.filter(func(n: Dictionary) -> bool: return n.get("grade", false)).map(func(n: Dictionary) -> String: return n.id), ["adela"], "the pond is hers alone")
 	assert_false(LillomonMaps.MAPS.puerto.has("over"), "nothing hangs over her")
 	assert_eq(LillomonMaps.tile("puerto", at + Vector2i.DOWN), "x", "nothing tall stands in front of her")
 	var reached := _reached("puerto")
@@ -188,3 +187,32 @@ func test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way() ->
 	var stands := sheet.get_image().get_region(Rect2i(0, 0, 32, 64)).get_used_rect()
 	assert_eq(stands.size.y, arturo.get_image().get_region(Rect2i(0, 0, 32, 64)).get_used_rect().size.y, "as small as the smallest of them")
 
+
+
+func test_the_children_are_spread_one_to_a_place_and_each_is_walked_up_to() -> void:
+	var gabriel := LillomonMaps.npc("estacion", "gabriel")
+	var amaya := LillomonMaps.npc("trebol", "amaya")
+	assert_eq(LillomonMaps.tile("estacion", Vector2i(gabriel.at[0], gabriel.at[1])), ".", "on the green before the station")
+	var library := Vector2i.ZERO
+	for at: String in LillomonMaps.MAPS.trebol.pictures:
+		if LillomonMaps.MAPS.trebol.pictures[at] == "biblioteca_real_7":
+			library = Vector2i(int(at.get_slice(",", 0)), int(at.get_slice(",", 1)))
+	var door := Vector2i.ZERO
+	for x in range(library.x, library.x + 7):
+		if LillomonMaps.tile("trebol", Vector2i(x, library.y + 4)) == "D":
+			door = Vector2i(x, library.y + 4)
+	assert_eq(Vector2i(amaya.at[0], amaya.at[1]), door + Vector2i(-1, 1), "beside the library's door, not before it")
+	for place: Array in [["estacion", gabriel], ["trebol", amaya]]:
+		var map: String = place[0]
+		var who: Dictionary = place[1]
+		var at := Vector2i(who.at[0], who.at[1])
+		var reached := _reached(map)
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if LillomonMaps.walkable(map, at + side):
+				assert_true(reached.has(at + side), "%s is walked round in %s" % [who.id, map])
+		assert_eq(LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.at == who.at).size(), 1, "nobody else's tile")
+		assert_eq(LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.get("grade", false)).size(), 1, "the only one of them in %s" % map)
+		for thing: Dictionary in LillomonMaps.MAPS[map].npcs + LillomonMaps.MAPS[map].signs:
+			var spot := Vector2i(thing.at[0], thing.at[1])
+			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return reached.has(spot + side)), "%s of %s is still reached" % [thing.get("id", thing.get("text", "")), map])
+	assert_true(LillomonMaps.npc("realsitio", "amaya").is_empty() and LillomonMaps.npc("puerto", "gabriel").is_empty(), "and nobody is in two places")
