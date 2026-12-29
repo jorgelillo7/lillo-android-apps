@@ -1891,7 +1891,7 @@ const MAPS := {
 			{"id": "parlotin_chalet", "at": [8, 6], "actor": "parlotin", "facing": "left", "name": "parlotin", "says": "parlotin_chalet"},
 		],
 		"finds": [],
-		"signs": [{"at": [2, 1], "text": "sign_chalet_figuras"}, {"at": [4, 1], "text": "sign_chalet_percha"}, {"at": [7, 1], "text": "sign_chalet_libros"}, {"at": [8, 3], "text": "sign_chalet_cojines"}, {"at": [8, 5], "text": "sign_chalet_nota"}],
+		"signs": [{"at": [2, 1], "text": "sign_chalet_figuras"}, {"at": [4, 1], "text": "sign_chalet_percha"}, {"at": [7, 1], "text": "sign_chalet_libros"}, {"at": [8, 3], "text": "sign_chalet_cojines"}, {"at": [8, 5], "text": "sign_chalet_nota"}, {"at": [2, 3], "text": "sign_chalet_sofa"}],
 		"pictures": {},
 		"looks": {"4": "figuras", "7": "percha", "5": "libreria", "1": "sofa", "2": "planta", "6": "cojines", "9": "mesa"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],

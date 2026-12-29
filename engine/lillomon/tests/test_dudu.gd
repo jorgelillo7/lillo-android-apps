@@ -114,14 +114,13 @@ func test_the_two_have_their_pictures_and_their_pages_in_both_languages() -> voi
 
 func test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves() -> void:
 	var order: Array = LillomonBestiary.pages()
-	assert_eq(LillomonBestiary.SPECIES.size(), 136)
-	assert_eq(order.size(), 136)
-	assert_eq(order.slice(133), ["ballenares", SMALL, KING])
+	assert_eq(order.size(), LillomonBestiary.SPECIES.size())
+	assert_eq(order.slice(133, 136), ["ballenares", SMALL, KING])
 	var numbers := LillomonScreens.page_numbers()
 	assert_eq([numbers[SMALL], numbers[KING]], [135, 136])
 	assert_eq([numbers["cubitin"], numbers["galletin"], numbers["cortadon"], numbers["mayriton"], numbers["ballenares"]], [123, 124, 125, 131, 134])
-	assert_eq(LillomonBestiary.LAST_PAGES, [SMALL])
-	assert_eq(LillomonBestiary.SPECIES.keys().slice(134), [SMALL, KING], "written last, so nobody's place in the list moves")
+	assert_eq(LillomonBestiary.LAST_PAGES[0], SMALL)
+	assert_eq(LillomonBestiary.SPECIES.keys().slice(134, 136), [SMALL, KING], "written after everybody before them, so nobody's place in the list moves")
 	assert_eq(LillomonBestiary.LEGEND_PAGES[-1], "ballenares")
 
 

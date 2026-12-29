@@ -1045,7 +1045,11 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	assert_eq(save.goal()[0], "goal_casa_luisin", "a win at his home before the Last Stage does not close it")
 	save.flags[LillomonSave.OLD_ONES_BEATEN] = true
-	assert_eq(save.goal()[0], "goal_done", "and after the six he keeps there the Way is complete")
+	assert_eq(save.goal()[0], "goal_chupete", "after the six he keeps there, the one errand left in Meco is said")
+	save.flags[LillomonSave.DUMMY_FOUND] = true
+	assert_eq(save.goal()[0], "goal_chupete", "until the dummy is handed back")
+	save.flags[LillomonSave.DUMMY_JOINED] = true
+	assert_eq(save.goal()[0], "goal_done", "and then the Way is complete")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -1100,7 +1104,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 136)
+	assert_eq(LillomonBestiary.SPECIES.size(), 137)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:

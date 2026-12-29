@@ -6,14 +6,14 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares", "chupetoso"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
 ## The legendaries in the order of their pages, the last of the bestiary: the three Wayfarers, then the one of the lists.
 const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
 ## The first forms whose lines close the bestiary, after the legendaries: found once, wild nowhere.
-const LAST_PAGES := ["dudu"]
+const LAST_PAGES := ["dudu", "chupetoso"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -171,6 +171,7 @@ const SPECIES := {
 	"abejarrayo": {"name": "Abejarrayo", "m": 0.28, "across": "length", "element": "rayo", "second": "tierra", "don": "fuelle", "hp": 64, "attack": 88, "defence": 58, "speed": 90, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "", "at": 0},
 	"dudu": {"name": "Dudú", "m": 0.25, "element": "luz", "don": "siesta", "hp": 52, "attack": 40, "defence": 54, "speed": 44, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "dudurrey", "at": 32},
 	"dudurrey": {"name": "Dudurrey", "m": 1.1, "element": "luz", "don": "siesta", "second": "oscuridad", "hp": 88, "attack": 74, "defence": 82, "speed": 56, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "", "at": 0},
+	"chupetoso": {"name": "Chupetoso", "m": 0.1, "element": "oscuridad", "don": "siesta", "hp": 96, "attack": 56, "defence": 92, "speed": 52, "techniques": [["embestida", 1], ["susto", 1], ["guardia", 4], ["amago", 9], ["coco", 14], ["acecho", 20], ["brio", 28]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 

@@ -3725,6 +3725,161 @@ func test_the_baby_s_fight_hurts_rewards_and_traps_nobody() -> void:
 		assert_eq(texts.t("map_chalet"), "Chalet Lillomon")
 
 
+## Plays until the player walks again and gives every line said on the way.
+func _heard() -> Array:
+	var said: Array = []
+	var last: Array = []
+	for i in 3000:
+		if _free():
+			break
+		if game.dialog.visible:
+			if game.dialog._lines != last:
+				last = game.dialog._lines.duplicate()
+				said.append_array(last)
+			if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+				game.dialog.answer(1)
+			else:
+				game.dialog.advance()
+		await get_tree().process_frame
+	return said
+
+
+func _in_the_chalet(stamps: Array, party: Array, at: Vector2i, facing: String) -> void:
+	game.screens.close()
+	game.save.party = party
+	game.save.stamps = stamps
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
+	game._enter_world()
+	game._travel("chalet", at, facing)
+	await _play(_free)
+
+
+func test_the_dummy_of_the_house_goes_missing_with_the_stamp_of_meco_and_comes_along_once_handed_back() -> void:
+	var six := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	await _in_the_chalet(six, [LillomonMonster.new("acequion", 36)], Vector2i(2, 4), "up")
+	assert_eq(game.save.dummy(), "", "before the stamp nothing is missing")
+	var before := JSON.stringify(game.save.to_dict())
+	game.world.interact()
+	assert_eq(await _heard(), [], "and the sofa has nothing to say")
+	assert_eq(JSON.stringify(game.save.to_dict()), before)
+	for behind: Vector2i in game.BEHIND_SOFA:
+		game._stepped(behind)
+		assert_eq(await _heard(), [])
+	assert_false(game.save.flags.has(LillomonSave.DUMMY_FOUND), "nor has standing behind it found anything")
+	# A game that had already played with the baby meets the crying the next time it holds the stamp.
+	game._spoken["bebe"] = 3
+	await _in_the_chalet(six + ["hogaza"], [LillomonMonster.new("acequion", 36)], Vector2i(7, 7), "up")
+	assert_eq(game.save.dummy(), "missing")
+	game.world.interact()
+	assert_eq(await _heard(), game.texts.lines("bebe_llora"))
+	assert_eq(game.save.party.size(), 1, "crying gives nothing")
+	game.world.interact()
+	assert_eq(await _heard(), game.texts.lines("bebe_llora"), "and it cries until the dummy is back")
+	game._travel("chalet", Vector2i(2, 4), "up")
+	await _play(_free)
+	game.world.interact()
+	assert_eq(await _heard(), game.texts.lines("sofa_chupete"))
+	assert_eq(game.save.dummy(), "found")
+	game.world.interact()
+	assert_eq(await _heard(), [game.texts.t("sofa_cogido")], "it is found once")
+	game._travel("chalet", Vector2i(7, 7), "up")
+	await _play(_free)
+	game.world.interact()
+	var said: Array = await _heard()
+	assert_eq(said.slice(0, 4), game.texts.lines("bebe_vuelve"))
+	assert_eq(said.slice(4), [game.texts.t("chupetoso_joins"), game.texts.t("joined") % "Chupetoso"])
+	assert_eq(game.save.dummy(), "joined")
+	assert_eq(game.save.party.size(), 2)
+	assert_eq([game.save.party[1].species, game.save.party[1].level], ["chupetoso", 25], "it joins with no fight")
+	assert_false(game.battle_view.visible)
+	var kept := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(game.save.to_dict())))
+	assert_eq(kept.dummy(), "joined", "and it is kept")
+	game.world.interact()
+	said = await _heard()
+	assert_eq(said.slice(0, 1), game.texts.lines("bebe_despues"), "afterwards the baby has another")
+	assert_eq(said.slice(-1), game.texts.lines("bebe_no"), "and still offers its fight that is none")
+	assert_eq(game.save.party.size(), 2, "one dummy comes along, not two")
+	game._travel("chalet", Vector2i(2, 4), "up")
+	await _play(_free)
+	game.world.interact()
+	assert_eq(await _heard(), [game.texts.t("sofa_pelusa")])
+
+
+func test_the_dummy_is_found_by_standing_behind_the_sofa_and_goes_to_the_box_of_a_full_team() -> void:
+	var full: Array = []
+	for i in LillomonSave.PARTY_MAX:
+		full.append(LillomonMonster.new("acequion", 36))
+	await _in_the_chalet(["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"], full, Vector2i(1, 4), "up")
+	for behind: Vector2i in game.BEHIND_SOFA:
+		assert_true(LillomonMaps.walkable(game.SOFA_MAP, behind), "there is room behind the sofa")
+		assert_eq(absi(behind.x - 2) + absi(behind.y - 3), 1, "right by it")
+		game.save.flags.erase(LillomonSave.DUMMY_FOUND)
+		game._stepped(behind)
+		assert_eq(await _heard(), game.texts.lines("sofa_chupete"))
+		assert_eq(game.save.dummy(), "found")
+		game._stepped(behind)
+		assert_eq(await _heard(), [], "standing there again says nothing")
+	game._travel("chalet", Vector2i(7, 7), "up")
+	await _play(_free)
+	game.world.interact()
+	var said: Array = await _heard()
+	assert_eq(said.slice(-1), [game.texts.t("boxed") % "Chupetoso"])
+	assert_eq(game.save.party.size(), LillomonSave.PARTY_MAX)
+	assert_eq(game.save.box.map(func(m: LillomonMonster) -> String: return m.species), ["chupetoso"])
+
+
+func test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dummy_it_will_not_take() -> void:
+	var data: Dictionary = LillomonBestiary.SPECIES.chupetoso
+	assert_eq([data.element, data.has("second"), data.evolves, data.don, data.m], ["oscuridad", false, "", "siesta", 0.1])
+	assert_eq(int(data.hp) + int(data.attack) + int(data.defence) + int(data.speed), 296, "what a final form of a short line is worth")
+	assert_true(LillomonBestiary.SINGULAR.has("chupetoso"))
+	assert_eq(LillomonMaps.homes("chupetoso"), [], "it lives in no grass")
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			for member: Array in person.get("team", []):
+				assert_ne(member[0], "chupetoso", "nobody carries one (%s)" % person.id)
+	var hush: Dictionary = LillomonTechniques.FAMILIES.chiton
+	assert_eq([hush.es, hush.en, hush.of, hush.element], ["Chitón", "Hush", "chupetoso", "oscuridad"])
+	assert_eq([hush.state, hush.chance], ["sofocado", [60, 70, 80]], "whoever is hushed gets no breath back")
+	var grown := LillomonMonster.new("chupetoso", 50)
+	assert_true(grown.learnt().has("chiton") and grown.learnt().has("sombrajo"), "its own, and the late one of its element")
+	assert_false(LillomonMonster.new("chupetoso", 45).learnt().has("sombrajo"))
+	var order: Array = LillomonBestiary.pages()
+	assert_eq(order.find("chupetoso"), order.find("dudurrey") + 1, "its page comes after the legendaries' and the line found before it")
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for key: String in ["page_chupetoso", "bebe_llora", "bebe_vuelve", "bebe_despues", "chupetoso_joins", "sofa_chupete", "sofa_cogido", "sofa_pelusa", "goal_chupete", "chupete_propio", "sign_chalet_sofa"]:
+			assert_true(LillomonTexts.WORDS[language].has(key), "%s in %s" % [key, language])
+		for key: String in ["bebe_llora", "bebe_vuelve", "bebe_despues", "page_chupetoso", "sofa_chupete"]:
+			var said := " ".join(texts.lines(key)) if LillomonTexts.WORDS[language][key] is Array else texts.t(key)
+			for word: String in ["hermano", "brother", "pipas", "seeds"]:
+				assert_false(said.to_lower().contains(word), "%s does not say %s" % [key, word])
+	var save := LillomonSave.new()
+	save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"]
+	assert_ne(save.goal()[0], "goal_chupete", "the goal of the Way comes first")
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("chupetoso", 25), LillomonMonster.new("acequion", 30)]
+	game.save.bag = {"chupete": 2}
+	game.screens.show_bag(game.save)
+	var row: Button = null
+	for b: Node in game.screens.find_children("*", "Button", true, false):
+		if b is Button and b.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == game.texts.t("item_chupete")):
+			row = b
+	assert_not_null(row)
+	row.pressed.emit()
+	await get_tree().process_frame
+	assert_true(game.screens.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == game.texts.t("chupete_propio")), "offered a dummy, it wears its own")
+	game.save.party.reverse()
+	game.screens.show_bag(game.save)
+	for b: Node in game.screens.find_children("*", "Button", true, false):
+		if b is Button and not b.is_queued_for_deletion() and b.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == game.texts.t("item_chupete")):
+			row = b
+	row.pressed.emit()
+	await get_tree().process_frame
+	assert_true(game.screens.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return not l.is_queued_for_deletion() and l.text == game.texts.t("only_wild_chupete")), "with another in front the dummy says what it is for")
+	game.screens.close()
+
+
 func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("acequion", 36), LillomonMonster.new("hornazo", 35)]

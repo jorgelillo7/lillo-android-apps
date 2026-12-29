@@ -109,6 +109,10 @@ const PARTNERS := 8
 const FED := "fed_"
 ## Set once a game has been told of the techniques its creatures knew before it had seen them.
 const TOLD_TECHNIQUES := "told_techniques"
+## The stamp that opens the dummy's errand, and the flags of its two steps.
+const DUMMY_STAMP := "hogaza"
+const DUMMY_FOUND := "dummy_found"
+const DUMMY_JOINED := "dummy_joined"
 ## Set when the Last Stage is won, until its ending has been told to the end.
 const ENDING_OWED := "ending_owed"
 ## The creature left at a station's counter, with the day it was left: {creature, day}.
@@ -331,6 +335,16 @@ func feed(species: String) -> void:
 
 
 ## What the player is after now: [key of its line, how far along, out of how many].
+## Where the dummy of the house in Meco stands: "" before the town's stamp, then "missing", "found" once it is seen
+## behind the sofa, and "joined" when it has been taken back and has come along.
+func dummy() -> String:
+	if flags.get(DUMMY_JOINED, false):
+		return "joined"
+	if not stamps.has(DUMMY_STAMP):
+		return ""
+	return "found" if flags.get(DUMMY_FOUND, false) else "missing"
+
+
 func goal() -> Array:
 	if not flags.get("rival", false):
 		return ["goal_tere", 0, 0]
@@ -340,6 +354,8 @@ func goal() -> Array:
 				for town: String in ["villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "patio_leones", "campina", "hita"]:
 					if not flags.get(LillomonAtlas.SEEN + town, false):
 						return ["goal_" + town, 0, 0]
+			if beat_old_ones() and dummy() in ["missing", "found"]:
+				return ["goal_chupete", 0, 0]
 			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
 		if flags.get("beat_sereno", false):
 			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
