@@ -225,6 +225,8 @@ func _enter_world() -> void:
 	world.hour = clock.call()
 	save.flags[LillomonAtlas.SEEN + save.map] = true
 	_left_at.clear()
+	if save.map != LillomonJousts.MAP:
+		LillomonJousts.rise(save)
 	world.show_map(save.map, save.at)
 	_announce()
 
@@ -495,6 +497,8 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 	_left_at[world.map] = Time.get_ticks_msec()
 	world.hour = clock.call()
 	var put_back := LillomonField.left(save, save.map, map)
+	if world.map == LillomonJousts.MAP and map != LillomonJousts.MAP:
+		LillomonJousts.rise(save)
 	save.map = map
 	save.at = at
 	save.flags[LillomonAtlas.SEEN + map] = true

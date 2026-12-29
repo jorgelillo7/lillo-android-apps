@@ -5,6 +5,15 @@ extends RefCounted
 
 ## The species met only through the lists: wild nowhere, in no map's `legends`, with nobody who gives it.
 const GIVES := ["ballenares"]
+## The map of the lists: leaving it ends the sitting.
+const MAP := "hita"
+## The picture behind a bout.
+const SCENE := "palenque"
+## The flag of the lists opened to the player: from it on the knights stand on the sand.
+const OPEN := "jousts_open"
+## The start of a knight's id on the sand, followed by the id of the child, and the id of the judge.
+const PERSON := "justa_"
+const JUDGE := "juez_justas"
 ## The start of the flag a ribbon is kept under, followed by the knight's id.
 const RIBBON := "ribbon_"
 ## The start of the flag that keeps the last day a knight was beaten, followed by the knight's id.

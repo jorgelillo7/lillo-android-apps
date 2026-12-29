@@ -109,6 +109,10 @@ static func prize_of(foes: Array) -> int:
 var _lent := {}
 
 
+## The picture behind the next fights, in place of the map's or a hall: "" for the usual one.
+var _scene := ""
+
+
 ## True when the creatures that fight are the player's: they learn, the mask counts and the coins they
 ## put aside are paid.
 func _fights_with_its_own() -> bool:
@@ -137,7 +141,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 			await world.surprise()
 		await transition.into_fight()
 	pad.visible = false
-	battle_view.scene = fight_scene(world.map, leader, _hall)
+	battle_view.scene = _scene if _scene != "" else fight_scene(world.map, leader, _hall)
 	battle_view.night = _night_brought or (LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night")
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()

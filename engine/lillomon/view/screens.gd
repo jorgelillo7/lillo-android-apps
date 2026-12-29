@@ -18,6 +18,10 @@ signal lillostela_closed
 signal name_chosen(called: String)
 ## A trial picked on the board; "" when the board is closed.
 signal trial_picked(id: String)
+## The knight picked on the board of the jousts, "" to leave it.
+signal joust_picked(id: String)
+## The creatures picked to ride, [] when the player walks away.
+signal riders_picked(group: Array)
 ## A halt chosen at a station's panel; "" for none.
 signal halt_picked(map: String)
 signal speed_changed
@@ -1924,3 +1928,236 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 			var next: String = LillomonBestiary.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
 			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))
+
+
+## The cloth a knight's device is drawn on.
+const DEVICE_CLOTH := Color("efe6d0")
+
+
+## The device of knight `k`, `side` across: its dots in its two inks on the cloth.
+static func device(k: Dictionary, side: float) -> TextureRect:
+	var rows: Array = k.device
+	var inks := {"#": Color(str(k.inks[0])), "o": Color(str(k.inks[1]))}
+	var image := Image.create(rows.size(), rows.size(), false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		for x in rows.size():
+			image.set_pixel(x, y, inks.get(str(rows[y])[x], DEVICE_CLOTH))
+	var shown := TextureRect.new()
+	shown.texture = ImageTexture.create_from_image(image)
+	shown.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shown.stretch_mode = TextureRect.STRETCH_SCALE
+	shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shown.custom_minimum_size = Vector2(side, side)
+	shown.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return shown
+
+
+## The ribbon of knight `k`, `tall` high: a band of each of its inks.
+static func ribbon(k: Dictionary, tall: float) -> HBoxContainer:
+	var bands := HBoxContainer.new()
+	bands.name = "Ribbon_" + str(k.id)
+	bands.add_theme_constant_override("separation", 0)
+	bands.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bands.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for ink: String in k.inks:
+		var band := ColorRect.new()
+		band.color = Color(ink)
+		band.custom_minimum_size = Vector2(tall * 0.3, tall)
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bands.add_child(band)
+	return bands
+
+
+## What the board says under knight `k` for `save` on `day`.
+func joust_note(save: LillomonSave, k: Dictionary, day: int) -> String:
+	if not LillomonJousts.offered(save, k):
+		return texts.t("joust_shut")
+	if not LillomonJousts.tied(save, k.id):
+		return texts.t("joust_last" if k.get("last", false) else "joust_open")
+	return texts.t("joust_again" if LillomonJousts.due(save, k, day) else "joust_today")
+
+
+## The board of the jousts: a row a knight with the device, the title, who rides it, the elements of
+## the mount and the ribbon once won. A knight with no bout to give stays a row that cannot be picked.
+## Emits joust_picked with the knight's id, "" when the player leaves.
+func show_jousts(save: LillomonSave, day: int) -> void:
+	_up = func() -> void: joust_picked.emit("")
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var wide := _wide()
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("joust_board"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var terms := LillomonWidgets.text(texts.t("joust_terms"), 20, LillomonPalette.MUTED)
+	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(terms, 1080.0 if wide else 540.0)
+	column.add_child(terms)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, get_viewport().get_visible_rect().size.y - (300.0 if wide else 400.0))
+	column.add_child(scroll)
+	var rows := GridContainer.new()
+	rows.name = "Jousts"
+	rows.columns = 2 if wide else 1
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(rows)
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		var open := LillomonJousts.offered(save, k) and LillomonJousts.due(save, k, day)
+		var row := Button.new()
+		row.name = "Joust_" + str(k.id)
+		if not open:
+			row.set_meta(CLOSED, true)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size = Vector2(528.0, 92.0)
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
+		var inside := HBoxContainer.new()
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 12)
+		inside.modulate.a = 1.0 if open or LillomonJousts.tied(save, k.id) else 0.55
+		inside.add_child(device(k, 66.0))
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.add_theme_constant_override("separation", 0)
+		var called := LillomonWidgets.text(texts.t("joust_title_" + str(k.id)), 23, LillomonPalette.INK, true)
+		called.name = "Title"
+		called.clip_text = true
+		words.add_child(called)
+		var rides := HBoxContainer.new()
+		rides.name = "Mount"
+		rides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rides.add_theme_constant_override("separation", 6)
+		var mount: String = k.team[-1][0]
+		rides.add_child(LillomonWidgets.text(LillomonBestiary.SPECIES[mount].name, 19, LillomonPalette.MUTED))
+		for element: String in LillomonBestiary.elements(mount):
+			rides.add_child(LillomonWidgets.element_chip(element, texts))
+		words.add_child(rides)
+		var note := LillomonWidgets.text(joust_note(save, k, day), 18, LillomonPalette.GOLD_INK if LillomonJousts.tied(save, k.id) else LillomonPalette.MUTED)
+		note.name = "Note"
+		note.clip_text = true
+		words.add_child(note)
+		for line: Control in words.get_children():
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(words)
+		if LillomonJousts.tied(save, k.id):
+			inside.add_child(ribbon(k, 56.0))
+		var holder := MarginContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for edge: String in ["left", "right"]:
+			holder.add_theme_constant_override("margin_" + edge, 14)
+		for edge: String in ["top", "bottom"]:
+			holder.add_theme_constant_override("margin_" + edge, 6)
+		holder.add_child(inside)
+		row.add_child(holder)
+		row.pressed.connect(func() -> void:
+			if not row.has_meta(CLOSED):
+				joust_picked.emit(str(k.id)))
+		rows.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: joust_picked.emit(""), 28, 64))
+
+
+## Who rides: the team with pictures, marked at a touch until `size` are, those of `resting` dimmed
+## and never marked, and a line that says who rests or that nobody has to. The button to ride shows
+## once `size` are marked. Emits riders_picked with them in the order marked, [] when the player
+## walks away.
+func show_riders(save: LillomonSave, size: int, resting: Array) -> void:
+	_up = func() -> void: riders_picked.emit([])
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var wide := _wide()
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("riders_title") % size, 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var rode: bool = save.party.any(func(m: LillomonMonster) -> bool: return m.rode)
+	var terms := LillomonWidgets.text(texts.t("riders_rest" if not resting.is_empty() else "riders_nobody_rests" if rode else "riders_first"), 22, LillomonPalette.INK)
+	terms.name = "Terms"
+	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(terms, 1080.0 if wide else 540.0)
+	terms.custom_minimum_size.y = 64.0
+	column.add_child(terms)
+	var rows := GridContainer.new()
+	rows.name = "Riders"
+	rows.columns = 2 if wide else 1
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 6)
+	column.add_child(rows)
+	var marked: Array = []
+	var notes := {}
+	var go := LillomonWidgets.button(texts.t("riders_go"), func() -> void: riders_picked.emit(marked.duplicate()), 30, 72)
+	go.name = "Ride"
+	var show_marks := func() -> void:
+		for m: LillomonMonster in notes:
+			var at := marked.find(m)
+			notes[m].text = texts.t("riders_free" if at < 0 else "riders_marked")
+			notes[m].add_theme_color_override("font_color", LillomonPalette.MUTED if at < 0 else LillomonPalette.GOLD_INK)
+		go.visible = marked.size() == size
+	for m: LillomonMonster in save.party:
+		var rests := resting.has(m)
+		var row := Button.new()
+		row.name = "Rider_%d" % rows.get_child_count()
+		if rests:
+			row.set_meta(CLOSED, true)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size = Vector2(528.0, 92.0)
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
+		var inside := HBoxContainer.new()
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 12)
+		inside.modulate.a = 0.5 if rests else 1.0
+		var picture := LillomonWidgets.creature(m.species, 72)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(picture)
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.add_theme_constant_override("separation", 0)
+		var who := HBoxContainer.new()
+		who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		who.add_theme_constant_override("separation", 6)
+		who.add_child(LillomonWidgets.text(texts.t("trastienda_uno") % [m.name(), m.level], 24, LillomonPalette.INK, true))
+		for element: String in m.elements():
+			who.add_child(LillomonWidgets.element_chip(element, texts))
+		var note := LillomonWidgets.text(texts.t("riders_resting" if rests else "riders_free"), 20, LillomonPalette.ACCENT if rests else LillomonPalette.MUTED)
+		note.name = "Note"
+		for line: Control in who.get_children() + [who, note]:
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_child(who)
+		words.add_child(note)
+		inside.add_child(words)
+		if not rests:
+			notes[m] = note
+		var holder := MarginContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for edge: String in ["left", "right"]:
+			holder.add_theme_constant_override("margin_" + edge, 14)
+		for edge: String in ["top", "bottom"]:
+			holder.add_theme_constant_override("margin_" + edge, 6)
+		holder.add_child(inside)
+		row.add_child(holder)
+		row.pressed.connect(func() -> void:
+			if row.has_meta(CLOSED):
+				return
+			if marked.has(m):
+				marked.erase(m)
+			elif marked.size() < size:
+				marked.append(m)
+			show_marks.call())
+		rows.add_child(row)
+	column.add_child(go)
+	show_marks.call()
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: riders_picked.emit([]), 28, 64))
