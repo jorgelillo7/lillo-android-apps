@@ -509,14 +509,16 @@ func _riders(game: Node) -> Node:
 
 ## Rides against knight `id` from the board that is open with the creatures of `picks` (places in the
 ## team), until the board is back. `doomed` loses it. Returns the battle fought.
-func _ride(game: Node, id: String, picks: Array, doomed := false) -> LillomonBattle:
+func _ride(game: Node, id: String, picks: Array, doomed := false, until := Callable(), heard: Array = []) -> LillomonBattle:
 	game.screens.joust_picked.emit(id)
 	var fought: LillomonBattle = null
 	var marked := false
 	for i in 30000:
-		if fought != null and not game.battle_view.visible and _board(game) != null:
+		if fought != null and not game.battle_view.visible and (until.call() if until.is_valid() else _board(game) != null):
 			return fought
 		if game.dialog.visible:
+			if not heard.has(game.dialog._text.text):
+				heard.append(game.dialog._text.text)
 			game.dialog.advance()
 		elif _riders(game) != null and not marked:
 			marked = true
@@ -764,3 +766,128 @@ func test_a_bout_won_ties_the_ribbon_pays_once_and_rests_the_pair_and_one_lost_t
 	await game._travel("campina", Vector2i(24, 2), "down")
 	assert_eq((save.party + save.box).filter(func(m: LillomonMonster) -> bool: return m.rode), [], "leaving Hita ends the sitting: nobody is left marked")
 	assert_true(LillomonJousts.tied(save, k.id), "and the ribbon stays")
+
+
+func _rural(game: Node) -> Node:
+	return game.screens.find_child("Rural", true, false) if game.screens.visible else null
+
+
+func test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown() -> void:
+	var game: Node = await _in_the_lists(6)
+	var save: LillomonSave = game.save
+	save.flags[LillomonJousts.OPEN] = true
+	save.box = [LillomonMonster.new("praderon", 50)]
+	for k: Dictionary in _others():
+		LillomonJousts.win(save, k, 1)
+	var last: Dictionary = LillomonJousts.KNIGHTS[-1]
+	var free := func() -> bool: return not game.dialog.visible and not game.world.locked and not game.screens.visible
+	game._joust_board()
+	await _hear(game, func() -> bool: return _board(game) != null)
+	var heard: Array = []
+	var bout: LillomonBattle = await _ride(game, last.id, [0, 2, 4], false, func() -> bool: return _rural(game) != null, heard)
+	assert_true(bout.won())
+	assert_eq(bout.party.size(), LillomonJousts.LAST, "three ride against whoever closes")
+	assert_eq(bout.foes.size(), LillomonJousts.LAST)
+	for line: String in game.texts.lines("whale_ends"):
+		assert_has(heard, line)
+	assert_has(heard, "Ha abrazado a todos. A la grada también.")
+	assert_true(save.flags[LillomonJousts.WON] and save.flags[LillomonJousts.HUGGED])
+	assert_true(LillomonSave.load_from().flags.get(LillomonJousts.HUGGED, false), "saved as seen before the sheet is closed")
+	assert_eq(game.battle_view.battle, bout, "the whale is not fought")
+	assert_true(save.seen.has(WHALE) and not save.caught.has(WHALE), "seen, and not had")
+	assert_eq((save.party + save.box).filter(func(m: LillomonMonster) -> bool: return m.hp < m.max_hp() or m.aliento < m.max_aliento()), [], "everybody is healed")
+	assert_eq((_rural(game).find_child("RuralRibbons", true, false) as Control).get_child_count(), LillomonJousts.KNIGHTS.size(), "every ribbon hangs on it")
+	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
+	await _hear(game, free)
+	assert_null(_board(game), "the board is not brought back over the ending")
+	assert_eq(game.world.get_children().filter(func(c: Node) -> bool: return c is ColorRect and c.visible and (c as ColorRect).size.x > 2000.0), [], "the lists are lit again")
+	game._interacted("person", "librada")
+	var after: Array = await _hear(game, func() -> bool: return _board(game) != null)
+	assert_eq(after, game.texts.lines("librada_won"), "the day after she speaks of it, and it does not come twice")
+	game.screens.joust_picked.emit("")
+	await _hear(game, free)
+
+
+func test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper() -> void:
+	var game: Node = await _in_the_lists(4)
+	var save: LillomonSave = game.save
+	save.flags[LillomonJousts.OPEN] = true
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		LillomonJousts.win(save, k, 1)
+	assert_false(save.flags.has(LillomonJousts.HUGGED))
+	save.party[1].hp = 1
+	game._interacted("person", "librada")
+	var heard: Array = await _hear(game, func() -> bool: return _rural(game) != null)
+	assert_eq(heard, game.texts.lines("whale_ends"), "it cannot be missed")
+	assert_eq(save.party[1].hp, save.party[1].max_hp())
+	assert_true(save.flags[LillomonJousts.HUGGED])
+	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
+	await _hear(game, func() -> bool: return not game.dialog.visible and not game.world.locked and not game.screens.visible)
+
+
+func test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs() -> void:
+	var game: Node = await _in_the_lists(4)
+	var save: LillomonSave = game.save
+	assert_true(ResourceLoader.exists("res://assets/ui/lillostela_rural.png"))
+	var art: Texture2D = load("res://assets/ui/lillostela_rural.png")
+	assert_eq(Vector2(art.get_size()), LillomonScreens.LILLOSTELA, "the gold one's size")
+	assert_eq([LillomonScreens.rural_columns(7), LillomonScreens.rural_columns(9), LillomonScreens.rural_columns(10), LillomonScreens.rural_columns(1)], [3, 3, 4, 1])
+	LillomonJousts.win(save, LillomonJousts.KNIGHTS[1], 1)
+	LillomonJousts.win(save, LillomonJousts.KNIGHTS[-1], 1)
+	var closed := [false]
+	game.screens.lillostela_closed.connect(func() -> void: closed[0] = true)
+	game.screens.show_lillostela(save, false, true)
+	await get_tree().process_frame
+	var sheet: TextureRect = _rural(game)
+	assert_null(game.screens.find_child("Lillostela", true, false), "not the gold one")
+	var said := func(part: String) -> String: return (sheet.find_child(part, true, false) as Label).text
+	assert_eq(said.call("RuralTitle"), "Lillostela Rural")
+	assert_eq(said.call("RuralDry"), "de secano")
+	assert_eq(said.call("RuralName"), game.screens.lillostela_line(save))
+	assert_string_contains(said.call("RuralWhale"), "Ballenares")
+	assert_eq(said.call("RuralSigned"), "Por el autor del libro, que no ha podido venir, firma Librada.")
+	assert_eq([LillomonTexts.WORDS.en.rural_title, LillomonTexts.WORDS.en.rural_dry], ["Rural Lillostela", "dryland"])
+	var hung: Control = sheet.find_child("RuralRibbons", true, false)
+	assert_eq(hung.get_children().map(func(c: Node) -> String: return c.name), ["Ribbon_" + LillomonJousts.KNIGHTS[1].id, "Ribbon_" + LillomonJousts.KNIGHTS[-1].id])
+	var scale: float = sheet.size.x / LillomonScreens.LILLOSTELA.x
+	var paper := Rect2(LillomonScreens.RURAL_RIBBONS.position * scale, LillomonScreens.RURAL_RIBBONS.size * scale)
+	for one: Control in hung.get_children():
+		assert_true(paper.encloses(Rect2(one.position, one.get_combined_minimum_size())), "%s hangs inside the paper kept for the ribbons" % one.name)
+	assert_ne((hung.get_child(0) as Control).position, (hung.get_child(1) as Control).position)
+	for label: Label in sheet.find_children("*", "Label", true, false):
+		assert_false(label.text.contains(str(LillomonJousts.KNIGHTS.size())), "the sheet counts nothing")
+	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
+	assert_true(closed[0])
+	game.screens.show_lillostela(save, false)
+	await get_tree().process_frame
+	assert_not_null(game.screens.find_child("Lillostela", true, false), "the gold one is as it was")
+	assert_null(game.screens.find_child("RuralTitle", true, false))
+
+
+func test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won() -> void:
+	var game: Node = await _in_the_lists(4)
+	var save: LillomonSave = game.save
+	game.screens.show_pass(save)
+	await get_tree().process_frame
+	assert_null(game.screens.find_child("Ribbons", true, false), "a game with no ribbon shows none")
+	assert_null(game.screens.find_child("SeeRural", true, false))
+	assert_not_null(game.screens.find_child("SeeLillostela", true, false))
+	LillomonJousts.win(save, LillomonJousts.KNIGHTS[2], 1)
+	game.screens.show_pass(save)
+	await get_tree().process_frame
+	var row: Node = game.screens.find_child("Ribbons", true, false)
+	assert_eq(row.get_child_count(), 2, "its words and the ribbon held")
+	assert_eq((row.get_child(0) as Label).text, game.texts.t("pass_ribbons"))
+	assert_eq(row.get_child(1).name, "Ribbon_" + LillomonJousts.KNIGHTS[2].id)
+	assert_null(game.screens.find_child("SeeRural", true, false), "no sheet before the lists are won")
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		LillomonJousts.win(save, k, 1)
+	game.screens.show_pass(save)
+	await get_tree().process_frame
+	assert_eq(game.screens.find_child("Ribbons", true, false).get_child_count(), 1 + LillomonJousts.KNIGHTS.size())
+	(game.screens.find_child("SeeRural", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_not_null(_rural(game))
+	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_not_null(game.screens.find_child("SeeLillostela", true, false), "and back to the pass")

@@ -20,6 +20,11 @@ const RIBBON := "ribbon_"
 const DAY := "joust_day_"
 ## The flag of the day the lists were won: the last knight beaten.
 const WON := "jousts_won"
+## The flag of the whale's coming seen, once the lists are won.
+const HUGGED := "jousts_hugged"
+## Where the whale rises in the lists, and how many times its size it is shown.
+const RISES := Vector2i(19, 28)
+const GROWN := 3
 ## The flag of the book's last page read in its house.
 const READ := "read_libro_hita"
 ## How many creatures a team needs to enter.

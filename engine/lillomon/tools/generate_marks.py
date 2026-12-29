@@ -1,5 +1,5 @@
 """Draws the game's own marks: the Lejanías sign, the stamps of the pass and the Lillostela, the champion's
-certificate, as a stamp and as the full page shown at the end.
+certificate, as a stamp and as the full page shown at the end, and the Rural Lillostela's page.
 
   .venv/bin/python engine/lillomon/tools/generate_marks.py   (from the repo root)
 Nothing here is drawn from a real operator's sign or a real way's emblem.
@@ -303,6 +303,99 @@ def lillostela():
     return im.resize((w * PAGE_GRAIN, h * PAGE_GRAIN), Image.NEAREST)
 
 
+STRAW = (240, 222, 164, 255)
+STRAW_SHADE = (222, 198, 130, 255)
+STRAW_DEEP = (190, 160, 92, 255)
+EAR = (214, 168, 62, 255)
+EAR_DARK = (150, 106, 36, 255)
+EAR_LIGHT = (250, 220, 122, 255)
+CAPITAL = (176, 44, 40, 255)
+CAPITAL_DARK = (112, 24, 30, 255)
+IRON = (62, 60, 76, 255)
+IRON_LIGHT = (120, 118, 136, 255)
+HONEY = (226, 160, 48, 255)
+HONEY_LIGHT = (250, 210, 116, 255)
+HONEY_DARK = (156, 96, 26, 255)
+RURAL_TITLE_BAND = (32, 12, 103, 23)
+
+
+def wheat_ear(d, x, y, across):
+    """One ear of wheat four dots long from (x, y), lying `across` or standing."""
+    for i in range(4):
+        at = (x + i * 2, y) if across else (x, y + i * 2)
+        d.point(at, fill=EAR)
+        side = (at[0] + 1, at[1] - 1 + 2 * (i % 2)) if across else (at[0] - 1 + 2 * (i % 2), at[1] + 1)
+        d.point(side, fill=EAR_LIGHT if i % 2 else EAR_DARK)
+
+
+def lillostela_rural():
+    """The Rural Lillostela, 360 x 480: straw paper in a border of wheat ears, a red capital L in the
+    manner of an old manuscript that holds a frying pan, a plain band for the title, open paper for the
+    ribbons and a honey seal with a whale's tail at the bottom right; no letters but the capital."""
+    w, h = PAGE_W, PAGE_H
+    im = Image.new("RGBA", (w, h), INK)
+    d = ImageDraw.Draw(im)
+    px = im.load()
+    rng = random.Random("lillostela rural")
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            edge = min(x, y, w - 1 - x, h - 1 - y)
+            tone = STRAW
+            if edge < 10 and rng.random() < (10 - edge) / 14:
+                tone = STRAW_SHADE
+            if rng.random() < 0.03:
+                tone = STRAW_SHADE if tone == STRAW else STRAW_DEEP
+            px[x, y] = tone
+    # straws lying in the paper
+    for _ in range(46):
+        x, y = rng.randrange(10, w - 16), rng.randrange(10, h - 10)
+        d.line((x, y, x + rng.randrange(3, 7), y), fill=STRAW_SHADE)
+    # the border: a dark rule and ears of wheat end to end along the four sides
+    d.rectangle((2, 2, w - 3, h - 3), outline=EAR_DARK)
+    d.rectangle((8, 8, w - 9, h - 9), outline=STRAW_DEEP)
+    for x in range(10, w - 14, 9):
+        wheat_ear(d, x, 5, True)
+        wheat_ear(d, x, h - 6, True)
+    for y in range(10, h - 14, 9):
+        wheat_ear(d, 5, y, False)
+        wheat_ear(d, w - 6, y, False)
+    # the capital: a red L on a square of paler paper with a ruled edge, its foot ending in a curl
+    d.rectangle((11, 10, 29, 33), fill=(250, 240, 204, 255), outline=CAPITAL_DARK)
+    d.rectangle((14, 12, 18, 29), fill=CAPITAL)
+    d.rectangle((14, 26, 26, 30), fill=CAPITAL)
+    d.line((14, 12, 14, 30), fill=CAPITAL_DARK)
+    d.line((14, 30, 26, 30), fill=CAPITAL_DARK)
+    d.rectangle((12, 11, 20, 12), fill=CAPITAL)
+    d.point([(27, 28), (27, 27), (26, 25)], fill=CAPITAL)
+    for at in ((21, 15), (24, 20), (22, 23)):
+        d.point(at, fill=EAR)
+    # the frying pan the capital holds: its handle crosses the stem, the pan stands to the right of it
+    d.line((16, 18, 22, 16), fill=IRON, width=1)
+    d.ellipse((21, 12, 28, 19), fill=IRON, outline=INK)
+    d.ellipse((23, 14, 26, 17), fill=IRON_LIGHT)
+    # the title band: a paler strip between two rules of ear gold
+    x0, y0, x1, y1 = RURAL_TITLE_BAND
+    d.rectangle((x0, y0, x1, y1), fill=(250, 240, 204, 255))
+    for y in (y0 - 1, y1 + 1):
+        d.line((x0, y, x1, y), fill=EAR_DARK)
+    # a ruled line for who, and one for whoever signs
+    d.line((20, 43, 99, 43), fill=STRAW_DEEP)
+    d.line((16, 149, 80, 149), fill=STRAW_DEEP)
+    # the seal: honey wax with a whale's tail pressed in it
+    cx, cy, r = 100, 140, 9
+    d.ellipse((cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1), fill=INK)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=HONEY_DARK)
+    d.ellipse((cx - r, cy - r, cx + r - 1, cy + r - 1), fill=HONEY)
+    d.arc((cx - r + 1, cy - r + 1, cx + r - 2, cy + r - 2), 190, 260, fill=HONEY_LIGHT)
+    d.line((cx, cy + 5, cx, cy - 1), fill=HONEY_DARK, width=2)
+    d.polygon([(cx, cy - 1), (cx - 6, cy - 5), (cx - 5, cy - 2), (cx - 1, cy + 1)], fill=HONEY_DARK)
+    d.polygon([(cx + 1, cy - 1), (cx + 6, cy - 5), (cx + 5, cy - 2), (cx + 1, cy + 1)], fill=HONEY_DARK)
+    for a in (30, 150, 270):
+        t = math.radians(a)
+        d.point((round(cx + (r + 1) * math.cos(t)), round(cy + (r + 1) * math.sin(t))), fill=HONEY_DARK)
+    return im.resize((w * PAGE_GRAIN, h * PAGE_GRAIN), Image.NEAREST)
+
+
 def empty():
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -329,6 +422,7 @@ def main():
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
     (ROOT / "assets" / "ui").mkdir(exist_ok=True)
     lillostela().save(ROOT / "assets" / "ui" / "lillostela.png")
+    lillostela_rural().save(ROOT / "assets" / "ui" / "lillostela_rural.png")
     for name, box in (("title", TITLE_BAND), ("name", NAME_BAND)):
         print(name, "band rect %s centre %s" % page_rect(box))
     for k, box in enumerate(slot_boxes(), 1):

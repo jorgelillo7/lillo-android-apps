@@ -5,6 +5,9 @@ extends "res://story/trials.gd"
 const BOOK_PAGE := "sign_libro_hita"
 const KEEPER := "librada"
 
+## True from the whale's coming until the board, if it was open, has been left for it.
+var _whale_came := false
+
 
 ## Reads the last page of the book, which the lists ask for.
 func _read_the_book() -> void:
@@ -36,7 +39,13 @@ func _keeper(who: Dictionary) -> void:
 	if lacks != "":
 		await _say(KEEPER, _face(who), KEEPER + "_" + lacks)
 		return
-	if save.flags.get(LillomonJousts.OPEN, false):
+	if _whale_owed():
+		await _whale_ends_it()
+		_whale_came = false
+		return
+	if save.flags.get(LillomonJousts.WON, false):
+		await _say(KEEPER, _face(who), KEEPER + "_won")
+	elif save.flags.get(LillomonJousts.OPEN, false):
 		await _say(KEEPER, _face(who), KEEPER)
 	else:
 		await _say(KEEPER, _face(who), KEEPER + "_opens")
@@ -64,6 +73,9 @@ func _joust_board() -> void:
 		if picked == "":
 			return
 		await _joust(LillomonJousts.knight(picked))
+		if _whale_came:
+			_whale_came = false
+			return
 
 
 ## A knight on the sand speaks, and offers the bout when there is one to give.
@@ -119,3 +131,54 @@ func _joust(k: Dictionary) -> void:
 	if coins[0] > 0:
 		await _tell(texts.t("won_money") % coins[0])
 	await _say(str(k.id), _face(who), str(who.id) + "_tied")
+	if _whale_owed():
+		await _whale_ends_it()
+
+
+## True when the lists are won and the whale has not been seen to end them.
+func _whale_owed() -> bool:
+	return save.flags.get(LillomonJousts.WON, false) and not save.flags.get(LillomonJousts.HUGGED, false)
+
+
+## The whale ends the jousts: the sand shakes, its shape rises over the lists, everybody is healed, it
+## leaves through the wheat with no fight, and the Rural Lillostela is shown over the whole screen.
+## Noted as seen before the sheet is shown.
+func _whale_ends_it() -> void:
+	var lines: Array = texts.lines("whale_ends")
+	_staged = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	_show_goal()
+	LillomonSound.hush()
+	if battle_view._wide():
+		world.watch(LillomonJousts.RISES)
+	await _tell(lines[0])
+	var left: Array = [world.dim()]
+	if not battle_view._hurried():
+		LillomonSound.play("metal")
+		world.locked = true
+		await world.quake(1.5)
+		world.locked = false
+	left.append(world.show_creature(LillomonJousts.GIVES[0], LillomonJousts.RISES, LillomonJousts.GROWN))
+	save.meet(LillomonJousts.GIVES[0])
+	await _tell(lines[1])
+	await _tell(lines[2])
+	save.heal()
+	LillomonSound.play("heal")
+	for line: String in lines.slice(3):
+		await _tell(line)
+	for thing: Node in left:
+		thing.queue_free()
+	world.watch(Vector2i(-1, -1))
+	save.flags[LillomonJousts.HUGGED] = true
+	_whale_came = true
+	_keep()
+	_staged = false
+	_show_goal()
+	LillomonSound.music(LillomonMaps.tune(world.map))
+	_cover_world()
+	screens.show_lillostela(save, false, true)
+	await screens.lillostela_closed
+	screens.close()
+	_uncover_world()

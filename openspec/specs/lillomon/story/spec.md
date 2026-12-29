@@ -2311,6 +2311,35 @@ Leaving Hita SHALL end the sitting: nobody in the team or the box stays marked, 
 - **WHEN** Hita is left **THEN** nobody is left marked and the ribbon stays
 - *Verifies:* `test_a_bout_won_ties_the_ribbon_pays_once_and_rests_the_pair_and_one_lost_takes_nothing`
 
+### Requirement: The whale ends the jousts, and the Rural Lillostela
+
+When the knight who closes the lists falls, the whale SHALL end the jousts, with nothing asked of the
+player: the sand shakes, its shape rises over the lists far larger than any creature, everybody of
+the team and the box is healed, the lines of the book's ending are said, and it leaves with no fight;
+it is noted as seen and not as had. Then the Rural Lillostela SHALL be shown over the whole screen:
+a sheet of its own drawn by code in the gold one's size, with its title, "dryland" written under it,
+who, the ribbons held each in the place its knight has on the list in a grid sized from the list,
+the whale noted, and the keeper signing for the author of the book, who could not come. The coming
+is noted as seen before the sheet is closed, never comes twice, and a game that won the lists and
+has not seen it sees it from the keeper. From then on the keeper speaks of the ending and each knight
+gives a bout a day.
+
+The pass SHALL show the ribbons held from the first one, and beside the button of the gold
+Lillostela one for the Rural once the lists are won. The gold Lillostela is as it was.
+
+#### Scenario: the ending
+- **WHEN** the last knight falls, with three riding against three **THEN** every line of the ending is said, the whale is seen and not fought or had, everybody is healed, the coming is saved as seen, the sheet is shown with every ribbon, and on closing it the map is lit and the board is not brought back
+- **WHEN** the keeper is spoken to afterwards **THEN** she speaks of the ending and shows the board, and the whale does not come again
+- **WHEN** a game that won the lists without seeing the ending speaks to the keeper **THEN** the ending is played
+- *Verifies:* `test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown`,
+  `test_a_game_closed_before_the_whale_was_seen_sees_it_from_the_keeper`
+
+#### Scenario: the sheet and the pass
+- **WHEN** the Rural Lillostela is shown **THEN** its picture exists at the gold one's size, it says its title, "dryland", who, the whale's name and who signs, the ribbons held hang inside the paper kept for them each in a place of its own, the grid has as many columns as the list asks for, no line counts anything, and the gold one is shown as before when asked for
+- **WHEN** the pass is shown **THEN** a game with no ribbon shows none, one with a ribbon shows the row with it, and only a game that won the lists has the button to the Rural Lillostela, which opens it and comes back
+- *Verifies:* `test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs`,
+  `test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won`
+
 ### Requirement: The train between halts already walked
 
 Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de

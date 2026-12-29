@@ -682,12 +682,32 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 			mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			way.add_child(mark)
 		column.add_child(way)
+	var tied: Array = LillomonJousts.ribbons(save)
+	if not tied.is_empty():
+		var lance := HBoxContainer.new()
+		lance.name = "Ribbons"
+		lance.alignment = BoxContainer.ALIGNMENT_CENTER
+		lance.add_theme_constant_override("separation", 10)
+		var said := LillomonWidgets.text(texts.t("pass_ribbons"), 22, LillomonPalette.INK, true)
+		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lance.add_child(said)
+		for id: String in tied:
+			lance.add_child(ribbon(LillomonJousts.knight(id), 40.0))
+		column.add_child(lance)
 	if save.won_league():
+		var sheets := HBoxContainer.new()
+		sheets.alignment = BoxContainer.ALIGNMENT_CENTER
+		sheets.add_theme_constant_override("separation", 10)
 		var again := LillomonWidgets.button(texts.t("pass_lillostela"), func() -> void: show_lillostela(save, true), 24, 56)
 		again.name = "SeeLillostela"
-		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		again.custom_minimum_size.x = 320.0
-		column.add_child(again)
+		again.custom_minimum_size.x = 320.0 if not save.flags.get(LillomonJousts.WON, false) else 250.0
+		sheets.add_child(again)
+		if save.flags.get(LillomonJousts.WON, false):
+			var other := LillomonWidgets.button(texts.t("pass_rural"), func() -> void: show_lillostela(save, true, true), 24, 56)
+			other.name = "SeeRural"
+			other.custom_minimum_size.x = 250.0
+			sheets.add_child(other)
+		column.add_child(sheets)
 		var named := LillomonWidgets.button(texts.t("pass_name") % save.called if save.called != "" else texts.t("pass_no_name"), func() -> void: show_names(save, true), 24, 56)
 		named.name = "PickName"
 		named.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1132,12 +1152,15 @@ func show_halts(walked: Array, here := "", told := {}, running := true, line: Ar
 
 ## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
 ## Way and for how long. It waits for the button, then says `lillostela_closed`.
-func show_lillostela(save: LillomonSave, from_pass := false) -> void:
+func show_lillostela(save: LillomonSave, from_pass := false, rural := false) -> void:
 	for child in get_children():
 		child.queue_free()
 	visible = true
 	if from_pass:
 		_up = func() -> void: show_pass(save)
+	if rural:
+		_show_rural(save, from_pass)
+		return
 	var back := ColorRect.new()
 	back.color = LillomonPalette.INK.darkened(0.45)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2161,3 +2184,87 @@ func show_riders(save: LillomonSave, size: int, resting: Array) -> void:
 	column.add_child(go)
 	show_marks.call()
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: riders_picked.emit([]), 28, 64))
+
+
+## Where things go on the Rural Lillostela's sheet, in its own pixels: the title's band, the words
+## written by hand under it, who, the paper the ribbons hang on, the note of the whale and who signs.
+const RURAL_TITLE := Rect2(98, 36, 212, 36)
+const RURAL_DRY := Rect2(98, 74, 212, 22)
+const RURAL_NAME := Rect2(60, 102, 240, 26)
+const RURAL_RIBBONS := Rect2(48, 140, 264, 214)
+const RURAL_WHALE := Rect2(48, 360, 264, 24)
+const RURAL_SIGNED := Rect2(46, 392, 200, 52)
+const RURAL_INK := Color("5a3a1c")
+
+
+## How many ribbons a row of the Rural Lillostela holds, for a list of `knights`.
+static func rural_columns(knights: int) -> int:
+	return maxi(1, ceili(sqrt(float(knights))))
+
+
+## The Rural Lillostela over the whole screen: the title, "dryland" by hand, who, the ribbons `save`
+## holds each in the place its knight has on the list, the whale noted and who signs.
+func _show_rural(save: LillomonSave, from_pass: bool) -> void:
+	var back := ColorRect.new()
+	back.color = LillomonPalette.INK.darkened(0.45)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var view := get_viewport().get_visible_rect().size
+	var scale := maxf(1.0, floorf(minf(view.x * 0.94 / LILLOSTELA.x, (view.y - 120.0) / LILLOSTELA.y) * 4.0) / 4.0)
+	var sheet := TextureRect.new()
+	sheet.name = "Rural"
+	sheet.texture = load("res://assets/ui/lillostela_rural.png")
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(sheet)
+	sheet.size = LILLOSTELA * scale
+	sheet.position = Vector2((view.x - sheet.size.x) / 2.0, maxf(12.0, (view.y - 100.0 - sheet.size.y) / 2.0))
+	for band: Array in [["RuralTitle", RURAL_TITLE, texts.t("rural_title"), 24, LillomonPalette.GOLD_INK, true],
+			["RuralDry", RURAL_DRY, texts.t("rural_dry"), 15, RURAL_INK, false],
+			["RuralName", RURAL_NAME, lillostela_line(save), 15, LillomonPalette.INK, true],
+			["RuralWhale", RURAL_WHALE, texts.t("rural_whale") % LillomonBestiary.SPECIES[LillomonJousts.GIVES[0]].name, 14, LillomonPalette.GOLD_INK, true],
+			["RuralSigned", RURAL_SIGNED, texts.t("rural_signed"), 11, RURAL_INK, false]]:
+		var words := LillomonWidgets.text(band[2], int(band[3] * scale), band[4], band[5])
+		words.name = band[0]
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if band[0] == "RuralSigned":
+			words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		else:
+			words.clip_text = true
+			var size_now := int(band[3] * scale)
+			while size_now > int(9 * scale) and LillomonWidgets.written(words).x > band[1].size.x * scale:
+				size_now -= 1
+				words.add_theme_font_size_override("font_size", size_now)
+		if band[0] == "RuralDry":
+			words.rotation = -0.05
+		sheet.add_child(words)
+		words.position = band[1].position * scale
+		words.size = band[1].size * scale
+	var hung := Control.new()
+	hung.name = "RuralRibbons"
+	sheet.add_child(hung)
+	var columns := rural_columns(LillomonJousts.KNIGHTS.size())
+	var lines := ceili(float(LillomonJousts.KNIGHTS.size()) / columns)
+	var cell := Vector2(RURAL_RIBBONS.size.x / columns, RURAL_RIBBONS.size.y / lines)
+	var tall := minf(cell.y * 0.8, cell.x * 0.9)
+	for i in LillomonJousts.KNIGHTS.size():
+		var k: Dictionary = LillomonJousts.KNIGHTS[i]
+		if not LillomonJousts.tied(save, k.id):
+			continue
+		var one := ribbon(k, tall * scale)
+		hung.add_child(one)
+		one.position = (RURAL_RIBBONS.position + Vector2(i % columns + 0.5, i / columns + 0.5) * cell - Vector2(tall * 0.3, tall * 0.5)) * scale
+	var on := LillomonWidgets.button(texts.t("back" if from_pass else "demo_go_on"), func() -> void:
+		if from_pass:
+			show_pass(save)
+		else:
+			lillostela_closed.emit(), 28, 68)
+	on.name = "LillostelaOn"
+	on.custom_minimum_size.x = 320.0
+	on.size = Vector2(320.0, 68.0)
+	on.position = Vector2((view.x - 320.0) / 2.0, minf(view.y - 92.0, sheet.position.y + sheet.size.y + 14.0))
+	add_child(on)
+	on.grab_focus()
