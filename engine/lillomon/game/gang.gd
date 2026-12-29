@@ -46,7 +46,7 @@ const FRIENDS := {
 const STARS := {"gabriel": "palosaurio", "bruno": "algodogo", "emma": "piruetina", "manu": "relaton", "alberto": "derrapon",
 	"pablo": "encajon", "diego": "pelotazo", "javi": "tumbon", "adela": "patty"}
 const STAR_LEVEL := 40
-const STAR_FIRST := {"patty": 28}
+const STAR_FIRST := {"patty": 30}
 ## The flag that keeps a star handed over, before its giver.
 const STAR_GIVEN := "star_"
 ## The flags a friendly leaves, before the friend's actor: the day of the last one won, and one won ever.

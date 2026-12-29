@@ -80,7 +80,7 @@ const KNIGHTS := [
 		"team": [["bafleton", 49, ["descarga", "susto", "brio"]], ["piruetina", 51, ["peonza", "calambre", "despeine"]]]},
 	{"id": "adela", "inks": ["3c9a5a", "e2b23a"], "device": [
 		"...........", "...o...o...", "...o...o...", "...o...o...", "...ooooo...", "..ooooooo..", "..o#ooo#o..", "..ooooooo..", "...ooooo...", "...........", "..........."],
-		"team": [["pattyreina", 51, ["trebolada", "contraluz", "amago"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
+		"team": [["pattyreina", 51, ["pincho", "embestida", "clarear"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
 	{"id": "amaya", "inks": ["e58fb0", "3c9a5a"], "device": [
 		"...........", "...........", ".####.####.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo###oo#.", ".#########.", "...........", "...........", "..........."],
 		"team": [["navileon", 49, ["destello", "mordisco", "guardia"]], ["tejagato", 51, ["gatuperio", "acecho", "zancadilla"]]]},

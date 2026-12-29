@@ -285,7 +285,7 @@ keeps creatures by id, SHALL hold what it saw and caught whatever the numbers ar
 
 ### Requirement: The rabbit of the princess of the Port
 
-Patty (light) SHALL grow at 32 into Pattyreina (light and plant), a line of two that lives in no
+Patty (light) SHALL grow at 36 into Pattyreina (light and plant), a line of two that lives in no
 grass or water, is in nobody's team but its owner's and is never put up in the back room. The queen's
 figures SHALL add up to what the king of the rag rabbits' do, her pair of elements is not his, and
 Clover Shower is her own technique: a hit of plant that may lower the foe's attack. Their pages SHALL
