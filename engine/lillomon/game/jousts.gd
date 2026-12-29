@@ -25,6 +25,14 @@ const HUGGED := "jousts_hugged"
 ## Where the whale rises in the lists, and how many times its size it is shown.
 const RISES := Vector2i(19, 28)
 const GROWN := 3
+## The flag of the whale joined, the map and the tile where its wake rests until then, the picture of
+## the wake, how near the player stands to be beside it, and the seconds of standing still that bring it.
+const JOINED := "whale_joined"
+const WAKE_MAP := "campina"
+const WAKE_AT := Vector2i(24, 7)
+const WAKE_PICTURE := "estela_reposo"
+const WAKE_NEAR := 1
+const WAKE_WAIT := 3.0
 ## The flag of the book's last page read in its house.
 const READ := "read_libro_hita"
 ## How many creatures a team needs to enter.
@@ -178,3 +186,13 @@ static func team(k: Dictionary, best: int) -> Array:
 	for i in moved.size():
 		out.append([moved[i][0], moved[i][1], written[i][2]])
 	return out
+
+
+## True while the whale's wake rests by the bridge: from the lists won until the whale has joined.
+static func waits(flags: Dictionary) -> bool:
+	return flags.get(WON, false) and not flags.get(JOINED, false)
+
+
+## True when `at` on `map` is beside the wake or on it.
+static func by_the_wake(map: String, at: Vector2i) -> bool:
+	return map == WAKE_MAP and maxi(absi(at.x - WAKE_AT.x), absi(at.y - WAKE_AT.y)) <= WAKE_NEAR

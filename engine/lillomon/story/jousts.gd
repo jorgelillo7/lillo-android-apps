@@ -7,6 +7,91 @@ const KEEPER := "librada"
 
 ## True from the whale's coming until the board, if it was open, has been left for it.
 var _whale_came := false
+## The wake on the map, the seconds stood still beside it, where, and whether that standing has
+## already been answered: another answer takes a step first.
+var _wake_shape: Sprite2D = null
+var _stood := 0.0
+var _stood_at := Vector2i(-1, -1)
+var _wake_answered := false
+
+
+func _people() -> void:
+	super()
+	_wake_rests()
+
+
+## Lays the wake on its map while the whale waits, and takes it away once it has joined.
+func _wake_rests() -> void:
+	var there := is_instance_valid(_wake_shape) and not _wake_shape.is_queued_for_deletion() and _wake_shape.get_parent() == world.standing
+	if world.map != LillomonJousts.WAKE_MAP or not LillomonJousts.waits(save.flags):
+		if there:
+			_wake_shape.queue_free()
+		_wake_shape = null
+	elif not there:
+		_wake_shape = world.show_shape(LillomonJousts.WAKE_PICTURE, LillomonJousts.WAKE_AT)
+
+
+## Counts `delta` seconds of the player standing still beside the wake, and at WAKE_WAIT the whale
+## comes. A step, or anything else going on, starts the count again. Called every frame.
+func _wait_for_the_whale(delta: float) -> void:
+	if not in_world or not LillomonJousts.waits(save.flags) or not LillomonJousts.by_the_wake(world.map, world.player_at):
+		_stood = 0.0
+		_wake_answered = false
+		return
+	if world.player_at != _stood_at:
+		_stood_at = world.player_at
+		_stood = 0.0
+		_wake_answered = false
+	if world.moving or world.held != Vector2i.ZERO:
+		_stood = 0.0
+		return
+	if _wake_answered or world.locked or dialog.visible or _staged or screens.visible or battle_view.visible:
+		_stood = 0.0
+		return
+	_stood += delta
+	if _stood >= LillomonJousts.WAKE_WAIT:
+		_stood = 0.0
+		_wake_answered = true
+		_whale_meets()
+
+
+## The whale comes to whoever waited: a team worn out or a bag without treats stops there, as with a
+## Wayfarer; then the fight. It joins by being caught, and until it does the wake stays.
+func _whale_meets() -> void:
+	var species: String = LillomonJousts.GIVES[0]
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	if not LillomonItems.ORDER.any(func(item: String) -> bool: return LillomonItems.is_treat(item) and int(save.bag.get(item, 0)) > 0):
+		await _tell(texts.t("andariego_no_treats"))
+		return
+	_staged = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	_show_goal()
+	LillomonSound.hush()
+	for line: String in texts.lines("whale_waited"):
+		await _tell(line)
+	var shown: Array = [world.dim(), world.show_creature(species, LillomonJousts.WAKE_AT, LillomonJousts.GROWN)]
+	var fed := save.fed(species)
+	var foe := _wild(species, LillomonMaps.LEGEND_LEVEL)
+	var joins := func(_beaten: bool) -> void:
+		if save.caught.has(species):
+			save.flags[LillomonJousts.JOINED] = true
+	var won: bool = await _fight(foe, true, texts.t("whale_meets"), false, "", false, true, joins)
+	for thing: Node in shown:
+		thing.queue_free()
+	_staged = false
+	_show_goal()
+	if not won:
+		await _wake()
+	elif save.caught.has(species):
+		_wake_rests()
+		LillomonSound.play("heal")
+		await _tell(texts.t("whale_joined") % foe.name())
+	else:
+		await _tell(texts.t("whale_fed" if save.fed(species) > fed else "whale_gone"))
 
 
 ## Reads the last page of the book, which the lists ask for.

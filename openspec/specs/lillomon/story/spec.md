@@ -2340,6 +2340,31 @@ Lillostela one for the Rural once the lists are won. The gold Lillostela is as i
 - *Verifies:* `test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs`,
   `test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won`
 
+### Requirement: The wake that is waited for
+
+From the lists won until the whale has joined, a wake of parted cereal SHALL rest on the countryside
+by the bridge over the stream, on open walked ground with nobody, no sign and nothing found on it.
+Walking past it does nothing. Standing still beside it for three seconds SHALL bring the whale: the
+wheat parts, the line that it is waited for and not looked for is said, and it is fought at the level
+of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
+their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
+no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
+whoever has taken a step and waited again.
+
+#### Scenario: where the wake rests and when
+- **WHEN** the map is read **THEN** the wake's tile is open walked ground by the bridge, with nothing on it and room to stand beside, and its picture exists
+- **WHEN** the lists are not won **THEN** there is no wake and waiting brings nothing; won, one wake lies there however often the map is looked over; joined, it is gone and waiting brings nothing
+- *Verifies:* `test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_the_whale_joins`
+
+#### Scenario: waiting
+- **WHEN** the player passes by, a tile every two seconds, pushes on, or stands a tile further off **THEN** nothing comes
+- **WHEN** the player stands beside it three seconds **THEN** the two lines are said and one Ballenares is met at the Wayfarers' level as a rare wild creature
+- **WHEN** it is let go, or fed and not won over **THEN** the line for each is said, the wake stays, nothing comes to whoever has not moved, and after a step and three seconds it comes again
+- **WHEN** it is won over **THEN** it is the player's, the flag is stored, the Wayfarers are who they were, the wake is gone and waiting brings nothing more
+- **WHEN** the bag has no treat, or the team is worn out **THEN** the Wayfarers' line for it is said and there is no fight; a fight lost wakes the player as any other and the wake is there on coming back
+- *Verifies:* `test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_still_bring_the_whale`,
+  `test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_waiting`
+
 ### Requirement: The train between halts already walked
 
 Eleven places are halts of the train, offered in the order the line meets them: the lake, Villa de

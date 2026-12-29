@@ -891,3 +891,198 @@ func test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_onc
 	(game.screens.find_child("LillostelaOn", true, false) as Button).pressed.emit()
 	await get_tree().process_frame
 	assert_not_null(game.screens.find_child("SeeLillostela", true, false), "and back to the pass")
+
+
+## The game on the campiña beside the wake, the lists won and the ending seen, with treats.
+func _by_the_wake(beside := Vector2i.LEFT) -> Node:
+	var game: Node = await _in_the_lists(4)
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		LillomonJousts.win(game.save, k, 1)
+	game.save.flags[LillomonJousts.HUGGED] = true
+	game.save.bag = {"palomitas": 9}
+	_stand(game, LillomonJousts.WAKE_AT + beside)
+	return game
+
+
+func _stand(game: Node, at: Vector2i) -> void:
+	game.save.map = LillomonJousts.WAKE_MAP
+	game.save.at = at
+	game._enter_world()
+	game.world.show_map(LillomonJousts.WAKE_MAP, at, "right")
+	game._people()
+
+
+## Waits `seconds` standing where the player is, a second at a time.
+func _wait(game: Node, seconds: int) -> void:
+	for i in seconds:
+		game._wait_for_the_whale(1.0)
+
+
+## A seed whose first roll is under `under`, or at least `over` when that is given.
+func _seed(under: float, over := -1.0) -> int:
+	var probe := RandomNumberGenerator.new()
+	for n in 5000:
+		probe.seed = n
+		var roll := probe.randf()
+		if (over < 0.0 and roll < under) or (over >= 0.0 and roll >= over):
+			return n
+	return 0
+
+
+## Goes through the whale's coming until the player is free. `ending` is "joins", "fed", "gone" or
+## "lost". Returns the fight and fills `heard`.
+func _meet(game: Node, ending: String, heard: Array) -> LillomonBattle:
+	var fought: LillomonBattle = null
+	for i in 30000:
+		if fought != null and not game.battle_view.visible and not game.dialog.visible and not game.world.locked:
+			return fought
+		if game.dialog.visible:
+			if not heard.has(game.dialog._text.text):
+				heard.append(game.dialog._text.text)
+			game.dialog.advance()
+		elif game.battle_view.visible and game.battle_view.battle != null:
+			var battle: LillomonBattle = game.battle_view.battle
+			if fought == null:
+				fought = battle
+				for m: LillomonMonster in (battle.party if ending == "lost" else battle.foes):
+					m.hp = 1
+					m.aliento = 0
+			if battle.must_switch and game.battle_view._overlay != null:
+				game.battle_view._close_overlay()
+				game.battle_view._choose(LillomonBattle.SWITCH + str(battle.party.find(LillomonBattle._first_up(battle.party))), true)
+			elif not game.battle_view._busy:
+				if battle.yielded != null:
+					battle.rng.seed = _seed(0.2) if ending == "joins" else _seed(0.0, 0.99)
+					game.battle_view._choose(LillomonBattle.LEAVE if ending == "gone" else LillomonBattle.ITEM + "palomitas")
+				else:
+					game.battle_view._choose(LillomonTechniques.REST if ending == "lost" else LillomonBattle.best_choice(battle.mine, battle.foe))
+		elif fought == null and i > 600:
+			break
+		await get_tree().process_frame
+	fail_test("the whale's coming never ended")
+	return fought
+
+
+func _wake_lies(game: Node) -> bool:
+	return is_instance_valid(game._wake_shape) and not game._wake_shape.is_queued_for_deletion() and game._wake_shape.get_parent() == game.world.standing
+
+
+func test_the_wake_rests_on_open_ground_by_the_bridge_from_the_lists_won_until_the_whale_joins() -> void:
+	var map := LillomonJousts.WAKE_MAP
+	var at := LillomonJousts.WAKE_AT
+	assert_true(LillomonMaps.walkable(map, at), "on ground that is walked")
+	assert_eq(LillomonMaps.tile(map, at), ".", "open ground: no grass, path or roof")
+	assert_true(LillomonMaps.npc_at(map, at).is_empty() and LillomonMaps.sign_at(map, at) == "" and LillomonMaps.exit_at(map, at).is_empty())
+	for thing: Dictionary in LillomonMaps.finds(map) + LillomonMaps.obstacles(map) + LillomonMaps.MAPS[map].npcs:
+		assert_gt(maxi(absi(int(thing.at[0]) - at.x), absi(int(thing.at[1]) - at.y)), 0, "nothing stands on it: %s" % thing.id)
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		assert_true(LillomonMaps.walkable(map, at + side), "and it can be stood beside")
+	assert_true(LillomonMaps.MAPS[map].over.any(func(o: Dictionary) -> bool: return o.picture == "puente_badiel" and absf(float(o.floor[0]) - at.x) <= 6.0 and absf(float(o.floor[1]) - at.y) <= 2.0), "by the bridge")
+	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonJousts.WAKE_PICTURE))
+	assert_false(LillomonJousts.waits({}))
+	assert_true(LillomonJousts.waits({LillomonJousts.WON: true}))
+	assert_false(LillomonJousts.waits({LillomonJousts.WON: true, LillomonJousts.JOINED: true}))
+	assert_false(LillomonJousts.JOINED.begins_with(LillomonSave.WAYFARER), "it is no Wayfarer")
+	var game: Node = await _in_the_lists(4)
+	_stand(game, at + Vector2i.LEFT)
+	assert_false(_wake_lies(game), "no wake before the lists are won")
+	_wait(game, 9)
+	assert_false(game.dialog.visible or game.battle_view.visible, "and nothing to wait for")
+	game.save.flags[LillomonJousts.WON] = true
+	game._people()
+	assert_true(_wake_lies(game))
+	var first: Node = game._wake_shape
+	game._people()
+	assert_eq(game._wake_shape, first, "one wake, however often the map is looked over")
+	game.save.flags[LillomonJousts.JOINED] = true
+	game._people()
+	await get_tree().process_frame
+	assert_false(_wake_lies(game), "gone once the whale has joined")
+	_wait(game, 9)
+	assert_false(game.dialog.visible or game.battle_view.visible)
+
+
+func test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_still_bring_the_whale() -> void:
+	var game: Node = await _by_the_wake()
+	var save: LillomonSave = game.save
+	var beside := LillomonJousts.WAKE_AT + Vector2i.LEFT
+	_wait(game, 2)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_wait(game, 2)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.RIGHT)
+	_wait(game, 2)
+	assert_false(game.dialog.visible, "walked past: two seconds a tile is not waiting")
+	game.world.held = Vector2i.LEFT
+	_wait(game, 9)
+	assert_false(game.dialog.visible, "nor is pushing on")
+	game.world.held = Vector2i.ZERO
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.LEFT * 2)
+	_wait(game, 9)
+	assert_false(game.dialog.visible, "nor standing a tile further off")
+	_stand(game, beside)
+	_wait(game, 3)
+	assert_true(game.dialog.visible, "three seconds beside it")
+	var heard: Array = []
+	var fight: LillomonBattle = await _meet(game, "gone", heard)
+	assert_eq(heard.slice(0, 2), game.texts.lines("whale_waited"))
+	assert_has(heard, "No se la busca. Se la espera.")
+	for language: String in ["es", "en"]:
+		for key: String in ["whale_waited", "whale_meets", "whale_fed", "whale_gone", "whale_joined"]:
+			assert_true(LillomonTexts.WORDS[language].has(key), "%s in %s" % [key, language])
+	assert_eq([fight.foes.size(), fight.foes[0].species, fight.foes[0].level], [1, WHALE, LillomonMaps.LEGEND_LEVEL])
+	assert_true(fight.wild and fight.rare, "met as a Wayfarer is: the dart has nothing to say")
+	assert_eq(heard[-1], game.texts.t("whale_gone"))
+	assert_false(save.flags.has(LillomonJousts.JOINED) or save.caught.has(WHALE))
+	assert_true(_wake_lies(game), "the wake stays for the next time")
+	_wait(game, 9)
+	assert_false(game.dialog.visible or game.battle_view.visible, "it does not come again to whoever has not moved")
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_wait(game, 1)
+	_stand(game, beside)
+	_wait(game, 3)
+	heard = []
+	await _meet(game, "fed", heard)
+	assert_eq(heard[-1], game.texts.t("whale_fed"), "a treat eaten is remembered")
+	assert_eq(save.fed(WHALE), 1)
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_wait(game, 1)
+	_stand(game, beside)
+	_wait(game, 3)
+	heard = []
+	await _meet(game, "joins", heard)
+	assert_true(save.caught.has(WHALE) and save.flags[LillomonJousts.JOINED], "it joins by being won over")
+	assert_true(LillomonSave.load_from().flags.get(LillomonJousts.JOINED, false), "stored as joined")
+	assert_eq(heard[-1], game.texts.t("whale_joined") % "Ballenares")
+	assert_eq(save.wayfarers().size(), 0, "and the Wayfarers are who they were")
+	await get_tree().process_frame
+	assert_false(_wake_lies(game), "the wake is gone")
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_stand(game, beside)
+	_wait(game, 9)
+	assert_false(game.dialog.visible or game.battle_view.visible)
+
+
+func test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_waiting() -> void:
+	var game: Node = await _by_the_wake()
+	var save: LillomonSave = game.save
+	var free := func() -> bool: return not game.dialog.visible and not game.world.locked
+	save.bag = {"cantimplora": 3}
+	_wait(game, 3)
+	assert_eq(await _hear(game, free), [game.texts.t("andariego_no_treats")])
+	assert_false(game.battle_view.visible)
+	save.bag = {"palomitas": 2}
+	for m: LillomonMonster in save.party:
+		m.hp = 0
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.UP)
+	_wait(game, 3)
+	assert_eq(await _hear(game, free), [game.texts.t("tired")])
+	save.heal()
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.LEFT)
+	_wait(game, 3)
+	var heard: Array = []
+	var fight: LillomonBattle = await _meet(game, "lost", heard)
+	assert_false(fight.won())
+	assert_ne(game.world.map, LillomonJousts.WAKE_MAP, "a fight lost wakes the player as any other")
+	assert_false(save.flags.has(LillomonJousts.JOINED))
+	_stand(game, LillomonJousts.WAKE_AT + Vector2i.LEFT)
+	assert_true(_wake_lies(game), "and the wake is there on coming back")
