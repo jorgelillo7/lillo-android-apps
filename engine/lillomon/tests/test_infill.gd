@@ -135,6 +135,8 @@ func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() 
 		if map == LillomonJousts.WAKE_MAP:
 			for across: int in [-1, 0, 1]:
 				things.append({"id": "the whale's wake", "at": [LillomonJousts.WAKE_AT.x + across, LillomonJousts.WAKE_AT.y]})
+		for sight: Dictionary in LillomonMaps.MAPS[map].get("sightings", []):
+			things.append(sight)
 		for thing: Dictionary in things:
 			var at := Vector2i(thing.at[0], thing.at[1])
 			var said := "%s %s" % [map, thing.get("id", thing.get("text", ""))]
@@ -146,3 +148,78 @@ func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() 
 					assert_ne(LillomonMaps.tile(map, at + beside), "A", said + ": no plane tree's crown reaches it from the side")
 			if at.y + 2 == size.y:
 				assert_false("T".contains(LillomonMaps.tile(map, at + Vector2i.DOWN)), said + ": not under the wood that closes the map")
+
+
+## Every picture of `map` that stands or hangs over the ground, as [its place in pixels, its pixels, the row of
+## its foot (past the map for what hangs over every head), what it is].
+func _standing(map: String) -> Array:
+	var out: Array = []
+	var tile := float(LillomonTiles.SIZE)
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			var letter := LillomonMaps.tile(map, Vector2i(x, y))
+			if LillomonTiles.TALL.has(letter):
+				var art: Texture2D = load("res://assets/objects/%s.png" % LillomonMaps.look(map, letter, LillomonTiles.TALL[letter]))
+				out.append([Rect2((x + 0.5) * tile - art.get_width() / 2.0, (y + 1) * tile - art.get_height(), art.get_width(), art.get_height()), art.get_image(), y, "%s at %d,%d" % [letter, x, y]])
+	for b: Dictionary in LillomonTiles.buildings(map):
+		var art: Texture2D = load(b.picture)
+		out.append([Rect2(b.at.x * tile, (b.at.y + b.size.y) * tile - art.get_height(), art.get_width(), art.get_height()), art.get_image(), b.at.y + b.size.y - 1, str(b.picture).get_file()])
+	for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
+		if piece.has("floor"):
+			continue
+		var art: Texture2D = load("res://assets/buildings/%s.png" % piece.picture)
+		if piece.has("foot"):
+			var left: float = (piece.foot[0] + 0.5) * tile - art.get_width() / 2.0 if piece.get("centred", false) else piece.foot[0] * tile
+			out.append([Rect2(left, (piece.foot[1] + 1) * tile - art.get_height(), art.get_width(), art.get_height()), art.get_image(), int(piece.foot[1]), piece.picture])
+		else:
+			var covers := Vector2(piece.tiles[0], piece.tiles[1]) * tile if piece.has("tiles") else Vector2(art.get_size())
+			out.append([Rect2(Vector2(piece.at[0], piece.at[1]) * tile, covers), art.get_image(), size.y, piece.picture])
+	return out
+
+
+## What of `standing` is drawn over `seen` (pixels of the map), "" for nothing: a picture whose foot is on a
+## lower row than `row`, or any picture when `under` (what lies on the ground), with paint on a tenth of it.
+func _hidden_by(standing: Array, seen: Rect2, row: int, under := false) -> String:
+	for cover: Array in standing:
+		if (not under and int(cover[2]) <= row) or not (cover[0] as Rect2).intersects(seen):
+			continue
+		var pixels: Image = cover[1]
+		var painted := 0
+		var looked := 0
+		for y in range(int(seen.position.y), int(seen.end.y), 2):
+			for x in range(int(seen.position.x), int(seen.end.x), 2):
+				looked += 1
+				var on := Vector2i(posmod(x - int((cover[0] as Rect2).position.x), pixels.get_width()), y - int((cover[0] as Rect2).position.y))
+				var inside: bool = (cover[0] as Rect2).has_point(Vector2(x, y)) and on.y >= 0 and on.y < pixels.get_height()
+				painted += 1 if inside and pixels.get_pixelv(on).a > 0.5 else 0
+		if painted * 10 > looked:
+			return str(cover[3])
+	return ""
+
+
+func test_nothing_stands_over_the_children_and_the_traces_seen_on_the_road_before_the_lists() -> void:
+	var tile := float(LillomonTiles.SIZE)
+	var children := 0
+	for map: String in ["meco", "tractores", "villanueva", "alovera", "carrizal", "guadalajara", "campina"]:
+		var standing := _standing(map)
+		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if who.get("from", "") != LillomonSave.LEAGUE_WON or who.has("team") or not who.has("says"):
+				continue
+			children += 1
+			var figure := Rect2(who.at[0] * tile + 4, (who.at[1] - 0.5) * tile, tile - 8, tile * 1.5 - 2)
+			assert_eq(_hidden_by(standing, figure, int(who.at[1])), "", "%s of %s is seen whole" % [who.id, map])
+		for sight: Dictionary in LillomonMaps.MAPS[map].get("sightings", []):
+			var art: Texture2D = load("res://assets/objects/%s.png" % sight.picture)
+			var shape := Rect2((sight.at[0] + 0.5) * tile - art.get_width() / 2.0, (sight.at[1] + 1) * tile - art.get_height(), art.get_width(), art.get_height())
+			assert_eq(_hidden_by(standing, shape, int(sight.at[1])), "", "what shows once in %s is seen whole" % map)
+		for piece: Dictionary in LillomonMaps.MAPS[map].get("over", []):
+			if piece.has("floor") and piece.picture in ["surco_camino", "hueco_arena"]:
+				var art: Texture2D = load("res://assets/buildings/%s.png" % piece.picture)
+				assert_eq(_hidden_by(standing, Rect2(Vector2(piece.floor[0], piece.floor[1]) * tile, art.get_size()), int(piece.floor[1]), true), "", "%s lies in the open" % piece.picture)
+		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
+			if sign.text == "sign_hueco_arena":
+				assert_eq(_hidden_by(standing, Rect2(Vector2(sign.at[0], sign.at[1]) * tile, Vector2(tile, tile)), int(sign.at[1])), "", "the fence it is read over is seen")
+	assert_eq(children, 8, "the seven children, one of them twice")
+	assert_ne(_hidden_by(_standing("guadalajara"), Rect2(10 * tile, 7 * tile, tile, tile), 7), "", "the rule sees a building over whoever stood behind it")
+

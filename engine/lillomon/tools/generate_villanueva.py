@@ -1,5 +1,6 @@
 """The road east of Meco, drawn by code on the pixel of the world (assets/buildings/, assets/objects/): the hump of the
-tractor track with the car left on it, Villanueva de la Torre and Alovera. Needs Pillow.
+tractor track with the car left on it, the furrow that crosses the track, Villanueva de la Torre, Alovera and the hollow in
+the sand of its beach works. Needs Pillow.
 
     python engine/lillomon/tools/generate_villanueva.py [name ...]        (no names: all; the noise is seeded)
 
@@ -863,6 +864,75 @@ def sand_heap():
     return grounded(art, (1, 34, 51, 43))
 
 
+def furrow():
+    """One furrow a tile wide, as something heavy and soft leaves it and no wheel does: over the wheat at its left
+    end the stalks lie flat and combed, over the verge and the track the earth is pressed smooth between two low
+    ridges, and no rut crosses it, 288 x 32."""
+    art, d = sheet(288, 32)
+    r = random.Random("surco")
+    px = art.load()
+    for x in range(288):
+        mid = 16 + 2.2 * math.sin(x / 19)
+        half = 8.5 + 1.2 * math.sin(x / 11 + 1)
+        fade = min(1.0, x / 14, (287 - x) / 14)
+        straw = x < 128 + 3 * math.sin(x / 3)
+        for y in range(32):
+            edge = abs(y - mid) / half
+            if edge > 1 or r.random() > fade + 0.15 * (1 - edge):
+                continue
+            if straw:
+                lay = (x * 3 + int((y - mid) * (2 if y < mid else -2))) % 9
+                tone = (176, 128, 52) if edge > 0.84 else (242, 212, 138) if lay < 5 else (228, 190, 108)
+                if edge <= 0.84 and r.random() < 0.06:
+                    tone = (250, 228, 168)
+            elif edge > 0.8:
+                tone = EARTH[0] if y > mid else EARTH[5]
+            else:
+                tone = EARTH[3] if (x + 2 * y) % 11 else EARTH[4]
+                if r.random() < 0.05:
+                    tone = EARTH[2]
+            px[x, y] = rgba(tone)
+    for x in range(10, 122, 14):
+        mid = 16 + 2.2 * math.sin(x / 19)
+        d.line((x - 5, mid - 5, x, mid), fill=rgba((196, 150, 70)))
+        d.line((x, mid, x - 5, mid + 5), fill=rgba((196, 150, 70)))
+    for x in range(140, 276, 17):
+        mid = 16 + 2.2 * math.sin(x / 19)
+        d.line((x - 3, mid - 3, x, mid), fill=rgba(EARTH[2]))
+        d.line((x, mid, x - 3, mid + 3), fill=rgba(EARTH[2]))
+    return art
+
+
+def sand_hollow():
+    """The shape something large left where it lay on the sand of the works: a long shallow hollow, wider at one end
+    where two lobes spread, shaded under its near rim and lit on the far one, 96 x 32."""
+    art, d = sheet(96, 32)
+    r = random.Random("hueco")
+    sand = [(170, 142, 96), (196, 170, 116), (222, 198, 140), (240, 222, 170)]
+    px = art.load()
+
+    def inside(x, y):
+        body = ((x - 52) / 40) ** 2 + ((y - 16) / 9.5) ** 2
+        lobes = min(((x - 12) / 11) ** 2 + ((y - 9) / 6) ** 2, ((x - 12) / 11) ** 2 + ((y - 23) / 6) ** 2)
+        return min(body, lobes)
+
+    for y in range(32):
+        for x in range(96):
+            depth = inside(x, y)
+            if depth > 1:
+                continue
+            shade = 0.25 + 0.5 * (y / 31) + 0.25 * depth * (1 if y > 16 else -0.6) + r.uniform(-0.08, 0.08)
+            px[x, y] = toned([rgba(c) for c in sand], shade, x, y)
+    for y in range(1, 31):
+        for x in range(1, 95):
+            if inside(x, y) <= 1:
+                if inside(x, y - 1) > 1:
+                    px[x, y] = rgba((140, 114, 80))
+                elif inside(x, y + 1) > 1:
+                    px[x, y] = rgba((252, 242, 204))
+    return art
+
+
 PICTURES = {
     "resalto_coche_10": (BUILDINGS, hump_with_car),
     "triangulo": (OBJECTS, warning_triangle),
@@ -879,6 +949,8 @@ PICTURES = {
     "valla_playa": (OBJECTS, works_fence),
     "monton_arena": (OBJECTS, sand_heap),
     "arena_obra": (OBJECTS, works_sand),
+    "surco_camino": (BUILDINGS, furrow),
+    "hueco_arena": (BUILDINGS, sand_hollow),
     "camino_cortado": (OBJECTS, shut_lane),
     "asfalto_lejos": (OBJECTS, lambda: road_tile(False)),
     "carril_bici": (OBJECTS, lambda: road_tile(True)),

@@ -7,10 +7,11 @@ const EMBER_SECONDS := 0.35
 
 
 ## A creature that shows itself once: whoever comes near sees its shape, is told, and it is gone.
+## One with an `until` no longer shows once that flag is held.
 func _glimpse(at: Vector2i) -> bool:
 	for sight: Dictionary in LillomonMaps.MAPS[world.map].get("sightings", []):
 		var there := Vector2i(sight.at[0], sight.at[1])
-		if save.flags.get("saw_" + str(sight.id), false) or maxi(absi(at.x - there.x), absi(at.y - there.y)) > LillomonMaps.SIGHT_NEAR:
+		if save.flags.get("saw_" + str(sight.id), false) or not LillomonMaps.present(sight, save.flags) or maxi(absi(at.x - there.x), absi(at.y - there.y)) > LillomonMaps.SIGHT_NEAR:
 			continue
 		save.flags["saw_" + str(sight.id)] = true
 		_keep()

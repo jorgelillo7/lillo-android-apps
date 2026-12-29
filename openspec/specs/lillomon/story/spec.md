@@ -2067,7 +2067,7 @@ poplars west of the road on the far bank, and the climb. Beyond the top of the m
 on the left and, taller, the pointed hill with its village on the right. Past the bridge the wheat SHALL
 part once for whoever walks by: a broad line climbs between the two hills and closes, and its wake stays
 pressed on the field. Nothing names what parted it and no creature comes of it there: what parted it lives in no grass. One of the children is
-met at the bridge, on the way and not to be fought. What is wild is between 49 and 52, and no bird of the
+met at the bridge until the lists open, on the way and not to be fought. What is wild is between 49 and 52, and no bird of the
 steppe is claimed for this road. Two things stand in
 the way of a small prize and of nothing else: straw bales across the west end of the monastery's lane, moved
 by earth or fire, and, in Hita, the dark of the back room of the one cave that is walked into, lit by
@@ -2092,10 +2092,28 @@ season of fasting, drink or a love story. What has no photograph is plain and it
 its look.
 Something is found in its garden. What is wild is between 49 and 52 and those who fight carry up to 52.
 
-The first trace of the wheat that moves without wind SHALL be here and be only a trace: one wake of
-pressed wheat that runs out of Azuqueca by its edge over a field nobody walks, a witness and a sign
-at the field's edge, and a line in the logbook of the hide. Nothing is glimpsed and no creature comes
-with it: what parted the wheat lives in no grass.
+The wheat that moves without wind SHALL leave traces all along the road, in places that were there
+before, and nothing but traces: a furrow one tile wide across the track, laid on the ground and walked
+over, with a second line in pen on the hump's sign; the one report the retired guard of Villanueva never
+filed and a line more on the sign of the winged statue, which says nothing of which way the real one
+looks; a hollow in the sand of Alovera's beach works, read over its fence, and one line more from the
+explorer once she has been beaten; one wake of pressed wheat that runs out of Azuqueca by its edge over
+a field nobody walks, a witness and a sign at the field's edge; a line in the logbook of the hide, and
+beside the hide a back that shows once over the reeds and is gone. The guard of Meco, once the
+Lillostela is held and not before, has heard that the stamps over there are ribbons. No other of these
+words names ribbons, and none names a whale, the lists or their town; none is taken back later, since
+each tells of something that happened. What shows once, by the hide and between the two hills, SHALL no
+longer show to a game the whale has joined. No creature comes with any of it: what parts the wheat
+lives in no grass. No tile of a map changes for a trace.
+
+From the Lillostela until the lists of Hita open, each of the seven children SHALL be seen once on the
+road, only to be spoken to: one at the east end of Meco with his back to whoever comes, facing the
+wheat, who goes once Villanueva has been entered; one below the hump, one by the roundabout of the
+statue, one at the fence of the beach works, one by the hide, one before the palace of the points, one
+on the little bridge, whose legend she tells as hearsay, and the one at the stream's bridge. None of
+them fights, pays, gives or is counted among the trainers there, each keeps the fight at home, and each
+stands on a tile where nobody arrives, shuts no way and is hidden by no picture. A game kept on a tile
+where one of them now stands SHALL wake beside them, and where it was when they are not there.
 
 Nobody on the road gives a stamp and the highest level stays as it was: what is wild on the track is
 between levels 44 and 46, and those who fight carry between 45 and 49 and pay a tenth. In Azuqueca
@@ -2166,7 +2184,7 @@ for them.
 - **WHEN** San Roque is read **THEN** its two ways lead back to the main street's map by the west, no tile of the pantheon is walked or is a way, the tile before its steps is walked, there are four cypresses, one thing is found south of the pantheon's north side where it can be reached, the pantheon's signs and gardener name no dead, tomb, crypt or title in either language, and what is wild is between 49 and 52
 - **WHEN** the zoo's people and signs are read **THEN** they only talk, nothing to catch with is found there, and in both languages no line names another game, its things, or an animal that is not in a paddock
 - **WHEN** the ponds are read **THEN** islets lie in the water, birds of four kinds stand there, three round tanks stand on the west behind the fence, the hide is there, the river runs down the east side and round the south, and one sign names the four ponds together
-- **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, nothing is glimpsed in either place and what parted the wheat lives in no grass
+- **WHEN** the wheat is read **THEN** one wake lies on wheat that nobody walks and reaches the map's edge, the witness stands at the field's edge and does not fight, his sign and the hide's logbook are there in both languages, one thing is glimpsed before the city, by the hide, and what parted the wheat lives in no grass
 - **WHEN** the park of the north is read **THEN** the ship is eight tiles long, whole under the top of the map, north and a little west of the church, throws no wall's shade, has sand that is walked along its whole foot, a lookout there who does not fight and a sign, and neither names what moves the wheat in either language
 - *Verifies:* `test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades`,
   `test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_the_rest_a_resident_names`,
@@ -2191,6 +2209,30 @@ for them.
   `test_the_road_on_from_azuqueca_is_shut_by_a_float_and_the_river_path_is_open_past_its_nest`,
   `test_the_ponds_have_straight_banks_round_islets_the_plant_to_the_west_and_the_river_east_and_south`,
   `test_the_wheat_that_moves_without_wind_leaves_one_wake_a_witness_and_a_line_in_a_logbook`
+
+#### Scenario: the traces of what moves the wheat
+- **WHEN** the track is read **THEN** one piece lies on its ground, one tile wide, from the wheat across the verge and the whole track, nothing stands on it and the track is walked as before
+- **WHEN** the beach works are read **THEN** a hollow lies on their sand only, and its words are read over the fence from outside, in both languages
+- **WHEN** the new words are read **THEN** each is in both languages, the guard's line of ribbons is said only with the Lillostela, the pen line, the report, the statue's line and the explorer's are the ones written, and no other names a whale, the lists, their town or ribbons
+- **WHEN** the ponds are read **THEN** one thing shows once where nobody walks, near enough to whoever reads the logbook, and it and the one between the two hills are kept from a game the whale has joined
+- **WHEN** a game the whale has joined comes near either **THEN** nothing shows and nothing is noted; after the hug and before it joins, it shows
+- *Verifies:* `test_a_furrow_crosses_the_track_and_stays_ground`,
+  `test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_there`,
+  `test_no_new_word_names_the_whale_the_lists_or_their_town_and_only_the_guard_has_heard_of_ribbons`,
+  `test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_joined`,
+  `test_what_shows_once_does_not_show_to_a_game_the_whale_has_joined`
+
+#### Scenario: the children seen on the way
+- **WHEN** the road is read **THEN** each of the eight places has its child with their own figure and name, no team, stamp, pay or gift, shown from the Lillostela until the lists open (the one of Meco until Villanueva is entered), each still fights at home and never leaves it, and the last of them is in the lists once they open
+- **WHEN** their words are read **THEN** they are the ones written, in both languages, the one of Meco does not repeat what he says at home, and the legend of the bridge is told as what people say
+- **WHEN** each stands on the map **THEN** only their own tile is shut, they can be walked up to, nobody arrives there on foot or by train, no trainer stands right before them, and no sign or find shares the tile
+- **WHEN** a game kept on one of their tiles is opened at each stage of the road **THEN** it wakes on free ground beside them while they are there, and on the same tile when they are not
+- **WHEN** their figures, what shows once, the furrow, the hollow and the fence it is read over are set against every picture that stands or hangs on their maps **THEN** none is painted over
+- *Verifies:* `test_each_child_is_seen_on_the_road_from_the_lillostela_until_the_lists_open_and_is_never_fought`,
+  `test_what_the_children_say_on_the_way`,
+  `test_nobody_new_cuts_a_way_or_stands_where_somebody_arrives`,
+  `test_a_game_kept_where_somebody_now_stands_wakes_beside_them_and_on_them_never`,
+  `test_nothing_stands_over_the_children_and_the_traces_seen_on_the_road_before_the_lists`
 
 #### Scenario: what is seen on it
 - **WHEN** the track is read **THEN** the hump covers ten tiles of the track's three rows and rises over them, nobody walks through it, the way round is one tile wide, the track reaches both its feet and both ends of the map are joined round it, no row holds water, a ford or a bridge, it is drawn as ground, and Alberto stands under the crest facing his car, off the way round, and does not fight
