@@ -1,6 +1,6 @@
-Beta 0.27.0
-- ¡Las Justas de Hita! Siete caballeros con cazuela, siete lazos y una sorpresa al final
-- Pistas por todo el camino desde Meco
-- Dudú, un conejo de trapo perdido en el trigo, y el rey en que se convierte
-- Ataques nuevos en niveles altos para todos los elementos, y uno que pega varias veces
-- Tus lillomon ya no olvidan solos su golpe más fuerte
+Beta 0.28.0
+- Nueve lillomon nuevos: un balón, un neumático, un sillón, un micrófono, un dinosaurio con palo...
+- Cada entrenador especial tiene ya su propio equipo, sin repetir
+- Tras la Lillostela, un amistoso al día con Diego, Manu, Alberto y Pablo
+- Gana a su dueño y te regala su lillomon estrella
+- En Meco se ha perdido un chupete. Y respira
