@@ -199,3 +199,32 @@ func test_no_game_kept_in_the_old_torrejon_wakes_past_the_way_that_asks_for_a_st
 	assert_eq([lane.map, lane.at], ["torrejon", Vector2i(36, 15)], "who stood by the old way to the lane stands on the same road, a map short of the gate")
 	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8)), lane.stamps), "and the gate is still shut to it")
 
+
+
+func test_a_game_kept_on_a_way_out_stays_and_one_carried_onto_it_by_a_map_that_grew_wakes_beside_it() -> void:
+	var party := [{"species": "cangrillo", "level": 50}]
+	var flags := {"rival": true, "has_barca": true, "beat_sereno": true, "league_champion": true}
+	for map: String in LillomonMaps.MAPS:
+		flags[LillomonAtlas.SEEN + map] = true
+	var stamps := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	var ways := 0
+	for map: String in LillomonMaps.MAPS:
+		for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+			var at := Vector2i(exit.at[0], exit.at[1])
+			var save := LillomonSave.from_dict({"version": LillomonSave.VERSION, "party": party, "flags": flags, "stamps": stamps, "map": map, "x": at.x, "y": at.y})
+			if not LillomonMaps.stands(map, at, flags) or LillomonMaps.tile(map, at) == "D" or LillomonMaps.shut_in(map, at, flags):
+				continue
+			ways += 1
+			assert_eq([save.map, save.at], [map, at], "%s %s: who was kept on a way out goes on there" % [map, at])
+	assert_gt(ways, 100)
+	var carried := 0
+	for map: String in LillomonSave.GROWN:
+		var before := int(LillomonSave.GROWN[map][0]) - 1
+		var size := LillomonMaps.size(map)
+		for y in size.y:
+			for x in size.x:
+				var save := LillomonSave.from_dict({"version": before, "party": party, "flags": flags, "stamps": stamps, "map": map, "x": x, "y": y})
+				carried += 1
+				assert_true(LillomonMaps.exit_at(save.map, save.at).is_empty(), "%s %d, %d of format %d wakes on no way out: %s %s" % [map, x, y, before, save.map, save.at])
+				assert_true(LillomonMaps.stands(save.map, save.at, save.flags), "%s %d, %d wakes on ground" % [map, x, y])
+	assert_gt(carried, 1000)

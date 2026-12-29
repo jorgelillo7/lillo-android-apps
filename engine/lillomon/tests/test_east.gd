@@ -257,7 +257,7 @@ func test_the_road_has_a_sheet_of_its_own_and_a_goal_that_names_it() -> void:
 	save.flags[LillomonAtlas.SEEN + "calle_mayor"] = true
 	assert_eq(save.goal()[0], "goal_sanroque", "then the promenade at its far end")
 	save.flags[LillomonAtlas.SEEN + "sanroque"] = true
-	assert_eq(save.goal()[0], "goal_done" if save.beat_old_ones() else "goal_casa_luisin", "until the road has been walked whole")
+	assert_eq(save.goal()[0], "goal_patio_leones", "then the tale that sends further east")
 	for town: String in ["villanueva", "alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque"]:
 		assert_eq(LillomonAtlas.GOALS["goal_" + town][0], town)
 		assert_eq(LillomonAtlas.sheet_of(town), 8, town)
@@ -629,13 +629,13 @@ func test_the_storyteller_of_the_courtyard_never_reaches_the_end_and_sends_to_hi
 			assert_false(words.contains("ballena") or words.contains("whale"), "%s keeps the end to itself (%s)" % [key, language])
 
 
-func test_the_way_to_the_countryside_is_shut_by_a_rehearsal_with_its_director_to_say_why() -> void:
+func test_the_stage_stands_beside_the_street_that_leaves_for_the_countryside() -> void:
 	var town: Dictionary = LillomonMaps.MAPS.guadalajara
 	var size := LillomonMaps.size("guadalajara")
 	var stage := _picture_of("guadalajara", "tablado_3")
 	assert_eq(stage.at.x + stage.size.x, size.x - 1, "the stage reaches the edge of the map")
 	for exit: Dictionary in town.exits:
-		assert_true(exit.to in ["puente_arabe", "patio_leones", "calle_mayor"], "no way leads to the countryside: %s" % exit.to)
+		assert_true(exit.to in ["puente_arabe", "patio_leones", "calle_mayor", "campina"], "no other way out: %s" % exit.to)
 	for at: Vector2i in _reached("guadalajara"):
 		assert_false(at.x >= stage.at.x and at.y >= stage.at.y and at.y < stage.at.y + stage.size.y, "nobody walks through the stage")
 		assert_true(at.x < size.x - 1 or town.exits.any(func(e: Dictionary) -> bool: return Vector2i(e.at[0], e.at[1]) == at), "or out by the east but by a way")

@@ -129,7 +129,7 @@ func test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at
 
 
 func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() -> void:
-	for map: String in ["villanueva", "alovera", "tractores", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque"]:
+	for map: String in ["villanueva", "alovera", "tractores", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "campina", "hita"]:
 		var size := LillomonMaps.size(map)
 		var things: Array = LillomonMaps.MAPS[map].npcs + LillomonMaps.MAPS[map].signs + LillomonMaps.finds(map)
 		for thing: Dictionary in things:
