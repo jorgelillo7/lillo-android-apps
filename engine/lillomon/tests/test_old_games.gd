@@ -199,3 +199,18 @@ func test_no_game_kept_in_the_old_torrejon_wakes_past_the_way_that_asks_for_a_st
 	assert_eq([lane.map, lane.at], ["torrejon", Vector2i(36, 15)], "who stood by the old way to the lane stands on the same road, a map short of the gate")
 	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8)), lane.stamps), "and the gate is still shut to it")
 
+
+
+func test_a_game_kept_on_a_way_out_wakes_on_the_ground_beside_it_in_every_map() -> void:
+	var party := [{"species": "cangrillo", "level": 50}]
+	var flags := {"rival": true, "has_barca": true, "beat_sereno": true, "league_champion": true}
+	for map: String in LillomonMaps.MAPS:
+		flags[LillomonAtlas.SEEN + map] = true
+	var ways := 0
+	for map: String in LillomonMaps.MAPS:
+		for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+			var save := LillomonSave.from_dict({"version": LillomonSave.VERSION, "party": party, "flags": flags, "stamps": ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"], "map": map, "x": exit.at[0], "y": exit.at[1]})
+			ways += 1
+			assert_true(LillomonMaps.exit_at(save.map, save.at).is_empty(), "%s %s wakes on no way out: %s %s" % [map, exit.at, save.map, save.at])
+			assert_true(LillomonMaps.stands(save.map, save.at, save.flags), "%s %s wakes on ground" % [map, exit.at])
+	assert_gt(ways, 100)

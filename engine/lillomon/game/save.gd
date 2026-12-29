@@ -614,10 +614,11 @@ static func _grown(d: Dictionary, map: String, at: Vector2i) -> Array:
 	return [map, at + (moved[1] as Vector2i)]
 
 
-## `spot` when the player can stand there and it is no doorway, else the nearest tile of `where` that is good; (-1, -1) on
-## water sailed without the boat, and where nothing is.
+## `spot` when the player can stand there and it is no doorway and no way out, else the nearest tile of `where` that is
+## good; (-1, -1) on water sailed without the boat, and where nothing is.
 func _good(where: String, spot: Vector2i) -> Vector2i:
-	if LillomonMaps.stands(where, spot, flags) and LillomonMaps.tile(where, spot) != "D" and not LillomonMaps.shut_in(where, spot, flags):
+	if LillomonMaps.stands(where, spot, flags) and LillomonMaps.tile(where, spot) != "D" and LillomonMaps.exit_at(where, spot).is_empty() \
+			and not LillomonMaps.shut_in(where, spot, flags):
 		return spot
 	if LillomonMaps.sailed(where) and LillomonMaps.tile(where, spot) == LillomonMaps.WATER and not flags.get("has_barca", false):
 		return -Vector2i.ONE
