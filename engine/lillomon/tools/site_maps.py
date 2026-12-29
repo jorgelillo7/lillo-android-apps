@@ -17,9 +17,12 @@ INK=(40,48,78); PAPER=(248,246,234); ROAD=(238,218,168); EDGE=(122,84,52); GOLD=
 src=open(G+'game/maps.gd').read(); tx=open(G+'game/texts.gd').read()
 name={'es':{},'en':{}}
 for k,v in re.findall(r'"map_(\w+)": "([^"]*)"',tx):
-    v=v.split(' · ')[0]
     if k not in name['es']: name['es'][k]=v
     else: name['en'].setdefault(k,v)
+def short(lang,SP):
+    """The name each map of SP is labelled with: its town, or its own part where two maps share the town."""
+    first={k:name[lang][k].split(' · ')[0] for k in SP}
+    return {k:name[lang][k].split(' · ')[-1] if list(first.values()).count(first[k])>1 else first[k] for k in SP}
 ex={}
 for m in re.finditer(r'\n\t"(\w+)": \{\n(.*?)(?=\n\t"\w+": \{\n|\n\}\n)',src,re.S):
     ex[m[1]]=[((int(a),int(b)),t) for a,b,t in re.findall(r'\{"at": \[(\d+), (\d+)\], "to": "(\w+)"',m[2])]
@@ -103,7 +106,7 @@ def compose(SP,gap,lang=None,ratio=None,margin=3,dash=(),label=.031,top=0,beasts
         at=lambda v,sz: sum(sz[:v])+g*v+sz[v]/2
         out.paste(a,(int(ox+M+at(cx,cw)-a.width/2),int(oy+M+top+LAB+sum(rh[:cy])+(LAB+g)*cy+rh[cy]/2-a.height/2)),a)
     if lang:
-        tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2,pos[k][1]-int(fs*.18)),name[lang][k],fs,W) for k in SP})
+        said=short(lang,SP); tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2,pos[k][1]-int(fs*.18)),said[k],fs,W) for k in SP})
     return out,pos,im
 hit=lambda a,b: a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
 def tags(pos,im,at):
@@ -136,29 +139,34 @@ def tag(d,at,text,fs,W,num=None):
 
 REG={
 'coslada':({'estacion':(2,0),'puerto':(0,1),'casco':(1,1),'valleaguado':(2,1),'granja':(1,2),'humedal':(0,3),'elcerro':(2,3)},[('parlotin',(0,0)),('chivasco',(1,0))]),
-'san-fernando':({'canada':(0,0),'realsitio':(1,0),'vega':(1,1)},[('cardillo',(0,1))]),
+'san-fernando':({'trebol':(1,0),'canada':(0,1),'realsitio':(1,1),'vega':(1,2)},[('cardillo',(0,0))]),
 'mejorada':({'lagunas':(0,0),'mejorada':(0,1),'olivar':(1,1)},[('aceitun',(1,0))]),
-'torrejon':({'torrejon':(0,0),'puente':(0,1),'parque':(1,1)},[('antenillo',(1,0))]),
+'torrejon':({'torrejon_oeste':(0,0),'torrejon':(1,0),'torrejon_este':(2,0),'puente':(1,1),'parque':(2,1)},[('antenillo',(0,1))]),
 'paracuellos':({'cuesta':(0,1),'berrocales':(0,2),'paracuellos':(1,0),'avalon':(2,1)},[('vencejin',(1,2))]),
 'alcala':({'garena':(0,0),'palacio':(0,1),'alcala':(1,1),'complutum':(1,2),'isla':(2,1)},[('cigona',(1,0))]),
-'los-santos':({'cerros':(0,1),'villalbilla':(0,2),'carcavas':(1,2),'lossantos':(1,1),'ermita':(1,0)},[('raposin',(0,0))]),
+'los-santos':({'los_hueros':(0,2),'cerros':(1,1),'villalbilla':(1,2),'carcavas':(2,2),'lossantos':(2,1),'ermita':(2,0)},[('raposin',(0,0))]),
 'meco':({'meco':(0,0),'llanos':(1,0),'apeadero':(2,1),'galiana':(2,2)},[('radiogrillo',(0,1))]),
-'rivas':({'riosur':(1,0),'velilla':(2,0),'rivas':(1,1),'cantiles':(0,1)},[('libelin',(0,0))]),
+'rivas':({'covibar':(0,0),'rivas_centro':(0,1),'riosur':(1,1),'velilla':(2,1),'rivas':(1,2),'cantiles':(0,2)},[('libelin',(2,0))]),
 'vallecas':({'tiopio':(0,0),'albufera':(0,1),'palomeras':(0,2),'villa':(1,1),'valdecarros':(2,1)},[('tejagato',(2,0))]),
 'vicalvaro':({'vicalvaro':(0,0),'ambroz':(1,0),'almodovar':(0,1)},[('latacol',(1,1))]),
+'azuqueca':({'villanueva':(0,0),'alovera':(2,0),'tractores':(0,1),'azuqueca':(2,1),'carrizal':(2,2)},[('anadon',(0,2))]),
+'guadalajara':({'puente_arabe':(0,0),'guadalajara':(1,0),'calle_mayor':(1,1),'sanroque':(2,1)},[('alcionin',(0,1))]),
+'hita':({'hita':(1,0),'campina':(0,1)},[('sisonazo',(0,0))]),
 }
 # Tiles between the maps of a stretch whose names need more than 4.
-GAP={'coslada':7,'vallecas':6}
-SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'torrejon':(8,2),'garena':(9,1),'palacio':(9,2),'parque':(9,3),'puente':(8,3),
-'estacion':(5,3),'puerto':(3,4),'casco':(4,4),'valleaguado':(5,4),'canada':(6,4),'realsitio':(7,4),'granja':(4,5),'humedal':(3,6),'elcerro':(5,6),
-'vega':(7,5),'lagunas':(8,5),'mejorada':(8,6),'olivar':(9,6),'riosur':(7,7),'velilla':(8,7),'rivas':(7,8),'cantiles':(6,8),
+GAP={'coslada':7,'vallecas':6,'azuqueca':10}
+SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'torrejon_oeste':(7,2),'torrejon':(8,2),'torrejon_este':(9,2),'garena':(10,1),'palacio':(10,2),'parque':(9,3),'puente':(8,3),
+'estacion':(5,3),'puerto':(3,4),'casco':(4,4),'valleaguado':(5,4),'canada':(6,4),'trebol':(7,3),'realsitio':(7,4),'granja':(4,5),'humedal':(3,6),'elcerro':(5,6),
+'vega':(7,5),'lagunas':(8,5),'mejorada':(8,6),'olivar':(9,6),'covibar':(6,6),'rivas_centro':(6,7),'riosur':(7,7),'velilla':(8,7),'rivas':(7,8),'cantiles':(6,8),
 'ambroz':(2,6),'vicalvaro':(1,6),'almodovar':(2,7),'valdecarros':(2,8),'villa':(1,8),'albufera':(0,8),'tiopio':(0,7),'palomeras':(0,9),
-'alcala':(10,2),'isla':(11,2),'complutum':(10,3),'cerros':(10,4),'villalbilla':(10,5),'carcavas':(11,5),
-'lossantos':(12,4),'ermita':(12,3),'galiana':(12,2),'apeadero':(12,1),'llanos':(11,1),'meco':(10,1)}
+'alcala':(11,2),'isla':(12,2),'complutum':(11,3),'cerros':(11,4),'los_hueros':(10,5),'villalbilla':(11,5),'carcavas':(12,5),
+'lossantos':(13,4),'ermita':(13,3),'galiana':(13,2),'apeadero':(13,1),'llanos':(12,1),'meco':(11,1),
+'tractores':(14,0),'villanueva':(14,-1),'alovera':(15,-1),'azuqueca':(15,0),'carrizal':(15,1),'puente_arabe':(16,0),'guadalajara':(17,0),'calle_mayor':(17,1),'sanroque':(18,1),'campina':(18,0),'hita':(18,-1)}
 # Under the sky and left out: they open with the ninth stamp or later, and the page does not show them.
 UNSHOWN={'lago','feria','noria','rusa','sol'}
 TOWN=[('casco','Coslada',0),('realsitio','San Fernando',1),('mejorada','Mejorada',2),('torrejon','Torrejón',3),('paracuellos','Paracuellos',4),
-('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None)]
+('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None),
+('alovera','Azuqueca',None),('guadalajara','Guadalajara',None),('hita','Hita',None)]
 def missing():
     """The outdoor places of the game (those the atlas gives a spot) that the page neither shows nor leaves out."""
     under=set(re.findall(r'"(\w+)": \{"at": \[',open(G+'game/atlas.gd').read()))
@@ -170,12 +178,12 @@ def save(i,n,widths,q):
 if __name__=='__main__':
     if missing(): sys.exit(f'not placed, or not in the game: {missing()}')
     os.makedirs(f'{OUT}/grande',exist_ok=True); size(16)
-    o,pos,im=compose(SPALL,7,margin=5,top=60,air=10,dash=[('complutum','cerros')])
+    o,pos,im=compose(SPALL,7,margin=5,top=170,air=10,dash=[('complutum','cerros')])
     d=ImageDraw.Draw(o); W=o.width
     for c,at,n in [('cigona',(0.9,0.9),22),('parlotin',(7.3,7.2),24)]:
         a=Image.open(G+f'assets/creatures/{c}.png').convert('RGBA'); a=a.crop(a.getbbox()); a=a.resize((a.width*n,a.height*n),Image.NEAREST)
         o.paste(a,(int(at[0]*W/10),int(at[1]*o.height/10)),a)
-    tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n) for k,t,n in TOWN})
+    tags(pos,im,{k:tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270,'alovera':-330,'guadalajara':-300}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n) for k,t,n in TOWN})
     save(o,'mapa',(720,1000,1600,2400),66)
     o.resize((5600,round(o.height*5600/W)),Image.LANCZOS).save(f'{OUT}/grande/mapa.webp',quality=74,method=6)
     size(32)
