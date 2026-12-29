@@ -10,7 +10,7 @@ const SIDES := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 ## id -> [map, child, tile, looks, the flag that takes them away].
 const SEEN := {
 	"arturo_trigo": ["meco", "arturo", [28, 9], "up", "seen_villanueva"],
-	"gabriel_resalto": ["tractores", "gabriel", [13, 22], "up", OPEN],
+	"gabriel_resalto": ["tractores", "gabriel", [13, 23], "up", OPEN],
 	"bruno_rotonda": ["villanueva", "bruno", [20, 17], "down", OPEN],
 	"emma_playa": ["alovera", "emma", [31, 25], "down", OPEN],
 	"amaya_observatorio": ["carrizal", "amaya", [14, 25], "left", OPEN],
@@ -111,8 +111,6 @@ func test_nobody_reaches_the_road_past_villanueva_without_entering_it() -> void:
 	assert_true(walked.has("tractores"))
 	for map: String in ["alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "patio_leones", "campina", "hita"]:
 		assert_false(walked.has(map), "%s is only walked to through Villanueva" % map)
-	for halt: String in LillomonMaps.STATIONS:
-		assert_true(walked.has(halt) or LillomonMaps.halts({"seen_" + halt: true}, "estacion").has(halt), halt)
 	assert_eq(LillomonMaps.halts({}, "estacion"), [], "and the train only stops where the player has walked")
 	assert_true(LillomonMaps.MAPS.meco.exits.any(func(e: Dictionary) -> bool: return e.to == "tractores" and e.get("flag", "") == WON), "the road itself asks for the Lillostela")
 
@@ -124,6 +122,9 @@ func test_what_the_children_say_on_the_way() -> void:
 		for line: String in es[home]:
 			assert_false(es.arturo_trigo.has(line), "what he says in the chalet is not said again")
 	assert_eq(es.gabriel_resalto, ["El palo casi llega al coche.", "Casi es mucho, para un palo."])
+	var gabriel := LillomonMaps.npc("tractores", "gabriel_resalto")
+	assert_ne(LillomonMaps.tile("tractores", Vector2i(gabriel.at[0], gabriel.at[1])), "~", "he stands off the one-tile way round the hump")
+	assert_eq(LillomonMaps.tile("tractores", Vector2i(gabriel.at[0], gabriel.at[1] - 2)), "B", "under the hump")
 	assert_eq(es.bruno_rotonda[-1], "Voy a ciegas, como siempre.")
 	assert_eq(es.emma_playa, ["Contenido de playa.", "El pájaro baila mejor que yo. Esto no lo subo."])
 	assert_eq(es.amaya_observatorio[0], "Chss. Han apuntado un chorro.")

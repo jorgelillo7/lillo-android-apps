@@ -2108,7 +2108,7 @@ lives in no grass. No tile of a map changes for a trace.
 
 From the Lillostela until the lists of Hita open, each of the seven children SHALL be seen once on the
 road, only to be spoken to: one at the east end of Meco with his back to whoever comes, facing the
-wheat, who goes once Villanueva has been entered; one below the hump, one by the roundabout of the
+wheat, who goes once Villanueva has been entered; one below the hump and off the way round it, one by the roundabout of the
 statue, one at the fence of the beach works, one by the hide, one before the palace of the points, one
 on the little bridge, whose legend she tells as hearsay, and the one at the stream's bridge. None of
 them fights, pays, gives or is counted among the trainers there, each keeps the fight at home, and each
@@ -2216,11 +2216,13 @@ for them.
 - **WHEN** the new words are read **THEN** each is in both languages, the guard's line of ribbons is said only with the Lillostela, the pen line, the report, the statue's line and the explorer's are the ones written, and no other names a whale, the lists, their town or ribbons
 - **WHEN** the ponds are read **THEN** one thing shows once where nobody walks, near enough to whoever reads the logbook, and it and the one between the two hills are kept from a game the whale has joined
 - **WHEN** a game the whale has joined comes near either **THEN** nothing shows and nothing is noted; after the hug and before it joins, it shows
+- **WHEN** the back shows to a player coming down from the lane, on a phone held upright or lying **THEN** it is whole on screen and clear of the words
 - *Verifies:* `test_a_furrow_crosses_the_track_and_stays_ground`,
   `test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_there`,
   `test_no_new_word_names_the_whale_the_lists_or_their_town_and_only_the_guard_has_heard_of_ribbons`,
   `test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_joined`,
-  `test_what_shows_once_does_not_show_to_a_game_the_whale_has_joined`
+  `test_what_shows_once_does_not_show_to_a_game_the_whale_has_joined`,
+  `test_what_shows_itself_once_stands_clear_of_the_words_and_the_goal`
 
 #### Scenario: the children seen on the way
 - **WHEN** the road is read **THEN** each of the eight places has its child with their own figure and name, no team, stamp, pay or gift, shown from the Lillostela until the lists open (the one of Meco until Villanueva is entered), each still fights at home and never leaves it, and the last of them is in the lists once they open

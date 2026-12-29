@@ -1935,7 +1935,7 @@ const MAPS := {
 			{"id": "caminante_tractores", "at": [20, 18], "actor": "viajero", "facing": "down", "team": [["barrizal", 45], ["trasnochon", 46], ["trashumon", 46]], "pays": 0.1, "gives": "tortilla"},
 			{"id": "peregrino_tractores", "at": [4, 22], "actor": "peregrino", "facing": "up", "name": "peregrino", "says": "peregrino_tractores"},
 			{"id": "alberto", "at": [15, 23], "actor": "alberto", "facing": "down"},
-			{"id": "gabriel_resalto", "at": [13, 22], "actor": "gabriel", "facing": "up", "name": "gabriel", "says": "gabriel_resalto", "from": "league_champion", "until": "jousts_open"},
+			{"id": "gabriel_resalto", "at": [13, 23], "actor": "gabriel", "facing": "up", "name": "gabriel", "says": "gabriel_resalto", "from": "league_champion", "until": "jousts_open"},
 		],
 		"finds": [{"id": "find_tractores", "at": [28, 2], "item": "tortilla"}],
 		"signs": [{"at": [21, 4], "text": "sign_linde_madrid"}, {"at": [25, 4], "text": "sign_linde_guadalajara"}, {"at": [6, 18], "text": "sign_resalto"}, {"at": [10, 23], "text": "sign_coche_resalto"}, {"at": [2, 18], "text": "sign_camino_tractores"}, {"at": [5, 16], "text": "sign_carretera_buena"}],
