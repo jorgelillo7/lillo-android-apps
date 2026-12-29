@@ -2458,7 +2458,7 @@ const MAPS := {
 		"pictures": {"2,5": "sopetran_7", "9,22": "iglesia_tortola_5", "16,22": "casa_4", "21,22": "casa_hita_4", "22,12": "casa_hita_4", "27,12": "casa_4"},
 		"over": [{"foot": [17, 0], "picture": "vista_campina", "centred": true}, {"floor": [8, 0], "picture": "estela_campina"}, {"floor": [18, 8.5], "picture": "puente_badiel"}],
 		"looks": {"A": "poplar", "C": "pino", "S": "espartero", "T": "encina", "M": "mastin_capa"},
-		"lookout": 8, "wild": ["trashumon", "mangaviento", "alpargaton", "barrizal"], "night": ["granducon"], "rare": "abejarrayo", "levels": [49, 52],
+		"lookout": 5, "wild": ["trashumon", "mangaviento", "alpargaton", "barrizal"], "night": ["granducon"], "rare": "abejarrayo", "levels": [49, 52],
 	},
 	"hita": {
 		"tune": "barrio", "scene": "plaza", "town": "Hita",
@@ -2520,7 +2520,7 @@ const MAPS := {
 			"3,22": "muralla_hita_4", "11,22": "muralla_hita_2", "13,24": "gradas_palenque_15"},
 		"over": [{"foot": [17, 0], "picture": "vista_cerro", "centred": true}, {"foot": [7, 23], "picture": "puerta_hita"}],
 		"looks": {"T": "retama", "m": "tela_justa", "1": "muralla_lado", "y": "parapeto", "A": "arbolito", "C": "cipres", "H": "pilon", "M": "picota", "S": "guerrero", "G": "estafermo", "f": "valla_palenque", "^": "talud_rojo"},
-		"rides": true, "dry": true, "around": "scrub", "lookout": 8,
+		"rides": true, "dry": true, "around": "scrub", "lookout": 5,
 		"wild": ["olivarro", "incunablo", "tejagato"], "night": ["granducon"], "rare": "birretin", "levels": [49, 52],
 	},
 	"casa_museo": {

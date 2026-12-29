@@ -33,6 +33,7 @@ GREEN_CROP = ((150, 190, 92), (118, 162, 74), (84, 128, 62))
 CLAY = ((186, 112, 78), (156, 90, 60), (118, 64, 48))
 BRONZE = ramp5((176, 150, 96), (62, 54, 48))
 SKY_TOP, SKY_LOW = (112, 174, 226), (224, 236, 238)
+SKY_ZENITH = (84, 150, 216)
 
 
 def plank_door(d, mid, top, foot, half=8, arched=False, m=PLANK):
@@ -299,10 +300,27 @@ def cone(art, cx, top, base, half, seed, crown=10, haze=0.0, crag=5):
             px[x, y] = rgba(mix(tone[:3], (206, 214, 212), haze))
 
 
+def under_more_sky(art, seed, more=192):
+    """`art` with `more` rows of deeper sky and a few clouds above it: a tall screen climbs past a low picture."""
+    wide, high = art.size
+    tall, d = sheet(wide, high + more)
+    r = random.Random(seed)
+    for y in range(more):
+        d.line((0, y, wide, y), fill=rgba(mix(SKY_ZENITH, SKY_TOP, y / more)))
+    for _ in range(9):
+        x, y, long = r.randrange(wide), r.randrange(40, more - 10), r.randrange(40, 110)
+        for _ in range(r.randrange(4, 8)):
+            a, half = x + r.randrange(long), r.randrange(8, 20)
+            d.ellipse((a - half, y - half // 3, a + half, y + half // 3), fill=rgba((208, 224, 234)))
+            d.ellipse((a - half, y - half // 3 - 2, a + half - 3, y + half // 3 - 3), fill=rgba((248, 250, 246)))
+    tall.alpha_composite(art, (0, more))
+    return tall
+
+
 def countryside_view():
     """What rises beyond the cereal north of the stream: the sky, a far sierra, on the left a table hill with a flat
     top and banded scarps, lower than the pointed cone on the right, which carries a village and one tower on its
-    near flank; fields in strips come down to the map, 1824 x 320. Its last 24 rows are clear."""
+    near flank; fields in strips come down to the map, 1824 x 512. Its last 24 rows are clear."""
     wide, high = 1824, 320
     art, d = sheet(wide, high)
     r = random.Random("vista campina")
@@ -353,13 +371,13 @@ def countryside_view():
     strips(d, wide, horizon + 6, high - 24, horizon, r, WHEAT)
     for x in range(wide):
         d.line((x, high - 24, x, high), fill=CLEAR)
-    return art
+    return under_more_sky(art, "cielo campina")
 
 
 def hill_view():
     """The hill over the village, close: its slopes of olive scrub and ochre earth scored by gullies, a belt of red
     clay, and the flat crown of pale rock with the white survey pillar on it; the plain and the sky to the west of it, its summit right of the middle,
-    1824 x 320. Its last 24 rows are clear."""
+    1824 x 512. Its last 24 rows are clear."""
     wide, high = 1824, 320
     art, d = sheet(wide, high)
     r = random.Random("vista cerro")
@@ -380,7 +398,7 @@ def hill_view():
     d.rectangle((1165, 69, 1173, 72), fill=rgba((236, 236, 230)), outline=rgba((150, 150, 160)))
     for x in range(wide):
         d.line((x, high - 24, x, high), fill=CLEAR)
-    return art
+    return under_more_sky(art, "cielo cerro")
 
 
 def wheat_wake():
