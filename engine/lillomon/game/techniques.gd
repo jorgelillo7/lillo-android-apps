@@ -255,6 +255,8 @@ const FAMILIES := {
 	"golcantado": {"es": "Gol cantado", "en": "Goal Call", "of": "relaton", "element": "rayo", "power": [55, 80, 120], "cost": [6, 10, 16], "state": "aturdido", "chance": [25, 30, 35]},
 	"palazo": {"es": "Palazo", "en": "Big Stick", "of": "palosaurio", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16], "pounce": 1.3},
 	"lameton": {"es": "Lametón", "en": "Big Lick", "of": "algodogo", "element": "luz", "power": [55, 80, 120], "cost": [6, 10, 16], "sip": 0.35},
+	"lluviatreboles": {"es": "Lluvia de tréboles", "en": "Clover Shower", "of": "pattyreina", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16],
+		"stat": "attack", "by": -1, "on": "foe", "chance": [40, 50, 60]},
 	"peonza": {"es": "Peonza", "en": "Spinning Top", "of": "piruetina", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "state": "despeinado", "chance": [50, 60, 70]},
 }
 

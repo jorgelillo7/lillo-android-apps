@@ -13,7 +13,7 @@ const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
 ## The first forms whose lines close the bestiary, after the legendaries: found once, wild nowhere.
-const LAST_PAGES := ["dudu", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
+const LAST_PAGES := ["dudu", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -180,6 +180,8 @@ const SPECIES := {
 	"palosaurio": {"name": "Palosaurio", "m": 0.9, "element": "planta", "don": "tenaz", "second": "roca", "hp": 90, "attack": 90, "defence": 92, "speed": 62, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["parapeto", 11], ["enredo", 14], ["savia", 20], ["corral", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
 	"algodogo": {"name": "Algodogo", "m": 0.4, "element": "luz", "don": "sacudida", "hp": 86, "attack": 78, "defence": 78, "speed": 84, "techniques": [["embestida", 1], ["destello", 1], ["mordisco", 5], ["guardia", 10], ["contraluz", 14], ["clarear", 20], ["amago", 26], ["zancadilla", 32]], "catch": 0.3, "evolves": "", "at": 0},
 	"piruetina": {"name": "Piruetina", "m": 0.5, "element": "viento", "don": "caracter", "second": "rayo", "hp": 72, "attack": 86, "defence": 72, "speed": 100, "techniques": [["embestida", 1], ["rafaga", 1], ["amago", 5], ["calambre", 10], ["despeine", 14], ["soplido", 20], ["calambrazo", 26], ["descarga", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"patty": {"name": "Patty", "m": 0.3, "element": "luz", "don": "sacudida", "hp": 50, "attack": 46, "defence": 46, "speed": 56, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["pincho", 9], ["contraluz", 14], ["savia", 18], ["clarear", 24], ["enredo", 30]], "catch": 0.3, "evolves": "pattyreina", "at": 32},
+	"pattyreina": {"name": "Pattyreina", "m": 0.9, "element": "luz", "don": "sacudida", "second": "planta", "hp": 80, "attack": 78, "defence": 68, "speed": 74, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["pincho", 9], ["contraluz", 14], ["savia", 18], ["clarear", 24], ["enredo", 30]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 
