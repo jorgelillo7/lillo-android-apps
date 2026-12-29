@@ -25,6 +25,8 @@ const HUGGED := "jousts_hugged"
 ## Where the whale rises in the lists, and how many times its size it is shown.
 const RISES := Vector2i(19, 28)
 const GROWN := 3
+## How many tiles above where it rises a wide screen looks, so that its whole shape is seen.
+const WATCHED_ABOVE := 2
 ## The flag of the whale joined, the map and the tile where its wake rests until then, the picture of
 ## the wake, how near the player stands to be beside it, and the seconds of standing still that bring it.
 const JOINED := "whale_joined"
@@ -61,16 +63,16 @@ const KNIGHTS := [
 		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["abejarrayo", 52, ["avispero", "lodazo", "zancadilla"]]]},
 	{"id": "emma", "inks": ["2a2630", "e2b23a"], "device": [
 		"...........", "...o...o...", "..o.....o..", ".o.......o.", ".o.......o.", ".o.......o.", ".o.......o.", "..o.....o..", "...oo.oo...", ".....o.....", "..........."],
-		"team": [["bafleton", 50, ["descarga", "susto", "brio"]], ["sisonazo", 52, ["pedorreta", "pincho", "despeine"]]]},
+		"team": [["bafleton", 51, ["descarga", "susto", "brio"]], ["sisonazo", 53, ["pedorreta", "pincho", "despeine"]]]},
 	{"id": "adela", "inks": ["3c9a5a", "e2b23a"], "device": [
 		"...........", "...o...o...", "...o...o...", "...o...o...", "...ooooo...", "..ooooooo..", "..o#ooo#o..", "..ooooooo..", "...ooooo...", "...........", "..........."],
-		"team": [["farolera", 50, ["destello", "descarga", "contraluz"]], ["trashumon", 52, ["trashumancia", "soplido", "guardia"]]]},
+		"team": [["farolera", 51, ["destello", "descarga", "contraluz"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
 	{"id": "amaya", "inks": ["e58fb0", "3c9a5a"], "device": [
 		"...........", "...........", ".####.####.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo#.#oo#.", ".#oo###oo#.", ".#########.", "...........", "...........", "..........."],
 		"team": [["navileon", 50, ["destello", "mordisco", "guardia"]], ["granducon", 52, ["ojosdebrasa", "acecho", "zancadilla"]]]},
 	{"id": "ruben", "inks": ["d2402f", "3f6fc4"], "device": [
 		"...........", "....####...", "....####...", "...........", "..####.....", "..####.....", "...........", "..oooo.....", "..oooo.....", "...........", "..........."],
-		"team": [["caniculon", 50, ["fogonazo", "rafaga", "amago"]], ["mangaviento", 52, ["cernida", "pedrada", "fichar"]]]},
+		"team": [["caniculon", 49, ["fogonazo", "rafaga", "amago"]], ["mangaviento", 51, ["cernida", "pedrada", "fichar"]]]},
 	{"id": "arturo", "last": true, "inks": ["d2402f", "26305c"], "device": [
 		".....#.....", "....##.o...", "...###.oo..", "..####.ooo.", ".#####.oooo", ".....#.....", "###########", ".#########.", "..#######..", "...........", "..........."],
 		"team": [["alpargaton", 53, ["savia", "lodazo", "zancadilla"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},

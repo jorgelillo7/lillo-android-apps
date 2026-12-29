@@ -4,7 +4,7 @@ extends "res://main.gd"
 ## the package (the exclude_filter of export_presets.cfg).
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--jousts=<ribbons>` (with `--at` or a screen: past the ending with a team of five, the lists of Hita open and that many ribbons held; `--rode=<n>` marks the first of the team as having ridden), `--screen=jousts|riders|joust|whale|rural` with `--jousts` (the board of the lists, who rides against `--knight=<id>`, that bout, the whale's coming after `--taps` lines, the Rural Lillostela), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 
@@ -128,7 +128,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts", "jousts", "riders", "joust", "whale", "rural"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -144,6 +144,14 @@ func _debug_start(args: PackedStringArray) -> bool:
 		if LilloArgs.has("--rematch", args):
 			save.stamps = ["pano"]
 			save.flags["beat_" + LilloArgs.value("--rematch", "", args)] = true
+		if LilloArgs.has("--jousts", args):
+			save.party = ["acequion", "murallon", "relampardal", "cardonal", "praderon"].map(func(id: String) -> LillomonMonster: return LillomonMonster.new(id, 50))
+			save.give({LillomonItems.PALOMITAS: 3})
+			for flag: String in [LillomonMaps.LEGEND_AFTER, "seen_patio_leones", LillomonJousts.READ, LillomonJousts.OPEN]:
+				save.flags[flag] = true
+			for k: Dictionary in LillomonJousts.KNIGHTS.slice(0, int(LilloArgs.value("--jousts", "0", args))):
+				LillomonJousts.win(save, k, _day() - 1)
+			LillomonJousts.ride(save, save.party.slice(0, int(LilloArgs.value("--rode", "0", args))))
 		if LilloArgs.has("--stamps", args):
 			save.stamps = Array(LilloArgs.value("--stamps", "pano", args).split(",", false))
 			save.flags["rematch"] = true
@@ -324,6 +332,24 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "trials":
 			_cover_world()
 			screens.show_trials(save)
+		elif screen == "jousts":
+			_cover_world()
+			screens.show_jousts(save, _day())
+		elif screen == "riders" or screen == "joust":
+			var knight := LillomonJousts.knight(LilloArgs.value("--knight", "gabriel", args))
+			var riders := LillomonJousts.riders(knight)
+			if screen == "riders":
+				_cover_world()
+				screens.show_riders(save, riders, LillomonJousts.resting(save.party, riders))
+			else:
+				_joust(knight)
+				screens.riders_picked.emit.call_deferred(save.party.filter(func(m: LillomonMonster) -> bool: return not m.rode).slice(0, riders))
+		elif screen == "whale":
+			_whale_ends_it()
+			_tap_for_the_picture(int(LilloArgs.value("--taps", "0", args)))
+		elif screen == "rural":
+			_cover_world()
+			screens.show_lillostela(save, false, true)
 		elif screen == "trial":
 			_trial(LillomonTrials.trial(LilloArgs.value("--trial", "hilaria", args)))
 		elif screen == "rematch":

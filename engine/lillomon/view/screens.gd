@@ -1761,7 +1761,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	column.add_child(title)
 	var legends: Array = LillomonMaps.legends()
 	var old: Array = LillomonBestiary.OLD_ONES
-	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id)
+	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id) and not LillomonJousts.GIVES.has(id)
 	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
@@ -2037,7 +2037,7 @@ func show_jousts(save: LillomonSave, day: int) -> void:
 		if not open:
 			row.set_meta(CLOSED, true)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.custom_minimum_size = Vector2(528.0, 92.0)
+		row.custom_minimum_size = Vector2(528.0, 116.0)
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
 		var inside := HBoxContainer.new()
@@ -2133,7 +2133,7 @@ func show_riders(save: LillomonSave, size: int, resting: Array) -> void:
 		if rests:
 			row.set_meta(CLOSED, true)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.custom_minimum_size = Vector2(528.0, 92.0)
+		row.custom_minimum_size = Vector2(528.0, 116.0)
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			row.add_theme_stylebox_override(state, LillomonWidgets.paper(10))
 		var inside := HBoxContainer.new()
@@ -2240,6 +2240,9 @@ func _show_rural(save: LillomonSave, from_pass: bool) -> void:
 				words.add_theme_font_size_override("font_size", size_now)
 		if band[0] == "RuralDry":
 			words.rotation = -0.05
+		if band[0] == "RuralSigned":
+			words.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+			words.custom_minimum_size = band[1].size * scale
 		sheet.add_child(words)
 		words.position = band[1].position * scale
 		words.size = band[1].size * scale

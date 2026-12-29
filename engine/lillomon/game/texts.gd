@@ -3354,6 +3354,7 @@ const WORDS := {
 			"pozo_late": ["Pozo. Seco desde siempre.", "…Gotea. Antes no goteaba."],
 			"charca_before": ["Una charca de lluvia en mitad del solar. Nadie le ha puesto cartel."],
 			"lives_wayfarer": "Anda su camino de punta a punta. Hay que salirle al paso.",
+			"lives_whale": "Nada por debajo del trigo. No se la busca: se la espera.",
 			"parada_meets": "¡Travesierpe hace parada delante de ti!",
 			"pozo_meets": "¡Mayritón sale del agua, brasa a brasa!",
 			"charca_meets": "¡Cantanoche deja de cantar y te planta cara!",
@@ -7171,6 +7172,7 @@ const WORDS := {
 			"pozo_late": ["Well. Dry since for ever.", "…It drips. It did not use to."],
 			"charca_before": ["A rain pond in the middle of the plot. Nobody has put a sign on it."],
 			"lives_wayfarer": "It walks its road from end to end. You have to cross its path.",
+			"lives_whale": "It swims under the wheat. You do not look for it: you wait for it.",
 			"parada_meets": "Travesierpe makes its stop in front of you!",
 			"pozo_meets": "Mayritón comes out of the water, ember by ember!",
 			"charca_meets": "Cantanoche stops singing and stands up to you!",
@@ -7662,6 +7664,8 @@ func home_line(species: String) -> String:
 	var homes := LillomonMaps.homes(species)
 	if LillomonMaps.legends().has(species):
 		return t("lives_wayfarer")
+	if LillomonJousts.GIVES.has(species):
+		return t("lives_whale")
 	if homes.is_empty():
 		return t("lives_nowhere")
 	return t("lives_in") % ", ".join(homes.map(func(home: Dictionary) -> String:

@@ -222,7 +222,8 @@ func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at
 	assert_false(_others().is_empty())
 	for k: Dictionary in _others():
 		assert_eq(LillomonJousts.riders(k), LillomonJousts.PAIR)
-		assert_eq(k.team.map(func(member: Array) -> int: return member[1]), [50, LillomonMaps.LEGEND_LEVEL], "%s: squire and mount" % k.id)
+		assert_eq(k.team[1][1] - k.team[0][1], 2, "%s: the mount two levels over the squire" % k.id)
+		assert_between(k.team[1][1], LillomonMaps.LEGEND_LEVEL - 1, LillomonMaps.LEGEND_LEVEL + 1, "%s: the mount within a level of the one the legendaries are met at" % k.id)
 	assert_gt(LillomonJousts.LAST, LillomonJousts.PAIR)
 	assert_gte(LillomonJousts.TEAM, LillomonJousts.LAST + 1, "a team that enters can always rest whoever rode")
 
@@ -1086,3 +1087,37 @@ func test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_w
 	assert_false(save.flags.has(LillomonJousts.JOINED))
 	_stand(game, LillomonJousts.WAKE_AT + Vector2i.LEFT)
 	assert_true(_wake_lies(game), "and the wake is there on coming back")
+
+
+func test_the_album_counts_the_whale_apart_and_says_it_is_waited_for() -> void:
+	var game: Node = await _in_the_lists(4)
+	var save: LillomonSave = game.save
+	assert_eq(game.texts.home_line(WHALE), game.texts.t("lives_whale"))
+	assert_string_contains(LillomonTexts.WORDS.en.lives_whale, "wait")
+	save.seen = {}
+	save.caught = {}
+	for id: String in LillomonMaps.locals():
+		save.seen[id] = true
+	var said := func() -> String:
+		game.screens.show_bestiary(save)
+		await get_tree().process_frame
+		for label: Label in game.screens.find_children("*", "Label", true, false):
+			if label.text.begins_with(game.texts.t("bestiary_count").get_slice("%", 0)):
+				return label.text
+		return ""
+	var before: String = await said.call()
+	assert_ne(before, "")
+	save.meet(WHALE)
+	save.caught[WHALE] = true
+	assert_eq(await said.call(), before, "the whale is not one of the creatures of the road: it never takes the count past its end")
+
+
+func test_who_signs_the_rural_lillostela_is_written_inside_the_sheet() -> void:
+	var game: Node = await _in_the_lists(4)
+	game.screens.show_lillostela(game.save, false, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var sheet: TextureRect = _rural(game)
+	var signed: Label = sheet.find_child("RuralSigned", true, false)
+	assert_true(Rect2(Vector2.ZERO, sheet.size).encloses(Rect2(signed.position, signed.size)), "the line of who signs lies on the sheet: %s" % Rect2(signed.position, signed.size))
+	assert_between(signed.get_line_count(), 1, 4, "in a few lines")

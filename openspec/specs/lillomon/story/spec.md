@@ -2212,8 +2212,8 @@ for them.
 The jousts of the lists of Hita SHALL be held as data, in one list of knights that is open: nothing
 that reads it says how many there are. Each knight SHALL be one of the children who fight at a
 leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
-inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 50 and a
-mount at 52, each with a plan of three techniques it has learnt by that level, the mount's holding its
+inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 49 to 51 and a
+mount two levels over it, each with a plan of three techniques it has learnt by that level, the mount's holding its
 own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
 56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
 creature moved by the same levels so that its strongest is one under the player's best, never lower.
@@ -2233,7 +2233,7 @@ teach, between them, no more than the creatures of one daily rematch would.
 
 #### Scenario: the knights
 - **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
-- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a squire at 50 and a mount at the level the legendaries are met at
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
 - **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
 - **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
 - *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
@@ -2337,8 +2337,10 @@ Lillostela one for the Rural once the lists are won. The gold Lillostela is as i
 #### Scenario: the sheet and the pass
 - **WHEN** the Rural Lillostela is shown **THEN** its picture exists at the gold one's size, it says its title, "dryland", who, the whale's name and who signs, the ribbons held hang inside the paper kept for them each in a place of its own, the grid has as many columns as the list asks for, no line counts anything, and the gold one is shown as before when asked for
 - **WHEN** the pass is shown **THEN** a game with no ribbon shows none, one with a ribbon shows the row with it, and only a game that won the lists has the button to the Rural Lillostela, which opens it and comes back
+- **WHEN** the sheet is laid out **THEN** the line of who signs lies wholly on it, in a few lines
 - *Verifies:* `test_the_rural_lillostela_holds_the_ribbons_in_a_grid_sized_from_the_list_and_who_signs`,
-  `test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won`
+  `test_the_pass_shows_the_ribbons_from_the_first_and_the_rural_lillostela_once_the_lists_are_won`,
+  `test_who_signs_the_rural_lillostela_is_written_inside_the_sheet`
 
 ### Requirement: The wake that is waited for
 
@@ -2349,7 +2351,8 @@ wheat parts, the line that it is waited for and not looked for is said, and it i
 of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
 their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
 no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
-whoever has taken a step and waited again.
+whoever has taken a step and waited again. The album says of it that it is waited for, and it is
+not counted among the creatures that live on the road, seen or had.
 
 #### Scenario: where the wake rests and when
 - **WHEN** the map is read **THEN** the wake's tile is open walked ground by the bridge, with nothing on it and room to stand beside, and its picture exists
@@ -2364,6 +2367,11 @@ whoever has taken a step and waited again.
 - **WHEN** the bag has no treat, or the team is worn out **THEN** the Wayfarers' line for it is said and there is no fight; a fight lost wakes the player as any other and the wake is there on coming back
 - *Verifies:* `test_walking_past_the_wake_brings_nothing_and_three_seconds_of_standing_still_bring_the_whale`,
   `test_a_bag_without_treats_a_team_worn_out_or_a_fight_lost_leave_the_whale_waiting`
+
+#### Scenario: the whale in the album
+- **WHEN** its page is asked where it lives **THEN** the line says it is waited for
+- **WHEN** every creature of the road is seen and the whale is then seen and had **THEN** the album's count reads as before
+- *Verifies:* `test_the_album_counts_the_whale_apart_and_says_it_is_waited_for`
 
 ### Requirement: The train between halts already walked
 

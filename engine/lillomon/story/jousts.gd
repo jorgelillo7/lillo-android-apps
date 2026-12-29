@@ -237,7 +237,7 @@ func _whale_ends_it() -> void:
 	_show_goal()
 	LillomonSound.hush()
 	if battle_view._wide():
-		world.watch(LillomonJousts.RISES)
+		world.watch(LillomonJousts.RISES + Vector2i.UP * LillomonJousts.WATCHED_ABOVE)
 	await _tell(lines[0])
 	var left: Array = [world.dim()]
 	if not battle_view._hurried():
