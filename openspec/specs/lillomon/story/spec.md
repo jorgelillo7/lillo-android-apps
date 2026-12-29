@@ -759,16 +759,16 @@ name only another way of going.
 A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
 creature none of the five has, and behave as they do in everything below.
 
-A seventh, Adela, SHALL stand in Coslada with Gabriel, on the paving by the pond of the Puerto, on a
+A seventh, Adela, SHALL stand in Coslada, alone on the paving by the pond of the Puerto, on a
 tile that shuts no way and that nothing hides. Her strongest is the hare of the first meadows
 (Liebarro), which nobody else has as their strongest, and she behaves as the others do in everything
 below. Whatever counts or lists these trainers (the pass, the comeback, the row of the board) SHALL
 read who they are from the maps, so that a game saved before she came finds one more to meet and
 keeps every pin, polished pin and diploma it had.
 
-Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel by the lake of
-the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
-in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel on the green
+before the station, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
+in San Fernando (Rubén in the square of the Real Sitio, Amaya beside the library's door north of it), one to a place. None gives a stamp or shuts a way. Each SHALL
 bring four creatures whose strongest is a first creature nobody else of the five has, with the
 techniques planned for them, and fight as a leader does: changing creature, eating, working on the
 figures, to a leader's music, in the street. Their strongest SHALL stand at the level of the
@@ -789,9 +789,10 @@ is in "The special trainers come back after the Lillostela".
 - *Verifies:* `test_the_special_trainers_fight_at_a_leader_s_grade`
 
 #### Scenario: the fourth of Coslada
-- **WHEN** the map of the Puerto is looked at **THEN** she stands on the paved corner south-east of the pond, on nobody else's tile, a few steps from Gabriel, with nothing over her or in front of her, every tile that could be walked still walked to, and as small as the smallest of them on the map and in a fight
+- **WHEN** the map of the Puerto is looked at **THEN** she stands on the paved corner south-east of the pond, on nobody else's tile, the only one of them there, with nothing over her or in front of her, every tile that could be walked still walked to, and as small as the smallest of them on the map and in a fight
 - **WHEN** her team is read **THEN** its last is the hare, hers alone, and it follows the stamps as the others' do
-- *Verifies:* `test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way`,
+- **WHEN** the station quarter and the streets north of the Real Sitio are looked at **THEN** Gabriel stands on the green before the station and Amaya beside the library's door and not before it, each the only one of them on the map, walked round, with everybody and every sign still reached; neither is left where they stood, and each keeps their id, team and prize, so a game that had beaten them keeps its pin
+- *Verifies:* `test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way`, `test_the_children_are_spread_one_to_a_place_and_each_is_walked_up_to`,
   `test_the_special_trainers_fight_at_a_leader_s_grade`,
   `test_the_two_children_stand_on_the_same_floor_as_everybody_and_shorter`
 

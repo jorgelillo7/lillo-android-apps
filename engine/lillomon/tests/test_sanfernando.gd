@@ -169,6 +169,8 @@ func test_the_ring_road_leads_north_to_the_library_the_theatre_and_the_square_of
 		fountain += row.count("F")
 	assert_eq(fountain, 1, "one fountain, in the square")
 	for who: Dictionary in town.npcs:
+		if who.get("grade", false):
+			continue
 		for one: Array in who.get("team", []):
 			assert_between(int(one[1]), 8, 9, "%s fights at the levels of the town before its stamp" % who.id)
 		if who.has("team"):
