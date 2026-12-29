@@ -372,7 +372,8 @@ One, and slower than all of them. Its don is the shell, it is eighteen metres lo
 takes a treat as readily as a Wayfarer does. It SHALL know seven techniques from the start, all of them
 ones other creatures learn (hits of water, of plant and of no element, one that fills its breath, one
 that heals it, a guard and a soaking), and one of its own, Whale Hug, of water, which may leave the foe
-penned as often as a Wayfarer's own technique leaves its state.
+penned as often as a Wayfarer's own technique leaves its state. Like every creature it takes the
+common techniques of its two elements at their levels.
 
 It SHALL live in no grass, be in nobody's team, be put up by nobody and have no place of its own on
 any map: the lists of Hita are what brings it, and they are named as that in one place. The Wayfarers
