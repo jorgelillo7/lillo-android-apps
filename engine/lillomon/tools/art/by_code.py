@@ -5,8 +5,8 @@ back, the first black band on Sisillo's neck, one pose each of Granducón and Ta
 ruff turned to the fur of its body, with its ear flowers set again where the cut lost them; a clear mouth and a pink tongue on Derrapón, Relatón's
 slate body lighter, Algodogo's ears paler with a clean edge and a flatter topknot, a coral band round
 Piruetina's head, and Palosaurio's bark kept to its shoulder and its
-tail made one with its stick when it strikes, and seen from behind the specks off Encajón's cream back and a grey
-patch off the ground by Derrapón's shoe. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
+tail made one with its stick when it strikes, and seen from behind the specks off Encajón's cream back, its block
+back in its hand when it is hit, and Derrapón's smoke down from its hip to its shoe. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -311,6 +311,11 @@ def palosaurio_strike():
     p[left + 55, 42] = ink
     # A ragged edge where the skin turns to wood.
     for x, y in ((39, 47), (40, 48), (39, 49), (41, 48), (40, 50)): p[left + x, y] = (188, 130, 76, 255)
+    # Level lids in place of a frown.
+    lid, eye, skin = (28, 34, 56, 255), (57, 50, 55, 255), (115, 162, 80, 255)
+    for y, first, colours in ((21, 32, (skin,) * 5), (22, 30, (skin, skin, lid, lid, lid, lid, lid)), (23, 29, (skin, skin, lid, eye, eye, eye)),
+            (22, 22, (lid, skin)), (23, 22, (eye, skin))):
+        for x, colour in enumerate(colours, first): p[left + x, y] = colour
     im.save(OUT / "poses" / "palosaurio.png")
 
 
@@ -327,18 +332,55 @@ def encajon_back():
                     near = [p[x + i, y + j] for i in (-1, 0, 1) for j in (-1, 0, 1) if cream(p[x + i, y + j])]
                     if len(near) >= 3: specks[x, y] = max(near, key=near.count)
         for at, c in specks.items(): p[at] = c
+        if folder == "back/poses":
+            # Hit, it had let go of its yellow block: the one it holds when it strikes, set on its hand again.
+            cell = w // 3; block = im.crop((cell + 5, 12, cell + 17, 20))
+            im.paste(block, (2 * cell + 13, 24), block.getchannel("A"))
+            for x in range(15, 23): p[2 * cell + x, 32] = (16, 20, 65, 255)
         im.save(OUT / folder / "encajon.png")
 
 
+## Derrapón's puff of smoke in its front picture: row -> the first column of it.
+PUFF = {46: 54, 47: 53, 48: 52, 49: 52, 50: 51, 51: 50, 52: 48, 53: 48, 54: 48, 55: 49, 56: 49, 57: 48, 58: 47, 59: 46, 60: 46, 61: 46}
+## Seen from behind, the smoke was drawn over its hip. (file, left of the cell) -> the first column painted as tyre, row -> the
+## column of the tyre's edge (with nothing beyond it), row -> the last column kept, and how far the front's puff moves to its shoe.
+HIP = {
+    ("back/derrapon.png", 0): (36, {46: 43, 47: 42, 48: 41, 49: 40, 50: 38, 51: 37},
+        {43: 52, 44: 51, 45: 50, 46: 47, 47: 45, 52: 38, 53: 38, 54: 38, 55: 38, 56: 39}, (-4, 0)),
+    ("back/poses/derrapon.png", 0): (46, {41: 52, 42: 51, 43: 50, 44: 49, 45: 48},
+        {35: 58, 36: 57, 37: 54, 38: 53, 39: 53, 40: 53, 46: 50, 47: 52, 48: 52, 49: 53}, None),
+    ("back/poses/derrapon.png", 1): (43, {30: 51, 31: 51, 32: 51, 33: 51, 34: 51, 35: 50, 36: 50, 37: 49, 38: 49, 39: 48, 40: 48, 41: 47, 42: 46},
+        {26: 51, 27: 51, 28: 51, 29: 51}, (10, -7)),
+    ("back/poses/derrapon.png", 2): (46, {40: 52, 41: 52, 42: 51, 43: 50, 44: 48},
+        {45: 47, 46: 45, 47: 43, 48: 43, 49: 43, 50: 43, 51: 44, 52: 44, 53: 45}, None),
+}
+
+
 def derrapon_back():
-    """Striking, seen from behind, a flat grey patch lay on the ground by its shoe: it goes, the puff of smoke stays."""
-    im = Image.open(DRAWN / "back" / "poses" / "derrapon.png").convert("RGBA"); p = im.load(); left = im.width // 3
-    ink = (17, 22, 53, 255)
-    for y in range(46, im.height):
-        for x in range(left + 50, 2 * left):
-            r, g, b, a = p[x, y]
-            if a and r > 130 and b > r: p[x, y] = ink if p[x - 1, y][0] > 130 and p[x - 1, y][3] else (0, 0, 0, 0)
-    im.save(OUT / "back" / "poses" / "derrapon.png")
+    """Seen from behind: the smoke off its hip in every picture, the tyre painted whole where it lay, and at rest and
+    striking the front picture's puff on the ground behind its shoe; the grey patch that lay there goes."""
+    ink, tyre = (0, 0, 66, 255), (25, 31, 46, 255)
+    front = Image.open(OUT / "derrapon.png").convert("RGBA").load()
+    pictures = {name: Image.open(DRAWN / name).convert("RGBA") for name, _ in HIP}
+    for (name, cell), (first, edges, kept, move) in HIP.items():
+        im = pictures[name]; p = im.load(); wide = im.width // 3 if "poses" in name else im.width; left = cell * wide
+        for y, last in (edges | kept).items():
+            for x in range(last + 1, wide): p[left + x, y] = (0, 0, 0, 0)
+        for y, edge in edges.items():
+            for x in range(first, edge): p[left + x, y] = tyre
+            p[left + edge, y] = ink
+        for y, last in kept.items():
+            if p[left + last, y][3] and p[left + last, y][0] > 70: p[left + last, y] = ink
+        if move:
+            if cell:
+                for y in range(47, im.height):
+                    for x in range(left + 50, left + wide):
+                        r, g, b, a = p[x, y]
+                        if a and r > 130 and b > r: p[x, y] = ink if p[x - 1, y][0] > 130 and p[x - 1, y][3] else (0, 0, 0, 0)
+            for y, start in PUFF.items():
+                for x in range(start, 64):
+                    if front[x, y][3]: p[left + x + move[0], y + move[1]] = front[x, y]
+    for name, im in pictures.items(): im.save(OUT / name)
 
 
 if __name__ == "__main__":
