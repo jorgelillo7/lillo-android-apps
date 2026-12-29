@@ -60,6 +60,7 @@ SCENES = {
   "bar": "The ground is a floor of small cream and terracotta checked tiles. Scenery: the back room of a neighbourhood social club, seen from inside: a wall with a wooden dado and cream plaster above, a round dartboard in a wooden cabinet with its doors open, a blackboard with only chalk tally strokes, three small square tables with wooden chairs, a table football, a shelf of board game boxes with plain coloured lids, pennants in plain colours on a string, a wall clock with tick marks, a window with a net curtain. No bottles, no glasses, no drinks, no taps, no barrels, no smoking, no slot machines, no playing cards, no people, no letters, no numbers, no brand names, no logos.",
   "mirador": "The ground is a floor of pale wooden planks. Scenery: the inside of a wooden birdwatching hide at a lagoon, seen from inside: a back wall of rough upright planks with one long low viewing slit across its whole width, its wooden shutters propped open; through the slit a bright blue lagoon with reed beds, a small island and distant pale cliffs; under the slit a narrow shelf with a pair of binoculars, a notebook and a thermos; a wooden bench, a chart of bird silhouettes drawn as plain shapes with no writing, coats on pegs, roof beams above. No people, no letters, no numbers, no brand names.",
   "maqueta": "It is dusk, not daylight: the sky glows warm orange and pink just above the horizon and deepens to violet at the top, the clouds lit orange and pink from below, the first warm lamps lit. The ground is a neat lawn of short grass. Scenery, seen from low down as if we were small: a park of miniature monuments on lawns, each only knee high, none a copy of a real one: a slim straight-sided red and white iron radio mast with a small light on top, a little brick gateway with one pointed arch and two small turrets, a tiny arched stone bridge over a narrow blue channel of water, a little white windmill, a small domed temple, a row of toy-sized cypress trees, low box hedges and tiny lamp posts along gravel paths between them, the real park's tall trees dark against the sky behind. No people, no figures, no flags with emblems, no signs.",
+  "palenque": "The ground is pale raked sand, the floor of a jousting ground. Scenery: the lists of a small medieval hill town of central Spain on a festival morning. Across the whole width, at the far edge of the sand, a low barrier of oxblood-red planks between black posts. Behind it a few rows of grey-honey stone steps for the public, empty. Above the steps a long old town wall of rough rubble stone with capped merlons, with plain cloth pennants on poles along its top and plain banners hanging down its face, each of one flat colour with nothing drawn on it: red, yellow, green, blue and white. Behind the wall, rising into the sky, one big hill shaped like a cone with straight sides and a flat-cut top crowned by a small pale crag: its upper half bare straw-coloured grass, a broken band of red clay across its middle, and on its lower skirt a cluster of small ochre and cream houses with terracotta roofs and one square pale church tower. No people, no horses, no statues, no shields, no coats of arms, no emblems, no crosses or stripes on the banners, no letters, no numbers.",
 }
 TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-collecting role-playing game, tall vertical poster, in the "
   "polished style of the best box art of 1990s handheld role-playing games redrawn as pixel art. True pixel art on a grid about 240 pixels "
@@ -111,6 +112,23 @@ def haze(im):
                 px[x, y] = tuple(round(v + (h - v) * share) for v, h in zip(c, HAZE))
 
 
+## name -> where the model drew the step between two blues of the sky as a few striped rows, which read as a thin line
+## across it: the first and last of those rows of the grid, and the row the lower blue begins at.
+STRIPED = {"palenque": (62, 68, 65)}
+
+
+def one_step(im, first, last, lower):
+    """Makes the striped rows `first` to `last` of the sky one clean step, in place: the blue of the row above them
+    down to `lower`, the blue of the row below them from there on. Clouds keep their colours."""
+    px = im.load()
+    most = lambda y: max(im.crop((0, y, im.width, y + 1)).getcolors(im.width))[1]
+    above, below = most(first - 1), most(last + 1)
+    for x in range(im.width):
+        for y in range(first, last + 1):
+            if any(sum(abs(a - b) for a, b in zip(px[x, y], blue)) < 40 for blue in (above, below)):
+                px[x, y] = above if y < lower else below
+
+
 def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
@@ -157,7 +175,10 @@ def main(names):
             im = im.resize(GRID, Image.BOX)
             if name not in INSIDE:
                 haze(im)
-            im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
+            im = im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+            if name in STRIPED:
+                one_step(im, *STRIPED[name])
+            im.save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
 
