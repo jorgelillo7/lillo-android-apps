@@ -87,7 +87,7 @@ func test_the_whale_hug_is_its_own_and_pens_whoever_it_hugs() -> void:
 func test_the_wayfarers_stay_three_and_the_whale_is_counted_apart() -> void:
 	assert_eq(LillomonMaps.legends(), ["mayriton", "travesierpe", "cantanoche"])
 	assert_eq(LillomonBestiary.LEGEND_PAGES, ["mayriton", "travesierpe", "cantanoche", WHALE], "its page goes last")
-	assert_eq(LillomonBestiary.pages()[-1], WHALE)
+	assert_eq(LillomonBestiary.pages()[-1 - LillomonBestiary.LAST_PAGES.size()], WHALE)
 	assert_eq(LillomonScreens.page_numbers()[WHALE], LillomonBestiary.SPECIES.size() - LillomonBestiary.LAST_PAGES.size(), "the last of the legendaries' pages")
 	assert_eq(LillomonBestiary.SPECIES.size(), 135)
 	var save := LillomonSave.new()
@@ -1130,7 +1130,7 @@ func test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for() 
 	var save: LillomonSave = game.save
 	assert_eq(game.texts.home_line(WHALE), game.texts.t("lives_whale"))
 	assert_string_contains(LillomonTexts.WORDS.en.lives_whale, "wait")
-	assert_eq(LillomonBestiary.pages()[-1], WHALE, "the last page")
+	assert_eq(LillomonBestiary.pages()[-1 - LillomonBestiary.LAST_PAGES.size()], WHALE, "the last page of the legendaries")
 	save.seen = {"acequion": true}
 	save.caught = {"acequion": true}
 	var said := func() -> String:
