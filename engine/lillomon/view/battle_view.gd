@@ -157,6 +157,7 @@ var _stars: Control
 var _used := {}
 ## picture -> where its drawn part starts, for a trainer's figure.
 var _used_from := {}
+var _cuts := {}
 ## Pixels each side's creature has given up to fit the screen.
 var _less := {}
 ## Where across its frame each side's creature grows from, once it has been moved off an edge.
@@ -716,6 +717,7 @@ func _keep_figure_in() -> void:
 	var figure: Control = _sides.foe.spot.get_node_or_null("Trainer")
 	if figure == null:
 		return
+	_join_the_pair(figure)
 	if _staged():
 		# A pair is wider than the room behind their creature: their faces keep clear of its plate.
 		var under: float = _sides.foe.box.get_global_rect().end.x - figure.size.x * FIGURE_AIR - figure.global_position.x
@@ -740,6 +742,94 @@ func _keep_figure_in() -> void:
 	var above := global_position.y + EDGE_CLEAR - figure.global_position.y
 	if above > 0.5:
 		figure.position.y += above
+	if _wide():
+		_part_the_pair(figure)
+
+
+## A picture of two whose second face a large creature covers is cut between them: the first stays
+## where they stand and the second, the node "Partner", steps out to the creature's other side, or
+## in front of its far end where the screen has no room beside.
+func _part_the_pair(figure: TextureRect) -> void:
+	var whole := figure.texture
+	if figure.size.x <= figure.size.y * ONE_WIDE or whole is AtlasTexture:
+		return
+	var cut := _between_two(whole)
+	var wide := whole.get_size().x
+	if cut <= 0.0 or not _covered(_face(figure.global_position + Vector2(figure.size.x * cut / wide, 0.0), figure.size, whole, Rect2(cut, 0.0, wide - cut, whole.get_size().y))):
+		return
+	var second := Rect2(cut, 0.0, wide - cut, whole.get_size().y)
+	var partner := TextureRect.new()
+	partner.name = "Partner"
+	partner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	partner.stretch_mode = TextureRect.STRETCH_SCALE
+	partner.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	partner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	partner.texture = _piece(whole, second)
+	partner.size = Vector2(figure.size.x * second.size.x / wide, figure.size.y)
+	figure.set_meta("whole", whole)
+	# The first keeps the picture's width, empty where the second stood, so nothing else moves.
+	var first := _piece(whole, Rect2(0.0, 0.0, cut, whole.get_size().y))
+	first.margin = Rect2(0.0, 0.0, wide - cut, 0.0)
+	figure.texture = first
+	figure.add_child(partner)
+	var face := _face(Vector2.ZERO, figure.size, whole, second)
+	var left := _standing("foe").end.x + APART - face.position.x
+	left = minf(left, global_position.x + size.x - EDGE_CLEAR - partner.size.x)
+	partner.global_position = Vector2(left, figure.global_position.y)
+	face.position += partner.global_position
+	partner.z_index = 1 if _covered(face) else 0
+
+
+## Puts a parted pair back in one picture, so that it is seated again from the start.
+func _join_the_pair(figure: TextureRect) -> void:
+	if not figure.has_meta("whole"):
+		return
+	figure.texture = figure.get_meta("whole")
+	figure.remove_meta("whole")
+	var partner := figure.get_node_or_null("Partner")
+	if partner != null:
+		figure.remove_child(partner)
+		partner.queue_free()
+
+
+## True when the foe's creature, standing taller than `face`, covers more of it than a face bears.
+func _covered(face: Rect2) -> bool:
+	var body := _standing("foe")
+	return body.position.y < face.position.y and body.intersection(face).size.x > face.size.x * HIDDEN_SHARE
+
+
+## The face of whoever is drawn in `part` of a picture shown `shown` large with its corner at
+## `from`: the top third of what is drawn of them. `from` is where `part` begins on the screen.
+func _face(from: Vector2, shown: Vector2, picture: Texture2D, part: Rect2) -> Rect2:
+	var drawn := picture.get_image().get_region(Rect2i(part)).get_used_rect()
+	var unit := shown / picture.get_size()
+	return Rect2(from + Vector2(drawn.position) * unit, Vector2(drawn.size) * unit * Vector2(1.0, 0.34))
+
+
+## The column of a picture of two where nothing is drawn between them, 0 when they touch.
+func _between_two(picture: Texture2D) -> float:
+	if _cuts.has(picture):
+		return _cuts[picture]
+	var image := picture.get_image()
+	var found := 0.0
+	for x in range(image.get_width() / 3, image.get_width() * 2 / 3):
+		var clear := true
+		for y in image.get_height():
+			if image.get_pixel(x, y).a > 0.1:
+				clear = false
+				break
+		if clear:
+			found = float(x)
+			break
+	_cuts[picture] = found
+	return found
+
+
+func _piece(picture: Texture2D, part: Rect2) -> AtlasTexture:
+	var piece := AtlasTexture.new()
+	piece.atlas = picture
+	piece.region = part
+	return piece
 
 
 ## The head and chest of the trainer's `figure` on the screen: the upper half of what is drawn of

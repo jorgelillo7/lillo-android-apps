@@ -207,7 +207,6 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 20], "to": "humedal", "land": [1, 1]}, {"at": [12, 20], "to": "humedal", "land": [2, 1]}, {"at": [23, 6], "to": "casco", "land": [1, 11]}, {"at": [23, 7], "to": "casco", "land": [1, 12]}, {"at": [23, 8], "to": "casco", "land": [1, 13]}, {"at": [23, 9], "to": "casco", "land": [1, 14]}],
 		"npcs": [
-			{"id": "gabriel", "at": [8, 12], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 11, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 12], ["latacol", 12], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
 			{"id": "adela", "at": [9, 14], "actor": "adela", "facing": "down", "grade": true, "gives": "bocata", "team": [["raposin", 11], ["juncalin", 12], ["cernillo", 12, ["rafaga", "fichar", "pedrada"]], ["liebarro", 12, ["zancadilla", "lodazo", "embestida"]]]},
 			{"id": "vecina_puerto", "at": [10, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [5, 16], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
@@ -385,6 +384,7 @@ const MAPS := {
 			{"id": "viajero", "at": [16, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "mozo_nave", "at": [8, 12], "actor": "chatarrero", "facing": "right", "team": [["muellin", 8], ["latacol", 7]], "pays": 0.1, "gives": "bocata"},
 			{"id": "jardinera_estacion", "at": [19, 14], "actor": "hortelana", "facing": "down", "team": [["cardillo", 8], ["latacol", 8]], "pays": 0.1, "gives": "bocata"},
+			{"id": "gabriel", "at": [7, 10], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 11, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 12], ["latacol", 12], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
 		],
 		"finds": [{"id": "find_estacion", "at": [1, 8], "item": "bocata"}],
 		"signs": [{"at": [6, 7], "text": "sign_estacion"}], "pictures": {"2,5": "estacion_sanfernando_9", "12,5": "estacion_vieja_5", "2,13": "nave_6", "13,13": "adosados_6"},
@@ -458,7 +458,6 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}, {"at": [8, 13], "to": "subterranea", "land": [2, 3], "stamp": "pano", "notice": "subterranea_needs_stamp"}, {"at": [31, 0], "to": "trebol", "land": [15, 23]}, {"at": [32, 0], "to": "trebol", "land": [16, 23]}],
 		"npcs": [
-			{"id": "amaya", "at": [24, 8], "actor": "amaya", "facing": "down", "grade": true, "spares": 1, "brings": "regalin", "team": [["callejin", 9, ["susto", "mordisco", "amago"]], ["regalin", 10, ["destello", "guardia", "embestida"]], ["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "picotazo"]]]},
 			{"id": "ruben", "at": [18, 5], "actor": "ruben", "facing": "down", "grade": true, "spares": 1, "gives": "bocata", "team": [["tortillin", 12, ["lodazo", "ascua", "guardia"]], ["castasca", 12, ["ascua", "embestida", "guardia"]], ["lucerna", 12], ["chivasco", 12, ["ascua", "amago", "pedrada"]]]},
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
@@ -518,6 +517,7 @@ const MAPS := {
 			{"id": "tejedora_real", "at": [12, 22], "actor": "hortelana", "facing": "up", "name": "vecina", "says": "tejedora_real"},
 			{"id": "estudiante_real", "at": [5, 7], "actor": "aprendiza", "facing": "down", "team": [["ciguin", 8], ["cardillo", 9]], "pays": 0.1, "gives": "pipas"},
 			{"id": "patinadora_trebol", "at": [28, 8], "actor": "patinadora", "facing": "left", "team": [["vencejin", 9], ["liebarro", 8]], "pays": 0.1, "gives": "cantimplora"},
+			{"id": "amaya", "at": [3, 15], "actor": "amaya", "facing": "down", "grade": true, "spares": 1, "brings": "regalin", "team": [["callejin", 9, ["susto", "mordisco", "amago"]], ["regalin", 10, ["destello", "guardia", "embestida"]], ["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "picotazo"]]]},
 		],
 		"finds": [{"id": "find_trebol", "at": [17, 5], "item": "palomitas"}],
 		"signs": [{"at": [10, 15], "text": "sign_biblioteca_real"}, {"at": [21, 15], "text": "sign_teatro_real"}, {"at": [15, 10], "text": "sign_trebol"}, {"at": [21, 7], "text": "sign_parque_mayo"}, {"at": [17, 19], "text": "sign_a_plaza_espana"}], "pictures": {"2,3": "pisos_torrejon_5", "9,4": "brick_4", "2,10": "biblioteca_real_7", "22,10": "casa_cultura_torrejon_8", "2,18": "tejedores_4", "8,18": "tejedores_6", "19,18": "tejedores_6", "27,18": "tejedores_4"},
@@ -4248,13 +4248,22 @@ static func landing(map: String, to: Vector2i) -> Vector2i:
 	return to + Vector2i.DOWN if tile(map, to) == LEDGE else to
 
 
-## The trainers who fight at a leader's grade, in the order the maps give them.
+## The first trainers of a leader's grade, in the order a player has always been shown them.
+const GRADED_FIRST := ["gabriel", "adela", "bruno", "emma", "amaya", "ruben", "arturo"]
+
+
+## The trainers who fight at a leader's grade: the first of them in their known order wherever
+## they stand, then any other in the order the maps give them.
 static func graded() -> Array:
-	var ids: Array = []
+	var found: Array = []
 	for map: String in MAPS:
 		for n: Dictionary in MAPS[map].npcs:
 			if n.get("grade", false):
-				ids.append(n.id)
+				found.append(n.id)
+	var ids: Array = GRADED_FIRST.filter(func(id: String) -> bool: return found.has(id))
+	for id: String in found:
+		if not ids.has(id):
+			ids.append(id)
 	return ids
 
 
