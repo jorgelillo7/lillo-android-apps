@@ -2062,8 +2062,10 @@ Who gives which is one list, and one more is one more row in it.
 - **WHEN** the list is read **THEN** eight give one of one form each, with its page among the last and words for it in both languages; a child beaten since coming back, a friend beaten in a friendly and the captain with the match won have theirs to give, and nobody else
 - **WHEN** a game that had already beaten one of them speaks to them with a full team **THEN** the creature goes to the box at level 40, is counted as owned and is not given again
 - **WHEN** a friend's first friendly is won **THEN** the star is handed over in that talk and joins the team
+- **WHEN** the Big Match is won with a full team **THEN** the captain hands his own over in that talk and it goes to the box
 - *Verifies:* `test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team`,
-  `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`
+  `test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing_lost`,
+  `test_the_big_match_is_played_at_meco_against_javi_alone_and_pays_once`
 
 ### Requirement: The road east of Meco
 
