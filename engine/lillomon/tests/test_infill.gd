@@ -138,5 +138,8 @@ func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() 
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "l", said + ": no lamp stands right before it")
 			for under: Vector2i in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(-1, 2), Vector2i(1, 2)]:
 				assert_ne(LillomonMaps.tile(map, at + under), "A", said + ": no tree's crown is over it")
+			if LillomonMaps.look(map, "A", "poplar") == "platano":
+				for beside: Vector2i in [Vector2i(-1, 1), Vector2i(1, 1)]:
+					assert_ne(LillomonMaps.tile(map, at + beside), "A", said + ": no plane tree's crown reaches it from the side")
 			if at.y + 2 == size.y:
 				assert_false("T".contains(LillomonMaps.tile(map, at + Vector2i.DOWN)), said + ": not under the wood that closes the map")
