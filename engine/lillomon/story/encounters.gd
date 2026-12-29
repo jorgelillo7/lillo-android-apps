@@ -117,6 +117,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _wall()
 		elif id == CUP_SHELF:
 			await _shelf()
+		elif id == SOFA:
+			await _sofa()
 		elif id == CHAMPION_DOOR:
 			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
@@ -247,6 +249,9 @@ func _stepped(at: Vector2i) -> void:
 	if not save.started():
 		return
 	if await _glimpse(at):
+		return
+	if world.map == BEHIND_SOFA[0] and at == BEHIND_SOFA[1] and save.dummy() == "missing":
+		await _sofa()
 		return
 	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
 		_calm -= 1

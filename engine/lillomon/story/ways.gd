@@ -3,10 +3,62 @@ extends "res://story/big_match.gd"
 ## of the office and the wall.
 
 
+## The creature that was a dummy, the level it comes at, whose it was, the sign of the sofa and the tile behind it.
+const DUMMY := "chupetoso"
+const DUMMY_LEVEL := 25
+const DUMMY_BABY := "bebe"
+const SOFA := "sign_chalet_sofa"
+const BEHIND_SOFA := ["chalet", Vector2i(1, 3)]
+
+
 ## What somebody has to say before their usual lines, about a side story that is going on. True
 ## when they said it.
 func _side_word(who: Dictionary) -> bool:
-	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who)
+	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who) or await _dummy_word(who)
+
+
+## The baby of the house whose dummy got away: it cries while the dummy is missing, and once it is found the dummy
+## is handed back, turns out to be a creature and comes along with no fight.
+func _dummy_word(who: Dictionary) -> bool:
+	if who.id != DUMMY_BABY or not save.dummy() in ["missing", "found"]:
+		return false
+	if save.dummy() == "missing":
+		await _say(who.name, who.plays, "bebe_llora")
+		return true
+	await _say(who.name, who.plays, "bebe_vuelve")
+	var friend := _wild(DUMMY, DUMMY_LEVEL)
+	var joined := save.keep(friend)
+	save.flags[LillomonSave.DUMMY_JOINED] = true
+	save.note_owned()
+	_keep()
+	_show_goal()
+	LillomonSound.play("caught")
+	await _tell(texts.t("chupetoso_joins"))
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
+	return true
+
+
+func _play_word(who: Dictionary) -> String:
+	return "bebe_despues" if who.id == DUMMY_BABY and save.dummy() == "joined" else super(who)
+
+
+## What is behind the sofa of that house, looked at or stood behind: nothing to say before the dummy is missing.
+func _sofa() -> void:
+	match save.dummy():
+		"missing":
+			save.flags[LillomonSave.DUMMY_FOUND] = true
+			_keep()
+			LillomonSound.play("caught")
+			await _tell_all("sofa_chupete")
+		"found":
+			await _tell(texts.t("sofa_cogido"))
+		"joined":
+			await _tell(texts.t("sofa_pelusa"))
+
+
+func _tell_all(key: String) -> void:
+	for line: String in texts.lines(key):
+		await _tell(line)
 
 
 ## The first creature of the party that grows by `way`, null with none.

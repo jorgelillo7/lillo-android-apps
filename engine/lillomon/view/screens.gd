@@ -27,6 +27,8 @@ signal halt_picked(map: String)
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
+## The creature that is a dummy: offered one out of a fight, it says so.
+const WEARS_ITS_OWN := "chupetoso"
 const RECORD_CREATURE := 64.0
 ## The Lillostela's sheet and where things go on it, in its own pixels: the title's band, the
 ## band of who, the place of how long, the first ring's corner, the step between rings and a ring's side.
@@ -1297,7 +1299,7 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	for item in carried:
 		var row := LillomonWidgets.item_row(item, save.bag[item], texts)
 		if LillomonItems.for_wild(item):
-			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild" if LillomonItems.is_treat(item) else "only_wild_chupete")))
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild" if LillomonItems.is_treat(item) else ("chupete_propio" if not save.party.is_empty() and save.party[0].species == WEARS_ITS_OWN else "only_wild_chupete"))))
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)

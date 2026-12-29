@@ -135,6 +135,11 @@ func _darts_played(rival: String, mine: int, theirs: int) -> void:
 		await _tell(texts.t("darts_prize"))
 
 
+## The key of what such a one says first.
+func _play_word(who: Dictionary) -> String:
+	return who.id
+
+
 ## Somebody too small to give orders offers a fight that is none: their creature `plays` is
 ## shown, a few lines go by, and nothing of the game changes.
 func _play_at_fighting(who: Dictionary) -> void:
@@ -142,8 +147,9 @@ func _play_at_fighting(who: Dictionary) -> void:
 	world.locked = true
 	pad.release()
 	team_button.visible = false
-	var lines: Array = texts.saying(who.id, _spoken.get(who.id, 0)).duplicate()
-	_spoken[who.id] = int(_spoken.get(who.id, 0)) + 1
+	var word := _play_word(who)
+	var lines: Array = texts.saying(word, _spoken.get(word, 0)).duplicate()
+	_spoken[word] = int(_spoken.get(word, 0)) + 1
 	dialog.ask(texts.t("name_" + speaker), who.plays, lines + [texts.t(who.id + "_ask")], [texts.t("yes"), texts.t("not_now")], 1)
 	var picked: int = await dialog.answered
 	team_button.visible = save.started()
