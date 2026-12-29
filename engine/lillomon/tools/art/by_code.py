@@ -2,7 +2,8 @@
 head joined to its body and a fluorescent edge all round it seen from behind, Porrazo's rounded top cut flat and slanted as on its back, copper tips on the pincers of
 Cangrillo and Pinzarro seen from behind, the closed thistle bud on Cardillo's head, the lamb asleep on Carlancón's
 back, the first black band on Sisillo's neck, one pose each of Granducón and Taludín put right, and Praderón's cream
-ruff turned to the fur of its body, with its ear flowers set again where the cut lost them. Sisillo's band
+ruff turned to the fur of its body, with its ear flowers set again where the cut lost them. Chupetoso's three poses
+from behind are made here from its front poses, the face painted over. Sisillo's band
 goes before its sheets are drawn, which copy it.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
@@ -11,7 +12,7 @@ shows into assets/creatures/, so it can be run again at any time. A creature dra
 into source/as_drawn/ first; the places written here are those of the pictures as they are drawn today. Billed nothing.
 """
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 DRAWN = Path(__file__).resolve().parent / "source" / "as_drawn"
 OUT = Path(__file__).resolve().parents[2] / "assets" / "creatures"
@@ -214,6 +215,65 @@ def praderon():
         im.save(OUT / folder / "praderon.png")
 
 
+def chupetoso():
+    """Its three poses seen from behind are its front poses with the face gone: what the honey of the head holds (eyes,
+    muzzle, cheeks, the bubble, the paw at the mouth) is painted the head's own honey, with a darker rim below, as its
+    back at rest is. The shield, the ears, the ring and the tilt of each pose stay."""
+    im = Image.open(OUT / "poses" / "chupetoso.png").convert("RGBA"); p = im.load()
+    wide, high = im.size; cell = wide // 3
+    honey = lambda c: c[3] and c[0] > 190 and 100 < c[1] < 215 and c[2] < 145 and c[0] - c[2] > 95 and c[1] - c[2] > 40
+    blue = lambda c: c[3] and c[2] > c[0] + 20 and sum(c[:3]) > 300
+    ink = lambda c: c[3] and sum(c[:3]) < 200
+    base, dark, line, cream = (234, 168, 90, 255), (210, 120, 65, 255), (23, 16, 62, 255), (248, 225, 187, 255)
+    for left in range(0, cell * 3, cell):
+        inside = lambda n: left <= n[0] < left + cell and 0 <= n[1] < high
+        patches, seen = [], set()
+        for start in [(x, y) for y in range(high) for x in range(left, left + cell) if honey(p[x, y])]:
+            if start in seen: continue
+            patch, todo = {start}, [start]
+            while todo:
+                x, y = todo.pop()
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if inside(n) and n not in patch and honey(p[n]): patch.add(n); todo.append(n)
+            seen |= patch; patches.append(patch)
+        patches.sort(key=len, reverse=True)
+        head = set(patches[0])
+        low, west, east = max(y for _, y in head), min(x for x, _ in head), max(x for x, _ in head)
+        for patch in patches[1:]:
+            # A part of the face the muzzle or a cheek cuts off; the paws hang below the head and stay out.
+            if len(patch) >= 6 and max(y for _, y in patch) <= low and min(x for x, _ in patch) >= west - 2 and max(x for x, _ in patch) <= east + 2:
+                head |= patch
+        def half(points):
+            hull = []
+            for q in points:
+                while len(hull) > 1 and (hull[-1][0] - hull[-2][0]) * (q[1] - hull[-2][1]) - (hull[-1][1] - hull[-2][1]) * (q[0] - hull[-2][0]) <= 0: hull.pop()
+                hull.append(q)
+            return hull
+        points = sorted(head)
+        shape = Image.new("1", im.size)
+        ImageDraw.Draw(shape).polygon(half(points)[:-1] + half(points[::-1])[:-1], fill=1, outline=1)
+        covered = {(x, y) for y in range(high) for x in range(left, left + cell) if shape.getpixel((x, y))}
+        rows, columns = {}, {}
+        for x, y in covered:
+            a = rows.setdefault(y, [x, x]); a[0] = min(a[0], x); a[1] = max(a[1], x)
+            b = columns.setdefault(x, [y, y]); b[0] = min(b[0], y); b[1] = max(b[1], y)
+        top, bottom = min(rows), max(rows)
+        for x, y in covered:
+            deep = min(x - rows[y][0], rows[y][1] - x, y - columns[x][0], columns[x][1] - y) > 3
+            # The ears' own lines, in the top of the head, stay.
+            if (honey(p[x, y]) and not (deep and p[x, y][0] < 225)) or (ink(p[x, y]) and y < top + (bottom - top) * 0.3): continue
+            p[x, y] = base
+        for x, y in covered:
+            if y > top + (bottom - top) * 0.55 and (columns[x][1] - y < 2 or rows[y][1] - x < 2): p[x, y] = dark
+        for y, (west, east) in rows.items():
+            for x in (west - 1, east + 1):
+                if inside((x, y)) and p[x, y][3] and not ink(p[x, y]) and (x, y) not in covered: p[x, y] = line
+        for y in range(high):
+            for x in range(left, left + cell):
+                if blue(p[x, y]): p[x, y] = cream
+    im.save(OUT / "back" / "poses" / "chupetoso.png")
+
+
 if __name__ == "__main__":
-    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon()
+    garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon(); chupetoso()
     print("done")
