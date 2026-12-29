@@ -99,6 +99,24 @@ func test_each_child_is_seen_on_the_road_from_the_lillostela_until_the_lists_ope
 	assert_true(LillomonMaps.present(LillomonMaps.npc("hita", "justa_arturo"), STAGES[3]), "he is in the lists once they open")
 
 
+func test_nobody_reaches_the_road_past_villanueva_without_entering_it() -> void:
+	var walked := {"meco": true}
+	var queue: Array = ["meco"]
+	while not queue.is_empty():
+		var here: String = queue.pop_back()
+		for exit: Dictionary in LillomonMaps.MAPS[here].exits:
+			if exit.to != "villanueva" and not walked.has(exit.to):
+				walked[exit.to] = true
+				queue.append(exit.to)
+	assert_true(walked.has("tractores"))
+	for map: String in ["alovera", "azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque", "patio_leones", "campina", "hita"]:
+		assert_false(walked.has(map), "%s is only walked to through Villanueva" % map)
+	for halt: String in LillomonMaps.STATIONS:
+		assert_true(walked.has(halt) or LillomonMaps.halts({"seen_" + halt: true}, "estacion").has(halt), halt)
+	assert_eq(LillomonMaps.halts({}, "estacion"), [], "and the train only stops where the player has walked")
+	assert_true(LillomonMaps.MAPS.meco.exits.any(func(e: Dictionary) -> bool: return e.to == "tractores" and e.get("flag", "") == WON), "the road itself asks for the Lillostela")
+
+
 func test_what_the_children_say_on_the_way() -> void:
 	var es: Dictionary = LillomonTexts.WORDS.es
 	assert_eq(es.arturo_trigo, ["El trigo se ha movido. Yo no he sido.", "Todavía no es mío."])

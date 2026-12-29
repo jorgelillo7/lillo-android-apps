@@ -2224,12 +2224,14 @@ for them.
 
 #### Scenario: the children seen on the way
 - **WHEN** the road is read **THEN** each of the eight places has its child with their own figure and name, no team, stamp, pay or gift, shown from the Lillostela until the lists open (the one of Meco until Villanueva is entered), each still fights at home and never leaves it, and the last of them is in the lists once they open
+- **WHEN** the ways of the maps are followed from Meco without entering Villanueva **THEN** no map of the road past it is reached, the road itself asks for the Lillostela, and the train only stops where the player has walked
 - **WHEN** their words are read **THEN** they are the ones written, in both languages, the one of Meco does not repeat what he says at home, and the legend of the bridge is told as what people say
 - **WHEN** each stands on the map **THEN** only their own tile is shut, they can be walked up to, nobody arrives there on foot or by train, no trainer stands right before them, and no sign or find shares the tile
 - **WHEN** a game kept on one of their tiles is opened at each stage of the road **THEN** it wakes on free ground beside them while they are there, and on the same tile when they are not
 - **WHEN** their figures, what shows once, the furrow, the hollow and the fence it is read over are set against every picture that stands or hangs on their maps **THEN** none is painted over
 - *Verifies:* `test_each_child_is_seen_on_the_road_from_the_lillostela_until_the_lists_open_and_is_never_fought`,
   `test_what_the_children_say_on_the_way`,
+  `test_nobody_reaches_the_road_past_villanueva_without_entering_it`,
   `test_nobody_new_cuts_a_way_or_stands_where_somebody_arrives`,
   `test_a_game_kept_where_somebody_now_stands_wakes_beside_them_and_on_them_never`,
   `test_nothing_stands_over_the_children_and_the_traces_seen_on_the_road_before_the_lists`

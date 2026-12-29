@@ -599,7 +599,7 @@ def reed_back():
             tone = straw[max(0, min(4, int(4.6 - 4 * depth + (0.7 if (x + 2 * y) % 5 == 0 else 0))))]
             px[x, y] = rgba(tone)
         if top < 44:
-            px[x, top] = rgba((132, 96, 48))
+            px[x, top] = px[x, top + 1] = rgba((132, 96, 48))
     for lift in (6, 11):
         for x in range(22, 96):
             t = (x - 6) / 99
