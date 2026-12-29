@@ -135,6 +135,8 @@ func test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp() 
 		if map == LillomonJousts.WAKE_MAP:
 			for across: int in [-1, 0, 1]:
 				things.append({"id": "the whale's wake", "at": [LillomonJousts.WAKE_AT.x + across, LillomonJousts.WAKE_AT.y]})
+		if map == LillomonJousts.LOST_MAP:
+			things.append({"id": "the lost one's mark", "at": [LillomonJousts.LOST_AT.x, LillomonJousts.LOST_AT.y]})
 		for sight: Dictionary in LillomonMaps.MAPS[map].get("sightings", []):
 			things.append(sight)
 		for thing: Dictionary in things:

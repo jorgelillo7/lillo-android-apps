@@ -3845,7 +3845,7 @@ func test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dum
 	assert_true(grown.learnt().has("chiton") and grown.learnt().has("sombrajo"), "its own, and the late one of its element")
 	assert_false(LillomonMonster.new("chupetoso", 45).learnt().has("sombrajo"))
 	var order: Array = LillomonBestiary.pages()
-	assert_eq(order.find("chupetoso"), order.find("ballenares") + 1 + LillomonBestiary.LAST_PAGES.find("chupetoso"), "its page comes after the legendaries'")
+	assert_eq(order.find("chupetoso"), order.find("dudurrey") + 1, "its page comes after the legendaries' and the line found before it")
 	for language: String in ["es", "en"]:
 		var texts := LillomonTexts.for_language(language)
 		for key: String in ["page_chupetoso", "bebe_llora", "bebe_vuelve", "bebe_despues", "chupetoso_joins", "sofa_chupete", "sofa_cogido", "sofa_pelusa", "goal_chupete", "chupete_propio", "sign_chalet_sofa"]:

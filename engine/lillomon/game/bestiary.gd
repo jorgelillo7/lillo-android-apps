@@ -12,8 +12,8 @@ const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "
 const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
-## Those whose pages come after the legendaries', in order.
-const LAST_PAGES := ["chupetoso"]
+## The first forms whose lines close the bestiary, after the legendaries: found once, wild nowhere.
+const LAST_PAGES := ["dudu", "chupetoso"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -157,7 +157,6 @@ const SPECIES := {
 	"escobruja": {"name": "Escobruja", "m": 1.2, "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
 	"cubitin": {"name": "Cubitín", "m": 0.15, "element": "oscuridad", "don": "caracter", "second": "agua", "hp": 78, "attack": 94, "defence": 72, "speed": 92, "techniques": [["embestida", 1], ["susto", 1], ["amago", 4], ["chorro", 8], ["acecho", 14], ["rociada", 20], ["coco", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
 	"galletin": {"name": "Galletín", "m": 0.12, "element": "luz", "don": "siesta", "second": "tierra", "hp": 96, "attack": 76, "defence": 90, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["lodazo", 8], ["clarear", 14], ["polvareda", 20], ["contraluz", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
-	"chupetoso": {"name": "Chupetoso", "m": 0.1, "element": "oscuridad", "don": "siesta", "hp": 96, "attack": 56, "defence": 92, "speed": 52, "techniques": [["embestida", 1], ["susto", 1], ["guardia", 4], ["amago", 9], ["coco", 14], ["acecho", 20], ["brio", 28]], "catch": 0.3, "evolves": "", "at": 0},
 	"mapillo": {"name": "Mapillo", "m": 0.35, "element": "oscuridad", "don": "sacudida", "hp": 46, "attack": 50, "defence": 44, "speed": 56, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["lodazo", 9], ["coco", 13], ["acecho", 17], ["polvareda", 22], ["zancadilla", 27]], "catch": 0.3, "evolves": "mapachorro", "at": 24},
 	"mapachorro": {"name": "Mapachorro", "m": 0.9, "element": "oscuridad", "second": "tierra", "don": "sacudida", "hp": 84, "attack": 82, "defence": 74, "speed": 74, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["lodazo", 9], ["coco", 13], ["acecho", 17], ["polvareda", 22], ["zancadilla", 27]], "catch": 0.3, "evolves": "", "at": 0},
 	"vellocin": {"name": "Vellocín", "m": 0.6, "element": "tierra", "don": "siesta", "hp": 60, "attack": 40, "defence": 48, "speed": 36, "techniques": [["embestida", 1], ["lodazo", 1], ["guardia", 5], ["polvareda", 12], ["secarral", 14], ["amago", 20], ["soplido", 26], ["rafaga", 32]], "catch": 0.4, "evolves": "trashumon", "at": 33},
@@ -170,6 +169,9 @@ const SPECIES := {
 	"sisonazo": {"name": "Sisonazo", "m": 0.45, "element": "viento", "second": "planta", "don": "sacudida", "hp": 70, "attack": 68, "defence": 66, "speed": 94, "techniques": [["picotazo", 1], ["rafaga", 1], ["zancadilla", 5], ["soplido", 10], ["despeine", 14], ["pincho", 18], ["amago", 24], ["savia", 30]], "catch": 0.4, "evolves": "", "at": 0},
 	"taludin": {"name": "Taludín", "m": 0.1, "element": "rayo", "don": "fuelle", "hp": 40, "attack": 54, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "abejarrayo", "at": 30},
 	"abejarrayo": {"name": "Abejarrayo", "m": 0.28, "across": "length", "element": "rayo", "second": "tierra", "don": "fuelle", "hp": 64, "attack": 88, "defence": 58, "speed": 90, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "", "at": 0},
+	"dudu": {"name": "Dudú", "m": 0.25, "element": "luz", "don": "siesta", "hp": 52, "attack": 40, "defence": 54, "speed": 44, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "dudurrey", "at": 32},
+	"dudurrey": {"name": "Dudurrey", "m": 1.1, "element": "luz", "don": "siesta", "second": "oscuridad", "hp": 88, "attack": 74, "defence": 82, "speed": 56, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "", "at": 0},
+	"chupetoso": {"name": "Chupetoso", "m": 0.1, "element": "oscuridad", "don": "siesta", "hp": 96, "attack": 56, "defence": 92, "speed": 52, "techniques": [["embestida", 1], ["susto", 1], ["guardia", 4], ["amago", 9], ["coco", 14], ["acecho", 20], ["brio", 28]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 
@@ -247,14 +249,17 @@ static func line_of(id: String) -> Array:
 
 
 ## Every species in the order of its page: the starters' lines, the other ordinary ones line by
-## line, the Old Ones, the legendaries and the last ones.
+## line, the Old Ones, the legendaries and the lines that close it.
 static func pages() -> Array:
-	var apart: Array = OLD_ONES + LEGEND_PAGES + LAST_PAGES
+	var apart: Array = OLD_ONES + LEGEND_PAGES
 	var out: Array = []
 	for first: String in STARTERS + SPECIES.keys().filter(func(id: String) -> bool: return not LATE_PAGES.has(id)) + LATE_PAGES:
-		if base_of(first) == first and not apart.has(first) and not out.has(first):
+		if base_of(first) == first and not apart.has(first) and not LAST_PAGES.has(first) and not out.has(first):
 			out.append_array(line_of(first))
-	return out + apart
+	out += apart
+	for first: String in LAST_PAGES:
+		out.append_array(line_of(first))
+	return out
 
 
 ## The first form of `id`'s line.

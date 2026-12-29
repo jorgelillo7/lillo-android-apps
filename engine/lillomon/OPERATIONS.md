@@ -112,7 +112,7 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- second few normal hard 60   # the route to Sole and how often she is beaten; "few" walks past whoever stands off that road
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- partidazo     # the Big Match, as a team arrives and at 38 to 44
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- andariegos    # the three legendaries against a team as the story leaves it
-scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- justas 40     # the Frying Pan Jousts: each knight against every group that can ride, a sitting beside a day of a beaten list, the whale in a team beside each Wayfarer
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- justas 40     # the Frying Pan Jousts (add a knight's id for that knight alone): each knight against every group that can ride, a sitting beside a day of a beaten list, the whale in a team beside each Wayfarer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
@@ -489,10 +489,10 @@ What is played in the lists of `hita` after the ending. The rules are data in `g
   (`WAKE_AT`). Standing still beside it for `WAKE_WAIT` seconds brings Ballenares at the Wayfarers'
   level, with their rules; it is not one of them and holds no way stamp.
 
-`playthrough.gd -- justas 40` is its balance: a team with one at 50 and four at 48, every group
+`playthrough.gd -- justas 40` is its balance (`-- justas 40 arturo` measures one knight alone): a team with one at 50 and four at 48, every group
 that can ride. On normal the thinking bot wins, of 100 bouts over every pair, 56 against Gabriel, 74
-Bruno, 92 Emma, 92 Adela, 67 Amaya, 55 Rubén and 57 against Arturo with three; its best pair wins
-88 or more against everybody but Arturo with the team led by rock (72). A knight under 55 or well over
+Bruno, 92 Emma, 92 Adela, 67 Amaya, 55 Rubén and 62 against Arturo with three (69 with the team led by water, 36 by rock, 80 by lightning; the bot that only hits wins 42, 12 and 44, a mean of 33 against 62 for whoever thinks). No two knights ride the same creature. Its best pair wins
+88 or more against everybody but Arturo with the team led by rock (75). A knight under 55 or well over
 90 there has its levels moved; the two gentlest are left a little over it. A bout lost teaches the team about 750 experience and a wild fight
 on the road about 1,100, so losing to an unbeaten knight on purpose is no way to train; a sitting
 teaches 11,000 to 16,000 and a day of the beaten list about 3,400.
@@ -500,6 +500,30 @@ teaches 11,000 to 16,000 and a day of the beaten list about 3,400.
 Invented, all of it: the Jousts, their keeper, the knights' titles and devices, the judge, the pot
 that is lent, the ribbons, the Rural Lillostela and the whale. No real festival is named or drawn,
 and the book's last page is told in the game's own words.
+
+## The rag rabbit and its king
+
+`dudu` and `dudurrey` are the last two rows of `SPECIES`, so nobody's place in that list moves, and
+`LillomonBestiary.LAST_PAGES` puts their pages after the legendaries': 135 and 136. The line is in no
+grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú grows at 32 as the
+other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
+`sip` and `cleanse` together, which no other technique has.
+
+How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
+
+- **Arturo's word**: with `ribbon_arturo` held, `justa_arturo` tells of the brother
+  (`justa_arturo_dudu`, which sets `dudu_told`): right after the bout that ties the ribbon, or the
+  first time he is spoken to in a game that already holds it. Then `…_dudu_again` until it is found
+  and `…_dudu_found` once (`dudu_thanked`).
+- **The mark**: while `LillomonJousts.sought` (ribbon, `dudu_told`, no `dudu_joined`) the picture
+  `nudos_trapo` (`tools/generate_hita.py`) stands on `LOST_AT`, a wheat tile of `campina`. No tile of
+  the map changes for it. Standing still beside it for `LOST_WAIT` seconds brings a Dudú at
+  `LOST_LEVEL` with no fight; `dudu_joined` is set and stored before anything is said.
+- **The goal** has a line of its own, `dudu_goal`, while it is sought.
+- **Arturo's last bout** opens with a Dudurrey at 52 (`capaestelar`, `embestida`, `clarear`) before
+  his Espadañón and his Carlancón; his fights in Meco have teams of their own.
+
+Invented, both of them, and their names.
 
 ## Controller
 

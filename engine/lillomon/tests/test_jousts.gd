@@ -87,9 +87,9 @@ func test_the_whale_hug_is_its_own_and_pens_whoever_it_hugs() -> void:
 func test_the_wayfarers_stay_three_and_the_whale_is_counted_apart() -> void:
 	assert_eq(LillomonMaps.legends(), ["mayriton", "travesierpe", "cantanoche"])
 	assert_eq(LillomonBestiary.LEGEND_PAGES, ["mayriton", "travesierpe", "cantanoche", WHALE], "its page goes last")
-	assert_eq(LillomonBestiary.pages()[-1 - LillomonBestiary.LAST_PAGES.size()], WHALE)
-	assert_eq(LillomonScreens.page_numbers()[WHALE], LillomonBestiary.SPECIES.size() - LillomonBestiary.LAST_PAGES.size(), "the last of the legendaries' pages")
-	assert_eq(LillomonBestiary.SPECIES.size(), 135)
+	assert_eq(LillomonBestiary.pages()[133], WHALE)
+	assert_eq(LillomonScreens.page_numbers()[WHALE], 134)
+	assert_eq(LillomonBestiary.SPECIES.size(), 137)
 	var save := LillomonSave.new()
 	save.flags[LillomonSave.WAYFARER + WHALE] = true
 	save.caught[WHALE] = true
@@ -219,7 +219,7 @@ func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at
 	assert_eq(last.size(), 1, "exactly one closes")
 	assert_eq(LillomonJousts.KNIGHTS[-1], last[0], "and is the last of the list")
 	assert_eq(LillomonJousts.riders(last[0]), LillomonJousts.LAST)
-	assert_eq(last[0].team.map(func(member: Array) -> int: return member[1]), [53, 54, 56])
+	assert_eq(last[0].team.map(func(member: Array) -> int: return member[1]), [52, 54, 56])
 	assert_false(_others().is_empty())
 	for k: Dictionary in _others():
 		assert_eq(LillomonJousts.riders(k), LillomonJousts.PAIR)
@@ -227,6 +227,16 @@ func test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at
 		assert_between(k.team[1][1], LillomonMaps.LEGEND_LEVEL - 1, LillomonMaps.LEGEND_LEVEL + 1, "%s: the mount within a level of the one the legendaries are met at" % k.id)
 	assert_gt(LillomonJousts.LAST, LillomonJousts.PAIR)
 	assert_gte(LillomonJousts.TEAM, LillomonJousts.LAST + 1, "a team that enters can always rest whoever rode")
+
+
+func test_no_two_knights_ride_the_same_creature() -> void:
+	var ridden := {}
+	for k: Dictionary in LillomonJousts.KNIGHTS:
+		for member: Array in k.team:
+			assert_false(ridden.has(member[0]), "%s rides with %s and with %s" % [member[0], ridden.get(member[0], ""), k.id])
+			ridden[member[0]] = k.id
+	assert_eq(LillomonJousts.knight("gabriel").team[-1][0], "acequion", "Gabriel's mount is the one he leads with when he comes back")
+	assert_eq(LillomonGang.BACK.gabriel[-1][0], "acequion")
 
 
 func test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level() -> void:
@@ -810,7 +820,7 @@ func test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rura
 	game._whale_came = true
 	game._interacted("person", LillomonJousts.PERSON + last.id)
 	var later: Array = await _hear(game, free)
-	assert_eq(later, game.texts.lines(LillomonJousts.PERSON + last.id + "_after"), "a knight speaks of the ending afterwards")
+	assert_eq(later, game.texts.lines(LillomonJousts.PERSON + last.id + "_dudu_again") + game.texts.lines(LillomonJousts.PERSON + last.id + "_after"), "a knight speaks of the ending afterwards, the last one after his own errand")
 	game._joust_board()
 	await _hear(game, func() -> bool: return _board(game) != null)
 	assert_false(game._whale_came, "an ending seen from the sand does not shut the board the next time")
@@ -1130,7 +1140,7 @@ func test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for() 
 	var save: LillomonSave = game.save
 	assert_eq(game.texts.home_line(WHALE), game.texts.t("lives_whale"))
 	assert_string_contains(LillomonTexts.WORDS.en.lives_whale, "wait")
-	assert_eq(LillomonBestiary.pages()[-1 - LillomonBestiary.LAST_PAGES.size()], WHALE, "the last page of the legendaries")
+	assert_eq(LillomonBestiary.pages()[133], WHALE, "the last page of the legendaries")
 	save.seen = {"acequion": true}
 	save.caught = {"acequion": true}
 	var said := func() -> String:

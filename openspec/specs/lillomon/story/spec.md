@@ -2279,7 +2279,7 @@ that reads it says how many there are. Each knight SHALL be one of the children 
 leader's grade, once, with two inks, a device of eleven rows of eleven dots (cloth or one of the two
 inks) unlike any other's, and a team of ordinary last forms that are drawn: a squire at 49 to 51 and a
 mount two levels over it, each with a plan of three techniques it has learnt by that level, the mount's holding its
-own. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 53, 54 and
+own. No two knights SHALL ride the same creature. Exactly one knight, the last of the list, SHALL close the lists: three creatures at 52, 54 and
 56, offered only once every other ribbon is held. A knight's team SHALL come as written, or with every
 creature moved by the same levels so that its strongest is one under the player's best, never lower.
 
@@ -2298,10 +2298,12 @@ teach, between them, no more than the creatures of one daily rematch would.
 
 #### Scenario: the knights
 - **WHEN** the list is read **THEN** each knight is one of the children, once, with two different inks that are colours, a device of the size written in the three dots allowed, with something drawn and unlike the others', and a team of as many as ride, every one an ordinary last form with its picture and poses
-- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 53, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
+- **WHEN** who closes is looked for **THEN** exactly one does, the last of the list, with three at 52, 54 and 56, and every other rides with a mount two levels over the squire and within a level of the one the legendaries are met at
 - **WHEN** a plan is read **THEN** it is three techniques its creature has learnt by its level, it is the set the creature then fights with, and the mount's holds its own technique
 - **WHEN** a team is asked for a player whose best is at or under what is written **THEN** it is as written, species, levels and plans; over it, the mount is one under that best, every creature has moved by the same levels and none is another species or past the highest level
+- **WHEN** every team is read **THEN** no creature is in two of them, and the first knight's mount is the one he leads with when he comes back
 - *Verifies:* `test_every_knight_is_one_of_the_children_with_two_inks_a_device_and_a_team_that_exists`,
+  `test_no_two_knights_ride_the_same_creature`,
   `test_one_knight_closes_the_lists_with_three_and_the_others_ride_in_pairs_at_the_levels_written`,
   `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`,
   `test_a_knight_s_team_comes_one_under_the_player_s_best_and_never_under_what_is_written`
@@ -2455,6 +2457,68 @@ after each and after a step. The wake, three tiles across, SHALL be covered by n
 - **WHEN** the keeper first opens the lists, spoken to from each tile beside her **THEN** the knights and the judge are on the sand at once, drawn, each on its own tile, none on the player's or on a tile the keeper is spoken to from, and they can be spoken to without leaving Hita
 - **WHEN** the ending is seen **THEN** nobody comes to Hita and nobody leaves it
 - *Verifies:* `test_the_knights_come_to_the_sand_at_once_and_nobody_lands_on_the_player_or_beside_the_keeper`
+
+### Requirement: The brother lost in the wheat
+
+Once the ribbon of the knight who closes the lists is held, and never before, that knight SHALL tell
+that his Dudú has a brother lost in the wheat of the countryside, and how it is found: right after
+the bout that ties the ribbon, before the whale comes, and, in a game that already holds the ribbon,
+the first time he is spoken to on the sand, at every stage from then on: the ending not yet seen,
+seen, and the whale joined. His own Dudú is never lent nor given. Until the brother is found he says
+again where it is, and once it is found he gives thanks, once.
+
+From his word heard until the brother has joined, a mark of knotted cloth SHALL stand out of the
+corner of the wheat patch in the middle of the countryside, on a tile of wheat with open ground
+beside it, far from the whale's wake, smaller than it and with another picture, with nobody, no sign
+and nothing found beside it and no tree over it. Before his word nothing shows there and waiting
+there brings nothing. Standing still beside the mark for two seconds SHALL bring a Dudú at level 30
+that joins for good with no fight and nothing asked: the team, or the box when the team is full. It
+is noted as joined before anything is said, so it comes once a game and cannot be lost. The wait does
+not count while the player moves, pushes on or is held. Standing by the mark SHALL never bring the
+whale, nor standing by the wake the brother, while both are there.
+
+That knight's last bout SHALL open with a Dudurrey, at the level and with the three techniques
+written, the mastiff still his mount; no other knight rides with one, and his fight at home and his
+comeback keep the teams they had.
+
+The goal SHALL name the search only between his word and the finding, in a line no wider than the
+goals a phone already shows. No map changes for it, and a game with no such flag, or with the word
+noted and no ribbon, sees no mark and gets nothing.
+
+#### Scenario: Arturo's word
+- **WHEN** he is spoken to with every other ribbon held and not his **THEN** he says nothing of the brother and nothing is noted
+- **WHEN** he is spoken to with his ribbon held, whether the ending has not been seen, has been seen, or the whale has joined **THEN** he stands on the sand, tells the whole of it first and then what he says of the day, and it is noted and kept at once
+- **WHEN** he is spoken to again **THEN** he says where again and not the whole; once it is found he gives thanks, and the time after only his line of the day
+- **WHEN** his bout is won for the first time **THEN** his line, then the brother, then the whale's coming are heard in that order, and nothing is handed over there
+- *Verifies:* `test_arturo_tells_of_the_lost_brother_only_with_his_ribbon_held_and_at_every_stage_after`,
+  `test_the_bout_won_against_arturo_ends_with_his_word_of_the_brother_before_the_whale_comes`,
+  `test_when_the_last_knight_falls_the_whale_ends_the_jousts_once_and_the_rural_lillostela_is_shown`
+
+#### Scenario: the mark and the wait
+- **WHEN** the map is read **THEN** the mark's tile is wheat at the corner of the patch with four or more tiles of plain ground beside it, nobody and nothing within reach of it, far from the wake, its picture within a tile and under half the wake's width
+- **WHEN** his word has not been heard **THEN** no mark shows and nine seconds there bring nothing; heard, one mark shows however often the map is looked over; joined, it is gone
+- **WHEN** the player stands a tile further off, walks past a tile a second, pushes on or is held **THEN** nothing comes; after two whole seconds beside it the two lines are said, a Dudú at 30 hugs the player's leg and joins the team, with no fight, a bag without treats and a creature down notwithstanding
+- **WHEN** it has joined **THEN** it is seen and had in the album, the game is kept with it, the mark is gone and waiting again brings no other; with the team full it goes to the box
+- **WHEN** the mark's tile is read with the people, signs and finds of the road **THEN** no lamp stands before it and no crown is over it
+- *Verifies:* `test_the_mark_stands_at_the_corner_of_the_wheat_only_while_the_lost_one_is_sought`,
+  `test_two_seconds_of_standing_still_beside_the_mark_bring_the_lost_one_for_good_and_only_once`,
+  `test_nobody_sign_or_find_of_the_road_east_stands_behind_a_tree_or_a_lamp`
+
+#### Scenario: the king in the lists
+- **WHEN** the team of whoever closes the lists is read **THEN** it is a Dudurrey at 52 with Cape of Stars, a shove and a daybreak, all learnt by then, then the bulrush and the mastiff as they were; no other knight has one, and his team at home and his comeback team are the ones written before
+- *Verifies:* `test_dudurrey_rides_first_in_arturo_s_last_bout_and_his_fights_in_meco_are_as_they_were`,
+  `test_every_knight_s_creature_fights_with_a_plan_it_has_learnt_by_its_level`
+
+#### Scenario: the wake and the mark apart
+- **WHEN** the whale waits, with Arturo heard or not **THEN** no tile beside the mark is beside the wake, nor the other way round
+- **WHEN** the player stands beside the wake for as long as it takes **THEN** no Dudú comes; beside the mark, no whale; and once the Dudú has joined the whale still waits and its wake still lies
+- *Verifies:* `test_the_wake_and_the_mark_never_answer_for_each_other`
+
+#### Scenario: the goal, and games without the ribbon
+- **WHEN** the goal is read before his word, between it and the finding, and after **THEN** it names the search only in between, as a line of its own, no wider in either language than a goal already shown
+- **WHEN** a game holds the word noted and not his ribbon **THEN** no mark shows, waiting brings nothing and the goal says nothing; nobody of any map comes or goes by the search
+- *Verifies:* `test_the_goal_names_the_search_only_between_arturo_s_word_and_the_finding_and_fits_a_phone`,
+  `test_nobody_holds_one_before_arturo_s_ribbon_by_any_flag_an_old_game_carries`
 
 ### Requirement: The train between halts already walked
 

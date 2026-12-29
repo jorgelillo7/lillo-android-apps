@@ -267,18 +267,20 @@ fight says so in a line when it wakes.
 
 The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
 with its line, then the other ordinary creatures line by line with the two given at the bar last, then
-the six Old Ones, then the legendaries: the three Wayfarers and the one of the lists, and last those that came after them. Every form SHALL stand right after the line it grows
+the six Old Ones, then the legendaries: the three Wayfarers and the one of the lists; and, closing it, those that are found
+once and live wild nowhere. Every form SHALL stand right after the line it grows
 from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and after it those that came later, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and 135 and 136 the rag rabbit and its king and 137, the last, the dummy, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
 - *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
   `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
-  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`
+  `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`,
+  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`
 
 ### Requirement: Pages, bestiary and box
 
@@ -379,7 +381,7 @@ common techniques of its two elements at their levels.
 It SHALL live in no grass, be in nobody's team, be put up by nobody and have no place of its own on
 any map: the lists of Hita are what brings it, and they are named as that in one place. The Wayfarers
 SHALL stay three wherever they are counted or named, whatever a game holds, and its page SHALL be the
-last of the bestiary, with words that call it no Wayfarer. A game saved before it existed SHALL load,
+last of the legendaries', with words that call it no Wayfarer. A game saved before it existed SHALL load,
 and one that holds it SHALL be read back as saved, in the same format.
 
 #### Scenario: its figures, its techniques and its pictures
@@ -395,7 +397,7 @@ and one that holds it SHALL be read back as saved, in the same format.
 
 #### Scenario: counted apart from the three
 - **WHEN** the legendaries of the maps are read **THEN** they are the three Wayfarers, and a game that holds the whale, with any flag, counts no fourth
-- **WHEN** the pages are read **THEN** the whale's is the last, after the three, and every creature marked as a legendary has a page among theirs
+- **WHEN** the pages are read **THEN** the whale's is the last of the legendaries, after the three, and every creature marked as a legendary has a page among theirs
 - **WHEN** every species is read **THEN** one is a legendary only with a place of its own on a map or with the lists to bring it, and the whale has no such place
 - **WHEN** the grass, the teams, what is given, what is put up and the dealer's stock are read **THEN** the whale is in none, and it comes to no trial of first forms
 - *Verifies:* `test_the_wayfarers_stay_three_and_the_whale_is_counted_apart`,
@@ -406,6 +408,51 @@ and one that holds it SHALL be read back as saved, in the same format.
 #### Scenario: games from before it
 - **WHEN** a game saved before the whale is read **THEN** it loads with what it held and without the whale; with the whale added and saved again it is read back the same, in the same format
 - *Verifies:* `test_a_game_saved_before_the_whale_loads_and_one_that_holds_it_is_read_back`
+
+### Requirement: The rag rabbit and its king
+
+Dudú SHALL be a creature of light, a quarter of a metre tall, that grows at level 32, when the other
+lines of two that are handed over do, into Dudurrey, of light and darkness and a little over a metre:
+health 52, attack 40, defence 54 and speed 44, then 88, 74, 82 and 56. The king SHALL be worth what
+the last form of a line of two is and less than Navileón and than any starter's last form. Both
+have the don of the nap and one list of techniques, all of them ones other creatures learn, and take
+the common techniques of their elements at their levels: the small one those of light, the king
+those of darkness too. Once beaten they take a treat as readily as a creature that is handed over.
+
+Dudurrey's own technique SHALL be Cape of Stars, a hit of light that gives its user back part of what
+it takes and ends its user's state: no other technique does both, and no other creature's own
+technique cleans its user.
+
+The line SHALL live in no grass, be handed over by nobody, be put up by nobody and be in no dealer's
+stock, and it is nobody's on the road. Its two pages SHALL close the bestiary, after the whale's, so
+that no other page changes its number, and it is written last among the species so that nobody's
+place in that list moves. A game saved before the line existed SHALL load, and one that holds it
+SHALL be read back as saved, in the same format.
+
+#### Scenario: the line and its figures
+- **WHEN** the two rows are read **THEN** they have those names, sizes, figures, elements and don, one list between them, and the small one grows into the king at 32 and the king into nothing
+- **WHEN** their totals are read **THEN** the king is worth what the eagle owl is, between the mastiff and the raccoon with the trolley, and less than the lion of the gift box and than every starter's last form
+- **WHEN** their techniques are read **THEN** the seven written exist and are nobody's own; the small one at 30 has the common hit of light and not the king's own, and the king at 50 has the common ones of light and of darkness, its own last
+- *Verifies:* `test_the_rag_rabbit_grows_into_its_king_at_the_level_of_a_line_of_two`,
+  `test_the_king_is_worth_what_a_last_form_of_a_line_of_two_is_and_less_than_the_lion`,
+  `test_the_line_learns_light_first_and_the_common_ones_of_its_elements`
+
+#### Scenario: Cape of Stars
+- **WHEN** the technique is read **THEN** it is named in both languages, is the king's alone, of light, with the strength and cost written, heals and cleans, and no other technique does both nor any other creature's own cleans
+- **WHEN** a burnt king at half its health uses it **THEN** the burn is gone, its health is higher and the foe is hurt
+- **WHEN** a Dudú one point from level 32 gains it **THEN** it is a Dudurrey that has learnt Cape of Stars
+- *Verifies:* `test_the_cape_of_stars_is_the_king_s_own_and_heals_and_cleans_whoever_wears_it`,
+  `test_every_technique_name_fits_its_fight_button`
+
+#### Scenario: pictures, pages and where it is not
+- **WHEN** their pictures and pages are looked for **THEN** each has its picture on everybody's grid, its poses and both from behind, and its page in both languages, the king's with no word of fierceness
+- **WHEN** the pages are numbered **THEN** theirs are 135 and 136, the whale's is 134 and the two of the bar, the Old Ones and the Wayfarers keep theirs
+- **WHEN** the grass, the teams of the road, what is handed over, what is put up and the dealer's stock are read **THEN** neither is in any
+- **WHEN** a game saved before the line is read **THEN** it loads with what it held; with a Dudú added and saved again it is read back the same, in the same format
+- *Verifies:* `test_the_two_have_their_pictures_and_their_pages_in_both_languages`,
+  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`,
+  `test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_brings_it`,
+  `test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back`
 
 ### Requirement: The dummy that is a creature
 
