@@ -246,6 +246,14 @@ const FAMILIES := {
 		"state": "asustado", "chance": [50, 60, 70]},
 	"espumillon": {"es": "Espumillón", "en": "Tinsel Whirl", "of": "navileon", "element": "luz", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [40, 50, 60]},
+	"chilena": {"es": "Chilena", "en": "Overhead Kick", "of": "pelotazo", "element": "viento", "power": [55, 80, 110], "cost": [6, 10, 16], "first": true},
+	"aceleron": {"es": "Acelerón", "en": "Burnout", "of": "derrapon", "element": "fuego", "power": [60, 85, 125], "cost": [6, 10, 16], "state": "quemado", "chance": [40, 50, 60]},
+	"piezasuelta": {"es": "Pieza suelta", "en": "Loose Brick", "of": "encajon", "element": "roca", "power": [55, 80, 120], "cost": [6, 10, 16], "pierce": true},
+	"reposapies": {"es": "Reposapiés", "en": "Footrest", "of": "tumbon", "element": "tierra", "power": [55, 80, 120], "cost": [6, 10, 16], "breath": [4, 5, 6]},
+	"golcantado": {"es": "Gol cantado", "en": "Goal Call", "of": "relaton", "element": "rayo", "power": [55, 80, 120], "cost": [6, 10, 16], "state": "aturdido", "chance": [25, 30, 35]},
+	"palazo": {"es": "Palazo", "en": "Big Stick", "of": "palosaurio", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16], "pounce": 1.3},
+	"lameton": {"es": "Lametón", "en": "Big Lick", "of": "algodogo", "element": "luz", "power": [55, 80, 120], "cost": [6, 10, 16], "sip": 0.35},
+	"peonza": {"es": "Peonza", "en": "Spinning Top", "of": "piruetina", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "state": "despeinado", "chance": [50, 60, 70]},
 }
 
 

@@ -6,12 +6,14 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
 ## The legendaries in the order of their pages, the last of the bestiary: the three Wayfarers, then the one of the lists.
 const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
+## Those whose pages come after the legendaries', in order.
+const LAST_PAGES := ["pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -167,6 +169,14 @@ const SPECIES := {
 	"sisonazo": {"name": "Sisonazo", "m": 0.45, "element": "viento", "second": "planta", "don": "sacudida", "hp": 70, "attack": 68, "defence": 66, "speed": 94, "techniques": [["picotazo", 1], ["rafaga", 1], ["zancadilla", 5], ["soplido", 10], ["despeine", 14], ["pincho", 18], ["amago", 24], ["savia", 30]], "catch": 0.4, "evolves": "", "at": 0},
 	"taludin": {"name": "Taludín", "m": 0.1, "element": "rayo", "don": "fuelle", "hp": 40, "attack": 54, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "abejarrayo", "at": 30},
 	"abejarrayo": {"name": "Abejarrayo", "m": 0.28, "across": "length", "element": "rayo", "second": "tierra", "don": "fuelle", "hp": 64, "attack": 88, "defence": 58, "speed": 90, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "", "at": 0},
+	"pelotazo": {"name": "Pelotazo", "m": 0.22, "element": "tierra", "don": "arranque", "second": "viento", "hp": 78, "attack": 92, "defence": 70, "speed": 92, "techniques": [["embestida", 1], ["lodazo", 1], ["zancadilla", 5], ["rafaga", 10], ["polvareda", 14], ["soplido", 20], ["amago", 26], ["secarral", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"derrapon": {"name": "Derrapón", "m": 0.6, "element": "fuego", "don": "arranque", "second": "metal", "hp": 80, "attack": 96, "defence": 76, "speed": 82, "techniques": [["embestida", 1], ["ascua", 1], ["amago", 5], ["limadura", 12], ["chamusquina", 14], ["fogonazo", 20], ["abollon", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"encajon": {"name": "Encajón", "m": 0.3, "element": "roca", "don": "tenaz", "second": "luz", "hp": 88, "attack": 76, "defence": 104, "speed": 56, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["parapeto", 10], ["corral", 14], ["contraluz", 20], ["brio", 26], ["clarear", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"tumbon": {"name": "Tumbón", "m": 1.0, "element": "tierra", "don": "siesta", "hp": 104, "attack": 70, "defence": 100, "speed": 46, "techniques": [["embestida", 1], ["lodazo", 1], ["guardia", 4], ["brio", 10], ["polvareda", 14], ["secarral", 20], ["amago", 26]], "catch": 0.3, "evolves": "", "at": 0},
+	"relaton": {"name": "Relatón", "m": 0.25, "element": "rayo", "don": "fuelle", "second": "viento", "hp": 74, "attack": 94, "defence": 68, "speed": 94, "techniques": [["embestida", 1], ["calambre", 1], ["amago", 5], ["soplido", 10], ["calambrazo", 14], ["descarga", 18], ["despeine", 24], ["rafaga", 30]], "catch": 0.3, "evolves": "", "at": 0},
+	"palosaurio": {"name": "Palosaurio", "m": 0.9, "element": "planta", "don": "tenaz", "second": "roca", "hp": 90, "attack": 90, "defence": 92, "speed": 62, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["parapeto", 11], ["enredo", 14], ["savia", 20], ["corral", 26], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"algodogo": {"name": "Algodogo", "m": 0.4, "element": "luz", "don": "sacudida", "hp": 86, "attack": 78, "defence": 78, "speed": 84, "techniques": [["embestida", 1], ["destello", 1], ["mordisco", 5], ["guardia", 10], ["contraluz", 14], ["clarear", 20], ["amago", 26], ["zancadilla", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"piruetina": {"name": "Piruetina", "m": 0.5, "element": "viento", "don": "caracter", "second": "rayo", "hp": 72, "attack": 86, "defence": 72, "speed": 100, "techniques": [["embestida", 1], ["rafaga", 1], ["amago", 5], ["calambre", 10], ["despeine", 14], ["soplido", 20], ["calambrazo", 26], ["descarga", 32]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 
@@ -244,9 +254,9 @@ static func line_of(id: String) -> Array:
 
 
 ## Every species in the order of its page: the starters' lines, the other ordinary ones line by
-## line, the Old Ones and the legendaries.
+## line, the Old Ones, the legendaries and the last ones.
 static func pages() -> Array:
-	var apart: Array = OLD_ONES + LEGEND_PAGES
+	var apart: Array = OLD_ONES + LEGEND_PAGES + LAST_PAGES
 	var out: Array = []
 	for first: String in STARTERS + SPECIES.keys().filter(func(id: String) -> bool: return not LATE_PAGES.has(id)) + LATE_PAGES:
 		if base_of(first) == first and not apart.has(first) and not out.has(first):

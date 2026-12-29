@@ -918,7 +918,8 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq([numbers["vellocin"], numbers["abejarrayo"]], [113, 122])
 	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "the two of the bar close the ordinary ones")
 	assert_eq(order.slice(124, 130), LillomonBestiary.OLD_ONES)
-	assert_eq(order.slice(130), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
+	assert_eq(order.slice(130, 134), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
+	assert_eq(order.slice(134), LillomonBestiary.LAST_PAGES, "and those that came after")
 	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
 	var legends: Array = LillomonMaps.legends() + LillomonJousts.GIVES
 	legends.sort()
