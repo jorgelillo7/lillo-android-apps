@@ -35,6 +35,20 @@ const WAKE_AT := Vector2i(14, 12)
 const WAKE_PICTURE := "estela_reposo"
 const WAKE_NEAR := 1
 const WAKE_WAIT := 3.0
+## The creature found once the ribbon of knight LOST_OF is held, and never before: the flag of that knight's word
+## heard, the flag of it joined, the map and the tile where its mark shows between the two, the mark's
+## picture, how near the player stands to be beside it, the seconds of standing still that bring it and
+## the level it joins at.
+const LOST := "dudu"
+const LOST_OF := "arturo"
+const LOST_TOLD := "dudu_told"
+const LOST_JOINED := "dudu_joined"
+const LOST_MAP := "campina"
+const LOST_AT := Vector2i(15, 19)
+const LOST_PICTURE := "nudos_trapo"
+const LOST_NEAR := 1
+const LOST_WAIT := 2.0
+const LOST_LEVEL := 30
 ## The flag of the book's last page read in its house.
 const READ := "read_libro_hita"
 ## How many creatures a team needs to enter.
@@ -57,7 +71,7 @@ const SIDE := 11
 const KNIGHTS := [
 	{"id": "gabriel", "inks": ["3f6fc4", "f4f1e6"], "device": [
 		"...........", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....o.....", "..........."],
-		"team": [["libelulon", 50, ["descarga", "chorro", "amago"]], ["espadanon", 52, ["espadanazo", "chorro", "guardia"]]]},
+		"team": [["libelulon", 50, ["descarga", "chorro", "amago"]], ["acequion", 52, ["riada", "chorro", "guardia"]]]},
 	{"id": "bruno", "inks": ["e8842c", "8d8f98"], "device": [
 		"...........", "..##...##..", ".####.####.", ".#########.", ".#########.", "..#######..", "...#####...", "....###....", ".....#.....", "...........", "..........."],
 		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["abejarrayo", 52, ["avispero", "lodazo", "zancadilla"]]]},
@@ -75,7 +89,7 @@ const KNIGHTS := [
 		"team": [["caniculon", 49, ["fogonazo", "rafaga", "amago"]], ["mangaviento", 51, ["cernida", "pedrada", "fichar"]]]},
 	{"id": "arturo", "last": true, "inks": ["d2402f", "26305c"], "device": [
 		".....#.....", "....##.o...", "...###.oo..", "..####.ooo.", ".#####.oooo", ".....#.....", "###########", ".#########.", "..#######..", "...........", "..........."],
-		"team": [["alpargaton", 53, ["savia", "lodazo", "zancadilla"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
+		"team": [["dudurrey", 52, ["capaestelar", "embestida", "clarear"]], ["espadanon", 54, ["espadanazo", "buche", "brio"]], ["carlancon", 56, ["carlancazo", "susto", "guardia"]]]},
 ]
 
 
@@ -198,3 +212,13 @@ static func waits(flags: Dictionary) -> bool:
 ## True when `at` on `map` is beside the wake or on it.
 static func by_the_wake(map: String, at: Vector2i) -> bool:
 	return map == WAKE_MAP and maxi(absi(at.x - WAKE_AT.x), absi(at.y - WAKE_AT.y)) <= WAKE_NEAR
+
+
+## True while the lost one's mark shows: its knight's ribbon held and his word heard, until it has joined.
+static func sought(flags: Dictionary) -> bool:
+	return flags.get(RIBBON + LOST_OF, false) and flags.get(LOST_TOLD, false) and not flags.get(LOST_JOINED, false)
+
+
+## True when `at` on `map` is beside the lost one's mark.
+static func by_the_lost(map: String, at: Vector2i) -> bool:
+	return map == LOST_MAP and maxi(absi(at.x - LOST_AT.x), absi(at.y - LOST_AT.y)) <= LOST_NEAR

@@ -27,7 +27,7 @@ extends SceneTree
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
 ##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
-##   … -- justas [bouts]             the Frying Pan Jousts: ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
+##   … -- justas [bouts] [knight …]  the Frying Pan Jousts (with knights' ids, only their bouts and nothing after them): ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
 ##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
 ##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
 ##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
@@ -255,7 +255,7 @@ func _init() -> void:
 		return
 	if args.has("justas"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
-		_jousts(int(asked[0]) if not asked.is_empty() else 40)
+		_jousts(int(asked[0]) if not asked.is_empty() else 40, args.filter(func(a: String) -> bool: return not LillomonJousts.knight(a).is_empty()))
 		quit()
 		return
 	if args.has("andariegos"):
@@ -1030,7 +1030,7 @@ func _next_riders(save: LillomonSave, size: int) -> Array:
 ## best. Then what a sitting leaves (every knight ridden at until beaten, whoever rode resting the
 ## next bout) beside a day of the seven bouts a beaten list gives, and what a bout lost teaches. Then
 ## the whale in a team of five against the same team with each Wayfarer in its place.
-func _jousts(runs: int) -> void:
+func _jousts(runs: int, only: Array = []) -> void:
 	print("== the Frying Pan Jousts: a team at %d, the rest %d; bouts won of 100, worst group / every group / best group, %d bouts a group" % [ENDS[0], ENDS[1], runs])
 	var lost_taught := 0
 	var lost := 0
@@ -1039,6 +1039,8 @@ func _jousts(runs: int) -> void:
 			if bot == "naive" and difficulty != "normal":
 				continue
 			for k: Dictionary in LillomonJousts.KNIGHTS:
+				if not only.is_empty() and not only.has(k.id):
+					continue
 				var line := "   %-6s %-7s %-8s" % [difficulty, bot, k.id]
 				for team: String in ["water", "rock", "lightning"]:
 					var rates: Array = []
@@ -1058,6 +1060,8 @@ func _jousts(runs: int) -> void:
 					line += "  %s %3.0f /%3.0f /%3.0f" % [team, rates.min(), rates.reduce(func(sum: float, rate: float) -> float: return sum + rate, 0.0) / rates.size(), rates.max()]
 				print(line)
 	print("   a bout lost teaches %.0f experience on average (%d bouts lost)" % [lost_taught / maxf(1.0, lost), lost])
+	if not only.is_empty():
+		return
 	print("== a sitting (every knight until beaten, the first riders that do not rest) and a day of a beaten list, on normal, thinker: experience of the whole team, coins, bouts")
 	policy = "thinker"
 	for team: String in ["water", "rock", "lightning"]:

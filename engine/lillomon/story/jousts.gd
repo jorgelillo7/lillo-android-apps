@@ -4,6 +4,8 @@ extends "res://story/trials.gd"
 
 const BOOK_PAGE := "sign_libro_hita"
 const KEEPER := "librada"
+## The flag of the thanks said for the lost one found.
+const LOST_THANKED := "dudu_thanked"
 
 ## True from the whale's coming until the board, if it was open, has been left for it.
 var _whale_came := false
@@ -13,11 +15,87 @@ var _wake_shape: Sprite2D = null
 var _stood := 0.0
 var _stood_at := Vector2i(-1, -1)
 var _wake_answered := false
+## The lost one's mark on the map and the seconds stood still beside it, where, and whether that
+## standing has already been answered.
+var _lost_shape: Sprite2D = null
+var _lost_stood := 0.0
+var _lost_stood_at := Vector2i(-1, -1)
+var _lost_answered := false
 
 
 func _people() -> void:
 	super()
 	_wake_rests()
+	_lost_mark()
+
+
+## Shows the lost one's mark on its map while it is sought, and takes it away once it has joined.
+func _lost_mark() -> void:
+	var there := is_instance_valid(_lost_shape) and not _lost_shape.is_queued_for_deletion() and _lost_shape.get_parent() == world.standing
+	if world.map != LillomonJousts.LOST_MAP or not LillomonJousts.sought(save.flags):
+		if there:
+			_lost_shape.queue_free()
+		_lost_shape = null
+	elif not there:
+		_lost_shape = world.show_shape(LillomonJousts.LOST_PICTURE, LillomonJousts.LOST_AT)
+
+
+## Counts `delta` seconds of the player standing still beside the lost one's mark, and at LOST_WAIT it
+## comes out and joins. A step, or anything else going on, starts the count again. Called every frame.
+func _wait_for_the_lost_one(delta: float) -> void:
+	if not in_world or not LillomonJousts.sought(save.flags) or not LillomonJousts.by_the_lost(world.map, world.player_at):
+		_lost_stood = 0.0
+		_lost_answered = false
+		return
+	if world.player_at != _lost_stood_at:
+		_lost_stood_at = world.player_at
+		_lost_stood = 0.0
+		_lost_answered = false
+	if _lost_answered or world.moving or world.held != Vector2i.ZERO or world.locked or dialog.visible or _staged or screens.visible or battle_view.visible:
+		_lost_stood = 0.0
+		return
+	_lost_stood += delta
+	if _lost_stood >= LillomonJousts.LOST_WAIT:
+		_lost_stood = 0.0
+		_lost_answered = true
+		_lost_one_joins()
+
+
+## The lost one comes out to whoever waited and joins for good, with no fight: the team, or the box
+## when it is full. Noted as joined before anything is said.
+func _lost_one_joins() -> void:
+	var friend := _wild(LillomonJousts.LOST, LillomonJousts.LOST_LEVEL)
+	save.flags[LillomonJousts.LOST_JOINED] = true
+	var joined := save.keep(friend)
+	save.note_owned()
+	_keep()
+	_show_goal()
+	for line: String in texts.lines("dudu_comes"):
+		await _tell(line)
+	_lost_mark()
+	LillomonSound.play("caught")
+	await _tell(texts.t("dudu_joins") % friend.name())
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
+
+
+## What the knight whose creature has a lost brother says of it once their ribbon is held: where it was
+## lost, the first time; where again, until it is found; and thanks, once, when it is.
+func _lost_word(who: Dictionary, k: Dictionary) -> void:
+	if k.id != LillomonJousts.LOST_OF or not LillomonJousts.tied(save, k.id):
+		return
+	var key := str(who.id) + "_dudu"
+	if save.flags.get(LillomonJousts.LOST_JOINED, false):
+		if save.flags.get(LOST_THANKED, false):
+			return
+		save.flags[LOST_THANKED] = true
+		key += "_found"
+	elif save.flags.get(LillomonJousts.LOST_TOLD, false):
+		key += "_again"
+	else:
+		save.flags[LillomonJousts.LOST_TOLD] = true
+	_keep()
+	_show_goal()
+	await _say(who.get("name", who.id), _face(who), key)
 
 
 ## Lays the wake on its map while the whale waits, and takes it away once it has joined.
@@ -170,6 +248,7 @@ func _joust_board() -> void:
 func _knight(who: Dictionary, k: Dictionary) -> void:
 	var speaker: String = who.get("name", who.id)
 	var key: String = str(who.id) + ("_after" if save.flags.get(LillomonJousts.HUGGED, false) else "_tied" if LillomonJousts.tied(save, k.id) else "")
+	await _lost_word(who, k)
 	if LillomonJousts.missing(save) != "" or not LillomonJousts.offered(save, k) or not LillomonJousts.due(save, k, _day()):
 		await _say(speaker, _face(who), key)
 		return
@@ -219,6 +298,8 @@ func _joust(k: Dictionary) -> void:
 	if coins[0] > 0:
 		await _tell(texts.t("won_money") % coins[0])
 	await _say(str(k.id), _face(who), str(who.id) + "_tied")
+	if not save.flags.get(LillomonJousts.LOST_TOLD, false):
+		await _lost_word(who, k)
 	if _whale_owed():
 		await _whale_ends_it()
 

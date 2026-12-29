@@ -852,6 +852,8 @@ func goal_line(save: LillomonSave) -> String:
 		line += "\n▸ " + texts.t("partido_goal") % match
 	if save.won_league() and save.wayfarers().size() < LillomonMaps.legends().size():
 		line += "\n▸ " + texts.t("andariegos_goal") % save.wayfarers().size()
+	if LillomonJousts.sought(save.flags):
+		line += "\n▸ " + texts.t("dudu_goal")
 	return line
 
 

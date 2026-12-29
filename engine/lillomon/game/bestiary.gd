@@ -12,6 +12,8 @@ const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "
 const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages close theirs.
 const LATE_PAGES := ["cubitin", "galletin"]
+## The first forms whose lines close the bestiary, after the legendaries: found once, wild nowhere.
+const LAST_PAGES := ["dudu"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -167,6 +169,8 @@ const SPECIES := {
 	"sisonazo": {"name": "Sisonazo", "m": 0.45, "element": "viento", "second": "planta", "don": "sacudida", "hp": 70, "attack": 68, "defence": 66, "speed": 94, "techniques": [["picotazo", 1], ["rafaga", 1], ["zancadilla", 5], ["soplido", 10], ["despeine", 14], ["pincho", 18], ["amago", 24], ["savia", 30]], "catch": 0.4, "evolves": "", "at": 0},
 	"taludin": {"name": "Taludín", "m": 0.1, "element": "rayo", "don": "fuelle", "hp": 40, "attack": 54, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "abejarrayo", "at": 30},
 	"abejarrayo": {"name": "Abejarrayo", "m": 0.28, "across": "length", "element": "rayo", "second": "tierra", "don": "fuelle", "hp": 64, "attack": 88, "defence": 58, "speed": 90, "techniques": [["picotazo", 1], ["calambre", 1], ["zancadilla", 5], ["lodazo", 11], ["calambrazo", 14], ["descarga", 16], ["amago", 21], ["polvareda", 28]], "catch": 0.35, "evolves": "", "at": 0},
+	"dudu": {"name": "Dudú", "m": 0.25, "element": "luz", "don": "siesta", "hp": 52, "attack": 40, "defence": 54, "speed": 44, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "dudurrey", "at": 32},
+	"dudurrey": {"name": "Dudurrey", "m": 1.1, "element": "luz", "don": "siesta", "second": "oscuridad", "hp": 88, "attack": 74, "defence": 82, "speed": 56, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["clarear", 11], ["contraluz", 15], ["amago", 20], ["susto", 27]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 
@@ -244,14 +248,17 @@ static func line_of(id: String) -> Array:
 
 
 ## Every species in the order of its page: the starters' lines, the other ordinary ones line by
-## line, the Old Ones and the legendaries.
+## line, the Old Ones, the legendaries and the lines that close it.
 static func pages() -> Array:
 	var apart: Array = OLD_ONES + LEGEND_PAGES
 	var out: Array = []
 	for first: String in STARTERS + SPECIES.keys().filter(func(id: String) -> bool: return not LATE_PAGES.has(id)) + LATE_PAGES:
-		if base_of(first) == first and not apart.has(first) and not out.has(first):
+		if base_of(first) == first and not apart.has(first) and not LAST_PAGES.has(first) and not out.has(first):
 			out.append_array(line_of(first))
-	return out + apart
+	out += apart
+	for first: String in LAST_PAGES:
+		out.append_array(line_of(first))
+	return out
 
 
 ## The first form of `id`'s line.

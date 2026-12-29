@@ -461,6 +461,36 @@ def wake_resting():
     return art
 
 
+def cloth_tails():
+    """Two tails of cloth standing out of a tuft of cereal, each tied in a round knot: one in broad navy and
+    cream stripes, one plain mid grey, 32 x 30."""
+    art, d = sheet(32, 30)
+    r = random.Random("nudos de trapo")
+    cream, shade, navy, grey, grey_dark = (245, 235, 210), (231, 209, 174), (26, 32, 66), (162, 162, 162), (107, 125, 137)
+    d.polygon([(7, 28), (9, 18), (13, 11), (16, 9), (18, 12), (15, 17), (13, 28)], fill=rgba(cream))
+    for y in range(10, 29, 4):
+        for x in range(6, 19):
+            if art.getpixel((x, y))[3] and art.getpixel((x, y + 1))[3]:
+                d.point((x, y), fill=rgba(navy))
+                d.point((x, y + 1), fill=rgba(navy))
+    d.ellipse((14, 3, 22, 11), fill=rgba(cream))
+    for x in (16, 17, 20, 21):
+        d.line((x, 4 if x in (16, 21) else 3, x, 10 if x in (16, 21) else 11), fill=rgba(navy))
+    d.polygon([(19, 28), (20, 21), (23, 16), (26, 17), (25, 22), (24, 28)], fill=rgba(grey))
+    d.line((24, 27, 25, 20), fill=rgba(grey_dark))
+    d.ellipse((23, 11, 29, 17), fill=rgba(grey))
+    d.arc((23, 11, 29, 17), 10, 150, fill=rgba(grey_dark))
+    art = outlined(art, rgba((0, 0, 66)))
+    d = ImageDraw.Draw(art)
+    for x in range(1, 31, 2):
+        tall = r.randrange(5, 12)
+        lean = r.choice((-1, 0, 0, 1))
+        d.line((x, 29, x + lean, 29 - tall), fill=rgba(r.choice(WHEAT)))
+        if r.random() < 0.6:
+            d.line((x + lean, 29 - tall, x + lean, 27 - tall), fill=rgba(WHEAT[2]))
+    return art
+
+
 def wake_alive():
     """What is seen for a moment in the cereal: the wheat heaved up in a long low swell with its crest parted,
     chaff thrown over it and three poppies riding it, 160 x 56."""
@@ -1109,7 +1139,7 @@ PICTURES = {
     "sopetran_7": (BUILDINGS, monastery), "iglesia_tortola_5": (BUILDINGS, gable_church),
     "casa_hita_4": (BUILDINGS, village_house), "casa_ladrillo_4": (BUILDINGS, village_house_brick),
     "estela_campina": (BUILDINGS, wheat_wake), "puente_badiel": (BUILDINGS, stream_bridge),
-    "estela_viva": (OBJECTS, wake_alive), "estela_reposo": (OBJECTS, wake_resting), "espartero": (OBJECTS, plaiter), "mastin_capa": (OBJECTS, mastiff),
+    "estela_viva": (OBJECTS, wake_alive), "estela_reposo": (OBJECTS, wake_resting), "nudos_trapo": (OBJECTS, cloth_tails), "espartero": (OBJECTS, plaiter), "mastin_capa": (OBJECTS, mastiff),
     "bodego_3": (BUILDINGS, cave_door), "ayuntamiento_hita_3": (BUILDINGS, town_hall), "casa_museo_5": (BUILDINGS, book_house),
     "san_pedro_5": (BUILDINGS, roofless_church), "san_juan_7": (BUILDINGS, tower_church), "casa_soportal_4": (BUILDINGS, arcaded_house),
     "muralla_hita_4": (BUILDINGS, wall_four), "muralla_hita_2": (BUILDINGS, wall_two), "puerta_hita": (BUILDINGS, gate),
