@@ -33,7 +33,7 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "cuartillo", "incunablo", "espartin", "alpargaton", "chicharrin", "achicharron", "caniculon", "juncalin", "espadanon", "altavocin", "bafleton",
     "almendrin", "garrapinon", "legionin", "centuron", "pretorion", "birretin", "raposin", "raposal", "yesin", "cristalejo", "rosayeso", "miliarin", "retrasin", "adelanton", "paradon", "retrason", "charquin",
     "ninfilla", "libelin", "libelulon", "gravilla", "graveron", "alcionin", "cubillo", "barrenon", "bocarriega", "garabato", "grafiton", "atardecin", "churrin", "porrazo", "caballitin", "tiovivon", "escobruja", "avutarca", "cubitin", "galletin", "mapillo", "mapachorro",
-    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo", "ballenares", "praderon"]
+    "vellocin", "trashumon", "mastuelo", "carlancon", "duquin", "granducon", "sisillo", "sisonazo", "taludin", "abejarrayo", "ballenares", "praderon", "chupetoso"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -101,6 +101,7 @@ NOTES = {
   "cantanoche": ' It is the same tall violet toad on four long legs in all four frames: from behind we see mostly the wide pointed mantle of darker violet night spread over its back with white stars on its hem, the back of its wide head with the two raised eyes as bumps and the two long comet ribbons streaming back toward us; only the rim of the bright globe shows under the jaw, glowing pale blue.',
   "travesierpe": ' It is the same great legless snake in all four frames, one smooth midnight-blue body reared up in an S: from behind we see the back of its head with the crest of thin wire arcs and white sparks, and the golden track of two bright lines and rungs running down the whole back toward us; no face.',
   "ballenares": " It is the same great straw-gold whale rising out of the same wave of ripe wheat in all four frames, swimming away from us through the wheat: from behind we see its long broad back ploughed in parallel furrows like a field, straw gold with red-clay grooves, the two round straw bales riding on it, the small white stork standing between them, the back of its head with the small chaff spout and its poppy far from us, and nearest to us its broad tail raised out of the wheat, the edge of the flukes ragged like cut stubble; the wheat parts round it along the bottom. No face, no water, nothing blue.",
+  "chupetoso": " It is the same tiny dummy that is a bear cub in all four frames, seen from behind: nearest to us is the back of the dummy's shield, one flat butterfly-shaped plate wider than tall in the same chequerboard of cream, sand and soft coral, with a small round hole in each lobe; above it show the back of the round honey head and its two tiny honey ears, and below hangs the cream ring it sits on, with a paw at each side. No face is seen from behind, and nothing large stands on top of its head. It never leaves its ring: it rocks back to wind up, rocks forward to strike, and tips over on the ring when hit.",
   "praderon": " It is the same huge round fluffy brown hare in all four frames: from behind we see its broad round chocolate-brown back, the round fluffy cream tail nearest to us, the backs of its two long brown ears, one up and one folded, and the little bunch of meadow flowers at the base of the folded ear; only the edge of the cream ruff shows at its neck. No face, no mud, no drips.",
   "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
     "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
@@ -129,7 +130,7 @@ NOTES = {
 NO_TALLER = {"cernillo", "planeon", "mangaviento"}
 ## Creatures of one colour with a few small marks of another: their back is cut in their front picture's own colours
 ## first, or the cut of the palette would lose the marks.
-FRONT_COLOURS = {"ballenares", "praderon"}
+FRONT_COLOURS = {"ballenares", "praderon", "chupetoso"}
 
 def cut(name):
     """Writes the creature's back picture and its strip of poses from its sheet."""
