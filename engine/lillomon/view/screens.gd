@@ -1965,7 +1965,7 @@ const DEVICE_CLOTH := Color("efe6d0")
 static func device(k: Dictionary, side: float) -> TextureRect:
 	var rows: Array = k.device
 	var inks := {"#": Color(str(k.inks[0])), "o": Color(str(k.inks[1]))}
-	var image := Image.create(rows.size(), rows.size(), false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(rows.size(), rows.size(), false, Image.FORMAT_RGBA8)
 	for y in rows.size():
 		for x in rows.size():
 			image.set_pixel(x, y, inks.get(str(rows[y])[x], DEVICE_CLOTH))
