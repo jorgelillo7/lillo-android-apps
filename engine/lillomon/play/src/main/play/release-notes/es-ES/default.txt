@@ -1,6 +1,7 @@
-Beta 0.25.0
-- Ciudades a su tamaño: Alcalá, Torrejón, Rivas y Guadalajara crecen mucho
-- Nuevo: la biblioteca de Alcalá, el teatro y el obelisco de Torrejón, Covibar y la Calle Mayor de Guadalajara
-- Adela espera en el Puerto de Coslada, con un conejo que no deja de crecer
-- Praderón: la forma que le faltaba a Barrizal
-- Todas las farolas alumbran de noche
+Beta 0.26.0
+- Hita: el cerro, las cuevas, la muralla y un palenque que espera sus justas
+- La campiña, camino de Hita desde Guadalajara
+- Mapa de la línea de Lejanías al sacar billete
+- Crecen Paracuellos, San Fernando, Velilla, Villalbilla, Alovera, Azuqueca y Mejorada. Nuevo: Los Hueros
+- Cinco obstáculos nuevos que quitan tus lillomon
+- En apaisado, los entrenadores ya no se esconden tras criaturas grandes
