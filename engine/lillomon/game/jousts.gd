@@ -71,13 +71,13 @@ const SIDE := 11
 const KNIGHTS := [
 	{"id": "gabriel", "inks": ["3f6fc4", "f4f1e6"], "device": [
 		"...........", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....#.....", ".....o.....", "..........."],
-		"team": [["palosaurio", 49, ["palazo", "enredo", "guardia"]], ["acequion", 51, ["riada", "chorro", "guardia"]]]},
+		"team": [["palosaurio", 49, ["corral", "enredo", "guardia"]], ["acequion", 51, ["riada", "chorro", "guardia"]]]},
 	{"id": "bruno", "inks": ["e8842c", "8d8f98"], "device": [
 		"...........", "..##...##..", ".####.####.", ".#########.", ".#########.", "..#######..", "...#####...", "....###....", ".....#.....", "...........", "..........."],
 		"team": [["graveron", 50, ["pedrada", "chorro", "guardia"]], ["algodogo", 52, ["lameton", "contraluz", "mordisco"]]]},
 	{"id": "emma", "inks": ["2a2630", "e2b23a"], "device": [
 		"...........", "...o...o...", "..o.....o..", ".o.......o.", ".o.......o.", ".o.......o.", ".o.......o.", "..o.....o..", "...oo.oo...", ".....o.....", "..........."],
-		"team": [["piruetina", 49, ["peonza", "calambre", "despeine"]], ["bafleton", 51, ["acople", "susto", "brio"]]]},
+		"team": [["bafleton", 49, ["descarga", "susto", "brio"]], ["piruetina", 51, ["peonza", "calambre", "despeine"]]]},
 	{"id": "adela", "inks": ["3c9a5a", "e2b23a"], "device": [
 		"...........", "...o...o...", "...o...o...", "...o...o...", "...ooooo...", "..ooooooo..", "..o#ooo#o..", "..ooooooo..", "...ooooo...", "...........", "..........."],
 		"team": [["sisonazo", 51, ["pedorreta", "pincho", "despeine"]], ["trashumon", 53, ["trashumancia", "soplido", "guardia"]]]},
