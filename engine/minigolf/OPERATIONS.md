@@ -1,6 +1,6 @@
 # Putt Dash: operations
 
-Shared engine commands and setup: [engine/README.md](../README.md). Run from the repo root.
+Shared engine commands and setup: [engine/OPERATIONS.md](../OPERATIONS.md). Run from the repo root.
 
 ```bash
 scripts/engine-test.sh engine/minigolf                      # tests (GUT, headless)

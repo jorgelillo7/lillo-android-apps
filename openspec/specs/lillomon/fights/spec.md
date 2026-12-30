@@ -6,7 +6,7 @@ teaches.
 
 - **Source:** `engine/lillomon/game/battle.gd`, `engine/lillomon/game/elements.gd`,
   `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/items.gd`, `engine/lillomon/view/battle_view.gd`
-- **Verified by:** `engine/lillomon/tests/` (`test_rules`, `test_story`, `test_fight_face`)
+- **Verified by:** `engine/lillomon/tests/`; each scenario names its tests, and `scripts/check_specs.py` checks that they exist
 
 ---
 
@@ -680,3 +680,60 @@ the coins they put aside are paid, as in any fight, and the player's bag is not 
 - **WHEN** a fight is lent creatures without that **THEN** they learn nothing, wear no mask, no coins put aside are paid and the team is as it was
 - *Verifies:* `test_a_lent_fight_with_the_player_s_own_creatures_teaches_them_and_pays_as_any_fight`,
   `test_a_lent_fight_without_own_teaches_nothing_and_pays_nothing`
+
+### Requirement: What a turn does from the first fight on
+
+The chart of ten elements SHALL be fair: each loses to as many as it beats, and light and darkness only
+touch each other. A technique SHALL be able to miss and to land a critical hit, and to leave a state
+that wears off: a burn hurts at the end of the turn, a soaked creature is half as fast, a stunned one
+loses its next turn and cannot be stunned again at once. Changing creature and using something from the
+bag SHALL cost the turn; sending one in for a fallen one SHALL not, and nothing else can be done first.
+The fight is lost only with the whole team down. An even fight SHALL last a few turns at every level,
+and the first one, against the rival's better element, SHALL nearly always be won when played well.
+
+#### Scenario: the chart and the hit
+- **WHEN** the ten elements are read **THEN** each beats as many as it loses to, none beats itself, and light and darkness hit the other eight as anything does
+- **WHEN** a creature hits one its element beats **THEN** it does over twice the harm it does to one that resists it
+- **WHEN** a technique that lands 85 times in 100 is used many times **THEN** some miss, and a few are critical
+- *Verifies:* `test_the_wheel_beats_two_and_loses_to_two_and_light_and_darkness_stand_apart`,
+  `test_the_strong_element_hits_harder`, `test_a_technique_can_miss_and_can_land_a_critical_hit`
+
+#### Scenario: states
+- **WHEN** a creature burns **THEN** it is hurt at the end of the turn, until the burn wears off
+- **WHEN** a creature is soaked **THEN** its speed is half
+- **WHEN** a creature is stunned, by a quicker one or by a slower one **THEN** it loses one turn, comes round, and cannot be stunned for the next few
+- **WHEN** a creature raises its defence **THEN** it takes less for that fight and as much as ever after it
+- *Verifies:* `test_a_technique_can_leave_a_state_that_wears_off`, `test_a_soaked_creature_is_slow`,
+  `test_a_stunned_creature_loses_its_turn`, `test_a_stun_from_the_slower_side_takes_the_next_turn`,
+  `test_a_creature_cannot_be_stunned_twice_in_a_row`, `test_guard_raises_defence_for_the_fight_only`
+
+#### Scenario: the team and the bag in a fight
+- **WHEN** the player changes creature, or uses food or water **THEN** the foe still acts that turn
+- **WHEN** a creature falls and others stand **THEN** one of them has to be sent in before anything else, for nothing, and a leader calls its move again for the one that comes in
+- **WHEN** the last of the team falls **THEN** the fight is lost, a wild creature is offered nothing, and the save remembers the fight as fought
+- **WHEN** one of the player's falls before a wild creature gives in **THEN** the win is not a clean one
+- *Verifies:* `test_changing_creature_costs_the_turn_and_a_fallen_one_must_be_replaced`,
+  `test_food_and_water_restore_and_cost_the_turn`,
+  `test_a_call_is_made_again_for_the_creature_that_comes_in_for_one_that_fell`,
+  `test_the_fight_is_lost_only_when_the_whole_party_is_down`,
+  `test_a_creature_that_falls_to_a_burn_yields_too_and_a_lost_fight_offers_nothing`,
+  `test_a_fallen_creature_of_the_player_s_spoils_the_clean_win`, `test_a_lost_fight_is_remembered_as_fought`
+
+#### Scenario: how long a fight lasts
+- **WHEN** two creatures of one level fight at 5, 12, 30 and 45 **THEN** it lasts between three and eight turns on average
+- **WHEN** the first fight is played well with any starter **THEN** it is won at least eight times in ten, in a few turns
+- *Verifies:* `test_fights_last_about_four_turns_at_every_level`, `test_the_first_fight_can_be_won_and_lasts_a_few_turns`
+
+#### Scenario: a fight on any screen
+- **WHEN** the phone turns in the middle of a fight **THEN** it is laid out again for the new shape, every button on it
+- **WHEN** a creature carries every mark at once **THEN** they wrap inside its card, and the card keeps to its half
+- **WHEN** a beaten wild creature waits with every choice open, or a called move and a creature up late are said, on any sideways screen **THEN** all of it is on the screen
+- **WHEN** a button has one line **THEN** its mark, its spark and its name keep clear of each other
+- **WHEN** a fight begins, or a button goes, while a step of the last attack or a held press is still to come **THEN** that step does nothing and no error is logged
+- *Verifies:* `test_a_fight_is_laid_out_again_when_the_phone_turns`,
+  `test_a_status_card_full_of_chips_wraps_and_stays_in_its_half`,
+  `test_the_offer_to_a_beaten_wild_one_fits_every_sideways_screen`,
+  `test_a_fight_with_a_called_move_and_a_night_owl_up_late_fits_every_sideways_screen`,
+  `test_a_one_line_button_keeps_its_mark_clear_of_the_spark`,
+  `test_a_step_of_one_fight_s_attack_does_nothing_in_the_next_fight`,
+  `test_a_technique_button_gone_before_its_hold_ends_logs_no_error`

@@ -2,11 +2,10 @@
 
 What the shared Godot addon guarantees to every engine game beyond the maths: saved
 settings, the back button, sound switches, the level map, colour checks for colour blindness, crowd
-formations and the About card.
+formations and figures, the day daily content is drawn from, and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`, `dev/`, `render/`)
-- **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_sky`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+- **Verified by:** `engine/core/tests/`; each scenario names its tests, and `scripts/check_specs.py` checks that they exist
 
 ---
 
@@ -47,6 +46,8 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** a debug run names its own settings file **THEN** reads and writes go to it and the player's file keeps its bytes; a released build ignores the name
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
+- **WHEN** a test points the settings at a file of its own **THEN** the player's file keeps its bytes
+- **WHEN** a tune is looped, plain or imported compressed **THEN** its loop ends at its last sample
 - **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
 - **WHEN** the music is stopped and the same track is asked for again **THEN** there is silence, and then it plays
 - *Verifies:* `test_the_music_stops_until_a_track_is_asked_for_again`, `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
@@ -69,7 +70,8 @@ in place of the player's own, which it never opens; a released build SHALL ignor
   `test_what_is_read_or_written_is_the_caller_s_own`, `test_several_keys_are_saved_in_one_go`,
   `test_erased_keys_are_gone_and_the_rest_stays`, `test_erasing_from_an_unreadable_file_leaves_it_whole`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`,
-  `test_effects_load_by_name_from_a_folder`
+  `test_effects_load_by_name_from_a_folder`, `test_a_redirect_keeps_the_real_settings_untouched`,
+  `test_a_looped_tune_ends_its_loop_at_its_last_sample_whatever_its_compression`
 
 ### Requirement: Back steps back one screen, then leaves
 
@@ -129,8 +131,10 @@ SHALL stay in range; a tile SHALL emit its number, and a locked tile SHALL be di
 - **WHEN** 18 are open and the map opens **THEN** it shows the second page
 - **WHEN** the map is turned before the first or past the last page **THEN** it stays on the first or last
 - **WHEN** tile 1 is pressed **THEN** the map emits `picked(1)`
+- **WHEN** the map opens on a phone either way round or on a foldable's screens **THEN** the tiles, the arrows and the way back are all on the screen
 - *Verifies:* `test_the_next_level_to_play_is_the_last_open_one`,
-  `test_it_opens_on_the_page_of_the_next_level`, `test_pages_stay_in_range`, `test_a_tile_emits_its_number`
+  `test_it_opens_on_the_page_of_the_next_level`, `test_pages_stay_in_range`, `test_a_tile_emits_its_number`,
+  `test_the_whole_map_stays_on_every_screen`
 
 ### Requirement: Colour differences account for colour blindness
 
@@ -140,9 +144,10 @@ much closer for deuteranopia than for normal vision, so palette tests catch them
 
 #### Scenario: colour checks
 - **WHEN** teal is compared with itself, and black with white **THEN** ΔE is 0, and above 90 for everyone
+- **WHEN** the contrast of a colour with itself and of black with white is asked **THEN** it is 1 and 21
 - **WHEN** a red and a green are compared **THEN** ΔE is above 50 normally and under half that for deuteranopia
 - *Verifies:* `test_a_colour_does_not_differ_from_itself`, `test_black_and_white_are_far_apart_for_everyone`,
-  `test_red_and_green_merge_for_red_green_blindness`
+  `test_red_and_green_merge_for_red_green_blindness`, `test_contrast_runs_from_one_to_twenty_one`
 
 ### Requirement: A crowd stands on the track without overlapping
 
@@ -166,7 +171,12 @@ vertical by its own yaw from facing -z; a member with neither SHALL stand unturn
 
 #### Scenario: placing members
 - **WHEN** a member is placed at (1, 1, 1) with scale 2 and a quarter turn **THEN** it faces -x, is twice as tall and stands at its point; with no scale or yaw its basis is the identity
-- *Verifies:* `test_a_member_turns_to_its_yaw_and_keeps_its_scale`
+- **WHEN** ten members are shown over four poses **THEN** each is drawn once, and each pose draws its share
+- **WHEN** time goes by **THEN** the step changes as often as the poses do, so nothing is placed again in between; a crowd of one pose stands still
+- **WHEN** another clip is played **THEN** its poses are drawn and those of the one before are hidden
+- *Verifies:* `test_a_member_turns_to_its_yaw_and_keeps_its_scale`, `test_members_spread_over_the_poses`,
+  `test_the_step_changes_as_often_as_the_poses`, `test_a_single_pose_behaves_like_a_still_crowd`,
+  `test_play_switches_clip_and_hides_the_other`
 
 ### Requirement: A baked crowd can have bigger heads
 
@@ -296,5 +306,47 @@ SHALL follow a turn of the phone.
 - **WHEN** a card has room, is a little too tall, or is taller than the screen **THEN** it stays, moves up at its own size, or shrinks between both margins
 - **WHEN** the screen grows again **THEN** the card is back at its size and place
 - **WHEN** a card centred on the screen (`LilloFit.centre`) is too tall or too wide **THEN** it shrinks about the middle; with room it keeps its size
-- *Verifies:* `test_a_centred_card_shrinks_about_the_middle_only_when_it_must`, `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
+- **WHEN** a hung card is wider than the screen **THEN** it shrinks to its margins as far down as it was put, and goes back when it fits again
+- *Verifies:* `test_a_card_wider_than_the_screen_shrinks_in_the_middle_and_goes_back`, `test_a_centred_card_shrinks_about_the_middle_only_when_it_must`, `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
   `test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn`, `test_a_card_freed_before_its_fit_leaves_no_error`
+
+### Requirement: The same day for everybody
+
+`LilloDaily` SHALL give the days since 1970-01-01 of a calendar date, the phone's own date for today, so
+that whatever is drawn from it (a level, a round, a day's visit) is the same for everybody on the same
+date.
+
+#### Scenario: day numbers
+- **WHEN** a date is asked for **THEN** its number is the same everywhere, 0 for 1970-01-01, and the next date's is one more
+- **WHEN** today is asked for **THEN** it is the number of the phone's date
+- *Verifies:* `test_a_date_gives_the_same_day_number_everywhere`, `test_today_is_the_phone_date`
+
+### Requirement: Figures and materials made by code
+
+`LilloFigure` SHALL make a cartoon figure, a monster and a streak with no model file: a figure stands on
+the ground at the height asked, in the colours given, as one surface, so a crowd of them is one draw call.
+`LilloMaterials` SHALL make the plain, see-through, glowing, banded, badge and team materials in the
+colours given.
+
+#### Scenario: figures
+- **WHEN** a figure is made **THEN** its feet are on the ground, it is about as tall as asked, and it has its colours in one surface
+- **WHEN** a monster of the same height is made **THEN** it is at least half as wide again; a streak lies along the way it flies
+- *Verifies:* `test_a_figure_stands_on_the_ground_at_its_height`, `test_a_figure_carries_its_colours`,
+  `test_a_monster_is_wider_than_a_figure_of_its_height`, `test_a_streak_points_along_z`
+
+#### Scenario: materials
+- **WHEN** a material is made **THEN** it carries the colours, the texture and the period it was given
+- *Verifies:* `test_flat_materials_are_plain_see_through_or_glowing`, `test_shader_materials_carry_their_colours`,
+  `test_a_team_material_carries_its_texture_and_colour`
+
+### Requirement: Taps that unlock, and what only a phone has
+
+`LilloSecretTaps` SHALL count quick taps towards an unlock and say how many are left; a pause starts the
+count again. `LilloAndroid` SHALL answer nothing, with no error, where there is no Android.
+
+#### Scenario: taps and links
+- **WHEN** the taps come quickly **THEN** the last one unlocks, and the count starts again
+- **WHEN** a tap comes after a long pause **THEN** it is the first of a new run
+- **WHEN** a game asks for its link or shares off Android **THEN** there is no link and nothing is shared
+- *Verifies:* `test_seven_quick_taps_unlock_and_count_down_on_the_way`, `test_a_pause_starts_the_count_again`,
+  `test_off_android_there_is_no_link_and_nothing_is_shared`

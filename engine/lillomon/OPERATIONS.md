@@ -97,12 +97,6 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | Release notes | `play/src/main/play/release-notes/<locale>/default.txt` |
 | Category and tags | Role Playing; tags Adventure, Casual, Turn-based role-playing |
 
-The first open test needed three things by hand after the upload: the API only creates a draft on an
-app never published ("Only releases with status draft may be created on draft app"), so the draft was
-sent for review from Publishing overview; once approved, the track's device segment showed paused
-("Este segmento está en pausa"), and resuming it is a change of its own that goes for review too.
-Until it is resumed and approved, the testing link answers "App not available".
-
 The saved games are in the device's backup (`user_data_backup/allow=true`), which the privacy page
 says; a change to that setting changes the page too.
 
@@ -269,12 +263,32 @@ The champion (Luisín, map `luisin`, npc field `champion`) is outside all of thi
 at level 60 played as on hard, a side visit nobody has to win. He has no `team`, so the audit, the
 duels and the trainer tests leave him alone; losing to him heals the team in his room.
 
+- **Catching.** The chance is the species' figure × 1.4 × the treat (seeds 1, popcorn 1.35) × 1.25 when nobody
+  of the player's fell, kept between 5 and 95 %, plus 15 points for each treat its kind ate for nothing
+  (`LillomonBattle.FED_PULL`). A usual one (0.40) joins 56 to 94 times in 100; a place's rare one is one meeting in 20,
+  which is why what it ate counts: at 0.20, with popcorn and a clean win, 47, 62, 77 and 92.
+
+- **The back room** (`playthrough.gd -- backroom [fights] [teams]`): fights won of 100 on normal, by a team that puts
+  up the first creature he takes and by one that looks at all five and takes the best pairing: 27 and 41 at
+  level 12, 27 and 29 at 25, 20 and 33 at 40. Choosing is where the fight is won, not lowering the rush. Three
+  rules keep it honest and are not to be loosened: taking his rare one closes the matter (kept open, winning
+  one's own back would be a free try at a rare one every day), his offer does not change while he keeps
+  something, and the day is written before the fight (a losing one could be closed and tried again).
+
+- **La Subterránea** (`playthrough.gd -- under`, right after the first stamp): bots that heal lose 0.0 to 0.1
+  fights there, the careless one 0.5 to 0.8 to each trainer. The mask's quarter of the foe's breath moves
+  the share of fights won by one to four points at every level; a fixed four did nothing late.
+
 ## Names
 
 Every new technique name, in both languages, is checked before it ships:
 `python3 scripts/check_names.py --from-gd engine/lillomon/game/techniques.gd` (or the names as
 arguments). It fails on any Pokémon move name (Spanish, Latin American Spanish, English) or Golden
 Sun ability name, and names must also read clearly to any player.
+
+A creature's design is compared by hand, since no script sees it: a silhouette or an idea that is one
+of the genre's known ones is dropped, however local its name (a dog of thunder, a tortoise with a grove
+on its shell, a steam engine with a face, a creature made of keys).
 
 ## Maps and art
 
@@ -426,8 +440,8 @@ The road east of Meco, open after the Lillostela, by OpenStreetMap, Wikipedia an
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `tractores` | the dirt farm tracks between Meco and Villanueva de la Torre, east of the Arroyo de las Monjas, across the line between the two regions; beyond the stream, the tarmac lane between the two towns with its red bike lane. The hump and the car are invented | north-north-east of Meco, never across the toll motorway | `meco`, `villanueva` |
-| `villanueva` | Villanueva de la Torre: the church of brick, river cobbles and golden stone with its tall tower at the west end and a porch of five arches, the town hall just south-south-west of it across the square, streets of terraced houses, and the roundabout with a copy of the Winged Victory east-south-east of the town hall, where the avenue to Alovera leaves north and then east (the way out is on the east rim) and the road to Azuqueca goes on east. The statue's real look was not seen: it is drawn after the ancient one. The chalet and its colours are invented; distances are not to scale | 4 km north-north-east of Meco | `tractores`, `alovera`; the road to Azuqueca is shut until the next stretch |
-| `alovera` | Alovera: the brick church of San Miguel with its slate-capped tower, a stork's nest and its arcade on the north side of the Plaza Mayor, the town hall facing it from the south across the open square, the obelisk fountain with its two curved walls and stone balls between the two; the road from the west passes under the toll motorway and then over the Henares canal. The town hall is drawn after one photograph: red brick, a wide arched entrance, a clock over the roof. A beach has been announced for the town for years; its plot was not located (probably south of the old town), and its works beside the lane to Azuqueca, its name and the combine (now pushed off the lane) are invented. The canal is really a kilometre from the square. Flats on the lots that were grass: three blocks east of the square, one north-west of the church and a house north of it, and a white warehouse in the wheat south of the works (the town's edge is warehouses in life); none after a photograph | 4.7 km east-north-east of Villanueva | `villanueva`; the lane to Azuqueca is shut until the next stretch |
+| `villanueva` | Villanueva de la Torre: the church of brick, river cobbles and golden stone with its tall tower at the west end and a porch of five arches, the town hall just south-south-west of it across the square, streets of terraced houses, and the roundabout with a copy of the Winged Victory east-south-east of the town hall, where the avenue to Alovera leaves north and then east (the way out is on the east rim) and the road to Azuqueca goes on east. The statue's real look was not seen: it is drawn after the ancient one. The chalet and its colours are invented; distances are not to scale | 4 km north-north-east of Meco | `tractores`, `alovera`, `azuqueca` |
+| `alovera` | Alovera: the brick church of San Miguel with its slate-capped tower, a stork's nest and its arcade on the north side of the Plaza Mayor, the town hall facing it from the south across the open square, the obelisk fountain with its two curved walls and stone balls between the two; the road from the west passes under the toll motorway and then over the Henares canal. The town hall is drawn after one photograph: red brick, a wide arched entrance, a clock over the roof. A beach has been announced for the town for years; its plot was not located (probably south of the old town), and its works beside the lane to Azuqueca, its name and the combine (now pushed off the lane) are invented. The canal is really a kilometre from the square. Flats on the lots that were grass: three blocks east of the square, one north-west of the church and a house north of it, and a white warehouse in the wheat south of the works (the town's edge is warehouses in life); none after a photograph | 4.7 km east-north-east of Villanueva | `villanueva`, `azuqueca` |
 | `azuqueca` | Azuqueca de Henares: San Miguel (brick tower with rubble panels and a stork, a porch of five arches, the old palm before it) on its square, the town hall south-west of it (red brick, long white balcony, a curved white gable under a clock lantern), Santa Teresa on the west side (honey stone, a belfry wall and no tower; moved stone by stone from a village sixty kilometres away because of a reservoir) with the stone ball of its roundabout, the hermitage of La Soledad in its park beside the lane from Alovera, the three pencils of the park south of the town hall, the bandstand of La Quebradilla, the station on the town's side of the railway and the glassworks with four chimneys (two banded red and white) beyond it, with no name on it. Distances are squeezed, as everywhere. Invented: the float of the parade that shuts the road to Guadalajara (the parade of floats is real), the look and the place of the footbridge over the railway (the town has footbridges and road bridges over the line and no level crossing; this one stands beside the station), the shop and the vet. The Parque del Norte, with its wooden play ship on sand, is at the town's north edge, north and a little west of San Miguel; here it lies just above the town hall. "They say" is kept for the origin of the name and for the inn that was to follow the church. The wake in the wheat south-west is the story's. Twin houses north of the church and by the station and a house west of the town hall, on lots that were grass; existing pictures. |
 | `carrizal` | The bird ponds south of Azuqueca, by the Henares: four ponds that were the settling basins of the treatment plant, two large to the north and two smaller to the south, with straight banks and round islets, the plant's round tanks fenced on the west and the river down the east and round the south. The four names are on one sign; which pond is which was not verified. The hide is the game's generic one, the nest on the river path and the logbook are invented. Ten hectares, six of water, and more than two hundred kinds of bird are the reserve's own figures. |
 | `puente_arabe` | Guadalajara, the bridge: the old bridge over the Henares (pale brown ashlar, large round arches of unequal width between heavy rounded piers under a cornice on small brackets, a small horseshoe opening in the pier beside the town end's middling arch, the rubble wall and a stone pillar at the town end, a solid abutment at the other, a deck of plain grey slabs between two kerbs), the river a clear green between its banks and half covered by islands of rushes, with willows on its banks; on the far bank the station, wide and low, two floors, salmon wings with small balconies each side of a flat grey-white centre bay with a glass entrance, a low roof of dark brown tile, and before it a mast of two red posts joined at the top; downstream on the town bank the municipal zoo: bare earth, fallen logs, thin-trunked pines, rails of logs, a rubble hut, spotted fallow deer most of them lying down, and mouflons. The river comes from the north and leaves south-west; the real bridge runs north-west to south-east and is walked here west to east. The town is uphill to the south-east, and the road to it climbs a line of steps. From one source only and so drawn but not said in any text: the smaller arch at the station end. Invented: the buffer stop (the real line goes on; the game's ends here), the hospital's look, the houses, the wooded hill, where the paddocks stand. The old road to Azuqueca leaves along the far bank; in the game it lets nobody out. The path to the ponds along the river is the game's. |
@@ -521,27 +535,13 @@ What is played in the lists of `hita` after the ending. The rules are data in `g
 (`LillomonJousts`), the play in `story/jousts.gd`, the board, the riders and the Rural Lillostela in
 `view/screens.gd`.
 
-- **Who may enter**: a game with the Lillostela (`league_champion`), the last page of the book read in
-  `casa_museo` (`read_libro_hita`, set by reading it) and four creatures in the team. The keeper says
-  which is missing. The first time she opens the lists (`jousts_open`) the knights and the judge
-  stand on the sand; they are `justa_<id>` and `juez_justas` in the map, with no team, grade or
+- The rules, the board, what is won, the ending and the whale are in
+  [the story spec](../../openspec/specs/lillomon/story/spec.md) ("The rules of the Frying Pan Jousts" and the ones after it).
+- A knight is added by a row in `KNIGHTS`: the board, the Rural Lillostela's grid and the pass read the
+  list, and no text says how many there are. They stand on the sand as `justa_<id>`, with no team, grade or
   stamp, so they are in no count of trainers.
-- **A bout**: two of the player's creatures ride, three against whoever closes the lists. The bag
-  is shut and everybody is healed before and after. Whoever rode rests the next bout
-  (`LillomonMonster.rode`), unless too few would be left; leaving Hita ends the sitting and clears it.
-  The knight's team is `KNIGHTS[n].team`, lifted so its strongest stands one level under the
-  player's best, each with the techniques written for it.
-- **What it gives**: the first win over a knight ties their ribbon (`ribbon_<id>`) and pays `PRIZE`
-  coins; a loss takes nothing. A beaten knight gives one bout a day (`joust_day_<id>`) for no coins
-  and a share of the experience that leaves a day of every knight worth one daily rematch
-  (`teaches`). A knight is added by a row in `KNIGHTS`: the board, the Rural Lillostela's grid and
-  the pass read the list, and no text says how many there are.
-- **The ending**: the last knight beaten sets `jousts_won`; the whale's scene follows at once and
-  sets `jousts_hugged`, and a game that has the first without the second sees it from the keeper.
-  Then the Rural Lillostela (`assets/ui/lillostela_rural.png`, by `tools/generate_marks.py`).
-- **The whale**: from `jousts_won` until `whale_joined` a wake rests on `campina`
-  (`WAKE_AT`). Standing still beside it for `WAKE_WAIT` seconds brings Ballenares at the Wayfarers'
-  level, with their rules; it is not one of them and holds no way stamp.
+- Flags: `read_libro_hita`, `jousts_open`, `ribbon_<id>`, `joust_day_<id>`, `jousts_won`, `jousts_hugged`,
+  `whale_joined`. The sheet is `assets/ui/lillostela_rural.png`, by `tools/generate_marks.py`.
 
 `playthrough.gd -- justas 40` is its balance (`-- justas 40 arturo` measures one knight alone): a team with one at 50 and four at 48, every group
 that can ride. On normal the thinking bot wins, of 100 bouts over every pair, 56 against Gabriel, 74
@@ -557,7 +557,7 @@ and the book's last page is told in the game's own words.
 
 ## The rag rabbit and its king
 
-`dudu` and `dudurrey` are the last two rows of `SPECIES`, so nobody's place in that list moves, and
+`dudu` and `dudurrey` are written in `SPECIES` after everybody older, so nobody's place in that list moves, and
 `LillomonBestiary.LAST_PAGES` puts their pages after the legendaries': 135 and 136. The line is in no
 grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú grows at 32 as the
 other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
@@ -569,21 +569,10 @@ Jousts) and she hands the first form over through `LillomonGang.STARS`, at the l
 gives it, under the 36 it grows at, the level the hare of the fields takes its last form, so her team is
 in its last form at the same stamps as before. Pattyreina's own technique is `trebolada`.
 
-How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
-
-- **Arturo's word**: with `ribbon_arturo` held, `justa_arturo` tells of the brother
-  (`justa_arturo_dudu`, which sets `dudu_told`): right after the bout that ties the ribbon, or the
-  first time he is spoken to in a game that already holds it. Then `…_dudu_again` until it is found
-  and `…_dudu_found` once (`dudu_thanked`).
-- **The mark**: while `LillomonJousts.sought` (ribbon, `dudu_told`, no `dudu_joined`) the picture
-  `nudos_trapo` (`tools/generate_hita.py`) stands on `LOST_AT`, a wheat tile of `campina`. No tile of
-  the map changes for it. Standing still beside it for `LOST_WAIT` seconds brings a Dudú at
-  `LOST_LEVEL` with no fight; `dudu_joined` is set and stored before anything is said.
-- **The goal** has a line of its own, `dudu_goal`, while it is sought.
-- **Arturo's last bout** opens with a Dudurrey at 52 (`capaestelar`, `embestida`, `clarear`) before
-  his Espadañón and his Carlancón; his fights in Meco have teams of their own.
-
-Invented, both of them, and their names.
+How a Dudú is had is in `LillomonJousts` (`LOST…`) and `story/jousts.gd`, and told in
+[the story spec](../../openspec/specs/lillomon/story/spec.md) ("The brother lost in the wheat"). Its flags are `dudu_told`,
+`dudu_joined` and `dudu_thanked`. The mark is the picture `nudos_trapo` (`tools/generate_hita.py`), on a wheat tile of
+`campina` that the map does not change for. Both creatures and their names are invented.
 
 ## Controller
 
@@ -593,7 +582,8 @@ emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_
 
 ## Saved games
 
-`game/save.gd` writes version 6. Older saves load: a missing difficulty is normal, an item's
+`game/save.gd` writes `LillomonSave.VERSION`. A map whose tiles move gets a row in `GROWN` and a new version, so a
+game kept on it wakes on the same spot. Older saves load: a missing difficulty is normal, an item's
 former name is mapped (`LillomonItems.FORMER`), and a creature with no chosen techniques uses its
 usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
 

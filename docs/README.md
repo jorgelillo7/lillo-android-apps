@@ -50,14 +50,12 @@ Design decisions of apps that needed a plan before coding:
 [`plans/fake-ad-games.md`](plans/fake-ad-games.md), [`plans/fake-ad-games-tech.md`](plans/fake-ad-games-tech.md),
 [`plans/tournaments.md`](plans/tournaments.md), [`plans/stadium-events.md`](plans/stadium-events.md),
 [`plans/slipper.md`](plans/slipper.md),
-[`plans/games-improvements.md`](plans/games-improvements.md),
 [`plans/minigolf.md`](plans/minigolf.md); Lillomon's [`plans/monster-rpg.md`](plans/monster-rpg.md) (the first study),
-[`plans/lillomon-strategy.md`](plans/lillomon-strategy.md), [`plans/lillomon-catching.md`](plans/lillomon-catching.md),
-[`plans/lillomon-stamps-4-9.md`](plans/lillomon-stamps-4-9.md), [`plans/lillomon-gang.md`](plans/lillomon-gang.md),
-[`plans/lillomon-andariegos.md`](plans/lillomon-andariegos.md) and [`plans/lillomon-subterranea.md`](plans/lillomon-subterranea.md);
+[`plans/lillomon-strategy.md`](plans/lillomon-strategy.md) and [`plans/lillomon-gang.md`](plans/lillomon-gang.md)
+(what is built is in [`openspec/specs/lillomon/`](../openspec/specs/lillomon/), its figures in its OPERATIONS);
 [`plans/league-cards-2.0.md`](plans/league-cards-2.0.md) and [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md) (both superseded by 3.0),
 [`plans/slipper-art-pass.md`](plans/slipper-art-pass.md), [`plans/summandos-art-pass.md`](plans/summandos-art-pass.md),
 [`plans/whos-lying-art-pass.md`](plans/whos-lying-art-pass.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
 
 Shared scripts: [`scripts/README.md`](../scripts/README.md). Branding: [`branding/`](../branding).
-Claude Code skills: [`.claude/skills/`](../.claude/skills) — `new-android-app`, `release-android-app`, `upgrade-android-deps`, `check-android-env`, `play-status`, `engine-game`, `slim-engine`, `lillomon-top`, `lillomon-cards`.
+Claude Code skills: [`.claude/skills/`](../.claude/skills) — `new-android-app`, `release-android-app`, `upgrade-android-deps`, `check-android-env`, `play-status`, `engine-game`, `slim-engine`, `lillomon-top`, `lillomon-cards`, `lillomon-zone`.

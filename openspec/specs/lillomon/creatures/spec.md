@@ -5,7 +5,7 @@ bestiary and box that keep them.
 
 - **Source:** `engine/lillomon/game/bestiary.gd`, `engine/lillomon/game/monster.gd`,
   `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/save.gd`, `engine/lillomon/game/texts.gd`
-- **Verified by:** `engine/lillomon/tests/test_rules.gd`
+- **Verified by:** `engine/lillomon/tests/`; each scenario names its tests, and `scripts/check_specs.py` checks that they exist
 
 ---
 
@@ -502,9 +502,9 @@ it takes and ends its user's state: no other technique does both, and no other c
 technique cleans its user.
 
 The line SHALL live in no grass, be handed over by nobody, be put up by nobody and be in no dealer's
-stock, and it is nobody's on the road. Its two pages SHALL close the bestiary, after the whale's, so
-that no other page changes its number, and it is written last among the species so that nobody's
-place in that list moves. A game saved before the line existed SHALL load, and one that holds it
+stock, and it is nobody's on the road. Its two pages SHALL come right after the whale's, so
+that no older page changes its number, and it is written among the species after everybody older, so
+that nobody's place in that list moves. A game saved before the line existed SHALL load, and one that holds it
 SHALL be read back as saved, in the same format.
 
 #### Scenario: the line and its figures

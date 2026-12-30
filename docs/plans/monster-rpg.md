@@ -1,7 +1,7 @@
 # Monster-taming RPG ("Lillomon", working title): study and proposal
 
 Status: **in open testing on Google Play** (`engine/lillomon`): the whole road, nine stamps, the Last
-Stage and its ending, with 132 creatures. This is the study the game started from; what it does today
+Stage, its ending and what follows it, with 147 creatures. This is the study the game started from; what it does today
 is in `openspec/specs/lillomon/`. The owner's brief: a creature-collecting RPG for Android in the
 classic handheld mould (about 150 creatures, nine badges, run, bike, fish, cross water), modernised,
 with a top-down 2D look like an RPG Maker game, set in the Corredor del Henares, mixing ideas from
