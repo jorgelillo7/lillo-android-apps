@@ -50,6 +50,7 @@ the script.
 | `engine-test.sh` | Runs a game's GDScript tests (GUT) headless | CI |
 | `engine-export.sh` | Exports a game for Android | hand |
 | `engine-release.sh` | Builds a game's signed Play bundle on this Mac and uploads it through its `play/` module | hand |
+| `engine-beta.sh` | An engine game's beta: `prepare` raises the version and plays the smoke test, `publish` merges the PR, uploads and promotes to open testing | hand |
 | `engine-template.sh` | Builds a game's slim Android release template | hand |
 | `engine-shot.sh` | A screenshot of a game drawn by the real renderer on the Mac | hand |
 | `engine_capture_lib.sh` | The loop of a game's store-screenshot capture: every device and locale, its raw folder made | library |
@@ -59,6 +60,7 @@ the script.
 | `commons_refs.py` | Photos of a real place from Wikimedia Commons on one board, to draw a building from | hand |
 | `engine_icon_preview.py` | One image to judge a game's launcher icon before a release | hand |
 | `engine_profile_check.py` | A game's code uses nothing its engine profile leaves out | hand |
+| `engine_unused.py` | Functions, constants and texts of a game that nothing uses | hand |
 | `glb_add_animations.py` | Copies named animations from rig `.glb` files into a character that ships without them | hand |
 
 ## The emulator and the device
