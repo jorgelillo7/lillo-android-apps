@@ -1,6 +1,7 @@
-Beta 0.28.0
-- Nueve lillomon nuevos: un balón, un neumático, un sillón, un micrófono, un dinosaurio con palo...
-- Cada entrenador especial tiene ya su propio equipo, sin repetir
-- Tras la Lillostela, un amistoso al día con Diego, Manu, Alberto y Pablo
-- Gana a su dueño y te regala su lillomon estrella
-- En Meco se ha perdido un chupete. Y respira
+Beta 0.29.0
+- El bestiario ya se puede completar: 147 lillomon
+- Pistas para encontrar los que te faltan
+- Adela estrena coneja: Patty, que crece y se hace reina
+- Tras la Lillostela, tía Tere te da los iniciales que no elegiste
+- Manu te cede parlotines y Diego esconde uno que no sale en la hierba
+- Complétalo y tendrás tu diploma
