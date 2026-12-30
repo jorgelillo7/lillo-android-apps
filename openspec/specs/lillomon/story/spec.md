@@ -2742,3 +2742,41 @@ the pad and the buttons.
 - *Verifies:* `test_the_card_fits_and_covers_nothing_wherever_a_place_is_entered`,
   `test_the_goal_is_written_beside_or_under_a_room_that_reaches_the_top_of_the_screen`
 
+### Requirement: The four masters
+
+Four people off the main road SHALL each have a style and teach it: Eufrasia by the market of Torrejón
+(getting in first), Hipólito at the fountain of Los Hueros (holding on), Eustaquio at the fountains of
+Covibar (breathing) and Nela among the poplars of San Roque (making a tangle). Each offers a fight, as a
+trainer does, with creatures that already carry their style; the prize is a tenth of the usual one. Won
+once, they teach right away and at every talk after, for free and as often as wanted: they are nobody's
+daily rematch. A defeat teaches nothing. The last words of a master name where the next one is.
+Eufrasia is met with two stamps and Hipólito with five; Eustaquio runs on until Reme is beaten, and
+Nela stands on the road opened by the Last Stage.
+
+A plan of a team in the data can carry a master's technique (`with_plan`), one a creature, so any fight
+written can bring them.
+
+The lesson SHALL take two screens. The first shows what the style teaches and the team, each with the
+master's technique it has. The second shows, for one creature, each technique with its element, power,
+breath and effect at the rank it would have; one it cannot be taught is grey and says why (it knows it,
+it learns it alone at a level, it has it now). Under them, or beside them on a wide screen, stand its
+three as they are and as they would be: touching one of the three picks the one it leaves, and a line
+says whether that one is forgotten. Nothing changes until it is confirmed; going back changes nothing.
+
+#### Scenario: the masters
+- **WHEN** the maps are read **THEN** each style has its master on one, who fights with that style, and each style is three to five techniques no other teaches, none a signature
+- *Verifies:* `test_every_style_has_its_master_on_a_map`, `test_each_master_teaches_a_short_list_that_no_other_does`,
+  `test_a_master_s_own_creatures_show_what_they_teach`, `test_a_plan_can_carry_a_master_s_technique`,
+  `test_no_plan_of_the_gang_or_the_lists_teaches_by_accident`
+
+#### Scenario: a lesson
+- **WHEN** a master is beaten **THEN** the lesson opens, and what is confirmed is learnt and saved
+- **WHEN** a beaten master is spoken to again **THEN** the technique can be changed without paying, and walking away changes nothing
+- **WHEN** the fight is lost **THEN** there is no lesson
+- *Verifies:* `test_beating_a_master_opens_the_lesson_and_what_is_picked_is_learnt`, `test_losing_teaches_nothing`,
+  `test_a_beaten_master_teaches_again_for_free_and_walking_away_changes_nothing`, `test_the_lesson_outlives_closing_the_game`
+
+#### Scenario: the screens
+- **WHEN** a lesson is shown upright or sideways, in either language **THEN** every word is inside its row
+- **WHEN** a controller is used **THEN** the first technique that can be learnt has the focus, and back returns to the team
+- *Verifies:* `test_the_screens_hold_their_words_on_every_shape_in_both_languages`, `test_a_controller_goes_from_the_technique_picked_to_teaching_it`

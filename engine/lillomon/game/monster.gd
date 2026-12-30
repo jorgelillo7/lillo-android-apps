@@ -33,6 +33,8 @@ var chosen: Array = []
 ## The techniques it used, in the order shown, before it last grew or was told which to use: empty
 ## for one that has done neither.
 var places: Array = []
+## The technique a master taught it (LillomonDojos), "" for none.
+var taught := ""
 ## Whether it rode in the last bout of the lists, and so sits the next one out.
 var rode := false
 ## In this fight: whether it has rested, whether it has used a technique, and whether its last
@@ -84,13 +86,15 @@ func rank() -> int:
 	return LillomonTechniques.rank(level)
 
 
-## Every technique it has learnt by its level, in the order learnt; its form's signature, which
-## it has for being that form whatever its level, comes last.
+## Every technique it has learnt by its level, in the order learnt, then the one a master taught it;
+## its form's signature, which it has for being that form whatever its level, comes last.
 func learnt() -> Array:
 	var known: Array = []
 	for t in LillomonBestiary.learns(species):
 		if level >= t[1] and not known.has(t[0]):
 			known.append(t[0])
+	if taught != "" and not known.has(taught):
+		known.append(taught)
 	var own := LillomonTechniques.signature(species)
 	if own != "":
 		known.append(own)
@@ -126,12 +130,13 @@ static func in_place(used: Array, before: Array) -> Array:
 
 ## What it uses when nobody has picked: the hardest hit it knows, its newest hit of its own element
 ## when that one is not, its newest other hit, then the newest of the rest, in the order learnt.
-## A support technique is never one of the two hits.
+## A support technique is never one of the two hits. One a master taught it always has the last place.
 func usual() -> Array:
 	var known := learnt()
 	if known.size() <= LillomonTechniques.KNOWN:
 		return known
-	var newest := known.duplicate()
+	var room := _room()
+	var newest: Array = known.filter(func(t: String) -> bool: return t != taught)
 	newest.reverse()
 	var own: Array = newest.filter(func(t: String) -> bool:
 		return _main_hit(t) and elements().has(LillomonTechniques.element(t)))
@@ -144,9 +149,16 @@ func usual() -> Array:
 			kept.append(t)
 	for support: bool in [false, true]:
 		for t: String in newest:
-			if kept.size() < LillomonTechniques.KNOWN and not kept.has(t) and LillomonTechniques.is_support(t) == support:
+			if kept.size() < room and not kept.has(t) and LillomonTechniques.is_support(t) == support:
 				kept.append(t)
+	if taught != "":
+		kept.append(taught)
 	return known.filter(func(t: String) -> bool: return kept.has(t))
+
+
+## How many places are left for the techniques it learnt by itself.
+func _room() -> int:
+	return LillomonTechniques.KNOWN - (1 if taught != "" else 0)
 
 
 ## The hit of `newest` (newest first) that does most at its rank, by power and accuracy and more for
@@ -169,10 +181,11 @@ static func _main_hit(t: String) -> bool:
 
 
 ## Picks its strongest techniques: the hardest hit of each of its elements, a second hit when it
-## has one element, and the newest it knows that is not a hit.
+## has one element, and the newest it knows that is not a hit. One a master taught it takes a place.
 func train() -> void:
 	var known := learnt()
-	var hits: Array = known.filter(_main_hit)
+	var own_ones: Array = known.filter(func(t: String) -> bool: return t != taught)
+	var hits: Array = own_ones.filter(_main_hit)
 	hits.reverse()
 	hits.sort_custom(func(a: String, b: String) -> bool: return LillomonTechniques.power(a, rank()) > LillomonTechniques.power(b, rank()))
 	var picked: Array = []
@@ -184,11 +197,13 @@ func train() -> void:
 	for t: String in hits:
 		if picked.size() < 2 and not picked.has(t):
 			picked.append(t)
-	var rest: Array = known.filter(func(t: String) -> bool: return not LillomonTechniques.hits(t))
+	var rest: Array = own_ones.filter(func(t: String) -> bool: return not LillomonTechniques.hits(t))
 	rest.reverse()
-	for t: String in rest + hits + known.filter(LillomonTechniques.is_support):
-		if picked.size() < LillomonTechniques.KNOWN and not picked.has(t):
+	for t: String in rest + hits + own_ones.filter(LillomonTechniques.is_support):
+		if picked.size() < _room() and not picked.has(t):
 			picked.append(t)
+	if taught != "":
+		picked.append(taught)
 	choose(known.filter(func(t: String) -> bool: return picked.has(t)))
 
 
@@ -203,6 +218,22 @@ func choose(picked: Array) -> bool:
 	chosen = picked.duplicate()
 	places = chosen.duplicate()
 	return true
+
+
+## A master teaches it `t`, in the place `at` of those it uses or the one LillomonDojos.place_for gives
+## instead; the one taught before is forgotten. False, and nothing changes, when it cannot learn `t` or
+## has it already.
+func teach(t: String, at: int) -> bool:
+	if t == taught or not LillomonDojos.can_learn(self, t):
+		return false
+	var used := techniques()
+	var place := LillomonDojos.place_for(self, at)
+	if place < used.size():
+		used[place] = t
+	else:
+		used.append(t)
+	taught = t
+	return choose(used)
 
 
 ## Keeps a choice of `picked` in which one is the own technique of the form it grows into: the others are
@@ -340,8 +371,11 @@ func grow() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament,
+	var d := {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament,
 		"chosen": chosen, "places": places, "rode": rode}
+	if taught != "":
+		d["taught"] = taught
+	return d
 
 
 static func from_dict(d: Dictionary) -> LillomonMonster:
@@ -352,6 +386,9 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	var temper := str(d.get("temperament", ""))
 	temper = LillomonElements.OLD_TEMPERAMENTS.get(temper, temper)
 	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "madrugador"
+	var lesson: Variant = d.get("taught", "")
+	if lesson is String and LillomonDojos.can_learn(m, lesson):
+		m.taught = lesson
 	var picked: Variant = d.get("chosen", [])
 	if picked is Array:
 		var named: Array = picked.map(func(t: Variant) -> String: return str(t))

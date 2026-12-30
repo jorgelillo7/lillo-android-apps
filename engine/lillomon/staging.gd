@@ -4,7 +4,7 @@ extends "res://main.gd"
 ## the package (the exclude_filter of export_presets.cfg).
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--flags=<a,b>` (those flags are held), `--today=<a,b>` (those flags hold today's day), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle; `--nearly=<n>` leaves the first n of the team a point short of a level, and `--pays=<n,n,…>` knocks the foe down and gives each of the team, in turn, that many levels), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--jousts=<ribbons>` (with `--at` or a screen: past the ending with a team of five, the lists of Hita open and that many ribbons held; `--rode=<n>` marks the first of the team as having ridden), `--screen=jousts|riders|joust|whale|rural` with `--jousts` (the board of the lists, who rides against `--knight=<id>`, that bout, the whale's coming after `--taps` lines, the Rural Lillostela), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--screen=leader --scene=<picture>` (a leader's fight in front of that picture of assets/battle; `--nearly=<n>` leaves the first n of the team a point short of a level, and `--pays=<n,n,…>` knocks the foe down and gives each of the team, in turn, that many levels), `--screen=names` (the names for the Lillostela), `--screen=team --team=<species,…> --picked=<n>` (the team being put in order, that place in hand), `--screen=halts` (the tickets of the train), `--called=<name>` (the player is called that), `--screen=trials` (the board of trials), `--screen=dojo|lesson --style=<style>` (a master's screens: who learns, with `--team`, and what the first of the team is taught; `--taught=<technique>`, here and with `summary`, is one it already has from a master), `--jousts=<ribbons>` (with `--at` or a screen: past the ending with a team of five, the lists of Hita open and that many ribbons held; `--rode=<n>` marks the first of the team as having ridden), `--screen=jousts|riders|joust|whale|rural` with `--jousts` (the board of the lists, who rides against `--knight=<id>`, that bout, the whale's coming after `--taps` lines, the Rural Lillostela), `--screen=trial --trial=<id>` (that trial's fight), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--glimpse=1` (with `--at`: what shows itself once near there does), `--breath=<n>` (the party has that much breath), `--hp=<n>` (the first of the party has that much health at most), `--pad=1` (a controller is in use: the focus ring shows), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 
@@ -150,7 +150,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts", "jousts", "riders", "joust", "whale", "rural"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "padel", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts", "jousts", "riders", "joust", "whale", "rural", "dojo", "lesson"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -280,6 +280,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			if LilloArgs.has("--picked", args):
 				screens.show_team(save, true, int(LilloArgs.value("--picked", "", args)))
 		elif screen == "summary":
+			if LilloArgs.has("--taught", args):
+				save.party[0].teach(LilloArgs.value("--taught", "", args), 1)
 			_open_team()
 			screens.show_summary(save, 0)
 		elif screen == "lillostela":
@@ -298,6 +300,17 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "techniques":
 			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
 			screens.show_techniques(save, 0)
+		elif screen == "dojo" or screen == "lesson":
+			var style := LilloArgs.value("--style", "delante", args)
+			for id in LilloArgs.value("--team", "", args).split(",", false):
+				save.party.append(LillomonMonster.new(id, save.party[0].level))
+			if LilloArgs.has("--taught", args):
+				save.party[0].teach(LilloArgs.value("--taught", "", args), 2)
+			_cover_world()
+			if screen == "dojo":
+				screens.show_dojo(save, style)
+			else:
+				screens.show_lesson(save, style, 0)
 		elif screen == "shop":
 			save.money = 60
 			screens.show_shop(save, LillomonMaps.npc("realsitio", "tendero_realsitio").shop)

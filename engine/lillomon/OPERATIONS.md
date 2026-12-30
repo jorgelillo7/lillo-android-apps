@@ -116,6 +116,8 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos 200     # leaders, Last Stage, champion and Jousts, for a team without and with the best technique of the masters met by then (or ids, "stage", "jousts", "champion")
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos picks   # which technique of each master every creature would take
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
@@ -210,6 +212,32 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   A change to any of these is judged against the same mode run on `master` with the same counts:
   the tool is seeded, so an unchanged rule gives the same figures, and a cell of 40 fights still
   moves 15 points when anything reshuffles its dice.
+
+- **What the masters add** (`dojos 200` for the leaders, `dojos 100` for the rest): fights won of 100
+  by the bot that thinks, the mean of the three teams, without a master's technique and with the best
+  one for each creature, of those taught by then. The team is taught again for each leader, and a
+  lesson is kept only when it wins more, so this is the most a player gets from it.
+
+  | Against | Normal | Tough |
+  |---|---|---|
+  | Máximo | 80 → 84 | 65 → 74 |
+  | Amparo | 89 → 90 | 47 → 53 |
+  | Fulgencio | 98 → 98 | 94 → 94 |
+  | Casimiro | 58 → 67 | 34 → 45 |
+  | Candela | 54 → 63 | 17 → 22 |
+  | Reme | 67 → 79 | 45 → 60 |
+  | Rubén and Fabio | 86 → 87 | 62 → 64 |
+  | The Last Stage in a row, at 42 | 36 → 48 | 12 → 15 |
+  | The same at 44 | 81 → 80 | 51 → 54 |
+  | The seven knights | 73 → 76 | 70 → 73 |
+  | The champion at home, at 60 | 28 → 26 | the same fight |
+
+  Reme's rise is the rock starter alone, the worst match of the road (18 → 55), taught lightning. The lists
+  were tuned, not the leaders: a technique that covers, hits hard or strikes twice against a team's
+  weakness moves a leader 20 points when a whole team carries it. Left out for that: Limadura and
+  Quitamiedos (Máximo, Casimiro), Acecho (nearly every creature took it), Parapeto (the Last Stage
+  22 → 65) and Bolardazo (Rubén on tough 20 → 62). These bots choose a lesson by the hardest hit, so
+  they say nothing of the states Nela teaches.
 
 Run both after changing a team, a reward, a price or a rule of the fight.
 

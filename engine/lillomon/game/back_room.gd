@@ -74,7 +74,7 @@ static func _is_never(species: String) -> bool:
 ## can open it: [[obstacle, able]]. Worked out once for all of them.
 static func closed_ways(save: LillomonSave) -> Array:
 	var all: Array = save.party + save.box
-	# Creatures of one species and level know the same, so each such kind is asked once.
+	# Creatures of one species and level that were taught the same know the same: each such kind is asked once.
 	var kinds := {}
 	var out: Array = []
 	for map: String in LillomonAtlas.known(save):
@@ -83,7 +83,7 @@ static func closed_ways(save: LillomonSave) -> Array:
 				continue
 			if kinds.is_empty():
 				for m: LillomonMonster in all:
-					var kind := [m.species, m.level]
+					var kind := [m.species, m.level, m.taught]
 					if not kinds.has(kind):
 						kinds[kind] = {"rank": m.rank(), "knows": m.learnt(), "who": []}
 					kinds[kind].who.append(m)

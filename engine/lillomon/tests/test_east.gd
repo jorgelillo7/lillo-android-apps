@@ -14,7 +14,7 @@ const FIGHTS := {
 	"puente_arabe": ["jefe_estacion", "remera_henares", "ciclista_puente_arabe"],
 	"guadalajara": ["exploradora_guadalajara", "aprendiz_guadalajara"],
 	"calle_mayor": ["viajero_guadalajara", "patinadora_guadalajara", "corredor_calle_mayor", "pescador_jardinillo"],
-	"sanroque": ["corredor_sanroque", "hortelana_sanroque"],
+	"sanroque": ["corredor_sanroque", "hortelana_sanroque", "nela"],
 }
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 
@@ -203,7 +203,7 @@ func test_who_fights_on_the_road_is_past_the_league_and_under_the_cap() -> void:
 	for map: String in MAPS + FURTHER:
 		for id: String in FIGHTS[map]:
 			var who := LillomonMaps.npc(map, id)
-			assert_true(LillomonMaps.trainers().has(id), id)
+			assert_true(LillomonMaps.trainers().has(id) or who.has("dojo"), id)
 			assert_eq(who.pays, 0.1, id)
 			for language: String in ["es", "en"]:
 				for part: String in ["", "_lost", "_after"]:
