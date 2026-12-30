@@ -7,7 +7,7 @@ scripts/engine-assets.sh. One mesh, one material, no texture:
 - vertex colour: the part's own colour (or a grey for a part in the squad's colour) with the soft
   shade of its creases and of its lower half baked in;
 - UV.x: 1 where the squad's colour goes, 0 elsewhere;
-- UV.y: how it shines: 0 cloth, 0.5 plastic or enamel, 1 metal (view/toy.gdshader).
+- UV.y: how it shines: 0 cloth, 0.3 silk, 0.5 plastic or enamel, 1 metal (view/toy.gdshader).
 Running_A carries the weapon level at the right side instead of trailing it, so it is seen from
 behind; the other clips are KayKit's own.
 
@@ -37,7 +37,7 @@ BONES = ["root", "hips", "spine", "chest", "head"] + [
     f"{bone}.{side}" for side in "lr" for bone in
     ("upperarm", "lowerarm", "wrist", "hand", "handslot", "upperleg", "lowerleg", "foot", "toes")]
 
-CLOTH, PLASTIC, METAL = 0.0, 0.5, 1.0
+CLOTH, SILK, PLASTIC, METAL = 0.0, 0.3, 0.5, 1.0
 
 
 def paint(code: str, shine: float = CLOTH) -> tuple:
@@ -52,8 +52,8 @@ def squad(tone: float = 1.0, shine: float = PLASTIC) -> tuple:
     return (tone, tone, tone, 1.0, shine)
 
 
-STEEL = paint("CBD6E6", METAL)
-DARK_STEEL = paint("76839A", METAL)
+STEEL = paint("A9BAD3", METAL)
+DARK_STEEL = paint("6C7A96", METAL)
 GOLD = paint("FFB92E", METAL)
 CREAM = paint("FFF1D2", PLASTIC)
 CANVAS = paint("DDA45C")
@@ -86,9 +86,9 @@ class Soldier:
             self.paints.append(paints[i] if isinstance(paints, list) else paints)
 
     def lathe(self, profile: list, sides: int, paints, bone, place: Matrix = Matrix(), squash=(1.0, 1.0),
-              turn: float = 0.0, lift=None) -> None:
+              turn: float = 0.0) -> None:
         """`profile` [(radius, z)] from bottom to top turned round z; a radius of 0 closes an end.
-        `paints` one, or one per band. `lift(side)` raises one ring's points: {ring: function}."""
+        `paints` one, or one per band, each a material or a function of the angle that returns one."""
         points, rings = [], []
         for n, (radius, z) in enumerate(profile):
             if radius <= 0.0:
@@ -98,8 +98,7 @@ class Soldier:
             rings.append(list(range(len(points), len(points) + sides)))
             for i in range(sides):
                 angle = turn + math.tau * i / sides
-                up = lift[n](i) if lift and n in lift else 0.0
-                points.append((radius * math.cos(angle) * squash[0], radius * math.sin(angle) * squash[1], z + up))
+                points.append((radius * math.cos(angle) * squash[0], radius * math.sin(angle) * squash[1], z))
         faces, colours = [], []
         for n in range(len(rings) - 1):
             low, high = rings[n], rings[n + 1]
@@ -112,7 +111,7 @@ class Soldier:
                     faces.append((low[i], low[j], high[0]))
                 else:
                     faces.append((low[i], low[j], high[j], high[i]))
-                colours.append(colour)
+                colours.append(colour(turn + math.tau * (i + 0.5) / sides) if callable(colour) else colour)
         self.add(points, faces, colours, bone, place)
 
     def ball(self, centre, radii, paints, bone, sides: int = 8, rings: int = 5, place: Matrix = Matrix()) -> None:
@@ -227,7 +226,12 @@ class Soldier:
                 return {f"upperleg.{side}": 1.0 - share, f"lowerleg.{side}": share}
             self.tube([(s * 0.18, 0, 0.56), (s * 0.18, 0, 0.3), (s * 0.18, 0.01, 0.14)],
                       [(leg, leg), (leg, leg), (leg * 0.7, leg * 0.7)], 7, trousers, knee)
-            self.ball((s * 0.19, -0.07, 0.13), (0.17, 0.27, 0.15), boot, f"foot.{side}", 8, 4)
+            self.boot((s * 0.19, -0.07, 0.0), boot, f"foot.{side}")
+
+    def boot(self, centre, colour, bone) -> None:
+        """A chunky boot, longer to the front, flat on the ground at `centre`."""
+        self.lathe([(0.0, 0.0), (0.9, 0.0), (1.0, 0.07), (0.82, 0.2), (0.0, 0.29)], 8, colour, bone,
+                   Matrix.Translation(centre) @ Matrix.Diagonal((0.175, 0.28, 1.0, 1.0)))
 
     def eyes(self, y: float, z: float, apart: float, size: float, paints=EYE) -> None:
         for s in (-1, 1):
@@ -281,14 +285,14 @@ def trooper() -> Soldier:
     s.box((0, 0.56, 0.92), (0.74, 0.46, 0.62), 0.1, CANVAS, "chest")
     s.box((0, 0.6, 1.17), (0.8, 0.52, 0.2), 0.07, CANVAS_DARK, "chest")
     s.tube([(-0.5, 0.72, 1.36), (-0.44, 0.72, 1.36), (0.44, 0.72, 1.36), (0.5, 0.72, 1.36)],
-           [(0.1, 0.1), (0.16, 0.16), (0.16, 0.16), (0.1, 0.1)], 9, [LEATHER, CREAM, LEATHER], "chest", Vector((0, 0, 1)))
+           [(0.1, 0.1), (0.15, 0.15), (0.15, 0.15), (0.1, 0.1)], 9, [LEATHER, CREAM, LEATHER], "chest", Vector((0, 0, 1)))
     s.lathe([(0.2, 0.0), (0.21, 0.05), (0.14, 0.09), (0.0, 0.1)], 10, STEEL, "chest",
             Matrix.Translation((0, 0.78, 0.86)) @ Matrix.Rotation(math.radians(-90), 4, "X"))
     # The pop-gun: a fat tube beside the head, its bell to the back.
-    gun = in_hand() @ Matrix.Translation((0, 0.3, 0.3)) @ Matrix.Rotation(math.radians(90), 4, "Y")
-    s.lathe([(0.0, -0.62), (0.2, -0.76), (0.27, -0.76), (0.17, -0.5), (0.17, 0.42), (0.23, 0.44), (0.23, 0.62), (0.15, 0.62), (0.0, 0.5)], 10,
-            [DARK, GOLD, GOLD, squad(0.62), GOLD, GOLD, GOLD, DARK], "handslot.r", gun)
-    s.box((0.02, 0.06, 0.16), (0.12, 0.34, 0.12), 0.03, LEATHER, "handslot.r", in_hand())
+    gun = in_hand() @ Matrix.Translation((0, 0.36, 0.4)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    s.lathe([(0.0, -0.6), (0.24, -0.8), (0.33, -0.8), (0.19, -0.48), (0.19, 0.42), (0.26, 0.44), (0.26, 0.64), (0.17, 0.64), (0.0, 0.5)], 10,
+            [DARK, GOLD, GOLD, DARK_STEEL, GOLD, GOLD, GOLD, DARK], "handslot.r", gun)
+    s.box((0.02, 0.1, 0.2), (0.12, 0.4, 0.14), 0.03, LEATHER, "handslot.r", in_hand())
     return s
 
 
@@ -299,28 +303,29 @@ def plume() -> Soldier:
     s.lathe([(0.0, 0.42), (0.38, 0.44), (0.44, 0.62), (0.42, 0.72), (0.40, 0.98), (0.28, 1.2), (0.0, 1.26)], 10,
             [DARK_STEEL, squad(0.7, CLOTH), GOLD, STEEL, STEEL, STEEL], torso, squash=(1, 0.86))
     s.limbs(DARK_STEEL, LEATHER, DARK, STEEL)
-    s.lathe([(0.40, 1.22), (0.60, 1.26), (0.63, 1.38), (0.62, 1.56), (0.635, 1.66), (0.58, 1.92), (0.38, 2.14), (0.0, 2.24)], 16,
-            [DARK, GOLD, STEEL, STEEL, STEEL, STEEL, STEEL], "head")
-    # The face opening, with bright eyes in the dark.
-    s.ball((0, -0.42, 1.55), (0.46, 0.3, 0.2), DARK, "head", 10, 4)
-    s.eyes(-0.71, 1.55, 0.16, 0.07, CREAM)
-    s.tube([(0, -0.64, 1.72), (0, -0.6, 1.95), (0, -0.36, 2.2)], [(0.07, 0.05)] * 3, 5, GOLD, "head")
-    path = [(0, -0.30, 2.16), (0, -0.22, 2.44), (0, 0.08, 2.62), (0, 0.46, 2.58), (0, 0.8, 2.3), (0, 0.98, 1.92), (0, 1.0, 1.6)]
-    s.tube(path, [(0.08, 0.08), (0.15, 0.17), (0.2, 0.24), (0.23, 0.27), (0.22, 0.24), (0.16, 0.16), (0.03, 0.03)], 9,
-           [GOLD, squad(1.0, CLOTH), squad(1.0, CLOTH), squad(1.0, CLOTH), squad(1.0, CLOTH), squad(1.25, CLOTH)], "head")
+    def slot(angle: float) -> tuple:
+        """The opening he looks out of, across the front of the helmet."""
+        return DARK if math.sin(angle) < math.sin(math.radians(-32)) else STEEL
+    s.lathe([(0.40, 1.22), (0.60, 1.26), (0.635, 1.39), (0.645, 1.45), (0.645, 1.67), (0.58, 1.92), (0.38, 2.13), (0.0, 2.23)], 16,
+            [DARK, GOLD, STEEL, slot, STEEL, STEEL, STEEL], "head", turn=math.radians(11.25))
+    s.eyes(-0.645, 1.56, 0.17, 0.07, CREAM)
+    s.tube([(0, -0.65, 1.66), (0, -0.57, 1.95), (0, -0.33, 2.17)], [(0.075, 0.05)] * 3, 5, GOLD, "head")
+    path = [(0, -0.30, 2.14), (0, -0.25, 2.38), (0, -0.06, 2.57), (0, 0.22, 2.65), (0, 0.52, 2.57), (0, 0.78, 2.36), (0, 0.95, 2.05), (0, 1.0, 1.66)]
+    s.tube(path, [(0.08, 0.08), (0.14, 0.15), (0.18, 0.21), (0.21, 0.25), (0.225, 0.26), (0.21, 0.23), (0.15, 0.16), (0.02, 0.02)], 8,
+           [GOLD] + [squad(tone, SILK) for tone in (0.95, 1.05, 0.85, 1.1, 0.88, 1.2)], "head")
     for side, name in ((1, "l"), (-1, "r")):
         s.lathe([(0.24, -0.1), (0.28, -0.08), (0.27, 0.0), (0.17, 0.14), (0.0, 0.18)], 9, [GOLD, GOLD, STEEL, STEEL], f"upperarm.{name}",
                 Matrix.Translation((side * 0.4, 0, 1.17)) @ Matrix.Rotation(math.radians(side * 24), 4, "Y"))
     rows = []
     for t in (0.0, 0.35, 0.82, 1.0):
-        half = 0.34 + 0.26 * t
+        half = 0.33 + 0.27 * t
         row = []
         for c in range(5):
             u = c / 2 - 1
-            row.append((-u * half, 0.36 + 0.36 * t - 0.12 * u * u + (0.05 if c % 2 else 0.0) * t, 1.24 - 0.8 * t))
+            row.append((-u * half, 0.42 + 0.32 * t - 0.12 * u * u + (0.07 if c % 2 else 0.0) * t, 1.22 - 0.78 * t))
         rows.append(row)
     s.sheet(rows, 0.05, [squad(0.9, CLOTH), squad(0.9, CLOTH), GOLD], cape_weight)
-    crossbow(s, WOOD, STEEL, GOLD)
+    crossbow(s, WOOD, LEATHER, GOLD)
     return s
 
 
@@ -329,10 +334,10 @@ def crossbow(s: Soldier, stock, limbs, trim) -> None:
     hand = in_hand()
     s.box((0.12, 0.07, 0.1), (1.0, 0.15, 0.15), 0.04, stock, "handslot.r", hand)
     s.box((-0.4, 0.04, 0.1), (0.2, 0.26, 0.17), 0.05, stock, "handslot.r", hand)
-    s.tube([(0.30, 0.13, -0.5), (0.52, 0.13, -0.28), (0.60, 0.13, 0.1), (0.52, 0.13, 0.48), (0.30, 0.13, 0.7)],
-           [(0.05, 0.05), (0.085, 0.07), (0.1, 0.08), (0.085, 0.07), (0.05, 0.05)], 6, limbs, "handslot.r", Vector((1, 0, 0)), hand)
-    for z in (-0.52, 0.72):
-        s.ball((0.28, 0.13, z), (0.085, 0.085, 0.085), trim, "handslot.r", 6, 4, hand)
+    s.tube([(0.16, 0.16, -0.5), (0.46, 0.16, -0.26), (0.56, 0.16, 0.15), (0.46, 0.16, 0.56), (0.16, 0.16, 0.84)],
+           [(0.07, 0.07), (0.11, 0.09), (0.13, 0.1), (0.11, 0.09), (0.07, 0.07)], 6, limbs, "handslot.r", Vector((1, 0, 0)), hand)
+    for z in (-0.52, 0.88):
+        s.ball((0.13, 0.16, z), (0.12, 0.12, 0.12), trim, "handslot.r", 6, 4, hand)
     s.tube([(-0.1, 0.19, 0.1), (0.62, 0.19, 0.1), (0.82, 0.19, 0.1)], [(0.035, 0.035), (0.035, 0.035), (0.004, 0.004)], 5,
            [CREAM, trim], "handslot.r", Vector((0, 0, 1)), hand)
 
@@ -367,7 +372,9 @@ def pencil() -> Soldier:
             for i in range(12):
                 j = (i + 1) % 12
                 faces.append((n * 12 + i, n * 12 + j, n * 12 + 12 + j, n * 12 + 12 + i))
-                colours.append(paints[n])
+                # A corner's cut catches the light along its whole length.
+                look = paints[n]
+                colours.append((*(c * 1.3 for c in look[:3]), *look[3:]) if look[3] and i % 2 == 0 else look)
         if bottom:
             faces.append(tuple(reversed(range(12))))
             colours.append(bottom)
@@ -400,14 +407,14 @@ def pencil() -> Soldier:
     tip = [(p[0] * 0.3, p[1] * 0.3, 2.46) for p in edge]
     points = edge + base + tip + [(0, 0, 2.74)]
     faces, colours = [], []
-    for n, colour in ((0, squad()), (1, bare)):
+    for n, colour in ((0, squad(1.0, CLOTH)), (1, bare)):
         for i in range(24):
             j = (i + 1) % 24
             faces.append((n * 24 + i, n * 24 + j, n * 24 + 24 + j, n * 24 + 24 + i))
             colours.append(colour)
     for i in range(24):
         faces.append((48 + i, 48 + (i + 1) % 24, 72))
-        colours.append(squad(0.9))
+        colours.append(squad(0.85))
     s.add(points, faces, colours, "head")
     s.eyes(-0.56, 1.56, 0.17, 0.075)
     for side in (-1, 1):
@@ -422,9 +429,9 @@ def pencil() -> Soldier:
     # The ruler crossbow, a sharpened pencil for a bolt.
     hand = in_hand()
     s.box((0.1, 0.05, 0.1), (0.95, 0.15, 0.15), 0.04, WOOD, "handslot.r", hand)
-    s.box((0.5, 0.16, 0.12), (0.24, 0.07, 1.4), 0.025, ruler, "handslot.r", hand)
+    s.box((0.5, 0.18, 0.2), (0.28, 0.08, 1.5), 0.025, ruler, "handslot.r", hand)
     for k in range(5):
-        s.box((0.44 if k % 2 else 0.46, 0.2, 0.12 + (k - 2) * 0.26), (0.1 if k % 2 else 0.15, 0.02, 0.05), 0.008, DARK, "handslot.r", hand)
+        s.box((0.44 if k % 2 else 0.47, 0.225, 0.2 + (k - 2) * 0.28), (0.12 if k % 2 else 0.18, 0.02, 0.06), 0.008, DARK, "handslot.r", hand)
     s.tube([(-0.2, 0.25, 0.1), (0.62, 0.25, 0.1), (0.84, 0.25, 0.1)], [(0.07, 0.07), (0.07, 0.07), (0.01, 0.01)], 6,
            [squad(1.0), bare], "handslot.r", Vector((0, 0, 1)), hand)
     return s
@@ -436,11 +443,7 @@ SOLDIERS = {"trooper": trooper, "plume": plume, "pencil": pencil}
 def shades(points: list, normals: list, faces: list) -> list:
     """How open each vertex is to the sky and its surroundings, 0 to 1: the soft shadow of creases."""
     tree = BVHTree.FromPolygons(points, faces)
-    directions = []
-    for i in range(64):
-        z = 1 - 2 * (i + 0.5) / 64
-        angle = i * math.pi * (3 - math.sqrt(5))
-        directions.append(Vector((math.cos(angle) * math.sqrt(1 - z * z), math.sin(angle) * math.sqrt(1 - z * z), z)))
+    directions = sphere(64)
     result = []
     for point, normal in zip(points, normals):
         start = point + normal * 0.02
@@ -456,6 +459,43 @@ def shades(points: list, normals: list, faces: list) -> list:
     return result
 
 
+def cull(soldier: Soldier) -> None:
+    """Drops the faces buried inside other parts, which no camera sees: those from which every way
+    out first meets the inside of a surface. Limbs keep all of theirs, as they swing out."""
+    tree = BVHTree.FromPolygons(soldier.points, soldier.faces)
+    directions = sphere(48)
+
+    def buried(point: Vector, normal: Vector) -> bool:
+        for direction in directions:
+            if normal.dot(direction) < 0.05:
+                continue
+            hit = tree.ray_cast(point + normal * 0.004, direction, 4.0)
+            if hit[0] is None or hit[1].dot(direction) < 0:
+                return False
+        return True
+
+    kept = []
+    for face, look in zip(soldier.faces, soldier.paints):
+        limb = any(b[-2:] in (".l", ".r") and "handslot" not in b for b in soldier.weights[face[0]])
+        corners = [soldier.points[i] for i in face]
+        middle = sum(corners, Vector()) / len(corners)
+        normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
+        if limb or not all(buried(middle.lerp(c, 0.9), normal) for c in corners) or not buried(middle, normal):
+            kept.append((face, look))
+    soldier.faces = [k[0] for k in kept]
+    soldier.paints = [k[1] for k in kept]
+
+
+def sphere(count: int) -> list:
+    """`count` directions spread evenly all round."""
+    result = []
+    for i in range(count):
+        z = 1 - 2 * (i + 0.5) / count
+        angle = i * math.pi * (3 - math.sqrt(5))
+        result.append(Vector((math.cos(angle) * math.sqrt(1 - z * z), math.sin(angle) * math.sqrt(1 - z * z), z)))
+    return result
+
+
 def mesh_of(name: str, soldier: Soldier) -> bpy.types.Object:
     normals = [Vector() for _ in soldier.points]
     for face in soldier.faces:
@@ -466,6 +506,7 @@ def mesh_of(name: str, soldier: Soldier) -> bpy.types.Object:
             normals[i] += area
     normals = [n.normalized() if n.length > 0 else Vector((0, 0, 1)) for n in normals]
     open_to_sky = shades(soldier.points, normals, soldier.faces)
+    cull(soldier)
     data = bpy.data.meshes.new(name)
     data.from_pydata(soldier.points, [], soldier.faces)
     uv = data.uv_layers.new(name="paint")

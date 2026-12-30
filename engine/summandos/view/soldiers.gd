@@ -8,19 +8,21 @@ const DIR := "res://assets/soldiers/"
 const SHADER := preload("res://view/toy.gdshader")
 const SHADOW := preload("res://view/ground_shadow.gdshader")
 ## Each soldier's height drawn, in metres: a crest or a point rises over the same body.
-const HEIGHTS := {"trooper": 0.9, "plume": 1.02, "pencil": 1.04}
+const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 0.92}
 ## How much bigger the leader is than his soldiers.
-const LEADER_SCALE := 1.4
+const LEADER_SCALE := 1.5
 const OUTLINE_WIDTH := 2.6
 ## How far apart the crowd stands, in metres: SPREAD up to a hundred, closing to TIGHT at capacity.
-const SPREAD := 0.55
-const TIGHT := 0.43
+const SPREAD := 0.48
+const TIGHT := 0.42
+## How much wider than deep the crowd is, so its last soldiers stay on screen.
+const OVAL := 1.3
 ## How much each soldier strays from his place (a share of the spacing), turns (radians) and differs
 ## in size.
 const STRAY := 0.2
 const TURN := 0.14
 const SIZE := 0.05
-const SHADOW_SIZE := 0.62
+const SHADOW_SIZE := 0.56
 
 
 static func exists(name: String) -> bool:
@@ -71,14 +73,14 @@ static func shadows(capacity: int) -> LilloCrowdView:
 
 
 ## Where `count` soldiers stand behind their leader (at the origin, looking down +z), in a loose
-## round crowd no wider than `width` that turns oval when it fills it: `points`, and each one's
+## oval crowd no wider than `width`, which only grows backwards once it fills it: `points`, and each one's
 ## `scales` and `yaws`. A soldier's place in the round is his own, so the crowd grows at its edge.
 static func crowd(count: int, width: float) -> Dictionary:
 	var spacing := lerpf(SPREAD, TIGHT, smoothstep(100.0, 600.0, count))
 	# Sunflower seeds spaced like this fill a disc as densely as a hexagonal grid of `spacing`.
 	var step := spacing * 0.525
 	var radius := step * sqrt(float(count))
-	var squeeze := minf(1.0, width * 0.5 / maxf(0.01, radius))
+	var squeeze := minf(sqrt(OVAL), width * 0.5 / maxf(0.01, radius))
 	var random := RandomNumberGenerator.new()
 	random.seed = 7
 	var points := PackedVector3Array()
