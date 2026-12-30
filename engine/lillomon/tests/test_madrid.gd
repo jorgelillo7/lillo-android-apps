@@ -57,7 +57,10 @@ func test_everybody_and_everything_to_read_can_be_reached() -> void:
 			assert_true(afloat or _beside(free, at), "%s: %s" % [map, who.id])
 		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
 			var at := Vector2i(sign.at[0], sign.at[1])
-			assert_true(LillomonMaps.tile(map, at) == "s", "%s: %s has its board" % [map, sign.text])
+			if sign.text.begins_with("sign_"):
+				assert_true(LillomonMaps.tile(map, at) == "s", "%s: %s has its board" % [map, sign.text])
+			else:
+				assert_false(LillomonMaps.walkable(map, at), "%s: %s is a thing to look at" % [map, sign.text])
 			assert_true(_beside(free, at), "%s: %s" % [map, sign.text])
 
 

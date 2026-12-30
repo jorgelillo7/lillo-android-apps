@@ -51,7 +51,7 @@ func test_the_village_is_villalbilla_on_the_maps_and_on_its_sign() -> void:
 
 func test_each_place_has_its_landmark() -> void:
 	for spot: Array in [["cerros", "barranco_5"], ["cerros", "cerro_rojo_8"], ["villalbilla", "iglesia_hastial_7"], ["villalbilla", "lavadero_6"],
-			["carcavas", "carcava_grande_5"], ["lossantos", "iglesia_santos_7"], ["lossantos", "casa_cultura_6"], ["ermita", "ermita_humosa_7"]]:
+			["carcavas", "carcava_grande_8"], ["carcavas", "pena_bermeja_8"], ["lossantos", "iglesia_santos_7"], ["lossantos", "casa_cultura_6"], ["ermita", "ermita_humosa_7"]]:
 		assert_true(LillomonMaps.MAPS[spot[0]].pictures.values().has(spot[1]), "%s: %s" % spot)
 	assert_eq(LillomonMaps.MAPS.lossantos.get("over", [{}])[0].get("picture", ""), "vista_henares")
 	assert_eq(LillomonMaps.look("cerros", "S", ""), "vertice", "a survey pillar and no statue on the hill")
@@ -77,9 +77,20 @@ func test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages() -> voi
 func test_a_face_of_the_badlands_joins_its_neighbours_and_shows_the_ground_at_its_foot() -> void:
 	assert_eq(LillomonTiles.face_piece("cerros", Vector2i(12, 5)), Vector2i(8 + 4, 1), "the top of the left end")
 	assert_eq(LillomonTiles.face_piece("cerros", Vector2i(13, 6)), Vector2i(5, 3), "the foot of the middle")
-	assert_eq(LillomonTiles.face_piece("carcavas", Vector2i(3, 5)), Vector2i(3, 0), "a face alone")
-	assert_eq(LillomonTiles.under("carcavas", Vector2i(3, 5)), "sand")
+	assert_eq(LillomonTiles.face_piece("carcavas", Vector2i(3, 16)), Vector2i(3, 0), "a face alone")
+	assert_eq(LillomonTiles.under("carcavas", Vector2i(3, 16)), "sand")
 	assert_eq(LillomonTiles.under("cerros", Vector2i(13, 5)), "")
+
+
+func test_the_gullies_are_walled_in_high_banks_with_their_short_cut_and_their_two_pockets() -> void:
+	for at: Vector2i in [Vector2i(9, 4), Vector2i(15, 11)]:
+		for down in 3:
+			assert_eq(LillomonMaps.tile("carcavas", at + Vector2i(0, down)), "^", "a bank three tiles high shows all its beds at %s" % at)
+	var free := _walked("carcavas")
+	for id: String in ["find_carcavas", "find_socavon"]:
+		var find: Dictionary = LillomonMaps.MAPS.carcavas.finds.filter(func(f: Dictionary) -> bool: return f.id == id)[0]
+		assert_false(free.has(Vector2i(find.at[0], find.at[1])), "%s waits behind its obstacle" % id)
+	assert_true(free.has(Vector2i(18, 1)), "the road to the village needs no obstacle cleared")
 
 
 func test_the_screen_climbs_to_the_view_only_at_the_railing() -> void:

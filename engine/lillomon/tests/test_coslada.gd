@@ -148,6 +148,33 @@ func test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines() -> void:
 	assert_eq(world._straw("grass"), Color.WHITE, "the farm next door stays green")
 
 
+func test_the_lagoon_of_the_humedal_is_crossed_on_boards_past_the_hide_and_the_storks() -> void:
+	var rows := LillomonMaps.rows("humedal")
+	var water := 0
+	for y in rows.size():
+		for x in str(rows[y]).length():
+			water += int(LillomonTiles.ground("humedal", Vector2i(x, y)) == "water")
+	assert_gt(water, 50, "a lagoon, not a puddle")
+	for y in range(6, 14):
+		for x: int in [10, 11]:
+			assert_eq(LillomonTiles.ground("humedal", Vector2i(x, y)), "boards", "the way from the farm goes over it")
+	assert_false(_building("humedal", "observatorio_aves").is_empty())
+	assert_eq(LillomonTiles.ground("humedal", Vector2i(15, 8)), "water", "the hide stands in the water")
+	assert_eq(LillomonMaps.look("humedal", LillomonMaps.tile("humedal", Vector2i(9, 6)), ""), "nido_ciguena")
+	for spot: Array in [[Vector2i(9, 6), "look_nido"], [Vector2i(15, 8), "look_observatorio"], [Vector2i(15, 17), "look_cometa"], [Vector2i(5, 4), "look_porteria"]]:
+		assert_eq(LillomonMaps.sign_at("humedal", spot[0]), spot[1])
+
+
+func test_the_dry_rim_of_the_lagoon_lies_round_its_water() -> void:
+	var laid: Dictionary = LillomonMaps.MAPS.humedal.over.filter(func(p: Dictionary) -> bool: return p.picture == "orilla_humedal")[0]
+	var rim: Image = load("res://assets/buildings/orilla_humedal.png").get_image()
+	for y in range(6, 13):
+		for x in range(4, 18):
+			var middle := (Vector2i(x, y) - Vector2i(laid.floor[0], laid.floor[1])) * TILE + Vector2i.ONE * TILE / 2
+			if LillomonTiles.ground("humedal", Vector2i(x, y)) in ["water", "boards"]:
+				assert_lt(rim.get_pixelv(middle).a, 0.5, "no mud over the water or the boards at %d,%d" % [x, y])
+
+
 func test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader() -> void:
 	var leader := LillomonMaps.LEADER_BASE
 	for who: Array in [["humedal", "pinera", 5], ["humedal", "cometa", 5], ["puerto", "petanca", 6], ["puerto", "ciclista_puerto", 6], ["casco", "musico", 7],

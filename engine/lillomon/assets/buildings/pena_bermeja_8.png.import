@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iujv7jb6u6km"
-path="res://.godot/imported/carcava_grande_5.png-c2eddd54db113c2a3e1887c4cdf6f651.ctex"
+uid="uid://dyvsby36dykfr"
+path="res://.godot/imported/pena_bermeja_8.png-33c6d4336bf115c5eb50385e3f7d32d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/carcava_grande_5.png"
-dest_files=["res://.godot/imported/carcava_grande_5.png-c2eddd54db113c2a3e1887c4cdf6f651.ctex"]
+source_file="res://assets/buildings/pena_bermeja_8.png"
+dest_files=["res://.godot/imported/pena_bermeja_8.png-33c6d4336bf115c5eb50385e3f7d32d1.ctex"]
 
 [params]
 

@@ -12,7 +12,7 @@ const FRONTS_BEYOND := [-6, 33]
 ## Ground that carries on past the edge to the horizon: a street, a river, the railway.
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
 ## Pictures of ground laid out and of bare hills, with no walls to throw a shade.
-const OPEN_GROUND := ["tanque_redondo", "barco_juegos_8", "velodromo_8", "olivo_anillo_3", "grada_lago_3", "barranco_5", "cerro_rojo_8", "carcava_grande_5",
+const OPEN_GROUND := ["tanque_redondo", "barco_juegos_8", "velodromo_8", "olivo_anillo_3", "grada_lago_3", "barranco_5", "cerro_rojo_8", "carcava_grande_8", "pena_bermeja_8", "observatorio_aves_3",
 	"loma_4", "loma_5", "loma_6", "loma_b_6", "loma_c_6", "resalto_coche_10", "estanque_5", "lago_isla_5", "obelisco_calado_3", "mirador_acero_3"]
 ## Towns whose east side is open country: past the Jarama there are no streets.
 const OPEN_EAST := ["realsitio", "torrejon_este"]

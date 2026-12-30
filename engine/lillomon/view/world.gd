@@ -294,6 +294,10 @@ func set_hour(now: int) -> void:
 const LAMPS := {"lamp": [0, 51, 1.1], "farola_sol": [0, 48, 1.3], "farola_fernandina": [0, 80, 1.5], "farola_curva": [11, 93, 1.2], "farola_columna": [0, 58, 1.1]}
 
 
+## How strong the coloured glow of a map's `lights` is.
+const FAIR_LIGHT := 0.42
+
+
 ## Tints the map for the hour and lights the lamps after dark: it is dark while the creatures of
 ## the night are out, and low light for an hour before and two after.
 func _light() -> void:
@@ -317,6 +321,16 @@ func _light() -> void:
 	glow.fill_to = Vector2(1.0, 0.5)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for one: Dictionary in LillomonMaps.MAPS[map].get("lights", []):
+		var shine := Sprite2D.new()
+		shine.texture = glow
+		shine.material = add
+		shine.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		shine.modulate = Color(one.tint, FAIR_LIGHT)
+		shine.position = Vector2(one.at[0], one.at[1]) * TILE
+		shine.scale = Vector2.ONE * one.wide * TILE / glow.width
+		add_child(shine)
+		_lamps.append(shine)
 	var size := LillomonMaps.size(map)
 	for y in size.y:
 		for x in size.x:

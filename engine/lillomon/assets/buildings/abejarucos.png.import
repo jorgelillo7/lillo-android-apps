@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yps50tmltl8p"
-path="res://.godot/imported/carcava_ocre.png-8bbe7b235be83d691af0b1a7851fbf9b.ctex"
+uid="uid://beugoffuvqp5u"
+path="res://.godot/imported/abejarucos.png-2339ccfe06216aa4154a2d005c213da9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/carcava_ocre.png"
-dest_files=["res://.godot/imported/carcava_ocre.png-8bbe7b235be83d691af0b1a7851fbf9b.ctex"]
+source_file="res://assets/buildings/abejarucos.png"
+dest_files=["res://.godot/imported/abejarucos.png-2339ccfe06216aa4154a2d005c213da9.ctex"]
 
 [params]
 
