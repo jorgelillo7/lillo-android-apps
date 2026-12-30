@@ -20,6 +20,8 @@ extends SceneTree
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- keepers [fights] [picked] [level] [id …]  every Stampkeeper and everybody on the road east, against a team that uses its usual three, or its strongest when "picked";
 ##                                   "level" brings the team's first a level under the strongest of whoever it meets; with ids, only those
+##   … -- dojos [fights] [picks | id …]  every Stampkeeper from the third, the Last Stage, the champion at home and the Jousts, for three teams that use their usual three and
+##                                   for the same with the master's technique that hurts those foes most in each creature; "picks" counts instead what each creature would take
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
@@ -235,6 +237,14 @@ func _init() -> void:
 	if args.has("keepers"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_keepers(int(asked[0]) if not asked.is_empty() else 300, args.has("picked"), args.has("level"), args.filter(func(a: String) -> bool: return a.contains("_") or LillomonMaps.graded().has(a)))
+		quit()
+		return
+	if args.has("dojos"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		if args.has("picks"):
+			_dojo_picks()
+		else:
+			_dojos(int(asked[0]) if not asked.is_empty() else 100, args.filter(func(a: String) -> bool: return not a.is_valid_int() and a != "dojos"))
 		quit()
 		return
 	if args.has("grade"):
@@ -551,6 +561,178 @@ func _keepers(runs: int, picked := false, level := false, only: Array = []) -> v
 						won += 1
 				line += "  %s %5.1f" % [bot, won * 100.0 / runs]
 			print(line)
+
+
+## The techniques of the masters met with so many `stamps`.
+static func _lessons(stamps: int, won := false) -> Array:
+	var out: Array = []
+	for style: String in LillomonDojos.STYLES:
+		if int(LillomonDojos.STYLES[style].after) <= stamps and (won or LillomonDojos.STYLES[style].master != "nela"):
+			out.append_array(LillomonDojos.STYLES[style].teaches)
+	return out
+
+
+## What the hits of `m` do to each of `foes`, as shares of their health added up: the best one against each.
+static func _hurts(m: LillomonMonster, foes: Array) -> float:
+	var sum := 0.0
+	for foe: LillomonMonster in foes:
+		var most := 0.0
+		for t: String in m.techniques():
+			if LillomonTechniques.hits(t):
+				most = maxf(most, minf(1.0, LillomonBattle.damage(m, foe, t, 0.92, m.rank()) * LillomonTechniques.accuracy(t) / 100.0 / foe.max_hp()))
+		sum += most
+	return sum
+
+
+## The best lesson of `offered` for `m` against `foes`: [technique, place], [] when none does better than what it has.
+static func _best_lesson(m: LillomonMonster, foes: Array, offered: Array) -> Array:
+	var best: Array = []
+	var most := _hurts(m, foes) + 0.01
+	for t: String in offered:
+		if not LillomonDojos.can_learn(m, t):
+			continue
+		for place in LillomonTechniques.KNOWN:
+			var other := LillomonMonster.from_dict(m.to_dict())
+			other.teach(t, place)
+			var does := _hurts(other, foes)
+			if does > most:
+				most = does
+				best = [t, place]
+	return best
+
+
+## Fights won of 100 without a lesson and with the best one for each creature: `team` gives the party, `foes` those to
+## learn for and `play` a fight with a save, true when it is won.
+func _with_and_without(key: String, runs: int, team: Callable, offered: Array, foes: Callable, play: Callable) -> String:
+	var out := ""
+	var taken: Array = []
+	for lessons_too: bool in [false, true]:
+		var won := 0
+		for run in runs:
+			rng.seed = hash([key, run])
+			var save := LillomonSave.new()
+			save.party = team.call()
+			if lessons_too:
+				for i in save.party.size():
+					if run == 0:
+						taken.append(_best_lesson(save.party[i], foes.call(save), offered))
+					if not taken[i].is_empty():
+						save.party[i].teach(taken[i][0], taken[i][1])
+				rng.seed = hash([key, run])
+			won += int(play.call(save))
+		out += "%s%3.0f" % [" > " if lessons_too else "", won * 100.0 / runs]
+	return "%s (%s)" % [out, " ".join(taken.map(func(t: Array) -> String: return "-" if t.is_empty() else str(t[0])))]
+
+
+func _dojos(runs: int, only: Array) -> void:
+	policy = "thinker"
+	var keepers: Array = []
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if person.has("stamp") and Game.STAMPS.find(person.stamp) >= 2:
+				keepers.append(person)
+	keepers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Game.STAMPS.find(a.stamp) < Game.STAMPS.find(b.stamp))
+	for difficulty: String in ["normal", "hard"]:
+		print("== without a master's technique > with the best one for each creature, %s: fights won of 100, %d fights each" % [difficulty, runs])
+		for person: Dictionary in keepers:
+			if not only.is_empty() and not only.has(person.id):
+				continue
+			var stamps: int = Game.STAMPS.find(person.stamp)
+			var line := "   %-14s" % person.id
+			for starter: String in LillomonBestiary.STARTERS:
+				var top := 1
+				for member: Array in Game.team_of(person, starter):
+					top = maxi(top, int(member[1]))
+				top += int(KEEPER_OVER.get(person.id, 0))
+				var ready := func(save: LillomonSave) -> LillomonSave:
+					save.difficulty = difficulty
+					save.stamps = Array(Game.STAMPS.slice(0, stamps))
+					save.give({LillomonItems.BOCATA: 1 + stamps / 3})
+					return save
+				line += "  %s %s" % [starter, _with_and_without(person.id + starter, runs,
+					func() -> Array: return _plain_team(starter, top, mini(COMPANY.size(), 2 + stamps / 2)), _lessons(stamps),
+					func(save: LillomonSave) -> Array: return _team(person.id, ready.call(save), true),
+					func(save: LillomonSave) -> bool: return _fight(ready.call(save), _team(person.id, save, true), false, true))]
+			print(line)
+		for level: int in ([42, 44, 46] if only.is_empty() or only.has("stage") else []):
+			var line := "   the Last Stage in a row at %d" % level
+			for team: String in ["water", "rock", "lightning"]:
+				var ready := func(save: LillomonSave) -> LillomonSave:
+					save.difficulty = difficulty
+					save.stamps = Array(Game.STAMPS)
+					save.bag = {LillomonItems.TORTILLA: 3, LillomonItems.BOCATA: 3}
+					return save
+				line += "  %s %s" % [team, _with_and_without("stage%s%d" % [team, level], runs,
+					func() -> Array: return _challengers(CHALLENGERS[team], level), _lessons(9),
+					func(save: LillomonSave) -> Array:
+						return LillomonMaps.stage_fighters().reduce(func(all: Array, id: String) -> Array: return all + _team(id, ready.call(save), true), []),
+					func(save: LillomonSave) -> bool:
+						ready.call(save)
+						return LillomonMaps.stage_fighters().all(func(id: String) -> bool:
+							var through := _fight(save, _team(id, save, true), false, true)
+							save.heal()
+							return through))]
+			print(line)
+		for k: Dictionary in LillomonJousts.KNIGHTS:
+			if not only.is_empty() and not only.has("jousts"):
+				continue
+			var line := "   joust %-9s" % k.id
+			for team: String in ["water", "rock", "lightning"]:
+				line += "  %s %s" % [team, _with_and_without("joust" + str(k.id) + team, runs,
+					func() -> Array: return _jouster(team, difficulty).party, _lessons(9, true),
+					func(_save: LillomonSave) -> Array:
+						return k.team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2])),
+					func(save: LillomonSave) -> bool:
+						save.difficulty = difficulty
+						save.stamps = Array(Game.STAMPS)
+						var places: Array = groups(5, LillomonJousts.riders(k))
+						return _bout(save, k, places[rng.randi() % places.size()], 0.0))]
+			print(line)
+	if only.is_empty() or only.has("champion"):
+		var line := "== the champion at home, at 60 with a full bag:"
+		for team: String in ["water", "rock", "lightning"]:
+			line += "  %s %s" % [team, _with_and_without("home" + team, runs,
+				func() -> Array: return _challengers(CHALLENGERS[team], LillomonMonster.MAX_LEVEL), _lessons(9, true),
+				func(_save: LillomonSave) -> Array: return LillomonMaps.champion_team(_champion_npc()),
+				func(save: LillomonSave) -> bool:
+					save.give(CHALLENGER_BAG)
+					return _fight(save, LillomonMaps.champion_team(_champion_npc()), false, false, false, true))]
+		print(line)
+
+
+## How many of the creatures a game can hold would take each technique, by master: at the level of the road
+## when that master is met, against every creature a trainer brings within five levels of it.
+func _dojo_picks() -> void:
+	for style: String in LillomonDojos.STYLES:
+		var home: Dictionary = {}
+		for map: String in LillomonMaps.MAPS:
+			var found := LillomonMaps.npc(map, LillomonDojos.STYLES[style].master)
+			home = found if not found.is_empty() else home
+		var level: int = home.team[-1][1]
+		var foes: Array = []
+		for map: String in LillomonMaps.MAPS:
+			for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+				for member: Array in person.get("team", []):
+					if member[1] >= level - 5 and member[1] <= level + 5:
+						foes.append(LillomonMonster.new(member[0], member[1]))
+		var taken := {}
+		var gains := {}
+		for id: String in LillomonBestiary.SPECIES:
+			if LillomonBestiary.OLD_ONES.has(id) or LillomonBestiary.grown(LillomonBestiary.base_of(id), level) != id and not LillomonBestiary.WAYS.has(LillomonBestiary.base_of(id)):
+				continue
+			var m := LillomonMonster.new(id, level)
+			m.train()
+			var pick := _best_lesson(m, foes, LillomonDojos.STYLES[style].teaches)
+			var name: String = "-" if pick.is_empty() else pick[0]
+			var was := _hurts(m, foes)
+			if not pick.is_empty():
+				m.teach(pick[0], pick[1])
+			taken[name] = int(taken.get(name, 0)) + 1
+			gains[name] = float(gains.get(name, 0.0)) + (_hurts(m, foes) / was - 1.0) * 100.0
+		var said: Array = []
+		for t: String in taken:
+			said.append("%s %d (+%.0f %%)" % [t, taken[t], gains[t] / taken[t]])
+		print("%s at %d against %d creatures: %s" % [style, level, foes.size(), ", ".join(said)])
 
 
 func _duels(only: Array = []) -> void:

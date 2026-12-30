@@ -69,6 +69,7 @@ const INSIDE_WALLS := "NZ"
 ##        crossed (with closed): the map on its far side; reaching it keeps the room open for good,
 ##        a leader's `harder` {difficulty: {levels, ace}, team (optional)} makes its first fight
 ##        harder on those difficulties only (see Game.challenge_team); what is fought again is `team`,
+##        an npc with `dojo` is the master of that style (LillomonDojos): once beaten, they teach;
 ##        an npc with `grade` fights as a leader does (see Game.challenge_team) and gives no stamp; a
 ##        member of a `team` may carry, third, the techniques planned for it,
 ##        an npc with `partner` fights beside that other one of the map, who carries `sides_with`: one
@@ -1498,6 +1499,7 @@ const MAPS := {
 			{"id": "paseante_hueros", "at": [24, 17], "actor": "joven", "facing": "up", "name": "vecino", "says": "paseante_hueros"},
 			{"id": "ciclista_hueros", "at": [14, 10], "actor": "ciclista", "facing": "up", "team": [["cardillo", 25], ["aceitun", 26]], "pays": 0.1, "gives": "cantimplora"},
 			{"id": "exploradora_hueros", "at": [3, 15], "actor": "exploradora", "facing": "right", "team": [["madejo", 26], ["cigona", 25]], "pays": 0.1, "gives": "pipas"},
+			{"id": "hipolito", "at": [13, 13], "actor": "pescador", "facing": "right", "team": [["anadon", 27, ["savia", "chorro", "rafaga"]], ["charquin", 27, ["parrillada", "lodazo", "guardia"]], ["barbazo", 28, ["parapeto", "buche", "chatarrazo"]]], "pays": 0.1, "dojo": "aguantar"},
 		],
 		"finds": [{"id": "find_hueros", "at": [27, 3], "item": "palomitas"}],
 		"signs": [{"at": [28, 11], "text": "sign_los_hueros"}, {"at": [8, 3], "text": "sign_iglesia_hueros"}, {"at": [1, 12], "text": "sign_parque_hueros"}, {"at": [20, 16], "text": "sign_fuente_hueros"}], "pictures": {"2,4": "adosados_6", "10,4": "ermita_5", "21,4": "adosados_crema_6", "16,4": "chalet_4", "21,12": "casa_cultura_6"},
@@ -2394,6 +2396,7 @@ const MAPS := {
 			{"id": "nino_bloques", "at": [6, 7], "actor": "nino", "facing": "left", "name": "nino", "says": "nino_bloques"},
 			{"id": "corredor_sanroque", "at": [17, 10], "actor": "corredor", "facing": "left", "team": [["sisonazo", 52], ["mangaviento", 52], ["libelulon", 52]], "pays": 0.1, "gives": "cantimplora"},
 			{"id": "hortelana_sanroque", "at": [25, 8], "actor": "hortelana", "facing": "down", "team": [["barbazo", 51], ["anadon", 52], ["bocarriega", 52]], "pays": 0.1, "gives": "bocata"},
+			{"id": "nela", "at": [18, 9], "actor": "aprendiza", "facing": "right", "team": [["mangaviento", 52, ["abollon", "cernida", "pedrada"]], ["libelulon", 52, ["enredo", "tornasol", "descarga"]], ["sedalia", 53, ["corral", "urdimbre", "portazo"]]], "pays": 0.1, "dojo": "liarla"},
 		],
 		"finds": [{"id": "find_sanroque", "at": [20, 19], "item": "bocata"}],
 		"signs": [{"at": [2, 9], "text": "sign_paseo_sanroque"}, {"at": [11, 8], "text": "sign_piscinas_sanroque"}, {"at": [22, 6], "text": "sign_ermita_sanroque"}, {"at": [11, 11], "text": "sign_jardin_panteon"}, {"at": [6, 13], "text": "sign_hierba_sanroque"}, {"at": [19, 17], "text": "sign_panteon"}, {"at": [28, 9], "text": "sign_fin_paseo"}, {"at": [22, 19], "text": "sign_casas_sanroque"}],
@@ -2863,6 +2866,7 @@ const MAPS := {
 			{"id": "chatarrero_covibar", "at": [24, 8], "actor": "chatarrero", "facing": "left", "team": [["alpargaton", 35], ["raposal", 35], ["vencejet", 36]], "pays": 0.1, "gives": "tortilla"},
 			{"id": "aprendiz_covibar", "at": [13, 16], "actor": "aprendiz", "facing": "right", "team": [["abejarrayo", 36], ["libelin", 35]], "pays": 0.1, "gives": "pipas"},
 			{"id": "pajarera_lineal", "at": [29, 23], "actor": "exploradora", "facing": "left", "team": [["vencejet", 36], ["anadon", 35], ["juncalin", 35]], "pays": 0.1, "gives": "cantimplora"},
+			{"id": "eustaquio", "at": [22, 22], "actor": "corredor", "facing": "up", "team": [["abejarrayo", 36, ["buche", "calambre", "lodazo"]], ["tejagato", 36, ["pelusilla", "acecho", "amago"]], ["vencejet", 37, ["sombrajo", "rafaga", "calambre"]]], "pays": 0.1, "dojo": "respirar"},
 		],
 		"finds": [{"id": "find_covibar", "at": [2, 26], "item": "tortilla"}, {"id": "find_lineal", "at": [29, 25], "item": "pipas"}],
 		"signs": [{"at": [19, 7], "text": "sign_covibar"}, {"at": [9, 7], "text": "sign_piscinas_covibar"}, {"at": [16, 7], "text": "sign_sala_covibar"}, {"at": [16, 12], "text": "sign_plazas_covibar"}, {"at": [26, 16], "text": "sign_santa_monica"}, {"at": [10, 26], "text": "sign_parque_asturias"}, {"at": [19, 22], "text": "sign_parque_lineal"}, {"at": [33, 27], "text": "sign_mirador_acero"}, {"at": [19, 26], "text": "sign_rivas_centro_camino"}],
@@ -3858,6 +3862,7 @@ const MAPS := {
 			{"id": "abuela_marquesas", "at": [24, 11], "actor": "abuela", "facing": "left", "name": "abuela", "says": "abuela_marquesas"},
 			{"id": "chatarrero_torrejon", "at": [12, 14], "actor": "chatarrero", "facing": "right", "team": [["latacol", 16], ["antenillo", 15], ["nocturcio", 15]], "gives": "cantimplora"},
 			{"id": "patinadora_marquesas", "at": [12, 20], "actor": "patinadora", "facing": "right", "team": [["cigona", 16], ["chivasco", 15]], "gives": "tortilla"},
+			{"id": "eufrasia", "at": [7, 11], "actor": "hortelana", "facing": "right", "team": [["aceitun", 17, ["limadura", "pincho", "guardia"]], ["cigona", 17, ["timbrazo", "rafaga", "brio"]], ["barbazo", 18, ["soplido", "chorro", "chatarrazo"]]], "pays": 0.1, "dojo": "delante"},
 		],
 		"finds": [{"id": "find_torrejon_oeste", "at": [1, 23], "item": "pipas"}],
 		"signs": [{"at": [18, 8], "text": "sign_casa_grande"}, {"at": [8, 12], "text": "sign_mercado_torrejon"}, {"at": [16, 12], "text": "sign_parque_marquesas"}, {"at": [12, 17], "text": "sign_parque_columpios"}, {"at": [19, 24], "text": "sign_obelisco_calado"}, {"at": [36, 14], "text": "sign_torrejon_centro_camino"}, {"at": [2, 14], "text": "sign_fondo_saco"}],
@@ -4377,7 +4382,7 @@ static func trainers() -> Dictionary:
 	var where := {}
 	for map: String in MAPS:
 		for n: Dictionary in MAPS[map].npcs:
-			if n.has("team") and not n.has("stamp") and not n.get("boss", false) and not n.has("stage"):
+			if n.has("team") and not n.has("stamp") and not n.get("boss", false) and not n.has("stage") and not n.has("dojo"):
 				where[n.id] = map
 	var out := {}
 	var ids := where.keys()

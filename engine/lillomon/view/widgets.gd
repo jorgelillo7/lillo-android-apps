@@ -523,11 +523,12 @@ static func technique_brief(id: String, at_rank: int, texts: LillomonTexts, shor
 	return said
 
 
-## What a technique does, in words, for `who`: its ranks unlocked, cost, accuracy and effect.
-static func technique_about(id: String, who: LillomonMonster, texts: LillomonTexts) -> String:
+## What a technique does, in words, for `who`: its ranks unlocked, cost, accuracy and effect; `now`
+## tells only what it does at the rank it is used at.
+static func technique_about(id: String, who: LillomonMonster, texts: LillomonTexts, now := false) -> String:
 	var family: Dictionary = LillomonTechniques.FAMILIES[id]
 	var top := who.rank() if LillomonTechniques.hits(id) else 0
-	var ranks := range(top + 1)
+	var ranks: Array = [top] if now else range(top + 1)
 	var lines: Array = []
 	var costs := " / ".join(ranks.map(func(r: int) -> String: return str(LillomonTechniques.cost(id, r))))
 	if LillomonTechniques.hits(id):
@@ -535,7 +536,7 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		lines.append("%s · %s" % [texts.t("tech_power") % powers, texts.t("tech_cost") % costs])
 		if LillomonTechniques.accuracy(id) < 100:
 			lines.append(texts.t("tech_accuracy") % LillomonTechniques.accuracy(id))
-		if who.elements().has(family.element):
+		if who.elements().has(family.element) and not now:
 			lines.append(texts.t("same_element") % who.name())
 	else:
 		lines.append("%s %s" % [texts.t("tech_none"), texts.t("tech_cost") % costs])
@@ -565,9 +566,11 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		if family.has(job):
 			lines.append(texts.t("tech_" + job) % " / ".join(ranks.map(func(r: int) -> String:
 				return str(LillomonTechniques.by_rank(id, job, r)))))
-	if LillomonTechniques.is_signature(id):
+	if who.taught == id:
+		lines.insert(1, texts.t("tech_taught") % texts.t("name_" + LillomonDojos.STYLES[LillomonDojos.style_of(id)].master))
+	elif LillomonTechniques.is_signature(id):
 		lines.insert(1, texts.t("tech_signature") % LillomonBestiary.SPECIES[family.of].name)
-	elif top > 0:
+	elif ranks.size() > 1:
 		lines.insert(1, texts.t("tech_ranks") % " · ".join(ranks.map(func(r: int) -> String: return LillomonTechniques.label(id, r, texts.language))))
 	return "\n".join(lines)
 
@@ -583,6 +586,8 @@ static func technique_card(id: String, who: LillomonMonster, texts: LillomonText
 	inside.add_child(top)
 	top.add_child(text(LillomonTechniques.label(id, who.rank(), texts.language), 24, LillomonPalette.INK, true))
 	top.add_child(element_chip(LillomonTechniques.element(id), texts))
+	if who.taught == id:
+		top.add_child(chip(texts.t("dojo_chip"), LillomonPalette.GOLD_INK))
 	var about := text(technique_about(id, who, texts), 22, LillomonPalette.MUTED)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(about, width - 28.0)

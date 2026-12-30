@@ -7,6 +7,8 @@ signal slot_chosen(slot: int)
 signal slot_erased(slot: int)
 signal slots_closed
 signal back_room_picked(group: Array)
+## What a master is to teach: {who, technique, at}, {} when the player walks away.
+signal lesson_picked(lesson: Dictionary)
 signal hero_chosen(hero: String)
 signal difficulty_chosen(difficulty: String)
 signal starter_chosen(species: String)
@@ -1047,9 +1049,14 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 			row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
 			even.call())
 		words.add_child(about)
-		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
-		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		inside.add_child(chip)
+		var chips := VBoxContainer.new()
+		chips.alignment = BoxContainer.ALIGNMENT_CENTER
+		chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chips.add_theme_constant_override("separation", 4)
+		inside.add_child(chips)
+		chips.add_child(LillomonWidgets.element_chip(LillomonTechniques.element(t), texts))
+		if m.taught == t:
+			chips.add_child(LillomonWidgets.chip(texts.t("dojo_chip"), LillomonPalette.GOLD_INK))
 		row.pressed.connect(func() -> void:
 			var next: Array = now.duplicate()
 			if on:
@@ -1561,6 +1568,70 @@ func show_back_room(save: LillomonSave, lent: bool) -> void:
 				terms.text = texts.t("trastienda_normas"))
 		rows.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: back_room_picked.emit([]), 28, 64))
+
+
+## The master of `style`: what they teach, and the team to pick who learns, each with the master's
+## technique it has.
+func show_dojo(save: LillomonSave, style: String) -> void:
+	_up = func() -> void: lesson_picked.emit({})
+	var column := _dojo_page(style)
+	var wide := _wide()
+	var offered := HFlowContainer.new()
+	offered.alignment = FlowContainer.ALIGNMENT_CENTER
+	offered.add_theme_constant_override("h_separation", 8)
+	offered.add_theme_constant_override("v_separation", 6)
+	column.add_child(offered)
+	for t: String in LillomonDojos.STYLES[style].teaches:
+		offered.add_child(LillomonWidgets.chip(LillomonTechniques.label(t, save.lead().rank(), texts.language), LillomonPalette.ELEMENT[LillomonTechniques.element(t)].darkened(0.25)))
+	var rule := LillomonWidgets.text(texts.t("dojo_rule"), 22, LillomonPalette.MUTED)
+	rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(rule, 1080.0 if wide else 600.0)
+	column.add_child(rule)
+	var ask := LillomonWidgets.text(texts.t("dojo_who"), 28, LillomonPalette.INK, true)
+	column.add_child(ask)
+	var rows := GridContainer.new()
+	rows.name = "Pupils"
+	rows.columns = 2 if wide else 1
+	rows.add_theme_constant_override("h_separation", 10)
+	rows.add_theme_constant_override("v_separation", 8)
+	column.add_child(rows)
+	for i in save.party.size():
+		var row := LillomonDojoSheet.pupil(save.party[i], texts, 550.0 if wide else 620.0)
+		row.pressed.connect(func() -> void: show_lesson(save, style, i))
+		rows.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: lesson_picked.emit({}), 28, 64))
+
+
+## What the master of `style` can teach the creature at `index` of the team, and its three
+## techniques before and after.
+func show_lesson(save: LillomonSave, style: String, index: int) -> void:
+	_up = func() -> void: show_dojo(save, style)
+	var column := _dojo_page(style)
+	var sheet := LillomonDojoSheet.new(save.party[index], style, texts, _wide())
+	column.add_child(sheet)
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	column.add_child(foot)
+	var teach := LillomonWidgets.button(texts.t("dojo_teach"), func() -> void: lesson_picked.emit(sheet.lesson()), 28, 68)
+	teach.name = "Teach"
+	teach.disabled = sheet.lesson().is_empty()
+	for b: Button in [LillomonWidgets.button(texts.t("back"), func() -> void: show_dojo(save, style), 28, 68), teach]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		foot.add_child(b)
+
+
+## The sheet of a master's screens, with their name, their style and what it is about.
+func _dojo_page(style: String) -> VBoxContainer:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	column.custom_minimum_size.x = 1120.0 if _wide() else 620.0
+	var title := LillomonWidgets.text(texts.t("dojo_title") % [texts.t("name_" + LillomonDojos.STYLES[style].master), texts.t("dojo_" + style)], 38, LillomonPalette.ACCENT, true)
+	var about := LillomonWidgets.text(texts.t("dojo_about_" + style), 24, LillomonPalette.INK)
+	for line: Label in [title, about]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(line)
+	return column
 
 
 ## Who trial `t` is fought against, as the board names it.

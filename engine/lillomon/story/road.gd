@@ -1,4 +1,4 @@
-extends "res://story/fights.gd"
+extends "res://story/dojos.gd"
 ## The road of the nine stamps: the first lillomon and the rival, the leaders, the Last Stage and its
 ## closing scene, the champion at home, and the errands and games on the way.
 
@@ -206,6 +206,9 @@ func _challenge(who: Dictionary) -> void:
 		await _comeback(who)
 		return
 	if save.flags.get("beat_" + id, false):
+		if who.has("dojo"):
+			await _lesson(who)
+			return
 		if who.has("offers") and await _offer(who):
 			return
 		if _owes(who):
@@ -320,6 +323,8 @@ func _challenge(who: Dictionary) -> void:
 			await _tell(texts.t("got_" + str(who.keepsake)))
 		if who.has("offers"):
 			await _offer(who)
+	if who.has("dojo"):
+		await _lesson(who)
 	_show_goal()
 
 
@@ -688,8 +693,11 @@ static func challenge_team(who: Dictionary, starter: String, stamps: int, diffic
 
 
 ## `m` with those of the techniques of `plan` it has learnt as its chosen ones; as it was when
-## they are not a set it can fight with.
+## they are not a set it can fight with. One of the plan that only a master teaches is taught to it.
 static func with_plan(m: LillomonMonster, plan: Array) -> LillomonMonster:
+	var lessons: Array = plan.filter(func(t: String) -> bool: return LillomonDojos.can_learn(m, t))
+	if not lessons.is_empty():
+		m.taught = lessons[0]
 	var known := m.learnt()
 	m.choose(plan.filter(func(t: String) -> bool: return known.has(t)).slice(0, LillomonTechniques.KNOWN))
 	return m

@@ -199,8 +199,8 @@ func _tell_techniques() -> void:
 	if save.flags.get(LillomonSave.TOLD_TECHNIQUES, false):
 		return
 	save.flags[LillomonSave.TOLD_TECHNIQUES] = true
+	var all: Array = (save.party + save.box).filter(func(m: LillomonMonster) -> bool: return m.taught == "")
 	var unseen := func(t: String) -> bool: return LillomonTechniques.TOLD_ON_LOADING.has(t)
-	var all: Array = save.party + save.box
 	if all.any(func(m: LillomonMonster) -> bool: return m.learnt().any(unseen)):
 		var moved := all.any(func(m: LillomonMonster) -> bool:
 			return m.chosen.is_empty() and (m.techniques().any(unseen) or (not m.places.is_empty() and m.places.any(func(t: String) -> bool: return not m.techniques().has(t)))))
