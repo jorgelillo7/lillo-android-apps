@@ -88,8 +88,9 @@ func test_a_plan_can_carry_a_master_s_technique() -> void:
 
 func test_a_creature_is_not_taught_what_it_learns_by_itself_now_or_later() -> void:
 	var crab := LillomonMonster.new("cangrillo", 10)
-	assert_eq(LillomonDojos.learns_at(crab, "limadura"), 24, "it will know it at that level")
-	assert_false(LillomonDojos.can_learn(crab, "limadura"))
+	assert_eq(LillomonDojos.learns_at(LillomonMonster.new("cangrillo", 5), "rociada"), LillomonDojos.learns_at(crab, "rociada"))
+	assert_gt(LillomonDojos.learns_at(crab, "rociada"), 0)
+	assert_false(LillomonDojos.can_learn(crab, "rociada"))
 	assert_eq(LillomonDojos.learns_at(crab, "timbrazo"), 0)
 	assert_true(LillomonDojos.can_learn(crab, "timbrazo"))
 	assert_false(LillomonDojos.can_learn(crab, "chorro"), "nobody teaches it")
@@ -187,7 +188,7 @@ func test_the_saved_game_keeps_it_in_one_field_only_when_there_is_one() -> void:
 
 
 func test_a_field_that_makes_no_sense_leaves_the_creature_whole() -> void:
-	for wrong: Variant in ["riada", "nonsense", 7, null, ["timbrazo"], "limadura"]:
+	for wrong: Variant in ["riada", "nonsense", 7, null, ["timbrazo"], "rociada"]:
 		var d := LillomonMonster.new("acequion", 40).to_dict()
 		d["taught"] = wrong
 		d["chosen"] = ["chorro", "timbrazo", "guardia"]

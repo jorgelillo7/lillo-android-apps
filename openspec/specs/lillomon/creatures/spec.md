@@ -560,3 +560,43 @@ uses the order learnt.
 - **WHEN** a creature saved before places were kept is loaded **THEN** its techniques are in the order learnt
 - *Verifies:* `test_a_technique_keeps_its_place_when_a_creature_grows`, `test_a_technique_keeps_its_place_through_a_growth_by_deed_and_a_saved_game`,
   `test_a_creature_saved_before_places_were_kept_uses_its_usual_order`
+
+### Requirement: A technique from a master
+
+A creature SHALL be able to hold one technique of a master's style (`LillomonDojos.STYLES`), beside
+all it learns by itself, and only one: another takes its place, and the one before is no longer
+known. Any creature can be taught any technique of any master, except those its own forms, now or
+later, learn by themselves: no hidden figure decides. It takes the place of one of the three in use,
+which stays known, or a place free; where a master's technique is already in use, the new one takes
+that place. It has the ranks, the power and the element it has for anybody else.
+
+It is never dropped by a level, a growth or a set of techniques chosen by the game: while its
+trainer has picked nothing it is the last of the three. It goes wherever the creature goes: the box,
+the back room and back, a trial. It opens what yields to its element at the strength any other
+technique needs, and no obstacle that asks for a signature technique. Its page and the list of its
+techniques SHALL say that it is a master's and whose.
+
+The saved creature has the field `taught` only when it holds one. A game saved without it loads as
+it was, and a value that is no technique of a master, or one the creature learns by itself, is
+read as none.
+
+#### Scenario: what can be taught
+- **WHEN** a creature is offered a technique it knows, or that it or a later form of it learns alone **THEN** it cannot be taught it, and every creature has at least two to choose from in every style
+- **WHEN** a second technique is taught **THEN** it stands where the first did, and the first is no longer known
+- *Verifies:* `test_a_creature_is_not_taught_what_it_learns_by_itself_now_or_later`, `test_teaching_puts_it_in_the_place_picked_and_keeps_the_others`,
+  `test_one_taught_technique_at_a_time_and_the_new_one_takes_its_place`, `test_with_a_place_free_nothing_is_left`,
+  `test_a_taught_one_left_out_by_its_trainer_stays_known_and_a_new_one_takes_any_place`
+
+#### Scenario: it lasts
+- **WHEN** the creature rises to the last level, grows, or is given its techniques by the game **THEN** the taught one is still among them
+- **WHEN** it is saved, put in the box, put up in the back room or copied for a trial **THEN** it keeps it
+- **WHEN** a game from before the masters is loaded, or the field makes no sense **THEN** the creature is whole and has none
+- *Verifies:* `test_growing_and_learning_never_drop_it`, `test_left_to_itself_or_trained_it_keeps_the_taught_one_beside_its_hits`,
+  `test_it_goes_wherever_the_creature_goes`, `test_the_saved_game_keeps_it_in_one_field_only_when_there_is_one`,
+  `test_a_field_that_makes_no_sense_leaves_the_creature_whole`, `test_the_card_says_who_taught_it`
+
+#### Scenario: the ways it opens
+- **WHEN** every creature within reach is taught everything the masters met so far teach **THEN** no place of the road opens before its stage
+- **WHEN** a creature is taught a technique of an element an obstacle yields to **THEN** it opens it at the strength the obstacle asks, and the back room does not take the last one that can
+- *Verifies:* `test_what_a_master_teaches_opens_no_place_before_its_stage`, `test_a_taught_technique_opens_what_yields_to_its_element_and_asks_the_same_strength`,
+  `test_two_of_a_kind_are_told_apart_when_only_one_was_taught_what_opens_a_way`

@@ -3862,7 +3862,7 @@ const MAPS := {
 			{"id": "abuela_marquesas", "at": [24, 11], "actor": "abuela", "facing": "left", "name": "abuela", "says": "abuela_marquesas"},
 			{"id": "chatarrero_torrejon", "at": [12, 14], "actor": "chatarrero", "facing": "right", "team": [["latacol", 16], ["antenillo", 15], ["nocturcio", 15]], "gives": "cantimplora"},
 			{"id": "patinadora_marquesas", "at": [12, 20], "actor": "patinadora", "facing": "right", "team": [["cigona", 16], ["chivasco", 15]], "gives": "tortilla"},
-			{"id": "eufrasia", "at": [7, 11], "actor": "hortelana", "facing": "right", "team": [["aceitun", 17, ["limadura", "pincho", "guardia"]], ["cigona", 17, ["timbrazo", "rafaga", "brio"]], ["barbazo", 18, ["soplido", "chorro", "chatarrazo"]]], "pays": 0.1, "dojo": "delante"},
+			{"id": "eufrasia", "at": [7, 11], "actor": "hortelana", "facing": "right", "team": [["aceitun", 17, ["bachazo", "pincho", "guardia"]], ["cigona", 17, ["timbrazo", "rafaga", "brio"]], ["barbazo", 18, ["soplido", "chorro", "chatarrazo"]]], "pays": 0.1, "dojo": "delante"},
 		],
 		"finds": [{"id": "find_torrejon_oeste", "at": [1, 23], "item": "pipas"}],
 		"signs": [{"at": [18, 8], "text": "sign_casa_grande"}, {"at": [8, 12], "text": "sign_mercado_torrejon"}, {"at": [16, 12], "text": "sign_parque_marquesas"}, {"at": [12, 17], "text": "sign_parque_columpios"}, {"at": [19, 24], "text": "sign_obelisco_calado"}, {"at": [36, 14], "text": "sign_torrejon_centro_camino"}, {"at": [2, 14], "text": "sign_fondo_saco"}],

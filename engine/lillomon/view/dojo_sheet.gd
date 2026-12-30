@@ -5,8 +5,8 @@ class_name LillomonDojoSheet
 extends BoxContainer
 
 ## The width of what is offered and of the change when they stand side by side, and of both when they do not.
-const OFFERED := 650.0
-const CHANGED := 450.0
+const OFFERED := 594.0
+const CHANGED := 506.0
 const WHOLE := 620.0
 ## The least height of a technique offered, for its name over a line, and the height of one of the three.
 const OFFER := 78.0
@@ -138,7 +138,7 @@ func _change(width: float) -> VBoxContainer:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
-	var side := (width - 56.0) / 2.0
+	var side := (width - 44.0) / 2.0
 	for word: String in ["dojo_now", "", "dojo_then"]:
 		grid.add_child(LillomonWidgets.text(texts.t(word) if word != "" else "", 24, LillomonPalette.INK, true))
 	for i in LillomonTechniques.KNOWN:
@@ -148,7 +148,7 @@ func _change(width: float) -> VBoxContainer:
 			_at = LillomonDojos.place_for(_who, i)
 			_refresh())
 		var arrow := LillomonWidgets.text("→", 28, LillomonPalette.MUTED, true)
-		arrow.custom_minimum_size.x = 40.0
+		arrow.custom_minimum_size.x = 28.0
 		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var then := _card(Vector2(side, CARD))
 		then.name = "Then_%d" % i
