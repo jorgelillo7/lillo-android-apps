@@ -2086,10 +2086,10 @@ func _pace() -> float:
 
 ## What the card may not cover: the player's creature, the two plates, the foe while it stands and the trainer's head and chest.
 func _card_clear_of() -> Array:
-	# A creature's box is drawn in a hair: it sways as it breathes, and its corners are air.
-	var taken: Array = [_outline("mine").grow(-SWAY), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
+	# A creature's box is drawn in a hair at its sides, which sway as it breathes.
+	var taken: Array = [_outline("mine").grow_individual(-SWAY, 0.0, -SWAY, 0.0), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
 	if not _monster("foe").fainted():
-		taken.append(_outline("foe").grow(-SWAY))
+		taken.append(_outline("foe").grow_individual(-SWAY, 0.0, -SWAY, 0.0))
 	var figure: TextureRect = _sides.foe.spot.get_node_or_null("Trainer")
 	if figure != null:
 		taken.append(_head_and_chest(figure))

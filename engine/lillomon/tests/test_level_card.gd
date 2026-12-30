@@ -198,7 +198,7 @@ func test_the_card_covers_no_creature_no_plate_and_no_words() -> void:
 			var at := card.get_global_rect()
 			var when := "%s, %s" % [shape, who]
 			assert_true(Rect2(Vector2.ZERO, view.get_viewport_rect().size).encloses(at), when + ": whole on the screen")
-			assert_false(at.intersects(view._outline("mine").grow(-LillomonBattleView.SWAY)), when + ": clear of the creature")
+			assert_false(at.intersects(view._outline("mine").grow_individual(-LillomonBattleView.SWAY, 0.0, -LillomonBattleView.SWAY, 0.0)), when + ": clear of the creature")
 			for side: String in ["mine", "foe"]:
 				assert_false(at.intersects(view._sides[side].box.get_global_rect()), when + ": clear of the plate of " + side)
 			assert_false(at.intersects(view._message.get_parent().get_parent().get_global_rect()), when + ": clear of the words")
