@@ -13,5 +13,5 @@ void fragment() {
 	float fine = max(fwidth(hand.x), fwidth(hand.y));
 	float hole = step(0.82, speck(floor(hand)));
 	ALBEDO = fill.rgb;
-	ALPHA = hole * 0.42 * (1.0 - smoothstep(0.35, 0.9, fine));
+	ALPHA = hole * 0.24 * (1.0 - smoothstep(0.35, 0.9, fine));
 }

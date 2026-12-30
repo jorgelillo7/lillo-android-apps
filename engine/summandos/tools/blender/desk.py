@@ -140,9 +140,10 @@ def staple() -> kit.Soldier:
     """One big staple flying along -y, legs first."""
     s = kit.Soldier()
     s.grounded = False
-    s.box((0, 0.2, 0), (0.5, 0.09, 0.12), 0.02, kit.STEEL, "root")
+    shiny = kit.paint("F2F7FF", kit.METAL)
+    s.box((0, 0.2, 0), (0.62, 0.17, 0.17), 0.03, shiny, "root")
     for side in (-1, 1):
-        s.box((side * 0.21, -0.05, 0), (0.085, 0.5, 0.12), 0.02, kit.STEEL, "root")
+        s.box((side * 0.23, -0.07, 0), (0.16, 0.5, 0.17), 0.03, shiny, "root")
     return s
 
 
