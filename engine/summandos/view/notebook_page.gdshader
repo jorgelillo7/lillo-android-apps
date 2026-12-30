@@ -19,7 +19,9 @@ void fragment() {
 	float beat = floor(TIME * 2.0);
 	vec2 shake = 0.22 * vec2(sin(at.y * 0.35 + beat * 2.4), sin(at.x * 0.3 + beat * 4.1));
 	vec2 spot = (at + shake) / wide;
-	vec4 drawn = texture(drawing, vec2(spot.x, 1.0 - min(spot.y * 2.0, 0.998)));
+	// Above the drawing its sky goes on, mirrored.
+	float up = spot.y * 2.0;
+	vec4 drawn = texture(drawing, vec2(spot.x, 1.0 - clamp(min(up, 1.99 - up), 0.002, 0.995)));
 	vec3 page = mix(paper.rgb, line.rgb, 0.55 * max(ruled(at.x / 5.6), ruled(at.y / 5.6)));
 	page = mix(page, drawn.rgb * wax.rgb, drawn.a);
 	// The fold.

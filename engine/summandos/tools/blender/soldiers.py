@@ -336,11 +336,11 @@ def plume() -> Soldier:
             row.append((-u * half, 0.42 + 0.32 * t - 0.12 * u * u + (0.07 if c % 2 else 0.0) * t, 1.22 - 0.78 * t))
         rows.append(row)
     s.sheet(rows, 0.05, [squad(0.9, CLOTH), squad(0.9, CLOTH), GOLD], cape_weight)
-    crossbow(s, WOOD, LEATHER, GOLD)
+    wide_crossbow(s, WOOD, LEATHER, GOLD)
     return s
 
 
-def crossbow(s: Soldier, stock, limbs, trim) -> None:
+def wide_crossbow(s: Soldier, stock, limbs, trim) -> None:
     """A wide toy crossbow held level, its bow well out past the head."""
     hand = in_hand()
     s.box((0.12, 0.07, 0.1), (1.0, 0.15, 0.15), 0.04, stock, "handslot.r", hand)

@@ -60,8 +60,8 @@ def sharpener() -> kit.Soldier:
             s.box((side * 0.73, 0.02, z), (0.1, 0.9, 0.075), 0.02, dark, "body")
     # The mouth: a steel ring round a hole, dark and painted as deep, with a tongue.
     mouth = Matrix.Translation((0, -0.62, 0.92)) @ Matrix.Rotation(math.radians(90), 4, "X")
-    s.lathe([(0.0, 0.055), (0.34, 0.06), (0.49, 0.065), (0.5, 0.13), (0.58, 0.13), (0.62, 0.0)], 18,
-            [kit.paint("2A1424"), kit.paint("57243F"), dark, steel, steel], "body", mouth, squash=(1.12, 0.86))
+    s.lathe([(0.62, 0.0), (0.58, 0.13), (0.5, 0.13), (0.49, 0.075), (0.34, 0.07), (0.0, 0.065)], 18,
+            [steel, steel, dark, kit.paint("57243F"), kit.paint("2A1424")], "body", mouth, squash=(1.12, 0.86))
     s.ball((0, -0.69, 0.68), (0.27, 0.07, 0.1), kit.paint("FF7F9C", kit.PLASTIC), "body", 9, 5)
     # The blade: a bright plate with rounded teeth, held by one big screw.
     tip = Matrix.Translation((0, -0.76, 1.33)) @ Matrix.Rotation(math.radians(-7), 4, "Y")
