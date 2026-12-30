@@ -69,7 +69,7 @@ class Soldier:
     """The parts of one figure, gathered into a single list of vertices and faces."""
 
     def __init__(self) -> None:
-        self.points, self.weights, self.faces, self.paints, self.parts = [], [], [], [], []
+        self.points, self.weights, self.faces, self.paints = [], [], [], []
 
     def add(self, points: list, faces: list, paints, bone, place: Matrix = Matrix()) -> None:
         """`paints` is one material or one per face; `bone` a name or a function of a rest position
@@ -78,7 +78,6 @@ class Soldier:
         placed = [place @ Vector(p) for p in points]
         self.points += placed
         self.weights += [bone(p) if callable(bone) else {bone: 1.0} for p in placed]
-        self.parts += [(base, len(self.points))]
         flip = place.determinant() < 0
         for i, face in enumerate(faces):
             face = tuple(base + v for v in face)
