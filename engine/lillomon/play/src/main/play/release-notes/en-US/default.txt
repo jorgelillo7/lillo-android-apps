@@ -1,7 +1,6 @@
-Beta 0.29.0
-- The bestiary can now be completed: 147 lillomon
-- Clues to find the ones you are missing
-- Adela has a new rabbit: Patty, who grows up to be a queen
-- After the Lillostela, aunt Tere gives you the first ones you did not choose
-- Manu lets you have a Parlotín, and Diego hides one that never walks the grass
-- Complete it and get your diploma
+Beta 0.30.0
+- A kickabout on Alovera's beach: eight friends, winner stays on. Level 60
+- Four masters teach yours new techniques
+- Gain a level and see what gets better
+- The wetland, the fair by the lake and the clay gullies, made anew
+- Houses, squares and signs closer to the real ones

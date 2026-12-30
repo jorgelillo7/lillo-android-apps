@@ -1,7 +1,6 @@
-Beta 0.29.0
-- El bestiario ya se puede completar: 147 lillomon
-- Pistas para encontrar los que te faltan
-- Adela estrena coneja: Patty, que crece y se hace reina
-- Tras la Lillostela, tía Tere te da los iniciales que no elegiste
-- Manu te cede parlotines y Diego esconde uno que no sale en la hierba
-- Complétalo y tendrás tu diploma
+Beta 0.30.0
+- Pachanga en la playa de Alovera: ocho amigos, ganador se queda. Al nivel 60
+- Cuatro maestros enseñan a los tuyos técnicas nuevas
+- Al subir de nivel ves qué mejora
+- Humedal, Feria del Lago y Las Cárcavas, nuevos
+- Casas, plazas y carteles más parecidos a los de verdad
