@@ -1725,6 +1725,27 @@ def green_river():
     return art
 
 
+def river_beyond(across, down):
+    """The same river past the map's edge, `across` by `down` tiles, its banks along its long sides; it repeats
+    lengthwise."""
+    wide, high = across * 32, down * 32
+    art, d = sheet(wide, high)
+    rng = random.Random("beyond %d %d" % (across, down))
+    d.rectangle((0, 0, wide, high), fill=tuple(RIVER) + (255,))
+    for _ in range(across * down * 3):
+        x, y, long = rng.randrange(4, wide - 18), rng.randrange(4, high - 5), rng.randrange(6, 12)
+        d.line((x, y, x + long, y), fill=(169, 199, 154, 255))
+        d.line((x + 2, y + 1, x + long - 1, y + 1), fill=(84, 120, 96, 255))
+    edge, rim = (44, 84, 74, 255), (200, 226, 196, 255)
+    if down > across:
+        d.rectangle((0, 0, 1, high), fill=edge); d.rectangle((2, 0, 3, high), fill=rim)
+        d.rectangle((wide - 2, 0, wide, high), fill=edge); d.rectangle((wide - 4, 0, wide - 3, high), fill=rim)
+    else:
+        d.rectangle((0, 0, wide, 1), fill=edge); d.rectangle((0, 2, wide, 3), fill=rim)
+        d.rectangle((0, high - 2, wide, high), fill=edge); d.rectangle((0, high - 4, wide, high - 3), fill=rim)
+    return art
+
+
 def roofs(art, box, seed):
     """Tiled roofs seen from above over the tiles of `box`: a row of houses, each with its ridge, its chimney
     and a darker far slope; deeper boxes take two rows with an alley between."""
@@ -1853,7 +1874,7 @@ def town_ground():
     """What lies on the old town's ground, one picture for the whole map: roofs behind the fronts, the lines of
     steps that say the town climbs, the wall along the west ravine and the two ravines below the streets."""
     art, d = sheet(1472, 1152)
-    for i, box in enumerate(((9, 2, 19, 5), (9, 12, 15, 14), (18, 12, 27, 14), (30, 9, 41, 11), (31, 23, 38, 28), (41, 22, 44, 24), (9, 23, 13, 24), (19, 23, 29, 24))):
+    for i, box in enumerate(((9, 2, 19, 5), (9, 12, 15, 14), (18, 12, 27, 14), (30, 9, 41, 11), (29, 1, 36, 3), (31, 23, 35, 24), (41, 22, 44, 24), (9, 23, 13, 24), (19, 23, 29, 24))):
         roofs(art, box, "tejados %d" % i)
     # the west ravine, sunk the whole length of the town, and the wall the town stands on
     sunk(art, (1, 1, 5, 16), "oeste"); sunk(art, (1, 18, 5, 34), "sur")
@@ -2257,7 +2278,8 @@ PICTURES = {
     "caseta_piedra": (OBJECTS, stone_hut),
     "isla_juncos": (OBJECTS, reed_island),
     "sauce": (OBJECTS, willow),
-    "rio_verde": (BUILDINGS, green_river),
+    "rio_verde": (BUILDINGS, green_river), "rio_verde_lejos": (BUILDINGS, lambda: river_beyond(6, 7)),
+    "rio_verde_brazo": (BUILDINGS, lambda: river_beyond(7, 1)),
     "suelo_guadalajara": (BUILDINGS, town_ground),
     "suelo_calle_mayor": (BUILDINGS, street_ground),
     "arbolito": (OBJECTS, clipped_tree),

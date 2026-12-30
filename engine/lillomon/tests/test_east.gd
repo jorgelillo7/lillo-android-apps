@@ -121,7 +121,7 @@ func test_alovera_has_its_works_fenced_and_its_lane_open_and_no_rim_of_the_road_
 		var at := Vector2i(int(key.get_slice(",", 0)), int(key.get_slice(",", 1)))
 		if LillomonMaps.MAPS.alovera.pictures[key] == "iglesia_alovera_7":
 			church = at
-		elif LillomonMaps.MAPS.alovera.pictures[key] == "ayuntamiento_6":
+		elif LillomonMaps.MAPS.alovera.pictures[key] == "ayto_alovera_6":
 			hall = at
 	assert_gt(hall.y - 2 - (church.y + 3), 4, "the square lies between the church's arcade and the roof of the town hall")
 	for y in range(church.y + 3, hall.y - 2):
@@ -512,7 +512,12 @@ func test_the_old_town_is_entered_by_the_north_and_shows_the_palace_first_and_th
 	for seen: String in ["concatedral_8", "torreon_alamin_3", "torreon_cinco_3", "alcazar_ruinas_6", "casas_plaza_mayor_10", "mercado_abastos_5", "palacio_cotilla_4", "abside_3", "santiago_6", "palacio_mendoza_5", "palacio_davalos_6"]:
 		assert_true(town.pictures.values().has(seen), "%s stands in the town" % seen)
 	assert_true(town.over.any(func(piece: Dictionary) -> bool: return piece.picture == "puente_infantas"), "the little bridge is where the street crosses the ravine")
-	assert_gt(_picture_of("guadalajara", "concatedral_8").at.x, hall.at.x + hall.size.x, "the brick church in the east")
+	var church := _picture_of("guadalajara", "concatedral_8")
+	var tower := _picture_of("guadalajara", "torreon_alamin_3")
+	assert_gt(church.at.x, hall.at.x + hall.size.x, "the brick church in the east")
+	assert_between(int(tower.at.x) - int(church.at.x + church.size.x), 0, 3, "a step west of the tower of the wall")
+	assert_eq(church.at.y + church.size.y, tower.at.y + tower.size.y, "on the same street, in the north")
+	assert_eq(LillomonMaps.tile("guadalajara", Vector2i(church.at.x + 3, church.at.y + church.size.y)), "x", "with its square before its porch")
 	var square := _picture_of("guadalajara", "casas_plaza_mayor_10")
 	var santiago := _picture_of("guadalajara", "santiago_6")
 	var school := _picture_of("guadalajara", "palacio_mendoza_5")

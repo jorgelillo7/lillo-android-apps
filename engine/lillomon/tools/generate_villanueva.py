@@ -4,7 +4,7 @@ the sand of its beach works. Needs Pillow.
 
     python engine/lillomon/tools/generate_villanueva.py [name ...]        (no names: all; the noise is seeded)
 
-The car, the semi-detached houses and the chalet start from pictures already in assets/; nothing is read from outside
+The car and the chalet start from pictures already in assets/; nothing is read from outside
 the repo.
 """
 import math
@@ -16,7 +16,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_alcala import nest, opening  # noqa: E402
-from generate_torrejon import ashlar, band, ramp5, tiles, toned, under, window  # noqa: E402
+from generate_terraces import balcony  # noqa: E402
+from generate_torrejon import ashlar, band, lettered, ramp5, tiles, toned, under, window  # noqa: E402
 from kit import (BUILDINGS, CLEAR, INK, IRON, OBJECTS, RED, SHADOW, WOOD, YELLOW, B, D, L, bricks,  # noqa: E402
                  clock, grounded, mix, outlined, rgba, sheet, speckle, spun)
 
@@ -556,19 +557,6 @@ def french_chalet():
     return out
 
 
-def cream_semis():
-    """The semi-detached pair of assets/buildings with its upper floor rendered in cream over the brick, 192 x 136."""
-    art = Image.open(BUILDINGS / "adosados_6.png").convert("RGBA")
-    px = art.load()
-    cream = [(176, 150, 118), (214, 192, 156), (236, 220, 188), (250, 240, 214)]
-    for y in range(40, 86):
-        for x in range(art.width):
-            r, g, b, a = px[x, y]
-            if a == 255 and r > g + 28 and g > b and 90 < r < 235 and b > 40:
-                px[x, y] = rgba(cream[max(0, min(3, int((lightness((r, g, b)) - 0.3) * 9)))])
-    return art
-
-
 # ---------------------------------------------------------------- Alovera
 
 
@@ -636,6 +624,155 @@ def alovera_church():
     return under(outlined(art), lambda s: s.rectangle((10, foot + 2, 223, 267), fill=SHADOW))
 
 
+def alovera_hall():
+    """Alovera's town hall after a photograph: warm brick with white round every window, a glazed gallery of wood on a
+    white slab over the arch of its porch, tiled eaves at three heights and a small clock turret in the middle,
+    192 x 176. Its doors are under the arch, on the third and the fourth tile."""
+    art, d = sheet(192, 176)
+    foot = 168
+    # the wings, then the taller middle
+    tiles(art, [(4, 34), (187, 34), (190, 44), (1, 44)], 2)
+    bricks(art, (4, 45, 187, foot), ALOVERA_BRICK, "alovera hall", 3, 7)
+    tiles(art, [(50, 24), (141, 24), (145, 35), (46, 35)], 5)
+    bricks(art, (49, 36, 142, foot), ALOVERA_BRICK, "alovera middle", 3, 7)
+    d = ImageDraw.Draw(art)
+    d.line((48, 45, 48, foot), fill=D(ALOVERA_BRICK)); d.line((143, 45, 143, foot), fill=D(ALOVERA_BRICK))
+    shaded(art, (4, 45, 48, 48)); shaded(art, (143, 45, 187, 48)); shaded(art, (49, 36, 142, 39))
+    # the turret and its clock
+    bricks(art, (83, 10, 108, 34), ALOVERA_BRICK, "alovera turret", 3, 7)
+    tiles(art, [(84, 2), (107, 2), (113, 10), (78, 10)], 1)
+    d = ImageDraw.Draw(art)
+    clock(d, 96, 21, 7)
+    # the name on a white slab
+    d.rectangle((67, 42, 124, 53), fill=rgba(PALE[4]), outline=rgba(PALE[1]))
+    lettered(d, 72, 45, "AYUNTAMIENTO", rgba((70, 66, 84)))
+    # the wings: small windows under the eaves, tall ones with a rail, square ones behind bars
+    for x in (12, 31, 150, 169):
+        window(d, x, 54, 11, 9, PALE)
+        window(d, x, 76, 11, 26, PALE)
+        balcony(d, x - 4, x + 14, 104)
+        window(d, x, 124, 11, 18, PALE)
+        for gx in range(x + 1, x + 11, 3):
+            d.line((gx, 124, gx, 141), fill=INK)
+    # the gallery of wood, its little roof and its slab
+    d.rectangle((62, 66, 129, 104), fill=D(WOOD))
+    for x in (65, 87, 109):
+        d.rectangle((x, 70, x + 17, 90), fill=rgba((70, 100, 128)))
+        d.polygon([(x, 90), (x, 82), (x + 11, 70), (x + 17, 70)], fill=rgba((126, 164, 188)))
+        d.line((x + 9, 70, x + 9, 90), fill=B(WOOD))
+        d.rectangle((x, 91, x + 17, 91), fill=L(WOOD))
+        for gx in range(x + 1, x + 17, 4):
+            d.line((gx, 93, gx, 102), fill=B(WOOD))
+    for x in (62, 84, 106, 128):
+        d.line((x, 67, x, 103), fill=B(WOOD))
+    tiles(art, [(62, 59), (129, 59), (135, 67), (56, 67)], 3)
+    d = ImageDraw.Draw(art)
+    d.rectangle((58, 104, 133, 109), fill=rgba(PALE[4]), outline=rgba(PALE[1]))
+    d.line((59, 108, 132, 108), fill=rgba(PALE[2]))
+    # the porch: a wide low arch with the doors in its shade, and a gate at each side
+    d.pieslice((64, 114, 127, 142), 180, 360, fill=rgba(PALE[3]))
+    d.pieslice((67, 117, 124, 145), 180, 360, fill=DARK)
+    d.rectangle((64, 128, 127, foot), fill=rgba(PALE[3]))
+    d.rectangle((67, 130, 124, foot), fill=DARK)
+    door_leaf(d, 80, 132, 111, foot - 2)
+    for x in (52, 131):
+        d.rectangle((x - 1, 128, x + 9, foot), fill=rgba(PALE[3]))
+        d.rectangle((x, 129, x + 8, foot), fill=DARK)
+        for gx in range(x + 1, x + 9, 3):
+            d.line((gx, 134, gx, foot), fill=L(IRON))
+        d.line((x, 140, x + 8, 140), fill=L(IRON))
+    # the plinth of white stone
+    for x0, x1 in ((4, 49), (142, 187)):
+        d.rectangle((x0, 151, x1, foot), fill=rgba(PALE[3]))
+        d.line((x0, 151, x1, 151), fill=rgba(PALE[4]))
+        d.line((x0, 160, x1, 160), fill=rgba(PALE[2]))
+        for x in range(x0 + 10, x1, 14):
+            d.line((x, 152, x, 159), fill=rgba(PALE[2]))
+            d.line((x - 6, 161, x - 6, foot), fill=rgba(PALE[2]))
+    d.rectangle((62, foot - 1, 129, foot + 2), fill=rgba(PALE[3]))
+    d.line((62, foot - 1, 129, foot - 1), fill=rgba(PALE[4]))
+    return under(outlined(art), lambda sh: sh.rectangle((2, foot - 1, 191, 175), fill=SHADOW))
+
+
+FLAT_WHITE = ((254, 252, 246), (240, 236, 226), (204, 200, 196))
+SLATE = ((126, 130, 146), (92, 96, 114), (62, 64, 82))
+SAND_PANEL = ((226, 184, 134), (202, 152, 104), (156, 112, 78))
+
+
+def new_flats():
+    """Flats just finished: white render with panels the colour of sand, terraces behind glass with a plant or a folded
+    chair, a set-back top floor under a slatted shade, and a glass way in between two garage doors, 160 x 148. The
+    door is on the third tile."""
+    art, d = sheet(160, 148)
+    foot = 141
+    # the set-back top floor and its shade of slats
+    d.rectangle((26, 8, 133, 36), fill=B(SLATE))
+    for x in (34, 62, 90, 112):
+        d.rectangle((x, 16, x + 14, 35), fill=B(GLASS))
+        d.polygon([(x, 35), (x, 27), (x + 9, 16), (x + 14, 16)], fill=L(GLASS))
+        d.line((x + 7, 16, x + 7, 35), fill=D(SLATE))
+    d.rectangle((14, 4, 145, 7), fill=B(SAND_PANEL))
+    d.line((14, 4, 145, 4), fill=L(SAND_PANEL))
+    for x in range(16, 146, 6):
+        d.line((x, 8, x, 10), fill=D(SAND_PANEL))
+    for x in (15, 143):
+        d.rectangle((x, 8, x + 1, 36), fill=D(SLATE))
+    # the body
+    d.rectangle((3, 34, 156, foot), fill=B(FLAT_WHITE))
+    speckle(art, (3, 34, 156, foot), [FLAT_WHITE[0], mix(FLAT_WHITE[1], FLAT_WHITE[2], 0.3)], 0.04, "new flats")
+    d.rectangle((2, 33, 157, 36), fill=rgba(FLAT_WHITE[0]))
+    d.line((2, 37, 157, 37), fill=D(FLAT_WHITE))
+    d.rectangle((68, 38, 91, 108), fill=B(SAND_PANEL))
+    for y in range(41, 108, 4):
+        d.line((68, y, 91, y), fill=rgba(mix(SAND_PANEL[1], SAND_PANEL[2], 0.5)))
+    for floor in range(3):
+        y = 41 + floor * 23
+        # the stair's window in the middle
+        d.rectangle((74, y + 2, 85, y + 13), fill=D(SLATE))
+        d.rectangle((75, y + 3, 84, y + 12), fill=B(GLASS))
+        d.line((76, y + 10, 82, y + 4), fill=L(GLASS))
+        for side, x0 in enumerate((8, 98)):
+            # a deep terrace, dark behind its glass
+            d.rectangle((x0, y, x0 + 53, y + 19), fill=rgba((112, 118, 138)))
+            d.rectangle((x0, y, x0 + 53, y + 2), fill=rgba((82, 84, 104)))
+            for x in (x0 + 4, x0 + 30):
+                d.rectangle((x, y + 4, x + 18, y + 19), fill=rgba((66, 92, 120)))
+                d.line((x + 9, y + 4, x + 9, y + 19), fill=L(FLAT_WHITE))
+                if (floor + side + (x > x0 + 9)) % 3 == 0:
+                    for row in range(y + 4, y + 10):
+                        d.line((x, row, x + 18, row), fill=rgba((232, 226, 212) if row % 2 else (200, 192, 178)))
+            at = x0 + 25 if (floor + side) % 2 else x0 + 46
+            d.ellipse((at - 3, y + 6, at + 3, y + 12), fill=rgba((74, 134, 78)))
+            d.ellipse((at - 2, y + 6, at + 1, y + 9), fill=rgba((124, 178, 98)))
+            d.rectangle((x0, y + 11, x0 + 53, y + 19), fill=rgba((176, 214, 226)))
+            d.line((x0, y + 11, x0 + 53, y + 11), fill=rgba((236, 248, 250)))
+            for x in range(x0 + 13, x0 + 53, 14):
+                d.line((x, y + 12, x, y + 19), fill=rgba((128, 168, 186)))
+            for x in range(x0 + 4, x0 + 50, 14):
+                d.line((x, y + 18, x + 5, y + 13), fill=rgba((222, 242, 246)))
+            d.rectangle((x0 - 1, y + 20, x0 + 54, y + 21), fill=D(FLAT_WHITE))
+    # the ground floor: a glass way in, a garage door at each side and the row of letter boxes
+    d.rectangle((3, 110, 156, foot), fill=B(SLATE))
+    for x in range(3, 157, 12):
+        d.line((x, 111, x, foot), fill=D(SLATE))
+    d.line((3, 110, 156, 110), fill=L(SLATE))
+    for x0 in (10, 112):
+        d.rectangle((x0, 116, x0 + 38, foot), fill=INK)
+        d.rectangle((x0 + 1, 117, x0 + 37, foot), fill=B(FLAT_WHITE))
+        for y in range(121, foot, 5):
+            d.line((x0 + 1, y, x0 + 37, y), fill=D(FLAT_WHITE))
+    d.rectangle((60, 108, 99, 113), fill=rgba(FLAT_WHITE[0]), outline=INK)
+    d.rectangle((62, 114, 97, foot), fill=INK)
+    d.rectangle((63, 114, 96, foot), fill=B(GLASS))
+    d.rectangle((63, 114, 96, 118), fill=D(GLASS))
+    for x in (72, 87):
+        d.line((x, 114, x, foot), fill=INK)
+    d.line((74, 134, 83, 121), fill=L(GLASS)); d.line((77, 135, 85, 125), fill=L(GLASS))
+    d.line((85, 126, 85, 132), fill=INK)
+    d.rectangle((60, foot - 1, 99, foot + 2), fill=rgba(FLAT_WHITE[0]))
+    return under(outlined(art), lambda sh: sh.rectangle((2, foot - 1, 159, 147), fill=SHADOW))
+
+
 def needle_fountain():
     """The fountain of Alovera's square: a plain obelisk of pale stone on a square pedestal, a low curved wall to each
     side ending in a short pillar with a stone ball on top, a half-round basin at the front, all on a round platform
@@ -687,20 +824,27 @@ def needle_fountain():
     return grounded(outlined(art), (2, foot - 6, 110, foot + 6))
 
 
-def road_tile(lane):
-    """One tile of the tarmac road seen beyond the stream, where nobody walks: plain with its side line, or the red
-    bike lane painted down one side. 32 x 32."""
+def road_tile(lane, line=""):
+    """One tile of the tarmac road seen beyond the stream, where nobody walks: the lane by the bike
+    lane ("side") or the far one ("middle"), each with its side line and its half of the broken line, or the bike lane. 32 x 32, and repeats."""
     art, d = sheet(32, 32)
     tar, red = ((150, 152, 162), (132, 134, 146), (112, 114, 128)), ((204, 108, 96), (184, 84, 74), (150, 62, 60))
+    white = (240, 238, 230, 255)
     tone = red if lane else tar
     d.rectangle((0, 0, 31, 31), fill=B(tone))
-    r = random.Random(f"road{lane}")
+    r = random.Random(f"road{lane}{line}")
     for _ in range(26):
         d.point((r.randrange(32), r.randrange(32)), fill=r.choice((L(tone), D(tone))))
     if lane:
-        d.line((30, 0, 30, 31), fill=(240, 238, 230, 255))
+        d.line((30, 0, 30, 31), fill=white)
         d.line((31, 0, 31, 31), fill=B(tar))
         d.line((0, 0, 0, 31), fill=D(red))
+    elif line == "side":
+        d.rectangle((3, 0, 4, 31), fill=white)
+        d.rectangle((30, 6, 31, 23), fill=white)
+    else:
+        d.rectangle((0, 6, 1, 23), fill=white)
+        d.rectangle((27, 0, 28, 31), fill=white)
     return art
 
 
@@ -942,8 +1086,9 @@ PICTURES = {
     "ayto_villanueva_6": (BUILDINGS, villanueva_town_hall),
     "victoria_3": (BUILDINGS, victory),
     "chalet_frances_4": (BUILDINGS, french_chalet),
-    "adosados_crema_6": (BUILDINGS, cream_semis),
     "iglesia_alovera_7": (BUILDINGS, alovera_church),
+    "ayto_alovera_6": (BUILDINGS, alovera_hall),
+    "pisos_alovera_5": (BUILDINGS, new_flats),
     "fuente_obelisco": (OBJECTS, needle_fountain),
     "cosechadora_6": (BUILDINGS, combine),
     "valla_playa": (OBJECTS, works_fence),
@@ -952,7 +1097,8 @@ PICTURES = {
     "surco_camino": (BUILDINGS, furrow),
     "hueco_arena": (BUILDINGS, sand_hollow),
     "camino_cortado": (OBJECTS, shut_lane),
-    "asfalto_lejos": (OBJECTS, lambda: road_tile(False)),
+    "asfalto_lejos": (OBJECTS, lambda: road_tile(False, "side")),
+    "asfalto_rayas": (OBJECTS, lambda: road_tile(False, "middle")),
     "carril_bici": (OBJECTS, lambda: road_tile(True)),
 }
 

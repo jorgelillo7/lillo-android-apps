@@ -1,5 +1,5 @@
 """The pictures of Mejorada and its road, drawn by code: the scrap cathedral with its red steps, the parish
-church, the town hall, the terraced houses, the yellow fountain and the viaduct over the vega.
+church, the town hall, the yellow fountain and the viaduct over the vega.
 
   .venv/bin/python engine/lillomon/tools/generate_mejorada.py [name ...]   (no names: all; from anywhere)
 
@@ -254,7 +254,6 @@ def cathedral():
     return art
 
 
-ORANGE_BRICK = ((236, 172, 118), (208, 136, 84), (156, 94, 64))
 RUBBLE = ((222, 200, 160), (188, 162, 122), (138, 114, 90))
 OCHRE = ((244, 218, 148), (224, 188, 108), (178, 140, 80))
 CORNER_BRICK = ((202, 122, 90), (166, 90, 62), (116, 60, 50))
@@ -301,80 +300,6 @@ def window(d, x, y, wide, high, frame=(250, 248, 240), blind=0):
             d.line((x, i, x + wide - 1, i), fill=(182, 174, 164, 255))
     d.rectangle((x - 3, y + high + 1, x + wide + 2, y + high + 3), fill=INK)
     d.line((x - 2, y + high + 2, x + wide + 1, y + high + 2), fill=L(CONCRETE))
-
-
-def terraces():
-    """Two terraced houses of orange brick under one long roof with a gable each, 192 x 136, with a chimney
-    apiece and a low wall in front. Their doors are on the second and the fifth tile."""
-    art, d = sheet(192, 136)
-    foot = 127
-    # the long roof behind the gables
-    tiled(art, [(2, 64), (12, 34), (179, 34), (189, 64)], (92, 40, 42), (190, 92, 66), (238, 152, 112))
-    d.rectangle((4, 62, 187, foot), fill=INK)
-    bricks(art, (5, 63, 186, foot), ORANGE_BRICK, "terrace", course=3, length=7)
-    for middle, side in ((48, -1), (144, 1)):
-        # the chimney behind the gable
-        x = middle + 20 * side
-        d.rectangle((x - 7, 6, x + 7, 40), fill=INK)
-        bricks(art, (x - 6, 9, x + 6, 40), ORANGE_BRICK, f"chimney{side}", course=3, length=6)
-        d.rectangle((x - 8, 6, x + 8, 10), fill=INK)
-        block(d, (x - 7, 7, x + 7, 9), CONCRETE)
-        for pot in (x - 4, x + 2):
-            d.rectangle((pot - 1, 1, pot + 3, 6), fill=INK)
-            d.rectangle((pot, 2, pot + 2, 6), fill=B(ROOF))
-        # the gable: its brick, then its verge of tiles
-        hold = Image.new("L", art.size, 0)
-        ImageDraw.Draw(hold).polygon([(middle, 20), (middle - 38, 64), (middle + 38, 64)], fill=255)
-        wall = Image.new("RGBA", art.size, CLEAR)
-        bricks(wall, (middle - 38, 18, middle + 38, 64), ORANGE_BRICK, f"gable{side}", course=3, length=7)
-        art.paste(wall, (0, 0), hold)
-        for lift, tone in ((0, INK), (1, D(ROOF)), (2, B(ROOF)), (3, B(ROOF)), (4, L(ROOF)), (5, INK)):
-            d.line([(middle - 42, 66 - lift), (middle, 19 - lift), (middle + 42, 66 - lift)], fill=tone)
-        window(d, middle - 6, 38, 12, 12)
-        shaded(art, (middle - 36, 67, middle + 36, 69))
-    d.rectangle((3, 66, 188, 68), fill=INK)
-    d.line((4, 67, 187, 67), fill=L(CONCRETE))
-    # the walls between neighbours
-    d.line((96, 64, 96, foot), fill=INK)
-    d.line((97, 69, 97, foot), fill=L(ORANGE_BRICK))
-    for middle in (48, 144):
-        window(d, middle - 34, 78, 16, 14, blind=5)
-        window(d, middle - 7, 74, 14, 12)
-        window(d, middle + 18, 78, 16, 14, blind=8 if middle > 96 else 2)
-        # a small tiled porch and the door under it
-        d.polygon([(middle - 17, 100), (middle - 13, 93), (middle + 13, 93), (middle + 17, 100)], fill=INK)
-        d.polygon([(middle - 14, 98), (middle - 12, 94), (middle + 12, 94), (middle + 14, 98)], fill=B(ROOF))
-        for x in range(middle - 11, middle + 13, 4):
-            d.line((x, 94, x, 98), fill=D(ROOF))
-            d.line((x + 1, 94, x + 1, 97), fill=L(ROOF))
-        d.rectangle((middle - 9, 101, middle + 9, foot), fill=INK)
-        door = ((150, 104, 74), (116, 74, 54), (80, 50, 42)) if middle < 96 else ((112, 156, 120), (70, 116, 88), (44, 78, 66))
-        block(d, (middle - 8, 102, middle + 8, foot), door)
-        for x in (middle - 6, middle + 2):
-            for y in (105, 115):
-                d.rectangle((x, y, x + 4, y + 7), fill=D(door))
-                d.line((x, y + 7, x + 4, y + 7), fill=L(door))
-        d.point((middle + 6, 114), fill=L(YELLOW))
-        window(d, middle - 34, 104, 18, 12)
-        window(d, middle + 17, 104, 18, 12)
-    # low garden walls with red-leaved hedges over them, open at the doors
-    for x0, x1 in ((0, 34), (62, 130), (158, 191)):
-        rng = random.Random(x0)
-        for x in range(x0 + 3, x1 - 2, 5):
-            y = 119 + rng.randrange(0, 3)
-            d.ellipse((x - 5, y - 4, x + 5, y + 6), fill=INK)
-        for x in range(x0 + 3, x1 - 2, 5):
-            y = 119 + rng.randrange(0, 3)
-            d.ellipse((x - 4, y - 3, x + 4, y + 5), fill=(142, 47, 53, 255))
-            d.point([(x - 2, y - 2), (x, y), (x + 2, y - 1)], fill=(206, 92, 78, 255))
-            d.point([(x - 1, y + 2), (x + 2, y + 2)], fill=(98, 34, 48, 255))
-        d.rectangle((x0, 124, x1, 135), fill=INK)
-        bricks(art, (x0 + 1, 127, x1 - 1, 134), ORANGE_BRICK, f"wall{x0}", course=3, length=7)
-        block(d, (x0 + 1, 125, x1 - 1, 127), CONCRETE)
-    for x0, x1 in ((35, 61), (131, 157)):
-        d.rectangle((x0, 128, x1, 135), fill=INK)
-        block(d, (x0, 129, x1, 134), CONCRETE)
-    return art
 
 
 def town_hall():
@@ -826,7 +751,6 @@ CAR_WHITE = ((255, 255, 250), (226, 228, 230), (168, 172, 186))
 
 PICTURES = {
     "buildings/catedral_9.png": cathedral,
-    "buildings/adosados_6.png": terraces,
     "buildings/consistorio_6.png": town_hall,
     "buildings/parroquia_7.png": parish,
     "buildings/pilar_1.png": pier,
