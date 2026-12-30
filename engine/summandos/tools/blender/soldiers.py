@@ -464,10 +464,10 @@ def shades(points: list, normals: list, faces: list) -> list:
     return result
 
 
-def cull(soldier: Soldier) -> None:
-    """Drops the faces buried inside other parts, which no camera sees: those from which every way
+def cull(soldier: Soldier, points: list) -> None:
+    """Drops the faces (corners at `points`) buried inside other parts, which no camera sees: those from which every way
     out first meets the inside of a surface. Limbs keep all of theirs, as they swing out."""
-    tree = BVHTree.FromPolygons(soldier.points, soldier.faces)
+    tree = BVHTree.FromPolygons(points, soldier.faces)
     directions = sphere(48)
 
     def buried(point: Vector, normal: Vector) -> bool:
@@ -482,7 +482,7 @@ def cull(soldier: Soldier) -> None:
     kept = []
     for face, look in zip(soldier.faces, soldier.paints):
         limb = any(b[-2:] in (".l", ".r") and "handslot" not in b for b in soldier.weights[face[0]])
-        corners = [soldier.points[i] for i in face]
+        corners = [points[i] for i in face]
         middle = sum(corners, Vector()) / len(corners)
         normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
         if limb or not all(buried(middle.lerp(c, 0.9), normal) for c in corners) or not buried(middle, normal):
@@ -510,8 +510,10 @@ def mesh_of(name: str, soldier: Soldier) -> bpy.types.Object:
         for i in face:
             normals[i] += area
     normals = [n.normalized() if n.length > 0 else Vector((0, 0, 1)) for n in normals]
-    open_to_sky = shades(soldier.points, normals, soldier.faces)
-    cull(soldier)
+    # In the rest pose a weapon runs through the face, so it is weighed on its own, well to one side.
+    apart = [p + Vector((-10, 0, 0)) if "handslot.r" in w else p for p, w in zip(soldier.points, soldier.weights)]
+    open_to_sky = shades(apart, normals, soldier.faces)
+    cull(soldier, apart)
     data = bpy.data.meshes.new(name)
     data.from_pydata(soldier.points, [], soldier.faces)
     uv = data.uv_layers.new(name="paint")
