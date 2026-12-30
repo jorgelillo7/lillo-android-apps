@@ -77,11 +77,10 @@ func test_each_weapon_has_its_shots_and_its_name_fits() -> void:
 	for language in TEXTS:
 		var names: Dictionary = SummandosTexts.for_language(language).desk_weapons
 		for times in [2, 3]:
-			var text := SummandosToys.in_lines("%s ×%d" % [names[times], times])
+			var text := "%s ×%d" % [names[times], times]
 			var size := SummandosToys.name_size(text)
-			assert_gte(size, 70, text)
-			for line in text.split("\n"):
-				assert_lte(SummandosWorld.text_width(line, size), SummandosWorld.GATE_TEXT_WIDTH, line)
+			assert_gte(size, SummandosToys.NAME_FONT, text)
+			assert_lte(SummandosWorld.text_width(text, size), SummandosWorld.GATE_TEXT_WIDTH, text)
 
 
 ## No shot is ever drawn over the number of the gate in front, near or far, whatever the squad's size.
@@ -142,3 +141,16 @@ func test_a_phone_can_carry_what_repeats() -> void:
 
 func _triangles(mesh: Mesh) -> int:
 	return mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3
+
+
+## The drawings that pop up at the sides never reach over the ruler, so never cover a gate or the squad.
+func test_the_pop_up_drawings_stay_off_the_ruler() -> void:
+	var cards := _world("pencil").desk.notebook.popups.multimesh
+	for i in cards.instance_count:
+		var place := cards.get_instance_transform(i)
+		assert_gt(absf(place.origin.x) - place.basis.get_scale().x * 0.5, SummandosWorld.TRACK_WIDTH * 0.5)
+
+
+func test_day_and_night_name_a_drawing_for_the_sky() -> void:
+	for theme in SummandosPalette.NAMES:
+		assert_has(SummandosNotebook.CARDS, SummandosPalette.named(theme).sky_card)

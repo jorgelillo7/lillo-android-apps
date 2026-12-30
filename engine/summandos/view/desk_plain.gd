@@ -1,4 +1,4 @@
-## The ground of the desk world, instead of the river and its banks: sheets of squared paper a drop below
+## The ground of the desk world, instead of the river and its banks: the notebook's pages a drop below
 ## the ruler, big rubbers holding the ruler up, and what a school desk has lying about. The things repeat
 ## in tiles that follow the camera, each kind one MultiMesh, so it all costs a fixed handful of draw
 ## calls.
@@ -13,8 +13,8 @@ const LENGTH := SummandosScenery.LENGTH
 ## Each kind of thing: its size, how near and how far from the ruler's middle it may lie, and how many on
 ## each side of a tile.
 const THINGS := {
-	"rubber": [1.5, 10.0, 24.0, 1], "crayon": [1.9, 9.5, 27.0, 2], "pin": [1.7, 9.0, 20.0, 2], "clip": [1.7, 9.0, 18.0, 2],
-	"paper": [2.3, 10.0, 30.0, 2], "notes": [2.0, 12.0, 28.0, 1],
+	"rubber": [1.5, 10.0, 24.0, 1], "crayon": [1.9, 9.5, 27.0, 2], "pin": [1.4, 9.0, 16.0, 1], "clip": [1.7, 9.0, 18.0, 1],
+	"paper": [1.9, 10.0, 26.0, 1],
 }
 ## One rubber under the ruler every PROP metres.
 const PROP := 24.0
@@ -34,9 +34,6 @@ func _init(colours: Dictionary, meshes: Dictionary) -> void:
 	paper.shader = preload("res://view/paper.gdshader")
 	for part in ["paper", "line", "margin"]:
 		paper.set_shader_parameter(part, palette["paper" if part == "paper" else "paper_" + part])
-	paper.set_shader_parameter("desk", palette.desk_top)
-	paper.set_shader_parameter("desk_dark", palette.desk_top_dark)
-	paper.set_shader_parameter("grain", preload("res://assets/desk/grain.png"))
 	ground.material_override = paper
 	add_child(ground)
 	# The ruler's thickness.
@@ -93,13 +90,14 @@ func _spread(mesh: Mesh, spots: Array[Transform3D], paint: Material, random: Ran
 	many.use_custom_data = true
 	many.mesh = mesh
 	many.instance_count = spots.size() * TILES
-	var colours: Array = palette.confetti
+	var colours: Array = palette.crayons
+	var own := spots.map(func(_at: Transform3D) -> Color: return colours[random.randi() % colours.size()])
 	for t in TILES:
 		for i in spots.size():
 			var at := spots[i]
 			at.origin.z += t * TILE
 			many.set_instance_transform(t * spots.size() + i, at)
-			many.set_instance_custom_data(t * spots.size() + i, colours[random.randi() % colours.size()])
+			many.set_instance_custom_data(t * spots.size() + i, own[i])
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = many
 	node.material_override = paint

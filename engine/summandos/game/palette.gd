@@ -29,12 +29,11 @@ const THEMES := {
 		"bone": Color("#F4EEDC"), "shockwave": Color(1.0, 0.95, 0.8, 0.8), "leader_ring": Color("#FFD23F"),
 		"squad_glow": 0.0,
 		"ruler": Color("#DDB27C"), "ruler_grain": Color("#CB9A62"), "ruler_ink": Color(0.36, 0.19, 0.1, 0.62), "ruler_rim": Color("#A9A3A0"),
-		"cloud_lit": Color("#FFF8EC"), "cloud_shade": Color("#F7A98C"), "sun_disc": Color("#FFF3C4"), "sun_halo": Color(1.0, 0.86, 0.55, 0.6),
-		"desk_shade": Color("#A8707A"), "desk_haze": 0.36, "desk_light": Color("#FFF3E2"),
-		"paper": Color("#FBEEDB"), "paper_line": Color("#8CBBDD"), "paper_margin": Color("#EE7F86"),
-		"desk_top": Color("#A8664C"), "desk_top_dark": Color("#8E523F"),
+		"desk_light": Color("#FFFBF2"), "wax": Color("#FFFFFF"), "card": Color("#FFFFFF"), "sky_card": "sun", "coil": Color("#C9D2E2"),
+		"paper": Color("#FDFAF0"), "paper_line": Color("#A9D3EC"), "paper_margin": Color("#F2878C"),
 		"ink": Color("#46208F"), "ink_shine": Color("#CDB6FF"), "board_wood": Color("#D99A55"), "chalk": Color("#FFFDF4"),
 		"confetti": [Color("#FF5D6C"), Color("#FFC83D"), Color("#3DB4F2"), Color("#5FCB6B"), Color("#FF9A3D"), Color("#B071F0")],
+		"crayons": [Color("#FF5D6C"), Color("#FFC83D"), Color("#3DB4F2"), Color("#5FCB6B"), Color("#FF9A3D")],
 	},
 	"night": {
 		"sky_top": Color("#070A1A"), "sky": Color("#26305E"), "ambient": Color("#6A74A8"),
@@ -60,12 +59,11 @@ const THEMES := {
 		# The blue moonlight darkens warm squad colours (orange reads brown): the squad shines a little.
 		"squad_glow": 0.45,
 		"ruler": Color("#3B3152"), "ruler_grain": Color("#2E2745"), "ruler_ink": Color(0.62, 0.72, 1.0, 0.5), "ruler_rim": Color("#5B6290"),
-		"cloud_lit": Color("#5A68AE"), "cloud_shade": Color("#2A3268"), "sun_disc": Color("#F4F0D8"), "sun_halo": Color(0.55, 0.65, 1.0, 0.35),
-		"desk_shade": Color("#2C3266"), "desk_haze": 0.45, "desk_light": Color("#8E9ADB"),
-		"paper": Color("#2B3670"), "paper_line": Color("#5468C4"), "paper_margin": Color("#B84A8C"),
-		"desk_top": Color("#1D1F48"), "desk_top_dark": Color("#151737"),
+		"desk_light": Color("#98A4E0"), "wax": Color("#8E9BD6"), "card": Color("#A3AEE6"), "sky_card": "moon", "coil": Color("#6E7CC0"),
+		"paper": Color("#1D2040"), "paper_line": Color("#3F4A8C"), "paper_margin": Color("#A8488A"),
 		"ink": Color("#A63DF0"), "ink_shine": Color("#F0D6FF"), "board_wood": Color("#8A6A9E"), "chalk": Color("#EAF1FF"),
 		"confetti": [Color("#FF5D8C"), Color("#FFD23F"), Color("#3FC8FF"), Color("#6BE08A"), Color("#FF9A4D"), Color("#B98CFF")],
+		"crayons": [Color("#FF5D8C"), Color("#FFD23F"), Color("#3FC8FF"), Color("#6BE08A"), Color("#FF9A4D")],
 	},
 }
 

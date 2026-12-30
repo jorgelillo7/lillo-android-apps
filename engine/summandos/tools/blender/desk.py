@@ -1,6 +1,6 @@
 """Builds the desk world round the ruler, in assets/desk/:
-- desk.glb: what stands on the horizon (books, a pot of pencils, a mug), the clouds, and the small
-  things lying on the squared paper (rubber, crayon, drawing pin, paper clip, paper ball, sticky notes);
+- desk.glb: a ring of the notebook's spiral and the small things lying on its pages (rubber, crayon,
+  drawing pin, paper clip, paper ball, sticky notes);
 - toys.glb: the ink blot, what the three weapons shoot, the two weapons lying on the track and the
   bits that fly (ink drop, wood shaving, chalk).
 Every shape is made here with soldiers.py's lathes and boxes and painted the same way (vertex
@@ -24,60 +24,11 @@ import soldiers as kit  # noqa: E402
 OUT = os.path.join(kit.GAME, "assets", "desk")
 
 
-def books() -> kit.Soldier:
-    """Five thick books stacked askew, spines to the front."""
+def coil() -> kit.Soldier:
+    """One ring of the notebook's spiral, 1 across, standing over the fold it goes through."""
     s = kit.Soldier()
-    pages = kit.paint("FFF3DA")
-    z = 0.0
-    for cover, width, depth, height, turn in (("2F8F9D", 2.1, 1.5, 0.46, 4), ("E9A23B", 1.9, 1.4, 0.36, -9), ("D65A5A", 2.0, 1.45, 0.5, 7),
-                                              ("6C6FC4", 1.6, 1.25, 0.32, -14), ("5FA85A", 1.45, 1.15, 0.4, 10)):
-        paint = kit.paint(cover, kit.PLASTIC)
-        place = Matrix.Translation((0.1 * math.sin(turn), 0, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
-        for level in (0.045, height - 0.045):
-            s.box((0, 0, level), (width, depth, 0.09), 0.03, paint, "root", place)
-        s.box((0, 0.04, height / 2), (width - 0.14, depth - 0.12, height - 0.12), 0.02, pages, "root", place)
-        s.box((0, -depth / 2 + 0.03, height / 2), (width, 0.12, height), 0.05, paint, "root", place)
-        for side in (-1, 1):
-            s.box((side * width * 0.32, -depth / 2 - 0.035, height / 2), (0.1, 0.03, height * 0.9), 0.01, kit.CREAM, "root", place)
-        z += height
-    return s
-
-
-def pot() -> kit.Soldier:
-    """A round pot with a band, full of fat pencils."""
-    s = kit.Soldier()
-    body, band = kit.paint("4E7FC2", kit.PLASTIC), kit.paint("FFF1D2", kit.PLASTIC)
-    s.lathe([(0.0, 0.0), (0.7, 0.0), (0.76, 0.08), (0.79, 0.5), (0.81, 0.85), (0.84, 1.3), (0.9, 1.33), (0.9, 1.45), (0.76, 1.45), (0.74, 1.0), (0.0, 1.0)], 16,
-            [body, body, body, band, body, body, body, body, kit.DARK, kit.DARK], "root")
-    wood = kit.paint("FFEBC8")
-    for colour, x, y, lean, turn, tall in (("E8503A", -0.36, 0.1, 13, 0, 2.7), ("FFC83D", 0.1, 0.25, -3, 0, 3.05),
-                                           ("3FAE6A", 0.4, -0.05, -15, 0, 2.55), ("9A5FD0", -0.05, -0.3, 5, 0, 2.35)):
-        paint = kit.paint(colour, kit.PLASTIC)
-        place = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(-lean), 4, "Y")
-        s.lathe([(0.0, 0.9), (0.2, 0.9), (0.2, tall - 0.42), (0.085, tall - 0.12), (0.0, tall)], 6, [paint, paint, wood, paint], "root", place)
-    return s
-
-
-def cloud(seed: int, puffs: int) -> kit.Soldier:
-    """A flat-bottomed heap of round puffs, the biggest in the middle."""
-    s = kit.Soldier()
-    chance = random.Random(seed)
-    for i in range(puffs):
-        across = (i + 0.5) / puffs * 2 - 1
-        size = (1 - abs(across) ** 1.7 * 0.62) * chance.uniform(0.62, 0.8)
-        s.ball((across * puffs * 0.33, chance.uniform(-0.2, 0.2), size * 0.62), (size, size * 0.8, size * 0.92), kit.paint("FFFFFF"), "root", 12, 7)
-    s.points = [p if p.z > 0 else type(p)((p.x, p.y, p.z * 0.25)) for p in s.points]
-    return s
-
-
-def mug() -> kit.Soldier:
-    """A big round mug with a stripe and a handle."""
-    s = kit.Soldier()
-    body, band = kit.paint("F2A33C", kit.PLASTIC), kit.paint("FFF6E6", kit.PLASTIC)
-    s.lathe([(0.0, 0.0), (0.72, 0.0), (0.8, 0.1), (0.82, 0.55), (0.82, 0.95), (0.82, 1.5), (0.78, 1.55), (0.72, 1.5), (0.7, 1.25), (0.0, 1.25)], 18,
-            [body, body, body, band, body, band, band, kit.DARK, kit.LEATHER], "root")
-    arc = [(0.78 + 0.5 * math.sin(a), 0, 0.8 + 0.46 * math.cos(a)) for a in (math.radians(d) for d in range(10, 180, 32))]
-    s.tube(arc, [(0.13, 0.1)] * len(arc), 7, body, "root", Vector((0, 1, 0)))
+    arc = [(0, 0.5 * math.cos(a), 0.62 * math.sin(a)) for a in (math.radians(d) for d in range(-20, 201, 22))]
+    s.tube(arc, [(0.17, 0.17)] * len(arc), 7, kit.paint("AEBBD0", kit.METAL), "root", Vector((1, 0, 0)))
     return s
 
 
@@ -133,14 +84,14 @@ def paper_ball(sides: int, rings: int) -> kit.Soldier:
 
 
 def notes() -> kit.Soldier:
-    """A pad of sticky notes, the top one curling."""
+    """A pad of sticky notes: a stack in two shades with its top sheet askew."""
     s = kit.Soldier()
-    pad = kit.squad(1.0)
-    s.box((0, 0, 0.14), (1.3, 1.3, 0.28), 0.02, kit.squad(0.85), "root")
-    rows = [(-0.64, 0.3), (0.1, 0.3), (0.45, 0.34), (0.66, 0.42)]
-    sheet = [(x, y, z) for y, z in rows for x in (-0.65, 0.65)]
-    s.add(sheet, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(3)], pad, "root")
-    s.add([(x, y, z - 0.01) for x, y, z in sheet], [(2 * i + 2, 2 * i + 3, 2 * i + 1, 2 * i) for i in range(3)], pad, "root")
+    s.box((0, 0, 0.09), (1.3, 1.3, 0.18), 0.02, kit.squad(0.8), "root")
+    s.box((0.02, -0.02, 0.25), (1.26, 1.26, 0.14), 0.02, kit.squad(0.92), "root")
+    turn = Matrix.Rotation(0.09, 3, "Z")
+    top = [turn @ Vector((x, y, 0.345)) for x, y in ((-0.63, -0.63), (0.63, -0.63), (0.63, 0.63), (-0.63, 0.63))]
+    low = [p - Vector((0, 0, 0.03)) for p in top]
+    s.add(top + low, [(0, 1, 2, 3)] + [(i, i + 4, (i + 1) % 4 + 4, (i + 1) % 4) for i in range(4)], kit.squad(1.0), "root")
     return s
 
 
@@ -231,8 +182,7 @@ def lying(weapon, lift: float) -> kit.Soldier:
 
 
 PACKS = {
-    "desk": {"books": books, "pot": pot, "mug": mug, "cloud_a": lambda: cloud(3, 5), "cloud_b": lambda: cloud(8, 4), "cloud_c": lambda: cloud(12, 7),
-             "rubber": rubber, "crayon": crayon, "pin": pin, "clip": clip, "paper": lambda: paper_ball(9, 6), "notes": notes},
+    "desk": {"coil": coil, "rubber": rubber, "crayon": crayon, "pin": pin, "clip": clip, "paper": lambda: paper_ball(9, 6), "notes": notes},
     "toys": {"blot": blot, "stub": stub, "staple": staple, "ball": lambda: paper_ball(8, 5), "drop": drop, "curl": curl,
              "stapler": lambda: lying(kit.stapler, 0.17), "pen": lambda: lying(kit.pen, 0.2)},
 }

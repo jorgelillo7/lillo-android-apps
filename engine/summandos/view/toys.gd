@@ -25,6 +25,8 @@ var number_wait := 0.0
 ## The boss's health when the last damage number rose.
 var hurt_from := -1.0
 var number_side := 1.0
+## Where the boss was last seen alive, or Vector3.INF.
+var boss_at := Vector3.INF
 
 
 func _init(colours: Dictionary) -> void:
@@ -47,6 +49,7 @@ func reset() -> void:
 		each.clear()
 	hurt_from = -1.0
 	number_wait = NUMBER_EVERY
+	boss_at = Vector3.INF
 
 
 ## Draws the waves, the shots and what flies off them. `muzzles` as in SummandosArsenal.shoot; `boss` is the
@@ -56,6 +59,12 @@ func draw(run: SummandosRun, muzzles: Dictionary, boss: Node3D, boss_height: flo
 		each.pass_time(delta)
 	blots.draw(run, delta)
 	arsenal.pass_time(delta)
+	var alive := run.waves.filter(func(wave: Dictionary) -> bool: return wave.boss)
+	if not alive.is_empty():
+		boss_at = Vector3(SummandosWorld.world_x(alive[0].x), 0.0, alive[0].z)
+	elif boss_at != Vector3.INF:
+		_fall_apart(boss_at, boss_height)
+		boss_at = Vector3.INF
 	if not run.shooting():
 		return
 	var wave := run.target()
@@ -74,6 +83,17 @@ static func _bigger(mesh: Mesh, times: Vector3) -> Mesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.append_from(mesh, 0, Transform3D(Basis.from_scale(times), Vector3.ZERO))
 	return tool.commit()
+
+
+## The boss brought down: it goes in a cloud of chalk and a fountain of its own shavings.
+func _fall_apart(at: Vector3, height: float) -> void:
+	for i in 34:
+		var from := at + Vector3(randf_range(-0.35, 0.35), randf_range(0.1, 0.85), randf_range(0.0, 0.3)) * height
+		var out := Vector3(randf_range(-1, 1), randf_range(0.5, 1.7), randf_range(0.0, 1.0)) * 4.5
+		_curl(from, out, randf_range(0.6, 1.15))
+	for i in 12:
+		var from := at + Vector3(randf_range(-0.35, 0.35), randf_range(0.1, 0.8), 0.0) * height
+		chalk.throw(from, Vector3(randf_range(-1, 1), randf_range(0.4, 1.4), 0) * 1.5, randf_range(0.3, 0.5) * height, randf_range(0.5, 0.8), palette.chalk)
 
 
 ## Shavings jump off the boss while it is being hit.
@@ -113,8 +133,8 @@ func _count_damage(wave: Dictionary, boss: Node3D, height: float, delta: float) 
 ## The boss's bite at `at`, where the squad's front stands: `eaten` soldiers come out as shavings.
 func bite(at: Vector3, eaten: int) -> void:
 	for i in clampi(eaten, 4, 22):
-		var out := Vector3(randf_range(-1, 1), randf_range(0.7, 1.7), randf_range(-0.9, 0.5)) * 4.2
-		_curl(at + Vector3(randf_range(-1.6, 1.6), 0.4, randf_range(-0.8, 0.4)), out, randf_range(0.7, 1.25))
+		var out := Vector3(randf_range(-1, 1), randf_range(0.7, 1.5), randf_range(0.2, 1.2)) * 4.0
+		_curl(at + Vector3(randf_range(-1.6, 1.6), 0.4, randf_range(-0.8, 0.4)), out, randf_range(0.55, 0.95))
 
 
 ## A burst of chalk where the squad crosses a board of `colour` centred on `at`.
@@ -167,16 +187,15 @@ func pickup(multiplier: float, length: float) -> Node3D:
 	return holder
 
 
-## A weapon's `name` as it is written over it: a long one with its multiplier on a line of its own.
-static func in_lines(name: String) -> String:
-	return name if SummandosWorld.text_width(name, 80) <= SummandosWorld.GATE_TEXT_WIDTH else name.replace(" ×", "\n×")
+## The smallest letters a weapon's name is written in.
+const NAME_FONT := 56
 
 
-## The font size at which the widest line of `name` fits its half of the track.
+## The font size at which a weapon's `name` fits its half of the track.
 static func name_size(name: String) -> int:
 	var size := 110
-	for line in name.split("\n"):
-		size = mini(size, SummandosWorld.fit_font_size(line, 110, SummandosWorld.GATE_TEXT_WIDTH))
+	while size > NAME_FONT and SummandosWorld.text_width(name, size) > SummandosWorld.GATE_TEXT_WIDTH:
+		size -= 1
 	return size
 
 

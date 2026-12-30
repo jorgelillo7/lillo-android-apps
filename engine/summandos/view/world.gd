@@ -242,7 +242,9 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 
 func _build() -> void:
 	var environment := WorldEnvironment.new()
-	var env := LilloSky.environment(palette.sky_top, palette.sky, palette.sky, palette.ambient, 0.6, palette.sky, 0.0)
+	var on_paper := SummandosSoldiers.exists(soldier_name)
+	var sky: Color = palette.paper if on_paper else palette.sky
+	var env := LilloSky.environment(sky if on_paper else palette.sky_top, sky, sky, palette.ambient, 0.6, sky, 0.0)
 	# Distance melts into the sky, so the props popping in far ahead never show.
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 70.0
@@ -638,9 +640,8 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		var weapon_size := fit_font_size(name, 110, GATE_TEXT_WIDTH)
 		var name_height := WEAPON_LABEL_HEIGHT if shown else 1.3
 		if toys:
-			name = SummandosToys.in_lines(name)
 			weapon_size = SummandosToys.name_size(name)
-			name_height += 0.45 * name.count("\n") + 0.15
+			name_height += 0.15
 		var label := _label(name, weapon_size, int(weapon_size * 0.2), name_height)
 		label.modulate = palette.weapon
 		node.add_child(label)
@@ -842,7 +843,11 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		shown_row = run.next_row
 		var pick := run.last_pick
 		var text := (pick.gate as LilloGate).label() if pick.has("gate") else weapon_text(pick.weapon)
-		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), text, palette.weapon, palette.outline)
+		var risen := LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), text, palette.weapon, palette.outline)
+		if toys and pick.has("weapon"):
+			# A long name would leave the screen from a squad at the edge of the ruler.
+			risen.pixel_size *= 0.7
+			risen.offset.x = count_label.position.x * 0.55 / risen.pixel_size
 		LilloFx.pulse(count_label)
 		if toys:
 			_cross_board(run)
