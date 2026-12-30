@@ -97,12 +97,6 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | Release notes | `play/src/main/play/release-notes/<locale>/default.txt` |
 | Category and tags | Role Playing; tags Adventure, Casual, Turn-based role-playing |
 
-The first open test needed three things by hand after the upload: the API only creates a draft on an
-app never published ("Only releases with status draft may be created on draft app"), so the draft was
-sent for review from Publishing overview; once approved, the track's device segment showed paused
-("Este segmento está en pausa"), and resuming it is a change of its own that goes for review too.
-Until it is resumed and approved, the testing link answers "App not available".
-
 The saved games are in the device's backup (`user_data_backup/allow=true`), which the privacy page
 says; a change to that setting changes the page too.
 
@@ -541,27 +535,13 @@ What is played in the lists of `hita` after the ending. The rules are data in `g
 (`LillomonJousts`), the play in `story/jousts.gd`, the board, the riders and the Rural Lillostela in
 `view/screens.gd`.
 
-- **Who may enter**: a game with the Lillostela (`league_champion`), the last page of the book read in
-  `casa_museo` (`read_libro_hita`, set by reading it) and four creatures in the team. The keeper says
-  which is missing. The first time she opens the lists (`jousts_open`) the knights and the judge
-  stand on the sand; they are `justa_<id>` and `juez_justas` in the map, with no team, grade or
+- The rules, the board, what is won, the ending and the whale are in
+  [the story spec](../../openspec/specs/lillomon/story/spec.md) ("The rules of the Frying Pan Jousts" and the ones after it).
+- A knight is added by a row in `KNIGHTS`: the board, the Rural Lillostela's grid and the pass read the
+  list, and no text says how many there are. They stand on the sand as `justa_<id>`, with no team, grade or
   stamp, so they are in no count of trainers.
-- **A bout**: two of the player's creatures ride, three against whoever closes the lists. The bag
-  is shut and everybody is healed before and after. Whoever rode rests the next bout
-  (`LillomonMonster.rode`), unless too few would be left; leaving Hita ends the sitting and clears it.
-  The knight's team is `KNIGHTS[n].team`, lifted so its strongest stands one level under the
-  player's best, each with the techniques written for it.
-- **What it gives**: the first win over a knight ties their ribbon (`ribbon_<id>`) and pays `PRIZE`
-  coins; a loss takes nothing. A beaten knight gives one bout a day (`joust_day_<id>`) for no coins
-  and a share of the experience that leaves a day of every knight worth one daily rematch
-  (`teaches`). A knight is added by a row in `KNIGHTS`: the board, the Rural Lillostela's grid and
-  the pass read the list, and no text says how many there are.
-- **The ending**: the last knight beaten sets `jousts_won`; the whale's scene follows at once and
-  sets `jousts_hugged`, and a game that has the first without the second sees it from the keeper.
-  Then the Rural Lillostela (`assets/ui/lillostela_rural.png`, by `tools/generate_marks.py`).
-- **The whale**: from `jousts_won` until `whale_joined` a wake rests on `campina`
-  (`WAKE_AT`). Standing still beside it for `WAKE_WAIT` seconds brings Ballenares at the Wayfarers'
-  level, with their rules; it is not one of them and holds no way stamp.
+- Flags: `read_libro_hita`, `jousts_open`, `ribbon_<id>`, `joust_day_<id>`, `jousts_won`, `jousts_hugged`,
+  `whale_joined`. The sheet is `assets/ui/lillostela_rural.png`, by `tools/generate_marks.py`.
 
 `playthrough.gd -- justas 40` is its balance (`-- justas 40 arturo` measures one knight alone): a team with one at 50 and four at 48, every group
 that can ride. On normal the thinking bot wins, of 100 bouts over every pair, 56 against Gabriel, 74
@@ -589,21 +569,10 @@ Jousts) and she hands the first form over through `LillomonGang.STARS`, at the l
 gives it, under the 36 it grows at, the level the hare of the fields takes its last form, so her team is
 in its last form at the same stamps as before. Pattyreina's own technique is `trebolada`.
 
-How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
-
-- **Arturo's word**: with `ribbon_arturo` held, `justa_arturo` tells of the brother
-  (`justa_arturo_dudu`, which sets `dudu_told`): right after the bout that ties the ribbon, or the
-  first time he is spoken to in a game that already holds it. Then `…_dudu_again` until it is found
-  and `…_dudu_found` once (`dudu_thanked`).
-- **The mark**: while `LillomonJousts.sought` (ribbon, `dudu_told`, no `dudu_joined`) the picture
-  `nudos_trapo` (`tools/generate_hita.py`) stands on `LOST_AT`, a wheat tile of `campina`. No tile of
-  the map changes for it. Standing still beside it for `LOST_WAIT` seconds brings a Dudú at
-  `LOST_LEVEL` with no fight; `dudu_joined` is set and stored before anything is said.
-- **The goal** has a line of its own, `dudu_goal`, while it is sought.
-- **Arturo's last bout** opens with a Dudurrey at 52 (`capaestelar`, `embestida`, `clarear`) before
-  his Espadañón and his Carlancón; his fights in Meco have teams of their own.
-
-Invented, both of them, and their names.
+How a Dudú is had is in `LillomonJousts` (`LOST…`) and `story/jousts.gd`, and told in
+[the story spec](../../openspec/specs/lillomon/story/spec.md) ("The brother lost in the wheat"). Its flags are `dudu_told`,
+`dudu_joined` and `dudu_thanked`. The mark is the picture `nudos_trapo` (`tools/generate_hita.py`), on a wheat tile of
+`campina` that the map does not change for. Both creatures and their names are invented.
 
 ## Controller
 

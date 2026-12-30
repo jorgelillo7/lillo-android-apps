@@ -1,6 +1,6 @@
 # Summandos: operations
 
-Shared engine commands and setup: [engine/README.md](../README.md). Run from the repo root.
+Shared engine commands and setup: [engine/OPERATIONS.md](../OPERATIONS.md). Run from the repo root.
 
 ```bash
 scripts/engine-assets.sh engine/summandos                   # fetch the 3D models (once, and again when models.txt changes: a missing one ships its stand-in)

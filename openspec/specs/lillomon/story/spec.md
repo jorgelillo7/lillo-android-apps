@@ -2524,7 +2524,7 @@ wheat parts, the line that it is waited for and not looked for is said, and it i
 of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
 their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
 no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
-whoever has taken a step and waited again. The album keeps it as its last page, says of it that it is waited for, and counts
+whoever has taken a step and waited again. The album keeps it as the last page of the legendaries, says of it that it is waited for, and counts
 it as any other creature: seen once the ending is seen, the player's once it joins. The wait SHALL
 not count while a menu, a dialog or a fight is open or the player is held, and starts from nothing
 after each and after a step. The wake, three tiles across, SHALL be covered by no tree or lamp.
@@ -2545,7 +2545,7 @@ after each and after a step. The wake, three tiles across, SHALL be covered by n
 
 #### Scenario: the whale in the album
 - **WHEN** its page is asked where it lives **THEN** the line says it is waited for
-- **WHEN** the whale is seen, and then had **THEN** the album's count of seen, and then of the player's, goes up by one, and its page is the last
+- **WHEN** the whale is seen, and then had **THEN** the album's count of seen, and then of the player's, goes up by one, and its page is the last of the legendaries
 - *Verifies:* `test_the_album_counts_the_whale_like_any_other_and_says_it_is_waited_for`
 
 #### Scenario: the wait is the player's own

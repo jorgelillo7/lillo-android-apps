@@ -28,7 +28,7 @@ case "$(uname -s)" in
   *) cache="${XDG_CACHE_HOME:-$HOME/.cache}/lillo-engine"; templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates" ;;
 esac
 official="$templates/$VERSION.stable/android_release.apk"
-[ -f "$official" ] || { echo "Install the official $VERSION export templates first (engine/README.md)"; exit 1; }
+[ -f "$official" ] || { echo "Install the official $VERSION export templates first (engine/OPERATIONS.md)"; exit 1; }
 out="$project/export/template-release.apk"
 stamp="$out.profile"
 key="$VERSION $(shasum -a 256 "$profile" | cut -d' ' -f1)"
