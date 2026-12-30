@@ -166,6 +166,8 @@ var _used := {}
 ## picture -> where its drawn part starts, for a trainer's figure.
 var _used_from := {}
 var _cuts := {}
+## A creature's picture -> the part of it that is drawn.
+var _parts := {}
 ## Pixels each side's creature has given up to fit the screen.
 var _less := {}
 ## Where across its frame each side's creature grows from, once it has been moved off an edge.
@@ -1156,7 +1158,10 @@ func _body(who: String) -> Rect2:
 ## The drawn part of `who`'s creature on the screen, wherever in its picture it is drawn.
 func _outline(who: String) -> Rect2:
 	var sprite: TextureRect = _sides[who].sprite
-	var used := sprite.texture.get_image().get_used_rect()
+	# Asked for every frame a card is up, and reading a picture back is slow.
+	if not _parts.has(sprite.texture):
+		_parts[sprite.texture] = sprite.texture.get_image().get_used_rect()
+	var used: Rect2i = _parts[sprite.texture]
 	var wide := float(sprite.texture.get_width())
 	var unit := SPRITE * PIXEL / wide * _full(who).x
 	var left := wide - used.end.x if sprite.flip_h else float(used.position.x)
@@ -2079,7 +2084,7 @@ func _pace() -> float:
 	return 0.0 if _hurried() else clampf(pause / NORMAL_PAUSE, 0.0, 1.0)
 
 
-## What the card may not cover: both plates, the creatures that are standing and the trainer's head and chest.
+## What the card may not cover: the player's creature, the two plates, the foe while it stands and the trainer's head and chest.
 func _card_clear_of() -> Array:
 	# A creature's box is drawn in a hair: it sways as it breathes, and its corners are air.
 	var taken: Array = [_outline("mine").grow(-SWAY), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
@@ -2098,7 +2103,7 @@ func _card_seat() -> Vector2:
 	var taken := _card_among.duplicate()
 	if _staged():
 		taken.append(Rect2(_menu.global_position - global_position, _menu.size))
-	return LillomonRiseCard.seat(_card.get_combined_minimum_size(), room, taken, _card_among[0])
+	return LillomonRiseCard.seat(_card.get_combined_minimum_size(), room, taken, _card_among[0], _card_among.slice(1, 3))
 
 
 ## Moves the card when what it stands among has moved, as a creature does that has just grown.
@@ -2669,7 +2674,7 @@ func _pay(shares: Array, line_key: String) -> void:
 func _show_health(m: LillomonMonster, most: int) -> void:
 	var bar: ProgressBar = _sides["mine"].bar
 	bar.max_value = most
-	bar.value = roundi(float(m.hp) / m.max_hp() * most)
+	bar.value = 0 if m.fainted() else maxi(1, roundi(float(m.hp) / m.max_hp() * most))
 	bar.value_changed.emit(bar.value)
 
 

@@ -12,7 +12,7 @@ const NAME_FONT := 21
 const VALUE_FONT := 24
 ## What the card keeps from what it stands beside, and from the top and the foot of its room.
 const GAP := 10.0
-## What a place in line with neither edge of anything costs, in units of distance.
+## What a place in line with neither edge of a plate costs, in units of distance.
 const LOOSE := 24.0
 ## How full the longest bar of the card is, so that there is room to see it grow.
 const FULLEST := 0.92
@@ -151,16 +151,17 @@ func leave() -> void:
 
 
 ## Where a card `card` large goes in `room`: clear of everything in `taken` and as near as it can be
-## to `beside`; where it cannot be clear, where it covers least.
-static func seat(card: Vector2, room: Rect2, taken: Array, beside: Rect2) -> Vector2:
+## to `beside`, in line with one of `plates` when that is no further; where it cannot be clear, where
+## it covers least.
+static func seat(card: Vector2, room: Rect2, taken: Array, beside: Rect2, plates: Array) -> Vector2:
 	var across: Array = [room.position.x, room.end.x - card.x]
 	var down: Array = [room.position.y + GAP, room.end.y - GAP - card.y, beside.get_center().y - card.y / 2.0, beside.end.y - card.y, beside.position.y]
 	for other: Rect2 in taken:
 		across.append_array([other.position.x - GAP - card.x, other.end.x + GAP, other.position.x, other.end.x - card.x])
 		down.append_array([other.position.y - GAP - card.y, other.end.y + GAP])
 	var lines: Array = []
-	for other: Rect2 in taken:
-		lines.append_array([other.position.x, other.end.x - card.x])
+	for plate: Rect2 in plates:
+		lines.append_array([plate.position.x, plate.end.x - card.x])
 	var best := Vector2(across[0], down[0])
 	var least := INF
 	for x: float in across:
