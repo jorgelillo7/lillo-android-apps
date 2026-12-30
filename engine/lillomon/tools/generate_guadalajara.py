@@ -1853,7 +1853,7 @@ def town_ground():
     """What lies on the old town's ground, one picture for the whole map: roofs behind the fronts, the lines of
     steps that say the town climbs, the wall along the west ravine and the two ravines below the streets."""
     art, d = sheet(1472, 1152)
-    for i, box in enumerate(((9, 2, 19, 5), (9, 12, 15, 14), (18, 12, 27, 14), (30, 9, 41, 11), (31, 23, 38, 28), (41, 22, 44, 24), (9, 23, 13, 24), (19, 23, 29, 24))):
+    for i, box in enumerate(((9, 2, 19, 5), (9, 12, 15, 14), (18, 12, 27, 14), (30, 9, 41, 11), (29, 1, 36, 3), (31, 23, 35, 24), (41, 22, 44, 24), (9, 23, 13, 24), (19, 23, 29, 24))):
         roofs(art, box, "tejados %d" % i)
     # the west ravine, sunk the whole length of the town, and the wall the town stands on
     sunk(art, (1, 1, 5, 16), "oeste"); sunk(art, (1, 18, 5, 34), "sur")

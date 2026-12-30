@@ -17,7 +17,7 @@ const GROWN := {
 		[Rect2i(18, 22, 6, 7), "calle_mayor", Vector2i(6, -9)], [Rect2i(24, 22, 8, 6), "calle_mayor", Vector2i(2, 1)],
 		[Rect2i(32, 22, 8, 6), "calle_mayor", Vector2i(-1, -4)], [Rect2i(24, 28, 16, 3), "calle_mayor", Vector2i(-3, -2)],
 		[Rect2i(3, 26, 21, 5), "calle_mayor", Vector2i(1, 1)], [Rect2i(33, 15, 7, 7), "calle_mayor", Vector2i(0, -3)],
-		[Rect2i(23, 11, 11, 6), "guadalajara", Vector2i(7, 17)], [Rect2i(34, 11, 6, 4), "guadalajara", Vector2i(7, 0)],
+		[Rect2i(23, 11, 11, 6), "guadalajara", Vector2i(5, -9)], [Rect2i(34, 11, 6, 4), "guadalajara", Vector2i(7, 0)],
 		[Rect2i(23, 17, 10, 5), "guadalajara", Vector2i(7, 2)], [Rect2i(3, 21, 15, 5), "guadalajara", Vector2i(4, 4)],
 		[Rect2i(24, 0, 16, 11), "guadalajara", Vector2i(7, 0)], [Rect2i(3, 11, 20, 10), "guadalajara", Vector2i(4, 1)],
 	]],

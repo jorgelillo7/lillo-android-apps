@@ -4,7 +4,7 @@ the sand of its beach works. Needs Pillow.
 
     python engine/lillomon/tools/generate_villanueva.py [name ...]        (no names: all; the noise is seeded)
 
-The car, the semi-detached houses and the chalet start from pictures already in assets/; nothing is read from outside
+The car and the chalet start from pictures already in assets/; nothing is read from outside
 the repo.
 """
 import math
@@ -556,19 +556,6 @@ def french_chalet():
     return out
 
 
-def cream_semis():
-    """The semi-detached pair of assets/buildings with its upper floor rendered in cream over the brick, 192 x 136."""
-    art = Image.open(BUILDINGS / "adosados_6.png").convert("RGBA")
-    px = art.load()
-    cream = [(176, 150, 118), (214, 192, 156), (236, 220, 188), (250, 240, 214)]
-    for y in range(40, 86):
-        for x in range(art.width):
-            r, g, b, a = px[x, y]
-            if a == 255 and r > g + 28 and g > b and 90 < r < 235 and b > 40:
-                px[x, y] = rgba(cream[max(0, min(3, int((lightness((r, g, b)) - 0.3) * 9)))])
-    return art
-
-
 # ---------------------------------------------------------------- Alovera
 
 
@@ -942,7 +929,6 @@ PICTURES = {
     "ayto_villanueva_6": (BUILDINGS, villanueva_town_hall),
     "victoria_3": (BUILDINGS, victory),
     "chalet_frances_4": (BUILDINGS, french_chalet),
-    "adosados_crema_6": (BUILDINGS, cream_semis),
     "iglesia_alovera_7": (BUILDINGS, alovera_church),
     "fuente_obelisco": (OBJECTS, needle_fountain),
     "cosechadora_6": (BUILDINGS, combine),
