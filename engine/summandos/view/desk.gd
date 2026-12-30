@@ -1,5 +1,6 @@
-## The desk world round the ruler deck, drawn with the designed soldiers: a low sun (or moon), chunky
-## clouds in two depths, and a stack of books and a pot of pencils towering over the hills, all from
+## The desk world round the ruler deck, drawn with the designed soldiers: the paper it stands over
+## (SummandosDeskPlain), a low sun (or moon), chunky clouds in two depths, and books, a pot of pencils
+## and a mug on the horizon, all from
 ## assets/desk (tools/blender/desk.py). It travels with the camera, so it costs the same few draw calls
 ## for the whole run, and keeps clear of the HUD above and of the far gate signs in the middle.
 class_name SummandosDesk
@@ -8,7 +9,7 @@ extends Node3D
 const MODELS := "res://assets/desk/desk.glb"
 const DISTANCE := 170.0
 ## Each landmark: where it stands (x to the screen's left, z ahead), its size and how far it turns.
-const LANDMARKS := {"books": [Vector3(62, -2, 150), 15.0, 0.35], "pot": [Vector3(-58, -2, 145), 16.5, 0.2]}
+const LANDMARKS := {"books": [Vector3(62, -2, 150), 15.0, 0.35], "pot": [Vector3(-58, -2, 145), 16.5, 0.2], "mug": [Vector3(-128, -2, 160), 19.0, 2.6]}
 ## Clouds as [model, x, height, size], the far and the near ones, and how fast each lot drifts, in metres a second.
 const FAR_CLOUDS := [["cloud_c", 30, 38, 8.0], ["cloud_a", -34, 43, 7.0], ["cloud_b", 92, 47, 9.0], ["cloud_c", -96, 36, 9.0], ["cloud_c", 150, 34, 11.0], ["cloud_a", -160, 50, 11.0]]
 const NEAR_CLOUDS := [["cloud_a", 64, 66, 14.0], ["cloud_c", -72, 58, 11.0], ["cloud_b", 4, 73, 9.0], ["cloud_c", 40, 108, 13.0], ["cloud_a", -38, 118, 15.0], ["cloud_a", 170, 62, 15.0], ["cloud_c", -180, 74, 14.0]]
@@ -19,6 +20,7 @@ const SUN_SIZE := 92.0
 var palette: Dictionary
 var far: Node3D
 var near: Node3D
+var plain: SummandosDeskPlain
 
 
 func _init(colours: Dictionary) -> void:
@@ -26,11 +28,10 @@ func _init(colours: Dictionary) -> void:
 
 
 func _ready() -> void:
-	var meshes := {}
-	var root: Node = (load(MODELS) as PackedScene).instantiate()
-	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		meshes[String(part.name)] = part.mesh
-	root.free()
+	var meshes := meshes_of(MODELS)
+	plain = SummandosDeskPlain.new(palette, meshes)
+	plain.top_level = true
+	add_child(plain)
 	var disc := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * SUN_SIZE
@@ -64,9 +65,15 @@ func _process(delta: float) -> void:
 			cloud.position.x = wrapf(cloud.position.x + float(lot[1]) * delta, -200.0, 200.0)
 
 
+## The paint of the things on the desk, for one standing on the ruler.
+func paint_things() -> ShaderMaterial:
+	return plain.paint()
+
+
 ## Keeps the desk world ahead of the camera at `z`.
 func follow(z: float) -> void:
 	position.z = z
+	plain.follow(z)
 
 
 func _clouds(meshes: Dictionary, list: Array, away: float, haze: float) -> Node3D:
@@ -92,6 +99,34 @@ func _paint(lit: Color, shade: Color, haze: float) -> ShaderMaterial:
 	paint.set_shader_parameter("sky", palette.sky)
 	paint.set_shader_parameter("haze", haze)
 	return paint
+
+
+## Every mesh in the model file at `path`, by name.
+static func meshes_of(path: String) -> Dictionary:
+	var meshes := {}
+	var root: Node = (load(path) as PackedScene).instantiate()
+	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		meshes[String(part.name)] = part.mesh
+	root.free()
+	return meshes
+
+
+## A copy of `mesh` with `colour` painted where the squad's goes (UV.x), for shaders that only read
+## vertex colours.
+static func painted(mesh: Mesh, colour: Color) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var paint := colour.srgb_to_linear()
+	for i in colours.size():
+		if uvs[i].x > 0.5:
+			colours[i] = Color(colours[i].r * paint.r, colours[i].g * paint.g, colours[i].b * paint.b)
+			uvs[i].x = 0.0
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return result
 
 
 ## The deck's material: the ruler in the palette's wood.

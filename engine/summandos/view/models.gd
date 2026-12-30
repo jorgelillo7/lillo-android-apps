@@ -25,7 +25,7 @@ const BOSS_EXTENTS := {
 	"Skeleton_Minion.glb": Vector3(0.88, 0.27, 0.19), "Skeleton_Rogue.glb": Vector3(0.96, 0.28, 0.24),
 	"Skeleton_Warrior.glb": Vector3(1.08, 0.32, 0.29), "Skeleton_Mage.glb": Vector3(1.1, 0.38, 0.37),
 	"Skeleton_Golem.glb": Vector3(1.32, 0.6, 0.3), "Necromancer.glb": Vector3(1.0, 0.29, 0.29),
-	"Dragon.glb": Vector3(1.14, 0.49, 0.52),
+	"Dragon.glb": Vector3(1.14, 0.49, 0.52), "Sharpener.glb": Vector3(1.17, 0.43, 0.45),
 }
 ## Spare kit on the crossbowman model that the squad does not carry.
 const ARCHER_SPARES: Array = SummandosLeaders.ALL.crossbow.spares

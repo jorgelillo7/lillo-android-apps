@@ -1,0 +1,144 @@
+extends GutTest
+
+## The desk world drawn with `--soldier=pencil`: blots, shots, boards and boss, and that none of it is there,
+## nor changes a run, without the option.
+
+const TEXTS := ["es", "en"]
+
+
+func _world(soldier: String) -> SummandosWorld:
+	var world := SummandosWorld.new(SummandosPalette.named("sunset"), SummandosTexts.for_language("es"))
+	world.soldier_name = soldier
+	add_child_autofree(world)
+	return world
+
+
+## Runs level 10 of Recruit for `seconds`, drawn by `world` when there is one: what it came to, step by step.
+func _played(world: SummandosWorld, seconds: float) -> Array:
+	var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, 10)
+	var run := SummandosRun.new(level)
+	run.think_enabled = false
+	if world:
+		world.reset(level)
+	var seen := []
+	for i in int(seconds * 30):
+		run.steer(run.steer_hint(2.5))
+		run.step(1.0 / 30.0)
+		if world:
+			world.draw_run(run, 1.0 / 30.0)
+		seen.append([run.soldiers, run.kills, run.z, run.damage, run.state])
+	return seen
+
+
+func test_without_the_option_nothing_of_the_desk_is_there() -> void:
+	var world := _world("")
+	assert_null(world.toys)
+	assert_null(world.desk)
+	assert_null(world.soldier_shadows)
+	assert_not_null(world.scenery)
+	_played(world, 3.0)
+	assert_eq(world.stood_off, 1.0, "the camera stands where it always did")
+	assert_eq(world.find_children("*", "MultiMeshInstance3D", true, false).filter(func(n: Node) -> bool: return n is SummandosBits).size(), 0)
+	assert_eq(world.weapon_text(2.0), "PISTOLAS ×2")
+	for board in [world.row_nodes[0].get_meta("sides")[0]]:
+		assert_false(board.has_meta("chalk"))
+
+
+func test_the_look_never_changes_a_run() -> void:
+	var plain := _played(null, 24.0)
+	assert_eq(_played(_world(""), 24.0), plain)
+	assert_eq(_played(_world("pencil"), 24.0), plain)
+
+
+func test_every_enemy_of_a_wave_in_view_is_a_blot() -> void:
+	var world := _world("pencil")
+	var level := SummandosLevel.stress()
+	level.waves = [{"z": 40.0, "count": 130, "hp": 3.0}]
+	var run := SummandosRun.new(level)
+	world.reset(level)
+	for i in 120:
+		run.step(1.0 / 30.0)
+		world.draw_run(run, 1.0 / 30.0)
+		var alive: int = 0 if run.waves.is_empty() else run.waves[0].count
+		assert_eq(world.toys.blots.view.multimesh.visible_instance_count, alive)
+
+
+func test_ink_stays_apart_from_every_squad_and_the_ruler_for_everyone() -> void:
+	for theme in SummandosPalette.NAMES:
+		for squad in SummandosPalette.SQUADS:
+			var colours := SummandosPalette.named(theme, squad)
+			for other in ["squad", "ruler", "ruler_grain"]:
+				var worst := LilloColours.worst_difference(colours.ink, colours[other])
+				assert_gt(worst, SummandosPalette.MIN_DIFFERENCE, "ink against the %s %s in %s: ΔE %.1f" % [squad, other, theme, worst])
+
+
+func test_each_weapon_has_its_shots_and_its_name_fits() -> void:
+	assert_eq([1.0, 2.0, 3.0, 6.0].map(SummandosArsenal.weapon_for), [0, 1, 2, 2])
+	for language in TEXTS:
+		var names: Dictionary = SummandosTexts.for_language(language).desk_weapons
+		for times in [2, 3]:
+			var text := SummandosToys.in_lines("%s ×%d" % [names[times], times])
+			var size := SummandosToys.name_size(text)
+			assert_gte(size, 70, text)
+			for line in text.split("\n"):
+				assert_lte(SummandosWorld.text_width(line, size), SummandosWorld.GATE_TEXT_WIDTH, line)
+
+
+## No shot is ever drawn over the number of the gate in front, near or far, whatever the squad's size.
+func test_shots_fly_below_the_numbers_on_the_gates() -> void:
+	assert_lt(SummandosArsenal.MUZZLE + SummandosArsenal.BOUNCE + 0.36, SummandosArsenal.LOW + 0.02)
+	for soldiers in [5, 60, 200, 600]:
+		var rig := SummandosWorld.run_rig(SummandosWorld.RIG_UPRIGHT, SummandosWorld.pull_back(soldiers)) * SummandosSoldiers.stand_off(soldiers)
+		var view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+		for ahead in range(4, 30):
+			var board := SummandosWorld.board_at(ahead)
+			var letters := board.y - board.x * SummandosWorld.GATE_FONT * SummandosWorld.LABEL_PIXEL * 0.35
+			var bottom := SummandosWorld.screen_point(view, Vector3(0, letters, ahead), SummandosWorld.FOV_UPRIGHT, true, 0.45).y
+			for z in range(1, ahead + 1):
+				var shot := SummandosWorld.screen_point(view, Vector3(0, SummandosArsenal.LOW, z), SummandosWorld.FOV_UPRIGHT, true, 0.45).y
+				assert_gt(shot, bottom, "%d soldiers, a gate %d m ahead, a shot at %d m" % [soldiers, ahead, z])
+
+
+## With the camera standing back for a big squad, a far sign's letters are as tall as they are today.
+func test_far_boards_read_as_big_behind_a_big_squad() -> void:
+	var heights := []
+	for stand in [1.0, SummandosSoldiers.stand_off(600)]:
+		var rig: Vector3 = SummandosWorld.RIG_UPRIGHT * stand
+		var view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+		var board := SummandosWorld.board_at(50.0, Vector2(SummandosWorld.BOARD_GROWTH * stand, SummandosWorld.BOARD_LIFT))
+		var letters := SummandosWorld.GATE_FONT * SummandosWorld.LABEL_PIXEL * 0.7 * board.x
+		heights.append(SummandosWorld.screen_point(view, Vector3(2, board.y - letters * 0.5, 50), SummandosWorld.FOV_UPRIGHT, true, 0.45).y
+			- SummandosWorld.screen_point(view, Vector3(2, board.y + letters * 0.5, 50), SummandosWorld.FOV_UPRIGHT, true, 0.45).y)
+	assert_gte(heights[1], heights[0])
+
+
+func test_the_sharpener_stands_in_for_every_boss_and_fits_the_screen() -> void:
+	var extent: Vector3 = SummandosModels.BOSS_EXTENTS[SummandosToys.BOSS]
+	for height in [5.0, 7.0, 9.0]:
+		for upright in [true, false]:
+			var rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosSoldiers.RIG_SIDEWAYS
+			var fov := SummandosWorld.FOV_UPRIGHT if upright else SummandosWorld.FOV_SIDEWAYS
+			var aspect := 0.45 if upright else 2.2
+			var hud := 0.2 if upright else 0.28
+			var view := SummandosWorld.fight_rig(rig, height, extent, fov, upright, aspect, hud)
+			assert_gte(SummandosWorld.room_for(view, height, extent, fov, upright, aspect, hud), 0.0, "%.0f m, upright %s" % [height, upright])
+	var world := _world("pencil")
+	for number in [5, 10, 15, 20]:
+		var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, number)
+		world.reset(level)
+		assert_eq(world.boss_extent, extent)
+		assert_eq(world.boss_title, SummandosModels.boss_name(level.boss, world.texts), "it keeps the boss's name")
+
+
+func test_a_phone_can_carry_what_repeats() -> void:
+	var toys := SummandosDesk.meshes_of(SummandosToys.MODELS)
+	assert_lte(_triangles(toys.blot), SummandosWorld.ENEMY_TRIANGLES)
+	for name in ["stub", "staple", "ball", "drop", "curl"]:
+		assert_lte(_triangles(toys[name]), 130, name)
+	var pencil := SummandosDesk.meshes_of("res://assets/soldiers/pencil.glb")
+	for held in SummandosToys.HELD:
+		assert_lte(_triangles(pencil.pencil) + _triangles(pencil[held]), SummandosWorld.SQUAD_TRIANGLES, held)
+
+
+func _triangles(mesh: Mesh) -> int:
+	return mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3

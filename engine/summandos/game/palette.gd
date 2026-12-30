@@ -30,7 +30,11 @@ const THEMES := {
 		"squad_glow": 0.0,
 		"ruler": Color("#DDB27C"), "ruler_grain": Color("#CB9A62"), "ruler_ink": Color(0.36, 0.19, 0.1, 0.62), "ruler_rim": Color("#A9A3A0"),
 		"cloud_lit": Color("#FFF8EC"), "cloud_shade": Color("#F7A98C"), "sun_disc": Color("#FFF3C4"), "sun_halo": Color(1.0, 0.86, 0.55, 0.6),
-		"desk_shade": Color("#A8707A"), "desk_haze": 0.36,
+		"desk_shade": Color("#A8707A"), "desk_haze": 0.36, "desk_light": Color("#FFF3E2"),
+		"paper": Color("#FBEEDB"), "paper_line": Color("#8CBBDD"), "paper_margin": Color("#EE7F86"),
+		"desk_top": Color("#A8664C"), "desk_top_dark": Color("#8E523F"),
+		"ink": Color("#46208F"), "ink_shine": Color("#CDB6FF"), "board_wood": Color("#D99A55"), "chalk": Color("#FFFDF4"),
+		"confetti": [Color("#FF5D6C"), Color("#FFC83D"), Color("#3DB4F2"), Color("#5FCB6B"), Color("#FF9A3D"), Color("#B071F0")],
 	},
 	"night": {
 		"sky_top": Color("#070A1A"), "sky": Color("#26305E"), "ambient": Color("#6A74A8"),
@@ -57,7 +61,11 @@ const THEMES := {
 		"squad_glow": 0.45,
 		"ruler": Color("#3B3152"), "ruler_grain": Color("#2E2745"), "ruler_ink": Color(0.62, 0.72, 1.0, 0.5), "ruler_rim": Color("#5B6290"),
 		"cloud_lit": Color("#5A68AE"), "cloud_shade": Color("#2A3268"), "sun_disc": Color("#F4F0D8"), "sun_halo": Color(0.55, 0.65, 1.0, 0.35),
-		"desk_shade": Color("#2C3266"), "desk_haze": 0.45,
+		"desk_shade": Color("#2C3266"), "desk_haze": 0.45, "desk_light": Color("#8E9ADB"),
+		"paper": Color("#2B3670"), "paper_line": Color("#5468C4"), "paper_margin": Color("#B84A8C"),
+		"desk_top": Color("#1D1F48"), "desk_top_dark": Color("#151737"),
+		"ink": Color("#A63DF0"), "ink_shine": Color("#F0D6FF"), "board_wood": Color("#8A6A9E"), "chalk": Color("#EAF1FF"),
+		"confetti": [Color("#FF5D8C"), Color("#FFD23F"), Color("#3FC8FF"), Color("#6BE08A"), Color("#FF9A4D"), Color("#B98CFF")],
 	},
 }
 
@@ -71,11 +79,13 @@ const SQUADS := {
 	"lime": [Color("#A3E635"), Color("#4D7C0F")],
 	"white": [Color("#F2F2F7"), Color("#8A8AA0")],
 }
-## A pencil soldier's bare wood: pale beside a squad's colour, or cedar beside one paler than
-## PALE_SQUAD (its luminance), which would melt into it.
-const PENCIL_WOOD := Color("#FFEBC8")
-const PENCIL_CEDAR := Color("#D08E6C")
+## A pencil soldier's bare wood, and the slate blue of a pale squad's lead and painted band (paler than
+## PALE_SQUAD, its luminance), which would melt into the wood in its own colour; a BRIGHT_SQUAD's are in
+## its darker tone for the same reason.
+const PENCIL_WOOD := Color("#FFE3B4")
+const PENCIL_SLATE := Color("#3D4F86")
 const PALE_SQUAD := 0.85
+const BRIGHT_SQUAD := 0.75
 ## Boss colours, one per boss in turn: each stays apart from every squad colour and both tracks
 ## with every kind of colour vision (tests).
 const BOSS_COLOURS := [Color("#9B2FD1"), Color("#DC2626"), Color("#5B3FE0"), Color("#A21CAF"),

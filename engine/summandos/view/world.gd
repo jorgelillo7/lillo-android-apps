@@ -123,6 +123,9 @@ var soldier_shadows: LilloCrowdView
 ## What stands round the deck with the designed soldiers, and how far the camera has moved off for a
 ## big crowd of them (SummandosSoldiers.stand_off).
 var desk: SummandosDesk
+var toys: SummandosToys
+## Soldiers of the front rows, as last drawn: {their number in the crowd: where they stand}.
+var front_rows := {}
 var stood_off := 1.0
 ## The leader's clip while the squad shoots.
 var leader_shoot := SHOOT
@@ -205,6 +208,8 @@ func _ready() -> void:
 func reset(level: SummandosLevel, neutral := false) -> void:
 	neutral_gates = neutral
 	_dress_boss(level)
+	if toys:
+		toys.reset()
 	seen_strikes = 0
 	seen_kills = 0
 	hit_point = Vector3.ZERO
@@ -258,12 +263,15 @@ func _build() -> void:
 	ground.position.z = SummandosScenery.LENGTH * 0.4
 	ground.material_override = LilloMaterials.bands(palette.track, palette.track_stripe)
 	add_child(ground)
-	scenery = SummandosScenery.new(palette)
-	add_child(scenery)
 	if SummandosSoldiers.exists(soldier_name):
 		ground.material_override = SummandosDesk.ruler(palette)
 		desk = SummandosDesk.new(palette)
 		add_child(desk)
+		toys = SummandosToys.new(palette)
+		add_child(toys)
+	else:
+		scenery = SummandosScenery.new(palette)
+		add_child(scenery)
 
 	var outline := Color(palette.outline, 0.9)
 	var archer := SummandosModels.scene("Rogue_Hooded.glb")
@@ -313,7 +321,7 @@ func _build() -> void:
 	var ball := SphereMesh.new()
 	ball.radius = 0.7
 	ball.height = 1.4
-	fireballs_view = LilloCrowdView.new(ball, LilloMaterials.flat(palette.fireball, false, true), 8)
+	fireballs_view = LilloCrowdView.new(ball, toys.ink_ball() if toys else LilloMaterials.flat(palette.fireball, false, true), 8)
 	add_child(fireballs_view)
 	var ring := CylinderMesh.new()
 	ring.top_radius = SummandosRun.FIREBALL_RADIUS
@@ -353,13 +361,34 @@ func _enlist(name: String) -> void:
 	var height: float = SummandosSoldiers.HEIGHTS[name]
 	var packed := SummandosSoldiers.scene(name)
 	var toy := SummandosSoldiers.material(palette)
-	soldiers_view = LilloAnimatedCrowd.new(LilloPoseBaker.bake(self, packed, RUN, 4, height, [], SQUAD_TRIANGLES), SOLDIER_CAPACITY, 10.0, toy)
-	soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, packed, SHOOT, 4, height, [], SQUAD_TRIANGLES))
+	# A crowd is only seen from behind, so it leaves its face out; each weapon has clips of its own.
+	for weapon in SummandosToys.HELD.size():
+		var spares := PackedStringArray(["face"])
+		for other in SummandosToys.HELD.size():
+			if other != weapon:
+				spares.append(SummandosToys.HELD[other])
+		var running := LilloPoseBaker.bake(self, packed, RUN, 4, height, spares, SQUAD_TRIANGLES)
+		if weapon == 0:
+			soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, toy)
+		else:
+			soldiers_view.add_clip(_held("default", weapon), running)
+		soldiers_view.add_clip(_held(SHOOT, weapon), LilloPoseBaker.bake(self, packed, SHOOT, 4, height, spares, SQUAD_TRIANGLES))
+	for clip: Array in soldiers_view.clips.values():
+		for view: LilloCrowdView in clip:
+			# Godot measures a crowd again only a frame after it is placed: without this the squad blinks
+			# out whenever it changes clip.
+			view.custom_aabb = AABB(Vector3(-20, -2, -1e4), Vector3(40, 8, 2e4))
 	leader = SummandosSoldiers.character(name, RUN, height * SummandosSoldiers.LEADER_SCALE, palette)
+	SummandosToys.arm(leader, 0)
 	leader_shoot = SHOOT
 	leader_player = leader.get_meta("player")
 	soldier_shadows = SummandosSoldiers.shadows(SOLDIER_CAPACITY + 1)
 	add_child(soldier_shadows)
+
+
+## The name of `clip` for soldiers carrying one of SummandosToys.HELD.
+static func _held(clip: String, weapon: int) -> String:
+	return clip if weapon == 0 else "%s/%d" % [clip, weapon]
 
 
 ## The squad of designed soldiers behind (`x`, `z`), loose and round (SummandosSoldiers.crowd), moved
@@ -383,9 +412,21 @@ func _draw_loose(count: int, x: float, z: float) -> void:
 		room = minf(TRACK_WIDTH * 0.5 - EDGE, _half_view(view, point.z) - EDGE - x * 0.35)
 		left = maxf(left, -room - point.x)
 	var at := Vector3((left + right) * 0.5 if left > right else clampf(x, left, right), 0.0, z)
+	front_rows.clear()
 	for i in points.size():
+		if points[i].z > -SummandosSoldiers.BEHIND - 1.3:
+			front_rows[i] = points[i] + at
 		points[i] += at
+	if points.is_empty():
+		front_rows[-1] = Vector3(x, 0.0, z)
+	var standing := points.duplicate()
+	for who: int in toys.arsenal.hops:
+		if who >= 0 and who < points.size():
+			# Whoever shoots hops back and up.
+			var kick := sin(PI * float(toys.arsenal.hops[who]) / SummandosArsenal.HOP)
+			points[who] += Vector3(0, 0.14, -0.1) * kick
 	soldiers_view.show_points(points, crowd.scales, crowd.yaws)
+	points = standing
 	for i in points.size():
 		points[i].y = 0.03
 	points.append(Vector3(x, 0.03, z + 0.2))
@@ -455,11 +496,14 @@ func _dress_boss(level: SummandosLevel) -> void:
 		boss_model = null
 	var look := level.boss if not level.boss.is_empty() else {"model": "Skeleton_Warrior.glb", "colour": 0, "height": BOSS_HEIGHT}
 	var colour: Color = SummandosPalette.BOSS_COLOURS[look.colour]
-	boss_extent = SummandosModels.boss_extent(look.model)
+	boss_extent = SummandosModels.boss_extent(SummandosToys.BOSS if toys else String(look.model))
 	boss_height = float(look.height)
 	boss_rig_key = ""
 	if level.waves.any(func(wave: Dictionary) -> bool: return wave.get("boss", false)):
-		boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
+		if toys:
+			boss_model = SummandosToys.boss_model(boss_height, colour, palette)
+		else:
+			boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
 	boss_player = null
 	boss_title = SummandosModels.boss_name(look, texts)
 	if boss_model:
@@ -541,6 +585,9 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		floor.position = Vector3(0, 0.01, -GATE_FLOOR_LENGTH * 0.5)
 		floor.material_override = LilloMaterials.flat(floor_colour)
 		node.add_child(floor)
+		if toys:
+			frame.mesh = SummandosBoards.legs(GATE_WIDTH, SIGN_Y)
+			floor.material_override = SummandosBoards.floor_chalk(floor_colour, floor_plane.size)
 		var text := gate.label()
 		var sizes := gate_font_sizes(text, gate.note)
 		var plate: Color = palette.sign_neutral if neutral_gates else (palette.sign_good if good else palette.sign_bad)
@@ -565,6 +612,12 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 			note.outline_modulate = palette.outline
 			note.position.z = -0.08
 			board.add_child(note)
+		if toys:
+			var size: Vector2 = (sign.mesh as QuadMesh).size
+			sign.material_override = SummandosBoards.slate(plate, size, palette)
+			board.add_child(SummandosBoards.specks(plate, size))
+			main_label.modulate = palette.chalk
+			node.set_meta("chalk", floor_colour)
 	else:
 		var crate := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -573,13 +626,22 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		crate.position.y = 0.4
 		crate.material_override = LilloMaterials.flat(palette.weapon, false, true)
 		node.add_child(crate)
-		var shown := SummandosModels.weapon(pick.weapon, WEAPON_LENGTH)
+		var shown := toys.pickup(pick.weapon, WEAPON_LENGTH) if toys else SummandosModels.weapon(pick.weapon, WEAPON_LENGTH)
+		if toys:
+			crate.mesh = toys.pad()
+			crate.position.y = 0.0
+			crate.material_override = desk.paint_things()
 		if shown:
 			shown.position.y = 0.95
 			node.add_child(shown)
-		var weapon_size := fit_font_size(weapon_text(pick.weapon), 110, GATE_TEXT_WIDTH)
-		var label := _label(weapon_text(pick.weapon), weapon_size, int(weapon_size * 0.2),
-			WEAPON_LABEL_HEIGHT if shown else 1.3)
+		var name := weapon_text(pick.weapon)
+		var weapon_size := fit_font_size(name, 110, GATE_TEXT_WIDTH)
+		var name_height := WEAPON_LABEL_HEIGHT if shown else 1.3
+		if toys:
+			name = SummandosToys.in_lines(name)
+			weapon_size = SummandosToys.name_size(name)
+			name_height += 0.45 * name.count("\n") + 0.15
+		var label := _label(name, weapon_size, int(weapon_size * 0.2), name_height)
 		label.modulate = palette.weapon
 		node.add_child(label)
 	return node
@@ -587,7 +649,7 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 
 ## The weapon a multiplier stands for, by name: pistols ×2, a bazooka ×3.
 func weapon_text(multiplier: float) -> String:
-	var name: String = texts.weapons.get(int(multiplier), texts.weapon)
+	var name: String = (texts.desk_weapons if toys else texts.weapons).get(int(multiplier), texts.weapon)
 	return "%s ×%s" % [name, str(multiplier).trim_suffix(".0")]
 
 
@@ -653,6 +715,9 @@ var _frame: StandardMaterial3D
 ## The gates' glossy frame, shared by every gate.
 func _frame_material() -> StandardMaterial3D:
 	if _frame == null:
+		if toys:
+			_frame = SummandosBoards.wood(palette)
+			return _frame
 		_frame = StandardMaterial3D.new()
 		_frame.albedo_color = palette.gate_frame
 		_frame.roughness = 0.25
@@ -736,7 +801,8 @@ func draw_idle() -> void:
 		node.visible = false
 	camera.position = Vector3(0, rig.x, -rig.y)
 	camera.look_at(Vector3(0, 0, rig.z))
-	scenery.follow(camera.position.z)
+	if scenery:
+		scenery.follow(camera.position.z)
 	if desk:
 		desk.follow(camera.position.z)
 
@@ -754,10 +820,12 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 			var o := squad_offsets[i]
 			behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
 	var shooting := run.shooting()
-	soldiers_view.play(SHOOT if shooting else "default")
+	var held := SummandosArsenal.weapon_for(run.damage) if toys else 0
+	soldiers_view.play(_held(SHOOT if shooting else "default", held))
 	if leader_player and leader_player.current_animation != (leader_shoot if shooting else RUN):
 		leader_player.play(leader_shoot if shooting else RUN, 0.2)
 	if soldier_shadows:
+		SummandosToys.arm(leader, held)
 		_draw_loose(mini(run.soldiers, SOLDIER_CAPACITY), x, run.z)
 	else:
 		soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
@@ -776,6 +844,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		var text := (pick.gate as LilloGate).label() if pick.has("gate") else weapon_text(pick.weapon)
 		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), text, palette.weapon, palette.outline)
 		LilloFx.pulse(count_label)
+		if toys:
+			_cross_board(run)
 		if run.soldiers != last_soldiers:
 			_gate_flash(run.soldiers > last_soldiers)
 	count_left = maxf(0.0, count_left - delta)
@@ -794,15 +864,18 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		if wave.boss and wave.z - run.z <= BOSS_VISIBLE_AHEAD:
 			boss_points.append(Vector3(world_x(wave.x), 0.0, wave.z))
 			continue
-		if wave.z - run.z > VISIBLE_AHEAD or enemy_points.size() >= ENEMY_CAPACITY:
+		if toys or wave.z - run.z > VISIBLE_AHEAD or enemy_points.size() >= ENEMY_CAPACITY:
 			continue
 		for o in _enemy_offsets(wave.count):
 			if enemy_points.size() >= ENEMY_CAPACITY:
 				break
 			var ex := clampf(world_x(wave.x) + o.x * 0.6, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3)
 			enemy_points.append(Vector3(ex, 0.0, wave.z + o.z))
-	enemies_view.show_points(enemy_points)
-	_hits(run)
+	if toys:
+		toys.draw(run, front_rows, boss_model, boss_height, delta)
+	else:
+		enemies_view.show_points(enemy_points)
+		_hits(run)
 	if run.strikes > seen_strikes:
 		seen_strikes = run.strikes
 		_boss_strikes(run.last_strike)
@@ -820,7 +893,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		if not boss_points.is_empty():
 			boss_points[0] += reach
 		boss_view.show_points(boss_points)
-	_draw_bullets(run, delta)
+	if toys == null:
+		_draw_bullets(run, delta)
 	_draw_fireballs(run)
 	if soldier_shadows:
 		stood_off = lerpf(stood_off, SummandosSoldiers.stand_off(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
@@ -829,7 +903,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	var view := _view_for(fight)
 	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
 	camera.look_at(Vector3(x * 0.35, view.look_y, run.z + view.ahead) + jolt)
-	scenery.follow(camera.position.z)
+	if scenery:
+		scenery.follow(camera.position.z)
 	if desk:
 		desk.follow(camera.position.z)
 
@@ -843,7 +918,8 @@ func _gate_flash(gained: bool) -> void:
 	count_label.modulate = colour
 	count_label.create_tween().tween_property(count_label, "modulate", palette.weapon, COUNT_UP_SECONDS * 1.6) \
 		.set_ease(Tween.EASE_IN)
-	LilloBurst.spawn(self, leader.position + Vector3(0, 0.8, 0), colour, 2.0)
+	if toys == null:
+		LilloBurst.spawn(self, leader.position + Vector3(0, 0.8, 0), colour, 2.0)
 
 
 ## The number a count-up shows `share` (0 to 1) of the way from `from` to `to`, fast first and
@@ -851,6 +927,14 @@ func _gate_flash(gained: bool) -> void:
 static func counted(from: int, to: int, share: float) -> int:
 	var t := clampf(share, 0.0, 1.0)
 	return roundi(lerpf(from, to, 1.0 - pow(1.0 - t, 3.0)))
+
+
+## The board the squad has just gone through bursts in chalk.
+func _cross_board(run: SummandosRun) -> void:
+	var row := row_nodes[run.next_row - 1]
+	var side: Node3D = row.get_meta("sides")[0 if run.x < 0.0 else 1]
+	if side.has_meta("chalk"):
+		toys.dust(row.position + side.position + Vector3(0, SIGN_Y, 0), side.get_meta("chalk"))
 
 
 ## A boss's blow: it lunges (swinging its weapon when the model has the clip), the camera shakes
@@ -865,6 +949,8 @@ func _boss_strikes(eaten: int) -> void:
 	if eaten > 0:
 		LilloFx.rising_text(count_label, _over_count(), "−%d" % eaten, palette.hurt, palette.outline)
 		LilloFx.pulse(count_label)
+	if toys:
+		toys.bite(leader.position + Vector3(0, 0, 0.4), eaten)
 	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
 
 
@@ -986,7 +1072,8 @@ func _shockwave(at: Vector3) -> void:
 	spread.tween_property(ring, "scale", Vector3(SHOCKWAVE_REACH, 0.15, SHOCKWAVE_REACH), SHOCKWAVE_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	spread.tween_property(material, "albedo_color:a", 0.0, SHOCKWAVE_SECONDS).set_ease(Tween.EASE_IN)
 	spread.chain().tween_callback(ring.queue_free)
-	LilloBurst.spawn(self, at + Vector3(0, 0.6, 0), palette.hurt, 2.5)
+	if toys == null:
+		LilloBurst.spawn(self, at + Vector3(0, 0.6, 0), palette.hurt, 2.5)
 
 
 ## A white flash and a pop of bone bits where the squad's bolts are felling a wave, at most one
@@ -1010,7 +1097,8 @@ func _hits(run: SummandosRun) -> void:
 ## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
 ## overlap and lifted so they clear the row in front.
 func _grow_boards(row: Node3D, ahead: float) -> void:
-	var board_now := board_at(ahead, board_growth)
+	# As the camera backs off for a big squad, far signs grow by as much, to read the same.
+	var board_now := board_at(ahead, board_growth * Vector2(stood_off, 1.0))
 	for side: Node3D in row.get_meta("sides"):
 		if not side.has_meta("board"):
 			continue

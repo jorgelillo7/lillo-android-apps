@@ -7,7 +7,8 @@ scripts/engine-assets.sh. One mesh, one material, no texture:
 - vertex colour: the part's own colour (or a grey for a part in the squad's colour) with the soft
   shade of its creases and of its lower half baked in;
 - UV.x: 1 where the squad's colour goes, 0 elsewhere;
-- UV.y: how it shines: 0 cloth, 0.08 bare wood (white, the game paints it), 0.3 silk, 0.5 plastic or enamel, 0.6 lacquer with one long
+- UV.y: how it shines: 0 cloth, 0.08 bare wood and 0.2 trim (white, the game paints
+  both), 0.3 silk, 0.5 plastic or enamel, 0.6 lacquer with one long
   streak, 1 metal (view/toy.gdshader).
 Running_A carries the weapon level at the right side instead of trailing it, so it is seen from
 behind; the other clips are KayKit's own.
@@ -38,7 +39,7 @@ BONES = ["root", "hips", "spine", "chest", "head"] + [
     f"{bone}.{side}" for side in "lr" for bone in
     ("upperarm", "lowerarm", "wrist", "hand", "handslot", "upperleg", "lowerleg", "foot", "toes")]
 
-CLOTH, BARE, SILK, PLASTIC, LACQUER, METAL = 0.0, 0.08, 0.3, 0.5, 0.6, 1.0
+CLOTH, BARE, TRIM, SILK, PLASTIC, LACQUER, METAL = 0.0, 0.08, 0.2, 0.3, 0.5, 0.6, 1.0
 
 
 def paint(code: str, shine: float = CLOTH) -> tuple:
@@ -71,6 +72,10 @@ class Soldier:
 
     def __init__(self) -> None:
         self.points, self.weights, self.faces, self.paints = [], [], [], []
+        # The object each face ends up in, "" for the body: what comes next goes to `part`.
+        self.part, self.parts, self.homes = "", [], []
+        # Whether it stands on the ground, which darkens its foot.
+        self.grounded = True
 
     def add(self, points: list, faces: list, paints, bone, place: Matrix = Matrix()) -> None:
         """`paints` is one material or one per face; `bone` a name or a function of a rest position
@@ -79,10 +84,12 @@ class Soldier:
         placed = [place @ Vector(p) for p in points]
         self.points += placed
         self.weights += [bone(p) if callable(bone) else {bone: 1.0} for p in placed]
+        self.homes += [self.part] * len(placed)
         flip = place.determinant() < 0
         for i, face in enumerate(faces):
             face = tuple(base + v for v in face)
             self.faces.append(face[::-1] if flip else face)
+            self.parts.append(self.part)
             self.paints.append(paints[i] if isinstance(paints, list) else paints)
 
     def lathe(self, profile: list, sides: int, paints, bone, place: Matrix = Matrix(), squash=(1.0, 1.0),
@@ -377,25 +384,58 @@ def prism(s: Soldier, rings: list, paints: list, bone, place: Matrix = Matrix(),
     s.add(points, faces, colours, bone, place)
 
 
+def crossbow(s: Soldier, bone: str, place: Matrix) -> None:
+    """A ruler across a wooden stock, a sharpened pencil for a bolt."""
+    ruler = paint("FFD33D", PLASTIC)
+    s.box((0.1, 0.05, 0.14), (0.95, 0.15, 0.2), 0.04, WOOD, bone, place)
+    s.box((0.5, 0.18, 0.36), (0.3, 0.08, 1.5), 0.025, ruler, bone, place)
+    for k in range(5):
+        s.box((0.44 if k % 2 else 0.47, 0.225, 0.36 + (k - 2) * 0.28), (0.12 if k % 2 else 0.18, 0.02, 0.06), 0.008, DARK, bone, place)
+    s.tube([(-0.2, 0.25, 0.14), (0.62, 0.25, 0.14), (0.84, 0.25, 0.14)], [(0.07, 0.07), (0.07, 0.07), (0.01, 0.01)], 6,
+           [squad(1.0), paint("FFFFFF", BARE)], bone, Vector((0, 0, 1)), place)
+
+
+def stapler(s: Soldier, bone: str, place: Matrix) -> None:
+    """A chunky stapler pointing along x, its jaw a little open."""
+    red, dark = paint("F0503C", LACQUER), paint("4A3440", PLASTIC)
+    s.box((0.08, -0.12, 0), (1.25, 0.1, 0.34), 0.03, dark, bone, place)
+    s.box((0.56, -0.05, 0), (0.24, 0.06, 0.24), 0.02, STEEL, bone, place)
+    s.box((-0.42, 0.05, 0), (0.28, 0.34, 0.3), 0.05, dark, bone, place)
+    jaw = place @ Matrix.Translation((-0.45, 0.12, 0)) @ Matrix.Rotation(math.radians(9), 4, "Z")
+    s.box((0.55, 0.02, 0), (1.12, 0.1, 0.24), 0.02, STEEL, bone, jaw)
+    s.box((0.5, 0.15, 0), (1.2, 0.2, 0.36), 0.08, red, bone, jaw)
+    s.box((1.1, 0.06, 0), (0.12, 0.22, 0.3), 0.03, STEEL, bone, jaw)
+
+
+def pen(s: Soldier, bone: str, place: Matrix) -> None:
+    """A fat click pen along x, used as a blowpipe: the wide mouth in front, the button behind."""
+    navy, white = paint("4257C9", LACQUER), paint("FFF6E6", PLASTIC)
+    turn = place @ Matrix.Rotation(math.radians(90), 4, "Y")
+    s.lathe([(0.0, -0.78), (0.075, -0.78), (0.075, -0.58), (0.15, -0.56), (0.17, -0.1), (0.17, 0.02), (0.18, 0.5), (0.13, 0.74), (0.17, 0.8), (0.17, 0.9),
+             (0.11, 0.9), (0.09, 0.7), (0.0, 0.7)], 9,
+            [GOLD, GOLD, GOLD, navy, white, navy, GOLD, GOLD, GOLD, DARK, DARK, DARK], bone, turn)
+    s.box((-0.3, 0.2, 0), (0.56, 0.05, 0.09), 0.015, GOLD, bone, place)
+
+
 def pencil() -> Soldier:
-    """A fat pencil on legs: lacquered barrel and a big rounded lead in the squad's colour, a collar of
-    pale wood between them, a gold ferrule for a belt, a pink rubber below it and a crossbow made
-    of a ruler."""
+    """A fat pencil on legs: lacquered barrel, a painted band where the sharpener stopped and a big
+    rounded lead, a collar of pale wood between them, a gold ferrule for a belt and a pink rubber below
+    it. Its face and its three weapons are parts of their own: a crowd seen from behind leaves the
+    face out, and each soldier carries one weapon."""
     s = Soldier()
-    # White here: the game paints it, paler or darker than the squad (SummandosSoldiers.wood).
-    wood = paint("FFFFFF", BARE)
+    # White here: the game paints them, whatever stands out beside the squad (SummandosSoldiers).
+    wood, trim = paint("FFFFFF", BARE), paint("FFFFFF", TRIM)
     rubber = paint("FF7F9C", SILK)
     old_gold = paint("C97F16", METAL)
-    ruler = paint("FFD33D", PLASTIC)
     # Body: rubber, ferrule, paint.
     prism(s, [hexagon(0.42, 0.31), hexagon(0.57, 0.36), hexagon(0.6, 0.47), hexagon(0.59, 0.6), hexagon(0.65, 0.61), hexagon(0.65, 0.69),
               hexagon(0.61, 0.71), hexagon(0.65, 0.73), hexagon(0.65, 0.83), hexagon(0.55, 0.86), hexagon(0.48, 1.14), hexagon(0.2, 1.24)],
           [rubber, rubber, rubber, GOLD, GOLD, old_gold, old_gold, GOLD, GOLD, squad(0.8), squad(0.8)], torso, bottom=rubber)
     s.limbs(squad(0.7), paint("FFFFFF", PLASTIC), DARK, LEATHER, arm=0.12, leg=0.13, hand=0.18)
-    # Head: lacquer up to the scallops the sharpener leaves, wood, lead.
+    # Head: lacquer up to the band and its scallops, wood, lead.
     radius = 0.745
-    prism(s, [hexagon(0.5, 1.18), hexagon(0.69, 1.22), hexagon(radius, 1.33), hexagon(radius, 1.95)],
-          [DARK, squad(1.0, LACQUER), squad(1.0, LACQUER)], "head")
+    prism(s, [hexagon(0.5, 1.18), hexagon(0.69, 1.22), hexagon(radius, 1.33), hexagon(radius, 1.79), hexagon(radius, 1.95)],
+          [DARK, squad(1.0, LACQUER), squad(1.0, LACQUER), trim], "head")
     # Twenty-four points where paint meets wood, dipping at each corner and rising on each flat.
     low = hexagon(radius, 0.0)
     edge, base = [], []
@@ -412,18 +452,18 @@ def pencil() -> Soldier:
     rings = [edge, base]
     for share, z in ((0.42, 2.31), (0.31, 2.45), (0.17, 2.55), (0.06, 2.575)):
         rings.append([(p[0] * share, p[1] * share, z) for p in edge])
-    prism(s, rings, [squad(1.0, CLOTH), wood, squad(1.0), squad(1.0), squad(1.0)], "head", top=squad(1.0))
+    prism(s, rings, [trim, wood, trim, trim, trim], "head", top=trim)
+    s.part = "face"
     s.eyes(-0.655, 1.58, 0.19, 0.085)
     for side in (-1, 1):
         s.ball((side * 0.38, -0.625, 1.43), (0.085, 0.03, 0.055), rubber, "head", 6, 3)
-    # The ruler crossbow, a sharpened pencil for a bolt, held clear of the wide head.
     hand = in_hand()
-    s.box((0.1, 0.05, 0.14), (0.95, 0.15, 0.2), 0.04, WOOD, "handslot.r", hand)
-    s.box((0.5, 0.18, 0.36), (0.3, 0.08, 1.5), 0.025, ruler, "handslot.r", hand)
-    for k in range(5):
-        s.box((0.44 if k % 2 else 0.47, 0.225, 0.36 + (k - 2) * 0.28), (0.12 if k % 2 else 0.18, 0.02, 0.06), 0.008, DARK, "handslot.r", hand)
-    s.tube([(-0.2, 0.25, 0.14), (0.62, 0.25, 0.14), (0.84, 0.25, 0.14)], [(0.07, 0.07), (0.07, 0.07), (0.01, 0.01)], 6,
-           [squad(1.0), wood], "handslot.r", Vector((0, 0, 1)), hand)
+    s.part = "crossbow"
+    crossbow(s, "handslot.r", hand)
+    s.part = "stapler"
+    stapler(s, "handslot.r", hand @ Matrix.Translation((0.1, 0.16, 0.2)))
+    s.part = "pen"
+    pen(s, "handslot.r", hand @ Matrix.Translation((0.15, 0.14, 0.2)) @ Matrix.Scale(1.15, 4))
     return s
 
 
@@ -465,7 +505,7 @@ def cull(soldier: Soldier, points: list) -> None:
         return True
 
     kept = []
-    for face, look in zip(soldier.faces, soldier.paints):
+    for face, look, part in zip(soldier.faces, soldier.paints, soldier.parts):
         limb = any(b[-2:] in (".l", ".r") and "handslot" not in b for b in soldier.weights[face[0]])
         corners = [points[i] for i in face]
         middle = sum(corners, Vector()) / len(corners)
@@ -473,9 +513,10 @@ def cull(soldier: Soldier, points: list) -> None:
         spokes = [(c - corners[0]) * 1000 for c in corners[1:]]
         normal = sum((a.cross(b) for a, b in zip(spokes, spokes[1:])), Vector()).normalized()
         if limb or not all(buried(middle.lerp(c, 0.9), normal) for c in corners) or not buried(middle, normal):
-            kept.append((face, look))
+            kept.append((face, look, part))
     soldier.faces = [k[0] for k in kept]
     soldier.paints = [k[1] for k in kept]
+    soldier.parts = [k[2] for k in kept]
 
 
 def sphere(count: int) -> list:
@@ -488,7 +529,8 @@ def sphere(count: int) -> list:
     return result
 
 
-def mesh_of(name: str, soldier: Soldier) -> bpy.types.Object:
+def mesh_of(name: str, soldier: Soldier) -> list:
+    """One object per part, the body called `name` and the others by their part, sharing one material."""
     normals = [Vector() for _ in soldier.points]
     for face in soldier.faces:
         p = [soldier.points[i] for i in face]
@@ -498,38 +540,47 @@ def mesh_of(name: str, soldier: Soldier) -> bpy.types.Object:
             normals[i] += area
     normals = [n.normalized() if n.length > 0 else Vector((0, 0, 1)) for n in normals]
     # In the rest pose a weapon runs through the face, so it is weighed on its own, well to one side.
-    apart = [p + Vector((-10, 0, 0)) if "handslot.r" in w else p for p, w in zip(soldier.points, soldier.weights)]
+    others = sorted(set(soldier.homes) - {"", "face"})
+    apart = [p + Vector((-10 * (2 + others.index(home)) if home in others else -10 if "handslot.r" in w else 0, 0, 0))
+             for p, w, home in zip(soldier.points, soldier.weights, soldier.homes)]
     open_to_sky = shades(apart, normals, soldier.faces)
     cull(soldier, apart)
-    data = bpy.data.meshes.new(name)
-    data.from_pydata(soldier.points, [], soldier.faces)
+    material = bpy.data.materials.get("toy") or bpy.data.materials.new("toy")
+    return [part_of(name, part, soldier, normals, open_to_sky, material) for part in sorted(set(soldier.parts))]
+
+
+def part_of(name: str, part: str, soldier: Soldier, normals: list, open_to_sky: list, material) -> bpy.types.Object:
+    chosen = [(f, look) for f, look, home in zip(soldier.faces, soldier.paints, soldier.parts) if home == part]
+    used = sorted({i for face, _ in chosen for i in face})
+    at = {old: new for new, old in enumerate(used)}
+    label = part or name
+    data = bpy.data.meshes.new(label)
+    data.from_pydata([soldier.points[i] for i in used], [], [[at[i] for i in face] for face, _ in chosen])
     uv = data.uv_layers.new(name="paint")
     colour = data.color_attributes.new("colour", "FLOAT_COLOR", "CORNER")
-    for poly, look in zip(data.polygons, soldier.paints):
+    for poly, (_, look) in zip(data.polygons, chosen):
         poly.use_smooth = True
         for loop in poly.loop_indices:
-            vertex = data.loops[loop].vertex_index
+            vertex = used[data.loops[loop].vertex_index]
             z = soldier.points[vertex].z
             shade = 0.38 + 0.62 * open_to_sky[vertex]
             # Arms and weapon rest at one height, whatever part of them is low in the game.
-            if not any("arm" in b or "hand" in b for b in soldier.weights[vertex]):
+            if soldier.grounded and not any("arm" in b or "hand" in b for b in soldier.weights[vertex]):
                 shade *= 0.74 + 0.26 * min(1.0, max(0.0, z / 1.5))
             # Shadows of warm things are warm: red falls slower than green and blue.
             tint = (shade ** 0.85, shade, shade ** 0.95) if look[3] == 0.0 else (shade,) * 3
             colour.data[loop].color = (*(min(1.0, look[c] * tint[c] * (0.8 if look[3] else 1.0)) for c in range(3)), 1.0)
             uv.data[loop].uv = (look[3], 1.0 - look[4])  # glTF turns V over
-    data.normals_split_custom_set_from_vertices(normals)
-    material = bpy.data.materials.new("toy")
+    data.normals_split_custom_set_from_vertices([normals[i] for i in used])
     data.materials.append(material)
-    body = bpy.data.objects.new(name, data)
+    body = bpy.data.objects.new(label, data)
     bpy.context.scene.collection.objects.link(body)
-    for index, weights in enumerate(soldier.weights):
-        for bone, weight in weights.items():
+    for new, old in enumerate(used):
+        for bone, weight in soldier.weights[old].items():
             if weight > 0:
                 group = body.vertex_groups.get(bone) or body.vertex_groups.new(name=bone)
-                group.add([index], weight, "REPLACE")
-    triangles = sum(len(f) - 2 for f in soldier.faces)
-    print(f"{name}: {triangles} triangles")
+                group.add([new], weight, "REPLACE")
+    print(f"{label}: {sum(len(f) - 2 for f, _ in chosen)} triangles")
     return body
 
 
@@ -619,9 +670,9 @@ def load_rig() -> tuple:
 
 def build(name: str) -> None:
     rig = load_rig()
-    body = mesh_of(name, SOLDIERS[name]())
-    body.parent = rig
-    body.modifiers.new("rig", "ARMATURE").object = rig
+    for body in mesh_of(name, SOLDIERS[name]()):
+        body.parent = rig
+        body.modifiers.new("rig", "ARMATURE").object = rig
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, f"{name}.glb")
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animation_mode="NLA_TRACKS",
