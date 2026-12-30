@@ -1,6 +1,8 @@
 extends GutTest
 ## The maps hold together.
 
+const Reach := preload("res://tests/reach.gd")
+
 ## What the eighth leader fields against whoever holds seven stamps.
 const REME := [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["gravilla", 35], ["espadanon", 39]]
 
@@ -25,22 +27,7 @@ func test_every_exit_leads_to_ground_and_back() -> void:
 
 
 func test_everything_can_be_walked_to_from_the_start() -> void:
-	var seen := {}
-	var queue := [[LillomonMaps.START_MAP, LillomonMaps.START]]
-	seen[queue[0]] = true
-	while not queue.is_empty():
-		var here: Array = queue.pop_back()
-		var exit := LillomonMaps.exit_at(here[0], here[1])
-		var nexts := []
-		if not exit.is_empty():
-			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
-		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if _stood_on(here[0], here[1] + d):
-				nexts.append([here[0], here[1] + d])
-		for n in nexts:
-			if not seen.has(n):
-				seen[n] = true
-				queue.append(n)
+	var seen := _reached(func(_o: Dictionary) -> bool: return true, true)
 	for id in LillomonMaps.MAPS:
 		var s := LillomonMaps.size(id)
 		for y in s.y:
@@ -606,9 +593,9 @@ func _stood_on(map: String, at: Vector2i) -> bool:
 	return LillomonMaps.walkable(map, at) or (LillomonMaps.sailed(map) and LillomonMaps.tile(map, at) == "w" and LillomonMaps.npc_at(map, at).is_empty())
 
 
-## Every place a game can stand on when the only obstacles that open are those `opens` says yes to, by none of
-## the ways that open late.
-func _reached(opens: Callable) -> Dictionary:
+## Every place a game can stand on when the only obstacles that open are those `opens` says yes to, by the ways
+## that open late only when `late`.
+func _reached(opens: Callable, late := false) -> Dictionary:
 	var blocked := {}
 	for id: String in LillomonMaps.MAPS:
 		for o: Dictionary in LillomonMaps.obstacles(id):
@@ -621,7 +608,7 @@ func _reached(opens: Callable) -> Dictionary:
 		var here: Array = queue.pop_back()
 		var exit := LillomonMaps.exit_at(here[0], here[1])
 		var nexts := []
-		if not exit.is_empty() and not exit.get("late", false):
+		if not exit.is_empty() and (late or not exit.get("late", false)):
 			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			if _stood_on(here[0], here[1] + d):
@@ -1072,23 +1059,7 @@ func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 ## Every tile reached from `from` on `map`, by boat when `afloat`, with the obstacles on `open` out of
 ## the way and the others, and whatever lies on the ground, in it.
 func _got_to(map: String, from: Vector2i, afloat: bool, open: Array = []) -> Dictionary:
-	var shut := {}
-	for o: Dictionary in LillomonMaps.MAPS[map].get("obstacles", []):
-		if not open.has(o.id):
-			shut[Vector2i(o.at[0], o.at[1])] = true
-	for f: Dictionary in LillomonMaps.MAPS[map].get("finds", []):
-		shut[Vector2i(f.at[0], f.at[1])] = true
-	var seen := {from: true}
-	var queue: Array = [from]
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_front()
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var there := here + side
-			if seen.has(there) or shut.has(there) or not LillomonMaps.can_step(map, here, there, afloat):
-				continue
-			seen[there] = true
-			queue.append(there)
-	return seen
+	return Reach.tiles(map, open, [from], afloat, [], Reach.finds(map))
 
 
 func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
@@ -1365,35 +1336,15 @@ func test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den() 
 			assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS[map].looks[letter]), "%s draws %s" % [map, letter])
 
 
-## Whether `to` can be walked to from `from` in `map`, with its obstacles standing or `opened`.
-func _walks(map: String, from: Vector2i, to: Vector2i, opened: bool) -> bool:
-	var shut := {}
-	if not opened:
-		for o: Dictionary in LillomonMaps.obstacles(map):
-			shut[Vector2i(o.at[0], o.at[1])] = true
-	var seen := {from: true}
-	var queue: Array = [from]
-	while not queue.is_empty():
-		var at: Vector2i = queue.pop_front()
-		if at == to:
-			return true
-		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var next := at + d
-			if not seen.has(next) and not shut.has(next) and LillomonMaps.walkable(map, next):
-				seen[next] = true
-				queue.append(next)
-	return false
-
-
 func test_the_den_is_reached_only_past_the_pallet_of_tiles() -> void:
 	var fondo: Dictionary = LillomonMaps.MAPS.subterranea_fondo
 	var entry := Vector2i(2, 2)
 	var den: Dictionary = fondo.exits.filter(func(e: Dictionary) -> bool: return e.to == "guarida")[0]
 	var stairs := Vector2i(den.at[0], den.at[1])
-	assert_false(_walks("subterranea_fondo", entry, stairs, false), "the pallet closes the only way")
-	assert_true(_walks("subterranea_fondo", entry, stairs, true))
+	assert_false(Reach.tiles("subterranea_fondo", [], [entry]).has(stairs), "the pallet closes the only way")
+	assert_true(Reach.opened_up("subterranea_fondo", [entry]).has(stairs))
 	var back: Dictionary = LillomonMaps.MAPS.guarida.exits[0]
-	assert_true(_walks("subterranea_fondo", Vector2i(back.land[0], back.land[1]), entry, true), "and the way back is open")
+	assert_true(Reach.opened_up("subterranea_fondo", [Vector2i(back.land[0], back.land[1])]).has(entry), "and the way back is open")
 	for exit: Dictionary in LillomonMaps.MAPS.subterranea.exits + fondo.exits + LillomonMaps.MAPS.guarida.exits:
 		assert_ne(LillomonMaps.tile(exit.to, Vector2i(exit.land[0], exit.land[1])), fondo.lair, "nobody arrives onto a floor where creatures jump out")
 	for npc: Dictionary in fondo.npcs:
@@ -1435,15 +1386,7 @@ func test_every_drawn_sign_speaks_and_no_sign_is_bare_ground() -> void:
 
 
 func test_the_sluice_of_the_berrocales_keeps_the_field_until_it_opens() -> void:
-	var shut := [Vector2i(17, 13)]
-	var seen := {Vector2i(10, 1): true}
-	var next := [Vector2i(10, 1)]
-	while not next.is_empty():
-		var at: Vector2i = next.pop_back()
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if not seen.has(at + side) and not shut.has(at + side) and LillomonMaps.walkable("berrocales", at + side):
-				seen[at + side] = true
-				next.append(at + side)
+	var seen := Reach.tiles("berrocales", [], [Vector2i(10, 1)])
 	assert_true(seen.has(Vector2i(25, 4)), "the street of the houses is open")
 	assert_false(seen.has(Vector2i(24, 9)), "the field with the find is not")
 	assert_true(LillomonMaps.walkable("berrocales", Vector2i(18, 13)), "and the sluice leads into it")

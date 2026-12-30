@@ -1,84 +1,19 @@
-extends GutTest
+extends "res://tests/town_test.gd"
 ## Coslada, from the wetland to the station: games kept on its older ground, and what has to be seen in it.
 
 const MAPS := ["humedal", "puerto", "casco", "valleaguado", "estacion"]
 const TILE := 32
 
 
-func _old(map: String) -> Array:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/maps_0_21_coslada.json"))[map].rows
-
-
-func _kept(map: String, at: Vector2i) -> LillomonSave:
-	var kept := LillomonSave.new()
-	kept.party = [LillomonMonster.new("ciguin", 9)]
-	kept.flags["rival"] = true
-	var d := kept.to_dict()
-	d["map"] = map
-	d["x"] = at.x
-	d["y"] = at.y
-	d["rest"] = [map, at.x, at.y]
-	return LillomonSave.from_dict(d)
-
-
-## Every tile that can be walked to from the exits, with the obstacles closed.
-func _reached(map: String) -> Dictionary:
-	var shut: Array = LillomonMaps.obstacles(map).map(func(o: Dictionary) -> Vector2i: return Vector2i(o.at[0], o.at[1]))
-	var seen := {}
-	var queue: Array = []
-	for exit: Dictionary in LillomonMaps.MAPS[map].exits:
-		if LillomonMaps.exit_open(exit, []):
-			queue.append(Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here) or shut.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if LillomonMaps.can_step(map, here, here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
-
-
-func test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place() -> void:
+func test_a_game_kept_on_the_older_ground_of_coslada_goes_on_in_the_same_place() -> void:
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/maps_0_21_coslada.json"))
 	for map: String in MAPS:
-		var rows := _old(map)
-		var reached := _reached(map)
-		for y in rows.size():
-			for x in str(rows[y]).length():
-				if not LillomonMaps.WALKABLE.contains(str(rows[y])[x]):
-					continue
-				var at := Vector2i(x, y)
-				var save := _kept(map, at)
-				assert_eq(save.map, map, "%s %s opens in its own map" % [map, at])
-				assert_true(LillomonMaps.stands(map, save.at, save.flags), "%s %s stands on open ground" % [map, at])
-				assert_eq(save.rest_map, map, "%s %s still rests there" % [map, at])
-				if LillomonMaps.walkable(map, at):
-					assert_eq(save.at, at, "%s %s does not move" % [map, at])
-				else:
-					assert_true(reached.has(save.at), "%s %s can walk out from %s" % [map, at, save.at])
+		stays_on_the_older_ground(map, old[map].rows, reached_at_first(map))
 
 
-func test_everybody_everything_and_every_sign_is_reached_and_seen() -> void:
+func test_everybody_everything_and_every_sign_of_coslada_is_reached_and_seen() -> void:
 	for map: String in MAPS:
-		var reached := _reached(map)
-		var spots := {}
-		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
-			spots[n.id] = Vector2i(n.at[0], n.at[1])
-			if n.has("walks"):
-				spots[n.id + " far"] = Vector2i(n.walks[0], n.walks[1])
-		for s: Dictionary in LillomonMaps.MAPS[map].signs:
-			spots[s.text] = Vector2i(s.at[0], s.at[1])
-		for f: Dictionary in LillomonMaps.finds(map):
-			spots[f.id] = Vector2i(f.at[0], f.at[1])
-		for id: String in spots:
-			var at: Vector2i = spots[id]
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.ZERO].any(func(d: Vector2i) -> bool: return reached.has(at + d)), "%s of %s is reached" % [id, map])
-			for b: Dictionary in LillomonTiles.buildings(map):
-				var art: Texture2D = load(b.picture)
-				var foot: int = (b.at.y + b.size.y) * TILE
-				var box := Rect2(b.at.x * TILE, foot - art.get_height(), art.get_width(), art.get_height())
-				assert_false((at.y + 1) * TILE < foot and box.has_point(Vector2(at) * TILE + Vector2(TILE / 2.0, TILE / 2.0)), "%s of %s is not behind %s" % [id, map, b.picture.get_file()])
+		reached_and_seen(map, reached_at_first(map))
 
 
 func _building(map: String, picture: String) -> Dictionary:
@@ -199,7 +134,7 @@ func test_the_fourth_child_stands_on_the_paving_by_the_pond_in_nobody_s_way() ->
 	assert_eq(LillomonMaps.MAPS.puerto.npcs.filter(func(n: Dictionary) -> bool: return n.get("grade", false)).map(func(n: Dictionary) -> String: return n.id), ["adela"], "the pond is hers alone")
 	assert_false(LillomonMaps.MAPS.puerto.has("over"), "nothing hangs over her")
 	assert_eq(LillomonMaps.tile("puerto", at + Vector2i.DOWN), "x", "nothing tall stands in front of her")
-	var reached := _reached("puerto")
+	var reached := reached_at_first("puerto")
 	var size := LillomonMaps.size("puerto")
 	for y in size.y:
 		for x in size.x:
@@ -233,7 +168,7 @@ func test_the_children_are_spread_one_to_a_place_and_each_is_walked_up_to() -> v
 		var map: String = place[0]
 		var who: Dictionary = place[1]
 		var at := Vector2i(who.at[0], who.at[1])
-		var reached := _reached(map)
+		var reached := reached_at_first(map)
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if LillomonMaps.walkable(map, at + side):
 				assert_true(reached.has(at + side), "%s is walked round in %s" % [who.id, map])
@@ -241,5 +176,5 @@ func test_the_children_are_spread_one_to_a_place_and_each_is_walked_up_to() -> v
 		assert_eq(LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.get("grade", false)).size(), 1, "the only one of them in %s" % map)
 		for thing: Dictionary in LillomonMaps.MAPS[map].npcs + LillomonMaps.MAPS[map].signs:
 			var spot := Vector2i(thing.at[0], thing.at[1])
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return reached.has(spot + side)), "%s of %s is still reached" % [thing.get("id", thing.get("text", "")), map])
+			assert_true(Reach.beside(reached, spot), "%s of %s is still reached" % [thing.get("id", thing.get("text", "")), map])
 	assert_true(LillomonMaps.npc("realsitio", "amaya").is_empty() and LillomonMaps.npc("puerto", "gabriel").is_empty(), "and nobody is in two places")

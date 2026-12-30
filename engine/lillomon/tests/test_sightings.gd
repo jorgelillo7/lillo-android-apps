@@ -2,6 +2,7 @@ extends GutTest
 ## The road east before the lists: the children seen on the way, never fought, and the traces of what
 ## moves the wheat, in places that were already there.
 
+const Reach := preload("res://tests/reach.gd")
 const WON := "league_champion"
 const OPEN := "jousts_open"
 const HUGGED := "jousts_hugged"
@@ -41,21 +42,6 @@ func _at(row: Array) -> Vector2i:
 func _words(language: String, key: String) -> String:
 	var said: Variant = LillomonTexts.WORDS[language][key]
 	return (" ".join(said) if said is Array else str(said)).to_lower()
-
-
-## Every tile walked to from the exits of `map` with those of `away` not there.
-func _reached(map: String, away: Array) -> Dictionary:
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in SIDES:
-			if LillomonMaps.can_step(map, here, here + side, false, away):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
 
 
 func _over(map: String, name: String) -> Dictionary:
@@ -185,7 +171,7 @@ func test_a_furrow_crosses_the_track_and_stays_ground() -> void:
 	assert_true(crossed.begins_with("$") and "$.~".contains(crossed[-1]), "from the wheat")
 	for letter: String in crossed:
 		assert_true("$.~".contains(letter), "over wheat, verge and track only: %s" % letter)
-	assert_true(_reached("tractores", []).has(Vector2i(23, y)), "the track is walked as before")
+	assert_true(Reach.opened_up("tractores").has(Vector2i(23, y)), "the track is walked as before")
 
 
 func test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_there() -> void:
@@ -201,11 +187,11 @@ func test_the_sand_of_the_beach_works_keeps_the_shape_of_something_that_lay_ther
 	var at := Vector2i(told[0].at[0], told[0].at[1])
 	assert_eq(LillomonMaps.tile("alovera", at), "s", "it has a post of its own")
 	assert_eq(LillomonMaps.tile("alovera", at + Vector2i.DOWN), "f", "outside the fence, right before it")
-	var walked := _reached("alovera", [])
+	var walked := Reach.opened_up("alovera")
 	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT]:
 		assert_true(walked.has(at + side), "it is read from %s and the way goes on round it" % (at + side))
 	for other: Dictionary in LillomonMaps.MAPS.alovera.npcs + LillomonMaps.finds("alovera"):
-		assert_true(SIDES.any(func(side: Vector2i) -> bool: return walked.has(Vector2i(other.at[0], other.at[1]) + side)), "%s is still reached" % other.id)
+		assert_true(Reach.beside(walked, Vector2i(other.at[0], other.at[1])), "%s is still reached" % other.id)
 	var kept := LillomonSave.new()
 	kept.party = [LillomonMonster.new("cangrillo", 50)]
 	kept.stamps = NINE.duplicate()
@@ -231,7 +217,7 @@ func test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_join
 	var left := at.x * LillomonTiles.SIZE + (LillomonTiles.SIZE - drawn.get_width()) / 2 + painted.position.x
 	for x in range(left / LillomonTiles.SIZE, (left + painted.size.x - 1) / LillomonTiles.SIZE + 1):
 		assert_true("wj".contains(LillomonMaps.tile("carrizal", Vector2i(x, at.y))), "all of it lies in the river, none on the bank: column %d" % x)
-	var near: Array = _reached("carrizal", []).keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)
+	var near: Array = Reach.opened_up("carrizal").keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)
 	var north: Array = place.exits.filter(func(exit: Dictionary) -> bool: return exit.to == "puente_arabe")
 	assert_eq(north.size(), 2)
 	for exit: Dictionary in north:
@@ -239,7 +225,7 @@ func test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_join
 		assert_true(near.has(before), "nobody leaves by the north without coming near: %s" % before)
 		assert_gt(maxi(absi(int(exit.at[0]) - at.x), absi(int(exit.at[1]) - at.y)), LillomonMaps.SIGHT_NEAR, "and it is not on top of the way out")
 		for other: Vector2i in [before + Vector2i.LEFT, before + Vector2i.RIGHT, before + Vector2i.DOWN]:
-			assert_true(not _reached("carrizal", []).has(other) or near.has(other) or other.x < before.x, "the step before is near too: %s" % other)
+			assert_true(not Reach.opened_up("carrizal").has(other) or near.has(other) or other.x < before.x, "the step before is near too: %s" % other)
 	assert_true(SIDES.any(func(side: Vector2i) -> bool: return LillomonMaps.tile("carrizal", at + side) == LillomonTiles.REEDS), "reeds stand beside it, as its words say")
 	assert_true(place.rows.any(func(row: String) -> bool: return row.contains("F")), "and the ponds have their coots")
 	for word: String in ["carrizos", "fochas"]:
@@ -269,7 +255,7 @@ func test_what_shows_once_does_not_show_to_a_game_the_whale_has_joined() -> void
 	for map: String in ["carrizal", "campina"]:
 		var sight: Dictionary = LillomonMaps.MAPS[map].sightings[0]
 		var at := Vector2i(sight.at[0], sight.at[1])
-		var stood: Vector2i = _reached(map, []).keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)[0]
+		var stood: Vector2i = Reach.opened_up(map).keys().filter(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR)[0]
 		var after := await _game(STAGES[5], map, stood)
 		assert_eq([after.world.map, after.world.player_at], [map, stood])
 		assert_false(await after._glimpse(stood), "%s: nothing shows once it has joined" % map)
@@ -287,10 +273,10 @@ func test_nobody_new_cuts_a_way_or_stands_where_somebody_arrives() -> void:
 		var map: String = row[0]
 		var at := _at(row)
 		assert_true(LillomonMaps.walkable(map, at, [id]), id + " stands on ground")
-		var with_them := _reached(map, [])
-		var without := _reached(map, [id])
+		var with_them := Reach.opened_up(map)
+		var without := Reach.opened_up(map, null, false, [id])
 		assert_eq(with_them.size(), without.size() - 1, "%s shuts nothing but their own tile" % id)
-		assert_true(SIDES.any(func(side: Vector2i) -> bool: return with_them.has(at + side)), id + " can be walked up to")
+		assert_true(Reach.beside(with_them, at), id + " can be walked up to")
 		for other: String in LillomonMaps.MAPS:
 			for exit: Dictionary in LillomonMaps.MAPS[other].exits:
 				if exit.to == map:

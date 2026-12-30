@@ -1,10 +1,9 @@
-extends GutTest
+extends "res://tests/town_test.gd"
 ## The way on foot from Coslada to Vallecas: who may walk it, what the map of the Corredor makes of it,
 ## and what has to be seen on it.
 
 const MAPS := ["ambroz", "vicalvaro", "almodovar"]
 const RING := ["humedal", "ambroz", "vicalvaro", "almodovar", "valdecarros"]
-const TILE := 32
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 const FIGHTS := {
 	"ambroz": ["pescador_ambroz", "pajarera_ambroz", "maquinista_ambroz"],
@@ -20,21 +19,6 @@ func _game(stamps: Array, flags := {}) -> LillomonSave:
 	save.flags = {"rival": true, "rematch": true, "sanfer": true}
 	save.flags.merge(flags)
 	return save
-
-
-## Every tile that can be walked to from the exits of `map`, past everybody who stands there.
-func _reached(map: String) -> Dictionary:
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if LillomonMaps.can_step(map, here, here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
 
 
 func test_the_way_on_foot_from_coslada_to_vallecas_opens_with_the_ninth_stamp() -> void:
@@ -116,47 +100,21 @@ func test_the_guard_of_the_wetland_lets_nine_stamps_through() -> void:
 			assert_true(LillomonMaps.stands("humedal", save.at, save.flags), "a game kept on %s stands on open ground" % [at])
 
 
-func test_everybody_everything_and_every_sign_is_reached_and_seen() -> void:
+func test_everybody_everything_and_every_sign_on_the_way_to_vallecas_is_reached_and_seen() -> void:
 	for map: String in MAPS:
-		var reached := _reached(map)
-		var spots := {}
-		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
-			spots[n.id] = Vector2i(n.at[0], n.at[1])
-		for s: Dictionary in LillomonMaps.MAPS[map].signs:
-			spots[s.text] = Vector2i(s.at[0], s.at[1])
-			assert_eq(LillomonMaps.tile(map, spots[s.text]), "s", s.text)
-		for f: Dictionary in LillomonMaps.finds(map):
-			spots[f.id] = Vector2i(f.at[0], f.at[1])
-		for id: String in spots:
-			var at: Vector2i = spots[id]
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.ZERO].any(func(d: Vector2i) -> bool: return reached.has(at + d)), "%s of %s is reached" % [id, map])
-			for b: Dictionary in LillomonTiles.buildings(map):
-				var art: Texture2D = load(b.picture)
-				var foot: int = (b.at.y + b.size.y) * TILE
-				var box := Rect2(b.at.x * TILE, foot - art.get_height(), art.get_width(), art.get_height())
-				assert_false((at.y + 1) * TILE < foot and box.has_point(Vector2(at) * TILE + Vector2(TILE / 2.0, TILE / 2.0)), "%s of %s is not behind %s" % [id, map, b.picture.get_file()])
+		reached_and_seen(map, Reach.opened_up(map))
+		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
+			assert_eq(LillomonMaps.tile(map, Vector2i(sign.at[0], sign.at[1])), "s", sign.text)
 
 
 func test_nobody_is_ever_shut_in() -> void:
 	for map: String in MAPS:
-		var size := LillomonMaps.size(map)
-		for y in size.y:
-			for x in size.x:
-				var at := Vector2i(x, y)
-				if LillomonMaps.walkable(map, at) and _reached_from_outside(map, at):
-					assert_false(LillomonMaps.shut_in(map, at, {}), "%s %s" % [map, at])
+		for at: Vector2i in Reach.opened_up(map):
+			if LillomonMaps.walkable(map, at):
+				assert_false(LillomonMaps.shut_in(map, at, {}), "%s %s" % [map, at])
 
 
-var _by_map := {}
-
-
-func _reached_from_outside(map: String, at: Vector2i) -> bool:
-	if not _by_map.has(map):
-		_by_map[map] = _reached(map)
-	return _by_map[map].has(at)
-
-
-func test_each_place_has_what_it_is_known_by() -> void:
+func test_each_place_on_the_way_to_vallecas_has_what_it_is_known_by() -> void:
 	var pictures := func(map: String) -> Array: return LillomonTiles.buildings(map).map(func(b: Dictionary) -> String: return b.picture.get_file().get_basename())
 	var over := func(map: String) -> Array: return LillomonMaps.MAPS[map].get("over", []).map(func(piece: Dictionary) -> String: return piece.picture)
 	for held: String in ["cuartel_11", "iglesia_vicalvaro_8", "shop_4", "vet_4"]:
@@ -171,7 +129,7 @@ func test_each_place_has_what_it_is_known_by() -> void:
 
 
 func test_the_top_of_the_hill_is_climbed_by_its_path() -> void:
-	var reached := _reached("almodovar")
+	var reached := Reach.opened_up("almodovar")
 	for at: Vector2i in [Vector2i(15, 19), Vector2i(7, 16), Vector2i(15, 14), Vector2i(20, 12), Vector2i(15, 11), Vector2i(9, 8), Vector2i(14, 2)]:
 		assert_true(reached.has(at), "%s" % at)
 	assert_false(reached.has(Vector2i(15, 17)), "and by nowhere else")
@@ -188,15 +146,8 @@ func test_the_glider_is_a_model_beside_the_man_who_flies_it_and_a_mast_stands_on
 	assert_has(pieces.map(func(p: Dictionary) -> String: return p.picture), "antena_almodovar")
 
 
-func test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing() -> void:
-	var lead := LillomonMaps.npc("bar", "primo_ruben")
-	for map: String in FIGHTS:
-		for id: String in FIGHTS[map]:
-			var n := LillomonMaps.npc(map, id)
-			assert_true(LillomonMaps.trainers().has(id), "%s fights" % id)
-			assert_eq(n.get("pays", 1.0), 0.1, id)
-			assert_true(n.has("gives"), "%s hands something over" % id)
-			assert_false(lead.needs.has(id))
+func test_the_new_fights_on_the_way_to_vallecas_can_be_walked_past_and_pay_a_share_and_a_thing() -> void:
+	fights_are_optional(FIGHTS)
 
 
 func test_everything_said_there_is_written_in_both_languages() -> void:

@@ -1,7 +1,7 @@
 extends GutTest
 ## The houses built on the empty lots of Alovera, Azuqueca and Mejorada, and who lives in them.
 
-const SIDES := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const Reach := preload("res://tests/reach.gd")
 ## town -> its new pictures, by the tile of their top left corner.
 const BUILT := {
 	"alovera": {"30,1": "bloque_ropa_5", "30,8": "pisos_alovera_5", "30,14": "bloque_5", "12,2": "bloque_ropa_5", "24,1": "casa_5", "26,32": "nave_blanca_6"},
@@ -14,20 +14,6 @@ const NEIGHBOURS := {
 	"mejorada": ["pescador_mejorada", "vecino_rio_mejorada", "madre_mejorada", "nina_mejorada", "jubilada_mejorada"],
 	"villanueva": ["vecino_castillo", "abuela_villanueva", "nina_rotonda"],
 }
-
-
-func _reached(map: String) -> Dictionary:
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in SIDES:
-			if LillomonMaps.can_step(map, here, here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
 
 
 func _people(town: String) -> int:
@@ -48,7 +34,7 @@ func _built(map: String) -> int:
 
 func test_the_new_houses_stand_on_their_lots_with_a_door_that_is_walked_up_to() -> void:
 	for map: String in BUILT:
-		var free := _reached(map)
+		var free := Reach.opened_up(map)
 		for at: String in BUILT[map]:
 			var picture: String = BUILT[map][at]
 			assert_eq(LillomonMaps.MAPS[map].pictures.get(at, ""), picture, "%s at %s of %s" % [picture, at, map])
@@ -68,11 +54,11 @@ func test_the_new_houses_stand_on_their_lots_with_a_door_that_is_walked_up_to() 
 
 func test_the_new_neighbours_are_reached_and_speak_twice_in_both_languages() -> void:
 	for map: String in NEIGHBOURS:
-		var free := _reached(map)
+		var free := Reach.opened_up(map)
 		for id: String in NEIGHBOURS[map]:
 			var who: Dictionary = LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.id == id).front()
 			var at := Vector2i(who.at[0], who.at[1])
-			assert_true(SIDES.any(func(side: Vector2i) -> bool: return free.has(at + side)), "%s is walked up to" % id)
+			assert_true(Reach.beside(free, at), "%s is walked up to" % id)
 			assert_false(who.has("team"), "%s only talks" % id)
 			for language: String in ["es", "en"]:
 				for part: String in ["", "_2"]:
@@ -81,13 +67,13 @@ func test_the_new_neighbours_are_reached_and_speak_twice_in_both_languages() -> 
 
 func test_no_way_person_sign_or_find_of_the_old_towns_is_shut_by_a_new_house() -> void:
 	for map: String in BUILT:
-		var free := _reached(map)
+		var free := Reach.opened_up(map)
 		var town: Dictionary = LillomonMaps.MAPS[map]
 		for e: Dictionary in town.exits:
 			assert_true(free.has(Vector2i(e.at[0], e.at[1])), "a way out of %s" % map)
 		for thing: Dictionary in town.npcs + town.signs + town.get("finds", []):
 			var at := Vector2i(thing.at[0], thing.at[1])
-			assert_true(free.has(at) or SIDES.any(func(side: Vector2i) -> bool: return free.has(at + side)), "%s of %s is reached" % [thing.get("id", thing.get("text", "")), map])
+			assert_true(free.has(at) or Reach.beside(free, at), "%s of %s is reached" % [thing.get("id", thing.get("text", "")), map])
 
 
 func test_the_bigger_town_has_more_houses() -> void:
@@ -112,7 +98,7 @@ func test_mejorada_ends_in_a_street_before_the_river_and_the_way_to_it_starts_at
 		var land := Vector2i(back.land[0], back.land[1])
 		assert_eq(land.y, size.y - 2, "the way back lands beside the way out")
 		assert_true(LillomonMaps.walkable("mejorada", land))
-	var free := _reached("mejorada")
+	var free := Reach.opened_up("mejorada")
 	for y in 31:
 		for x in size.x:
 			var save := LillomonSave.new()
@@ -224,4 +210,3 @@ func test_nothing_stands_over_the_children_and_the_traces_seen_on_the_road_befor
 				assert_eq(_hidden_by(standing, Rect2(Vector2(sign.at[0], sign.at[1]) * tile, Vector2(tile, tile)), int(sign.at[1])), "", "the post that tells of it is seen")
 	assert_eq(children, 8, "the seven children, one of them twice")
 	assert_ne(_hidden_by(_standing("guadalajara"), Rect2(10 * tile, 7 * tile, tile, tile), 7), "", "the rule sees a building over whoever stood behind it")
-
