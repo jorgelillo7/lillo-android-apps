@@ -28,6 +28,9 @@ const THEMES := {
 		"fireball": Color("#FF7A1A"), "landing": Color(0.95, 0.15, 0.05, 0.55), "flash": Color("#FFFBEA"),
 		"bone": Color("#F4EEDC"), "shockwave": Color(1.0, 0.95, 0.8, 0.8), "leader_ring": Color("#FFD23F"),
 		"squad_glow": 0.0,
+		"ruler": Color("#DDB27C"), "ruler_grain": Color("#CB9A62"), "ruler_ink": Color(0.36, 0.19, 0.1, 0.62), "ruler_rim": Color("#A9A3A0"),
+		"cloud_lit": Color("#FFF8EC"), "cloud_shade": Color("#F7A98C"), "sun_disc": Color("#FFF3C4"), "sun_halo": Color(1.0, 0.86, 0.55, 0.6),
+		"desk_shade": Color("#A8707A"), "desk_haze": 0.36,
 	},
 	"night": {
 		"sky_top": Color("#070A1A"), "sky": Color("#26305E"), "ambient": Color("#6A74A8"),
@@ -52,6 +55,9 @@ const THEMES := {
 		"bone": Color("#E8F7FF"), "shockwave": Color(0.25, 0.9, 1.0, 0.8), "leader_ring": Color("#FFD60A"),
 		# The blue moonlight darkens warm squad colours (orange reads brown): the squad shines a little.
 		"squad_glow": 0.45,
+		"ruler": Color("#3B3152"), "ruler_grain": Color("#2E2745"), "ruler_ink": Color(0.62, 0.72, 1.0, 0.5), "ruler_rim": Color("#5B6290"),
+		"cloud_lit": Color("#5A68AE"), "cloud_shade": Color("#2A3268"), "sun_disc": Color("#F4F0D8"), "sun_halo": Color(0.55, 0.65, 1.0, 0.35),
+		"desk_shade": Color("#2C3266"), "desk_haze": 0.45,
 	},
 }
 
@@ -65,6 +71,11 @@ const SQUADS := {
 	"lime": [Color("#A3E635"), Color("#4D7C0F")],
 	"white": [Color("#F2F2F7"), Color("#8A8AA0")],
 }
+## A pencil soldier's bare wood: pale beside a squad's colour, or cedar beside one paler than
+## PALE_SQUAD (its luminance), which would melt into it.
+const PENCIL_WOOD := Color("#FFEBC8")
+const PENCIL_CEDAR := Color("#D08E6C")
+const PALE_SQUAD := 0.85
 ## Boss colours, one per boss in turn: each stays apart from every squad colour and both tracks
 ## with every kind of colour vision (tests).
 const BOSS_COLOURS := [Color("#9B2FD1"), Color("#DC2626"), Color("#5B3FE0"), Color("#A21CAF"),

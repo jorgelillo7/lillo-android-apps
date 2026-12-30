@@ -52,6 +52,8 @@ const NAME_FONT := LilloTheme.TITLE_FONT
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
 const FIGURE_HEIGHT := 0.85
+## The room the loose crowd leaves to the deck's and the screen's edge, in metres.
+const EDGE := 0.45
 ## The squad seen from behind is a field of hoods: bigger heads, a body painted darker than the
 ## hood below the neck (a share of the figure's height) and a brighter rim split it into soldiers.
 const SQUAD_GROW := {"head": 1.15}
@@ -118,6 +120,10 @@ var leader_name := SummandosLeaders.FIRST
 ## the tree.
 var soldier_name := ""
 var soldier_shadows: LilloCrowdView
+## What stands round the deck with the designed soldiers, and how far the camera has moved off for a
+## big crowd of them (SummandosSoldiers.stand_off).
+var desk: SummandosDesk
+var stood_off := 1.0
 ## The leader's clip while the squad shoots.
 var leader_shoot := SHOOT
 ## The leader's AnimationPlayer when it is a model, to switch between running and shooting.
@@ -210,6 +216,8 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 	formation_cache.clear()
 	shown_row = 0
 	pulled = pull_back(level.start_soldiers)
+	if soldier_shadows:
+		stood_off = SummandosSoldiers.stand_off(level.start_soldiers)
 	last_soldiers = level.start_soldiers
 	count_left = 0.0
 	for node in row_nodes:
@@ -252,6 +260,10 @@ func _build() -> void:
 	add_child(ground)
 	scenery = SummandosScenery.new(palette)
 	add_child(scenery)
+	if SummandosSoldiers.exists(soldier_name):
+		ground.material_override = SummandosDesk.ruler(palette)
+		desk = SummandosDesk.new(palette)
+		add_child(desk)
 
 	var outline := Color(palette.outline, 0.9)
 	var archer := SummandosModels.scene("Rogue_Hooded.glb")
@@ -350,25 +362,54 @@ func _enlist(name: String) -> void:
 	add_child(soldier_shadows)
 
 
-## The squad of designed soldiers round `x`, `z`, in SummandosSoldiers.crowd's loose round shape,
-## kept whole on the deck.
+## The squad of designed soldiers behind (`x`, `z`), loose and round (SummandosSoldiers.crowd), moved
+## aside as little as it takes to stand whole on the deck and on the screen.
 func _draw_loose(count: int, x: float, z: float) -> void:
-	var key := "loose%d" % count
+	var near := run_rig(rig, pull_back(count), close_rig) * SummandosSoldiers.stand_off(count)
+	var view := {"height": near.x, "back": near.y, "ahead": near.z, "look_y": 0.0}
+	var key := "loose%d/%s" % [count, near]
 	if not formation_cache.has(key):
 		if formation_cache.size() > 64:
 			formation_cache.clear()
-		formation_cache[key] = SummandosSoldiers.crowd(count, TRACK_WIDTH - 1.0)
+		formation_cache[key] = SummandosSoldiers.crowd(count, _ground_behind(view) - SummandosSoldiers.BEHIND,
+			_half_view(view, 0.0) - EDGE, _half_view(view, 0.0) - _half_view(view, -1.0))
 	var crowd: Dictionary = formation_cache[key]
-	var room := maxf(0.0, TRACK_WIDTH * 0.5 - 0.4 - float(crowd.half_width))
-	var at := Vector3(clampf(x, -room, room), 0.0, z)
 	var points: PackedVector3Array = crowd.points.duplicate()
+	var left := -INF
+	var right := INF
+	for point in points:
+		var room := minf(TRACK_WIDTH * 0.5 - EDGE, _half_view(view, point.z) - EDGE + x * 0.35)
+		right = minf(right, room - point.x)
+		room = minf(TRACK_WIDTH * 0.5 - EDGE, _half_view(view, point.z) - EDGE - x * 0.35)
+		left = maxf(left, -room - point.x)
+	var at := Vector3((left + right) * 0.5 if left > right else clampf(x, left, right), 0.0, z)
 	for i in points.size():
 		points[i] += at
 	soldiers_view.show_points(points, crowd.scales, crowd.yaws)
 	for i in points.size():
 		points[i].y = 0.03
 	points.append(Vector3(x, 0.03, z + 0.2))
-	soldier_shadows.show_points(points)
+	var sizes: PackedFloat32Array = crowd.scales.duplicate()
+	sizes.append(SummandosSoldiers.LEADER_SCALE)
+	soldier_shadows.show_points(points, sizes)
+
+
+## How far behind the squad's leader the ground is still on screen for `view` (see screen_point).
+func _ground_behind(view: Dictionary) -> float:
+	var size := get_viewport().get_visible_rect().size
+	var half := tan(deg_to_rad(camera.fov) * 0.5)
+	var half_h := half * size.y / size.x if camera.keep_aspect == Camera3D.KEEP_WIDTH else half
+	var lowest := atan2(view.height, view.back + view.ahead) + atan(half_h * 0.93)
+	return maxf(0.5, view.back - float(view.height) / tan(lowest))
+
+
+## Half the width of ground on screen `z` metres from the leader for `view`.
+func _half_view(view: Dictionary, z: float) -> float:
+	var size := get_viewport().get_visible_rect().size
+	var half := tan(deg_to_rad(camera.fov) * 0.5)
+	var half_w := half if camera.keep_aspect == Camera3D.KEEP_WIDTH else half * size.x / size.y
+	var forward := Vector2(view.back + view.ahead, -float(view.height)).normalized()
+	return forward.dot(Vector2(z + float(view.back), -float(view.height))) * half_w
 
 
 ## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
@@ -455,7 +496,7 @@ func _fit_camera() -> void:
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = FOV_SIDEWAYS
-		rig = RIG_SIDEWAYS
+		rig = SummandosSoldiers.RIG_SIDEWAYS if SummandosSoldiers.exists(soldier_name) else RIG_SIDEWAYS
 		close_rig = Vector3.ONE
 		board_growth = BOARD_SIDEWAYS
 		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
@@ -696,6 +737,8 @@ func draw_idle() -> void:
 	camera.position = Vector3(0, rig.x, -rig.y)
 	camera.look_at(Vector3(0, 0, rig.z))
 	scenery.follow(camera.position.z)
+	if desk:
+		desk.follow(camera.position.z)
 
 
 func draw_run(run: SummandosRun, delta: float) -> void:
@@ -779,12 +822,16 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		boss_view.show_points(boss_points)
 	_draw_bullets(run, delta)
 	_draw_fireballs(run)
+	if soldier_shadows:
+		stood_off = lerpf(stood_off, SummandosSoldiers.stand_off(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	pulled = lerpf(pulled, pull_back(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
 	var view := _view_for(fight)
 	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
 	camera.look_at(Vector3(x * 0.35, view.look_y, run.z + view.ahead) + jolt)
 	scenery.follow(camera.position.z)
+	if desk:
+		desk.follow(camera.position.z)
 
 
 ## The count after a gate: it runs from what the squad had and flashes the gain or loss colour,
@@ -835,7 +882,7 @@ static func run_rig(full: Vector3, pulled_back: float, close := CLOSE_RIG) -> Ve
 ## The camera between the run's rig (0) and the boss fight's (1), eased. The fight's camera is
 ## worked out from the full rig, whatever the squad's size.
 func _view_for(near: float) -> Dictionary:
-	var near_rig := run_rig(rig, pulled, close_rig)
+	var near_rig := run_rig(rig, pulled, close_rig) * stood_off
 	var run_view := {"height": near_rig.x, "back": near_rig.y, "ahead": near_rig.z, "look_y": 0.0}
 	if near <= 0.0:
 		return run_view

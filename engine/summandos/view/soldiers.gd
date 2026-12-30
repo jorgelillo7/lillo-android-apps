@@ -8,22 +8,36 @@ const DIR := "res://assets/soldiers/"
 const SHADER := preload("res://view/toy.gdshader")
 const SHADOW := preload("res://view/ground_shadow.gdshader")
 ## Each soldier's height drawn, in metres: a crest or a point rises over the same body.
-const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 0.92}
+const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 0.78}
 ## How much bigger the leader is than his soldiers.
 const LEADER_SCALE := 1.5
 const OUTLINE_WIDTH := 2.6
 ## The outline yields to the faces it touches where two parts meet (outline.gdshader's depth_push).
 const OUTLINE_PUSH := 0.003
-## How far apart the crowd stands, in metres: SPREAD up to a hundred, closing to TIGHT at capacity.
-const SPREAD := 0.5
-const TIGHT := 0.42
-## How much wider than deep the crowd is, so its last soldiers stay on screen.
-const OVAL := 1.3
+## How far apart the crowd stands, in metres, and the most it covers across. A crowd too big for the
+## ground in view at that spacing stands closer, each soldier smaller by the same share.
+const SPREAD := 0.53
+const WIDEST := 9.0
+## Every soldier is drawn up to DRAWN_ALL; of those beyond only this share, since no more fit in view
+## without turning into a texture. The number over the squad always tells the true count.
+const DRAWN_ALL := 200
+const DRAWN_BEYOND := 0.17
+## The smallest a soldier is drawn to fit the ground in view, a share of his size: past it fewer are
+## drawn. Only a big squad on a short sideways screen gets there.
+const SMALLEST := 0.6
+## The camera sideways (height, behind, ahead), further back than the game's own, whose squad runs
+## below the screen's edge.
+const RIG_SIDEWAYS := Vector3(8.5, 11.0, 11.0)
+## How much further the camera stands behind a crowd of FULL_VIEW or more, from none at DRAWN_ALL / 2.
+const STAND_OFF := 0.2
+const FULL_VIEW := 400
+## How far behind the leader the first soldier runs.
+const BEHIND := 0.55
 ## How much each soldier strays from his place (a share of the spacing), turns (radians) and differs
 ## in size.
-const STRAY := 0.13
-const TURN := 0.14
-const SIZE := 0.05
+const STRAY := 0.12
+const TURN := 0.16
+const SIZE := 0.06
 const SHADOW_SIZE := 0.68
 
 
@@ -45,6 +59,7 @@ static func material(palette: Dictionary) -> ShaderMaterial:
 	toy.set_shader_parameter("team", palette.squad)
 	toy.set_shader_parameter("light_tint", light)
 	toy.set_shader_parameter("shade_tint", light * Color(0.62, 0.5, 0.66))
+	toy.set_shader_parameter("wood", wood(palette.squad))
 	LilloMaterials.outlined(toy, palette.outline, SummandosModels.outline_width() * OUTLINE_WIDTH / SummandosModels.OUTLINE_WIDTH)
 	(toy.next_pass as ShaderMaterial).set_shader_parameter("depth_push", OUTLINE_PUSH)
 	return toy
@@ -75,25 +90,51 @@ static func shadows(capacity: int) -> LilloCrowdView:
 	return LilloCrowdView.new(quad, material, capacity)
 
 
+## The bare wood that shows beside `squad`'s colour.
+static func wood(squad: Color) -> Color:
+	return SummandosPalette.PENCIL_CEDAR if squad.get_luminance() > SummandosPalette.PALE_SQUAD else SummandosPalette.PENCIL_WOOD
+
+
+## How many of `count` soldiers are drawn.
+static func drawn(count: int) -> int:
+	return mini(count, DRAWN_ALL) + int(maxi(0, count - DRAWN_ALL) * DRAWN_BEYOND)
+
+
+## How many times further than usual the camera stands for `count` soldiers.
+static func stand_off(count: int) -> float:
+	return 1.0 + STAND_OFF * smoothstep(DRAWN_ALL * 0.5, FULL_VIEW, count)
+
+
 ## Where `count` soldiers stand behind their leader (at the origin, looking down +z), in a loose
-## oval crowd no wider than `width`, which only grows backwards once it fills it: `points`, and each one's
-## `scales` and `yaws`. A soldier's place in the round is his own, so the crowd grows at its edge.
-static func crowd(count: int, width: float) -> Dictionary:
-	var spacing := lerpf(SPREAD, TIGHT, smoothstep(100.0, 600.0, count))
-	# Sunflower seeds spaced like this fill a disc as densely as a hexagonal grid of `spacing`.
-	var step := spacing * 0.525
-	var radius := step * sqrt(float(count))
-	var squeeze := minf(sqrt(OVAL), width * 0.5 / maxf(0.01, radius))
+## oval crowd no deeper than `depth`, inside the ground in view: `half_view` wide each way beside
+## the leader and `narrowing` less for each metre behind him, never over WIDEST across. Returns
+## `points`, and each one's `scales` and `yaws`.
+static func crowd(count: int, depth: float, half_view: float, narrowing: float) -> Dictionary:
+	var shown := drawn(count)
+	# An oval with room for each on a hexagonal grid SPREAD apart, squeezed to fit the ground in view.
+	var needed := shown * 0.866 * SPREAD * SPREAD / PI
+	var deep := minf(depth * 0.5, sqrt(needed / 1.25))
+	var wide := 0.0
+	for i in 4:
+		# The widest oval this deep whose every point keeps to the narrowing view.
+		var middle := half_view - narrowing * (BEHIND + deep)
+		wide = clampf(sqrt(maxf(0.0, middle * middle - pow(narrowing * deep, 2.0))), 0.5, WIDEST * 0.5)
+		wide = minf(wide, needed / maxf(0.01, deep))
+		deep = minf(depth * 0.5, needed / maxf(0.01, wide))
+	var closer := minf(1.0, sqrt(wide * deep / maxf(0.01, needed)))
+	if shown > 0 and closer < SMALLEST:
+		shown = maxi(1, int(shown * pow(closer / SMALLEST, 2.0)))
+		closer = SMALLEST
 	var random := RandomNumberGenerator.new()
 	random.seed = 7
 	var points := PackedVector3Array()
 	var scales := PackedFloat32Array()
 	var yaws := PackedFloat32Array()
-	for i in count:
-		var r := step * sqrt(i + 0.5)
+	for i in shown:
+		var r := sqrt((i + 0.5) / shown)
 		var angle := i * PI * (3.0 - sqrt(5.0))
-		var stray := Vector3(random.randf_range(-1, 1), 0, random.randf_range(-1, 1)) * STRAY * spacing
-		points.append(Vector3(r * cos(angle) * squeeze, 0, r * sin(angle) / squeeze - radius / squeeze - 0.55) + stray)
-		scales.append(1.0 + random.randf_range(-SIZE, SIZE))
+		var stray := Vector3(random.randf_range(-1, 1), 0, random.randf_range(-1, 1)) * STRAY * SPREAD * closer
+		points.append(Vector3(r * cos(angle) * wide, 0, r * sin(angle) * deep - deep - BEHIND) + stray)
+		scales.append(closer * (1.0 + random.randf_range(-SIZE, SIZE)))
 		yaws.append(PI + random.randf_range(-TURN, TURN))
-	return {"points": points, "scales": scales, "yaws": yaws, "half_width": radius * squeeze}
+	return {"points": points, "scales": scales, "yaws": yaws}

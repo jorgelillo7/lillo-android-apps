@@ -7,7 +7,8 @@ scripts/engine-assets.sh. One mesh, one material, no texture:
 - vertex colour: the part's own colour (or a grey for a part in the squad's colour) with the soft
   shade of its creases and of its lower half baked in;
 - UV.x: 1 where the squad's colour goes, 0 elsewhere;
-- UV.y: how it shines: 0 cloth, 0.3 silk, 0.5 plastic or enamel, 1 metal (view/toy.gdshader).
+- UV.y: how it shines: 0 cloth, 0.08 bare wood (white, the game paints it), 0.3 silk, 0.5 plastic or enamel, 0.6 lacquer with one long
+  streak, 1 metal (view/toy.gdshader).
 Running_A carries the weapon level at the right side instead of trailing it, so it is seen from
 behind; the other clips are KayKit's own.
 
@@ -37,7 +38,7 @@ BONES = ["root", "hips", "spine", "chest", "head"] + [
     f"{bone}.{side}" for side in "lr" for bone in
     ("upperarm", "lowerarm", "wrist", "hand", "handslot", "upperleg", "lowerleg", "foot", "toes")]
 
-CLOTH, SILK, PLASTIC, METAL = 0.0, 0.3, 0.5, 1.0
+CLOTH, BARE, SILK, PLASTIC, LACQUER, METAL = 0.0, 0.08, 0.3, 0.5, 0.6, 1.0
 
 
 def paint(code: str, shine: float = CLOTH) -> tuple:
@@ -345,58 +346,58 @@ def crossbow(s: Soldier, stock, limbs, trim) -> None:
            [CREAM, trim], "handslot.r", Vector((0, 0, 1)), hand)
 
 
+def hexagon(radius: float, z: float, cut: float = 0.2) -> list:
+    """Twelve points: a hexagon with a flat to the front and back and its corners cut."""
+    points = []
+    for k in range(6):
+        here, before, after = (Vector((math.cos(math.radians(60 * k + d)), math.sin(math.radians(60 * k + d))))
+                               for d in (0, -60, 60))
+        for other in (before, after):
+            p = (here * (1 - cut) + other * cut) * radius
+            points.append((p.x, p.y, z))
+    return points
+
+
+def prism(s: Soldier, rings: list, paints: list, bone, place: Matrix = Matrix(), bottom=None, top=None) -> None:
+    """Rings of equal length joined from bottom to top, one material per band."""
+    sides = len(rings[0])
+    points = [p for ring in rings for p in ring]
+    faces, colours = [], []
+    for n in range(len(rings) - 1):
+        for i in range(sides):
+            j = (i + 1) % sides
+            faces.append((n * sides + i, n * sides + j, (n + 1) * sides + j, (n + 1) * sides + i))
+            colours.append(paints[n])
+    if bottom:
+        faces.append(tuple(reversed(range(sides))))
+        colours.append(bottom)
+    if top:
+        faces.append(tuple(range(len(points) - sides, len(points))))
+        colours.append(top)
+    s.add(points, faces, colours, bone, place)
+
+
 def pencil() -> Soldier:
-    """A sharpened pencil on legs: squad-coloured lead and paint, bare wood between them, a metal
-    ferrule for a belt and the pink rubber below it, a page of squared paper for a cape and a
-    crossbow made of a ruler."""
+    """A fat pencil on legs: lacquered barrel and a big rounded lead in the squad's colour, a collar of
+    pale wood between them, a gold ferrule for a belt, a pink rubber below it and a crossbow made
+    of a ruler."""
     s = Soldier()
-    bare = paint("F8D09A")
-    rubber = paint("FF8FA3")
-    paper = paint("FFFBF0")
-    line = paint("5AA9E6")
+    # White here: the game paints it, paler or darker than the squad (SummandosSoldiers.wood).
+    wood = paint("FFFFFF", BARE)
+    rubber = paint("FF7F9C", SILK)
+    old_gold = paint("C97F16", METAL)
     ruler = paint("FFD33D", PLASTIC)
-
-    def ring(radius: float, z, cut: float = 0.2) -> list:
-        """Twelve points: a hexagon with a flat to the front and back and its corners cut."""
-        points = []
-        for k in range(6):
-            corner = math.radians(60 * k)
-            a, b = (Vector((math.cos(corner + math.radians(d)), math.sin(corner + math.radians(d)))) for d in (-60, 60))
-            here = Vector((math.cos(corner), math.sin(corner)))
-            for other in (a, b):
-                p = (here * (1 - cut) + other * cut) * radius
-                points.append((p.x, p.y, z))
-        return points
-
-    def prism(rings: list, paints: list, bone, place: Matrix = Matrix(), top=None, bottom=None) -> None:
-        points = [p for r in rings for p in r]
-        faces, colours = [], []
-        for n in range(len(rings) - 1):
-            for i in range(12):
-                j = (i + 1) % 12
-                faces.append((n * 12 + i, n * 12 + j, n * 12 + 12 + j, n * 12 + 12 + i))
-                # A corner's cut catches the light along its whole length.
-                look = paints[n]
-                colours.append((*(c * 1.3 for c in look[:3]), *look[3:]) if look[3] and i % 2 == 0 else look)
-        if bottom:
-            faces.append(tuple(reversed(range(12))))
-            colours.append(bottom)
-        if top:
-            points.append(top[0])
-            for i in range(12):
-                faces.append(((len(rings) - 1) * 12 + i, (len(rings) - 1) * 12 + (i + 1) % 12, len(points) - 1))
-                colours.append(top[1])
-        s.add(points, faces, colours, bone, place)
-
     # Body: rubber, ferrule, paint.
-    prism([ring(0.36, 0.36), ring(0.45, 0.42), ring(0.46, 0.56), ring(0.5, 0.57), ring(0.5, 0.64), ring(0.465, 0.66), ring(0.5, 0.68),
-           ring(0.5, 0.76), ring(0.45, 0.78), ring(0.42, 1.12), ring(0.2, 1.24)],
-          [rubber, rubber, STEEL, STEEL, DARK_STEEL, DARK_STEEL, STEEL, STEEL, squad(0.75), squad(0.75)], torso, bottom=rubber)
-    s.limbs(squad(0.62), paint("FFFFFF", PLASTIC), DARK, CREAM, arm=0.115, leg=0.12, hand=0.18)
-    # Head: paint up to the scallops the sharpener leaves, wood, lead.
-    prism([ring(0.42, 1.2), ring(0.6, 1.24), ring(0.635, 1.36), ring(0.62, 1.87)], [DARK, squad(), squad()], "head")
+    prism(s, [hexagon(0.42, 0.31), hexagon(0.57, 0.36), hexagon(0.6, 0.47), hexagon(0.59, 0.6), hexagon(0.65, 0.61), hexagon(0.65, 0.69),
+              hexagon(0.61, 0.71), hexagon(0.65, 0.73), hexagon(0.65, 0.83), hexagon(0.55, 0.86), hexagon(0.48, 1.14), hexagon(0.2, 1.24)],
+          [rubber, rubber, rubber, GOLD, GOLD, old_gold, old_gold, GOLD, GOLD, squad(0.8), squad(0.8)], torso, bottom=rubber)
+    s.limbs(squad(0.7), paint("FFFFFF", PLASTIC), DARK, LEATHER, arm=0.12, leg=0.13, hand=0.18)
+    # Head: lacquer up to the scallops the sharpener leaves, wood, lead.
+    radius = 0.745
+    prism(s, [hexagon(0.5, 1.18), hexagon(0.69, 1.22), hexagon(radius, 1.33), hexagon(radius, 1.95)],
+          [DARK, squad(1.0, LACQUER), squad(1.0, LACQUER)], "head")
     # Twenty-four points where paint meets wood, dipping at each corner and rising on each flat.
-    low = ring(0.62, 0.0)
+    low = hexagon(radius, 0.0)
     edge, base = [], []
     for i in range(12):
         a, b = Vector(low[i]), Vector(low[(i + 1) % 12])
@@ -404,40 +405,25 @@ def pencil() -> Soldier:
         for k in range(2):
             p = a.lerp(b, k / 2)
             # Tucked just inside the paint, so no gap opens in the outline between them.
-            edge.append((p.x * 0.985, p.y * 0.985, 1.78))
-            rise = (0.24 if k else 0.03) if flat else (0.0 if k else 0.03)
-            shrink = 1 - rise * 0.9
-            base.append((p.x * shrink * 1.004, p.y * shrink * 1.004, 1.86 + rise))
-    tip = [(p[0] * 0.305, p[1] * 0.305, 2.46) for p in edge]
-    points = edge + base + tip + [(0, 0, 2.74)]
-    faces, colours = [], []
-    for n, colour in ((0, squad(1.0, CLOTH)), (1, bare)):
-        for i in range(24):
-            j = (i + 1) % 24
-            faces.append((n * 24 + i, n * 24 + j, n * 24 + 24 + j, n * 24 + 24 + i))
-            colours.append(colour)
-    for i in range(24):
-        faces.append((48 + i, 48 + (i + 1) % 24, 72))
-        colours.append(squad(0.85))
-    s.add(points, faces, colours, "head")
-    s.eyes(-0.56, 1.56, 0.17, 0.075)
+            edge.append((p.x * 0.985, p.y * 0.985, 1.86))
+            rise = (0.11 if k else 0.02) if flat else (0.0 if k else 0.02)
+            shrink = 1.004 - rise * 1.43
+            base.append((p.x * shrink, p.y * shrink, 1.94 + rise))
+    rings = [edge, base]
+    for share, z in ((0.42, 2.31), (0.31, 2.45), (0.17, 2.55), (0.06, 2.575)):
+        rings.append([(p[0] * share, p[1] * share, z) for p in edge])
+    prism(s, rings, [squad(1.0, CLOTH), wood, squad(1.0), squad(1.0), squad(1.0)], "head", top=squad(1.0))
+    s.eyes(-0.655, 1.58, 0.19, 0.085)
     for side in (-1, 1):
-        s.ball((side * 0.33, -0.53, 1.42), (0.08, 0.03, 0.05), rubber, "head", 6, 3)
-    # Squared paper for a cape.
-    rows = []
-    stops = [0.0, 0.2, 0.28, 0.48, 0.56, 0.76, 0.84, 1.0]
-    for t in stops:
-        half = 0.42 + 0.14 * t
-        rows.append([(-u * half, 0.42 + 0.34 * t - 0.1 * u * u, 1.26 - 0.74 * t) for u in (-1, 0, 1)])
-    s.sheet(rows, 0.045, [paper, line, paper, line, paper, line, paper], cape_weight)
-    # The ruler crossbow, a sharpened pencil for a bolt.
+        s.ball((side * 0.38, -0.625, 1.43), (0.085, 0.03, 0.055), rubber, "head", 6, 3)
+    # The ruler crossbow, a sharpened pencil for a bolt, held clear of the wide head.
     hand = in_hand()
-    s.box((0.1, 0.05, 0.1), (0.95, 0.15, 0.15), 0.04, WOOD, "handslot.r", hand)
-    s.box((0.5, 0.18, 0.2), (0.28, 0.08, 1.5), 0.025, ruler, "handslot.r", hand)
+    s.box((0.1, 0.05, 0.14), (0.95, 0.15, 0.2), 0.04, WOOD, "handslot.r", hand)
+    s.box((0.5, 0.18, 0.36), (0.3, 0.08, 1.5), 0.025, ruler, "handslot.r", hand)
     for k in range(5):
-        s.box((0.44 if k % 2 else 0.47, 0.225, 0.2 + (k - 2) * 0.28), (0.12 if k % 2 else 0.18, 0.02, 0.06), 0.008, DARK, "handslot.r", hand)
-    s.tube([(-0.2, 0.25, 0.1), (0.62, 0.25, 0.1), (0.84, 0.25, 0.1)], [(0.07, 0.07), (0.07, 0.07), (0.01, 0.01)], 6,
-           [squad(1.0), bare], "handslot.r", Vector((0, 0, 1)), hand)
+        s.box((0.44 if k % 2 else 0.47, 0.225, 0.36 + (k - 2) * 0.28), (0.12 if k % 2 else 0.18, 0.02, 0.06), 0.008, DARK, "handslot.r", hand)
+    s.tube([(-0.2, 0.25, 0.14), (0.62, 0.25, 0.14), (0.84, 0.25, 0.14)], [(0.07, 0.07), (0.07, 0.07), (0.01, 0.01)], 6,
+           [squad(1.0), wood], "handslot.r", Vector((0, 0, 1)), hand)
     return s
 
 
@@ -483,7 +469,9 @@ def cull(soldier: Soldier, points: list) -> None:
         limb = any(b[-2:] in (".l", ".r") and "handslot" not in b for b in soldier.weights[face[0]])
         corners = [points[i] for i in face]
         middle = sum(corners, Vector()) / len(corners)
-        normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
+        # Over the whole face, as its first corners may stand in line; scaled up, as a tiny face's rounds to nothing.
+        spokes = [(c - corners[0]) * 1000 for c in corners[1:]]
+        normal = sum((a.cross(b) for a, b in zip(spokes, spokes[1:])), Vector()).normalized()
         if limb or not all(buried(middle.lerp(c, 0.9), normal) for c in corners) or not buried(middle, normal):
             kept.append((face, look))
     soldier.faces = [k[0] for k in kept]
@@ -642,6 +630,7 @@ def build(name: str) -> None:
     print(f"wrote {out} ({os.path.getsize(out)} bytes)")
 
 
-picked = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for soldier_name in picked or SOLDIERS:
-    build(soldier_name)
+if __name__ == "__main__":
+    picked = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for soldier_name in picked or SOLDIERS:
+        build(soldier_name)

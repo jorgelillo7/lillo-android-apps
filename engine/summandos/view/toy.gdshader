@@ -2,7 +2,8 @@
 // with the light worked out here instead of by the scene's sun, so a crowd of hundreds costs one
 // cheap pass and its backs, all the chase camera sees, are never in shadow.
 // COLOR is the part's colour (or a grey where the squad's goes); UV.x is 1 where the squad's colour
-// goes; UV.y is how it shines: 0 cloth, 0.3 silk, 0.5 enamel, 1 metal.
+// goes; UV.y is how it shines: 0 cloth, 0.08 bare wood, 0.3 silk, 0.5 enamel, 0.6 lacquer with one
+// long streak down the side facing the light, 1 metal.
 shader_type spatial;
 render_mode unshaded;
 uniform vec4 team : source_color;
@@ -11,11 +12,15 @@ uniform vec4 shade_tint : source_color = vec4(0.62, 0.5, 0.66, 1.0);
 // The key light's direction, in the world: over the camera's left shoulder.
 uniform vec3 key = vec3(0.45, 0.75, -0.5);
 uniform float shine = 1.0;
+// The colour of a pencil's bare wood.
+uniform vec4 wood : source_color = vec4(1.0);
 void fragment() {
 	vec3 n = normalize(NORMAL);
 	vec3 world = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec3 base = mix(COLOR.rgb, team.rgb * COLOR.rgb * 1.25, UV.x);
-	float metal = smoothstep(0.6, 0.9, UV.y);
+	base *= mix(vec3(1.0), wood.rgb, step(0.04, UV.y) * step(UV.y, 0.12));
+	float metal = smoothstep(0.65, 0.9, UV.y);
+	float lacquer = smoothstep(0.54, 0.58, UV.y) * (1.0 - metal);
 	float gloss = smoothstep(0.1, 0.45, UV.y);
 	float lit = smoothstep(-0.25, 0.65, dot(world, normalize(key)));
 	vec3 colour = base * mix(shade_tint.rgb, light_tint.rgb * (1.06 + 0.22 * max(world.y, 0.0)), lit);
@@ -33,6 +38,10 @@ void fragment() {
 	float spot = smoothstep(0.955, 0.975, facing) * smoothstep(0.3, 0.45, UV.y);
 	float bloom = pow(facing, 14.0);
 	colour += light_tint.rgb * shine * gloss * (spot * mix(0.55, 0.9, metal) + bloom * mix(0.14, 0.3, metal));
+	// A streak on upright sides, a soft wide one beside a crisp thin one, turned with the camera.
+	float aside = n.x + 0.42;
+	float upright = 1.0 - smoothstep(0.35, 0.6, abs(world.y));
+	colour += light_tint.rgb * shine * lacquer * upright * (0.5 * (1.0 - smoothstep(0.07, 0.1, abs(aside))) + 0.12 * (1.0 - smoothstep(0.05, 0.4, abs(aside))));
 	// Edges catch the sky.
 	float edge = pow(1.0 - max(dot(n, VIEW), 0.0), 3.0) * max(world.y * 0.5 + 0.5, 0.0);
 	colour += base * light_tint.rgb * edge * 0.6;
