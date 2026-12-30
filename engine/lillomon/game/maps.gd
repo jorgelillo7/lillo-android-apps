@@ -2866,7 +2866,7 @@ const MAPS := {
 			{"id": "chatarrero_covibar", "at": [24, 8], "actor": "chatarrero", "facing": "left", "team": [["alpargaton", 35], ["raposal", 35], ["vencejet", 36]], "pays": 0.1, "gives": "tortilla"},
 			{"id": "aprendiz_covibar", "at": [13, 16], "actor": "aprendiz", "facing": "right", "team": [["abejarrayo", 36], ["libelin", 35]], "pays": 0.1, "gives": "pipas"},
 			{"id": "pajarera_lineal", "at": [29, 23], "actor": "exploradora", "facing": "left", "team": [["vencejet", 36], ["anadon", 35], ["juncalin", 35]], "pays": 0.1, "gives": "cantimplora"},
-			{"id": "eustaquio", "at": [22, 22], "actor": "corredor", "facing": "up", "team": [["abejarrayo", 36, ["buche", "calambre", "lodazo"]], ["tejagato", 36, ["pelusilla", "acecho", "amago"]], ["vencejet", 37, ["sombrajo", "rafaga", "calambre"]]], "pays": 0.1, "dojo": "respirar"},
+			{"id": "eustaquio", "at": [22, 22], "actor": "corredor", "facing": "up", "team": [["abejarrayo", 38, ["buche", "calambre", "lodazo"]], ["tejagato", 38, ["pelusilla", "acecho", "amago"]], ["vencejet", 39, ["sombrajo", "rafaga", "calambre"]]], "pays": 0.1, "dojo": "respirar", "needs": ["reme"]},
 		],
 		"finds": [{"id": "find_covibar", "at": [2, 26], "item": "tortilla"}, {"id": "find_lineal", "at": [29, 25], "item": "pipas"}],
 		"signs": [{"at": [19, 7], "text": "sign_covibar"}, {"at": [9, 7], "text": "sign_piscinas_covibar"}, {"at": [16, 7], "text": "sign_sala_covibar"}, {"at": [16, 12], "text": "sign_plazas_covibar"}, {"at": [26, 16], "text": "sign_santa_monica"}, {"at": [10, 26], "text": "sign_parque_asturias"}, {"at": [19, 22], "text": "sign_parque_lineal"}, {"at": [33, 27], "text": "sign_mirador_acero"}, {"at": [19, 26], "text": "sign_rivas_centro_camino"}],

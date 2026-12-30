@@ -6,9 +6,9 @@ extends RefCounted
 ## style -> {master (their id on the maps, where `dojo` names the style), teaches [techniques, each in one style only],
 ##           after (how many stamps open the way to them)}, in the order they are met.
 const STYLES := {
-	"delante": {"master": "eufrasia", "teaches": ["timbrazo", "soplido", "bachazo", "acecho", "fichar"], "after": 2},
+	"delante": {"master": "eufrasia", "teaches": ["timbrazo", "soplido", "bachazo", "tembleque", "fichar"], "after": 2},
 	"aguantar": {"master": "hipolito", "teaches": ["parapeto", "savia", "parrillada", "relumbron"], "after": 5},
-	"respirar": {"master": "eustaquio", "teaches": ["buche", "sombrajo", "polvareda", "pelusilla"], "after": 7},
+	"respirar": {"master": "eustaquio", "teaches": ["buche", "sombrajo", "polvareda", "pelusilla"], "after": 8},
 	"liarla": {"master": "nela", "teaches": ["chamusquina", "rociada", "enredo", "corral", "abollon"], "after": 9},
 }
 

@@ -116,6 +116,8 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos 200     # leaders, Last Stage, champion and Jousts, for a team without and with the best technique of the masters met by then (or ids, "stage", "jousts", "champion")
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos picks   # which technique of each master every creature would take
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks

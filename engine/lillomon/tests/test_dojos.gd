@@ -224,8 +224,13 @@ func test_what_a_master_teaches_opens_no_place_before_its_stage() -> void:
 		for map: String in LillomonMaps.MAPS:
 			if not LillomonMaps.npc(map, LillomonDojos.STYLES[style].master).is_empty():
 				where = map
+		var waits_for := ""
+		for map: String in LillomonMaps.MAPS:
+			for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+				if n.has("stamp") and LillomonMaps.npc(where, LillomonDojos.STYLES[style].master).get("needs", []).has(n.id):
+					waits_for = n.stamp
 		if after > 0:
-			assert_false(_places(order.slice(0, after - 1)).has(where), "%s is not met before stamp %d" % [style, after])
+			assert_true(waits_for == order[after - 1] or not _places(order.slice(0, after - 1)).has(where), "%s is not met before stamp %d" % [style, after])
 		assert_true(_places(order.slice(0, after), after >= order.size()).has(where), "%s is met with stamp %d" % [style, after])
 
 

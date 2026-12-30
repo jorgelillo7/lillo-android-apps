@@ -2750,6 +2750,8 @@ Covibar (breathing) and Nela among the poplars of San Roque (making a tangle). E
 trainer does, with creatures that already carry their style; the prize is a tenth of the usual one. Won
 once, they teach right away and at every talk after, for free and as often as wanted: they are nobody's
 daily rematch. A defeat teaches nothing. The last words of a master name where the next one is.
+Eufrasia is met with two stamps and Hipólito with five; Eustaquio runs on until Reme is beaten, and
+Nela stands on the road opened by the Last Stage.
 
 A plan of a team in the data can carry a master's technique (`with_plan`), one a creature, so any fight
 written can bring them.
