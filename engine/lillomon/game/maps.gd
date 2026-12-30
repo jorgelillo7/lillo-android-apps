@@ -2058,7 +2058,7 @@ const MAPS := {
 			{"id": "nino_pisos_alovera", "at": [13, 7], "actor": "nino", "facing": "down", "name": "nino", "says": "nino_pisos_alovera"},
 			{"id": "madre_alovera", "at": [27, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "madre_alovera"},
 			{"id": "emma_playa", "at": [31, 25], "actor": "emma", "facing": "down", "name": "emma", "says": "emma_playa", "from": "league_champion", "until": "jousts_open"},
-			{"id": "peajero_playa", "at": [30, 25], "actor": "revisor", "facing": "up", "name": "peajero", "from": "league_champion"},
+			{"id": "peajero_playa", "at": [30, 25], "actor": "revisor", "facing": "up", "name": "peajero", "says": "pachanga_again", "from": "league_champion"},
 		],
 		"finds": [{"id": "find_alovera", "at": [6, 33], "item": "cantimplora"}, {"id": "find_duna", "at": [33, 32], "item": "cantimplora", "gives": {"cantimplora": 2, "tortilla": 1}, "text": "found_duna"}],
 		"obstacles": [{"id": "duna_alovera", "at": [33, 31], "kind": "duna", "elements": ["viento"], "rank": 2}],

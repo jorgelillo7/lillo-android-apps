@@ -242,6 +242,27 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   22 → 65) and Bolardazo (Rubén on tough 20 → 62). These bots choose a lesson by the hardest hit, so
   they say nothing of the states Nela teaches.
 
+- **The Pachanga** (`pachanga 300`): runs of 100 that finish each round, by the bot that thinks, with the
+  water / rock / lightning teams (their mean in bold), and the fights won in a row by the median run. At
+  60 the whole team is at the highest level; at 55 and 50 the first is, and the rest two under: 50 is a
+  player who has just won the Lillostela. The friends are always at 60.
+
+  | Difficulty | Level | Round 1 | Round 2 | Round 3 | In a row |
+  |---|---|---|---|---|---|
+  | Normal | 60 | 85 / 24 / 58 (**56**) | 54 / 1 / 16 (**24**) | 7 / 0 / <1 (**2**) | 21 / 7 / 14 |
+  | Normal | 55 | 2 / 0 / <1 (**1**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 6 / 4 / 5 |
+  | Normal | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 4 / 3 / 3 |
+  | Tough | 60 | 66 / 8 / 22 (**32**) | 16 / 0 / 1 (**6**) | <1 / 0 / 0 (**<1**) | 14 / 6 / 7 |
+  | Tough | 55 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 5 / 4 / 4 |
+  | Tough | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 4 / 3 / 3 |
+  | Easy | 60 | 99 / 68 / 85 (**84**) | 96 / 27 / 64 (**62**) | 50 / 0 / 9 (**20**) | 28 / 15 / 21 |
+  | Easy | 55 | 23 / <1 / 8 (**10**) | 2 / 0 / 0 (**<1**) | 0 / 0 / 0 (**0**) | 7 / 5 / 6 |
+  | Easy | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 5 / 4 / 4 |
+
+  The team counts as much as the round. The bot keeps its usual techniques, early birds only and no
+  master's lesson, and picks who opens by the matchup: what a prepared team does is not measured. The
+  knobs are `LillomonPachanga.ROUNDS`, `TOUGH` and the friends' sets.
+
 Run both after changing a team, a reward, a price or a rule of the fight.
 
 The champion (Luisín, map `luisin`, npc field `champion`) is outside all of this: six final forms
