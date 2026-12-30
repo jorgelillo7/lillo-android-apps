@@ -1,6 +1,7 @@
-Beta 0.28.0
-- Nine new lillomon: a football, a tyre, an armchair, a microphone, a dinosaur with a stick...
-- Every special trainer now has a team of their own, with no repeats
-- After the Lillostela, a friendly a day with Diego, Manu, Alberto and Pablo
-- Beat its owner and they give you their star lillomon
-- A dummy has gone missing in Meco. And it is breathing
+Beta 0.29.0
+- The bestiary can now be completed: 147 lillomon
+- Clues to find the ones you are missing
+- Adela has a new rabbit: Patty, who grows up to be a queen
+- After the Lillostela, aunt Tere gives you the first ones you did not choose
+- Manu lets you have a Parlotín, and Diego hides one that never walks the grass
+- Complete it and get your diploma
