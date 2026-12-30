@@ -9,9 +9,8 @@ const DIPLOMA := "album_diploma"
 const STARTERS_AT := "granja"
 ## The creatures somebody of the story hands over once, whatever the maps say, and where.
 const HANDED := {"parlotin": "valleaguado", "huchin": "meco", "chupetoso": "chalet"}
-## The one the scout hands over, once a day and for good, and where he stands.
+## The one the scout hands over, once a day and for good.
 const SIGNED := "parlotin"
-const SIGNED_AT := "casco"
 ## The level a creature handed over to be raised comes at.
 const RAISED_FROM := 5
 ## Where the back room is.

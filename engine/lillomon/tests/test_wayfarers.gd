@@ -2,6 +2,8 @@ extends "res://tests/game_test.gd"
 ## The three legendaries met after the ending, played through the real main scene.
 
 const Game := preload("res://main.gd")
+const Scenes := preload("res://tests/scenes.gd")
+
 var game: Node
 
 
@@ -141,7 +143,7 @@ func test_every_legendary_has_a_place_its_words_and_its_pictures() -> void:
 			var scene: String = Game.fight_scene(map, false)
 			assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % scene), "%s is fought before a picture that exists" % species)
 			if LillomonMaps.dark(map):
-				assert_false(Game.OPEN_AIR.has(scene), "%s is fought under a roof" % species)
+				assert_false(Scenes.OPEN_AIR.has(scene), "%s is fought under a roof" % species)
 	assert_eq(LillomonMaps.legends(), ["mayriton", "travesierpe", "cantanoche"])
 	assert_eq(seen.size(), 4, "the snake has two platforms")
 	for id: String in LillomonBestiary.SPECIES:
@@ -256,7 +258,7 @@ func test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more()
 	assert_eq([battle.foe.species, battle.foe.level, battle.rare], ["mayriton", LillomonMaps.LEGEND_LEVEL, true])
 	assert_false(game.battle_view.night)
 	assert_eq(game.battle_view._backdrop.modulate, Color.WHITE, "the gallery is dark as it is")
-	assert_false(Game.OPEN_AIR.has(game.battle_view.scene))
+	assert_false(Scenes.OPEN_AIR.has(game.battle_view.scene))
 	await _win(false, false)
 	assert_false(game.save.flags.has(LillomonSave.WAYFARER + "mayriton"))
 	assert_eq(game.save.fed("mayriton"), 0, "let go without a treat, it was not fed")

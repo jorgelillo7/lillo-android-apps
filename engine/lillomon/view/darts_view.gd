@@ -19,7 +19,6 @@ const BOARD := 0.3
 const DIM := Color(0.08, 0.09, 0.16, 0.92)
 const RING_COLOURS := [Color("e2553a"), Color("f8f6ea"), Color("2f9e8f"), Color("f8f6ea"), Color("28304e")]
 const MINE := Color("f0c040")
-const THEIRS := Color("f08a3c")
 const MARK := Color("ffffff")
 
 var texts: LillomonTexts
