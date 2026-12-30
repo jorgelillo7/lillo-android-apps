@@ -17,19 +17,16 @@ folder is about the tool, not the genre.
 
 ```mermaid
 flowchart LR
-  base["save, ui, dev"] --> L["lillomon"]
-  base --> G["minigolf"]
-  base --> S["summandos"]
-  base --> C["league-cards"]
-  platform["platform"] --> L
-  platform --> G
-  platform --> S
-  render["render"] --> G
-  render --> S
-  render --> C
-  crowd["crowd"] --> S
-  crowd --> C
+  base["save, ui, dev"] --> all["all four games"]
+  crowd["crowd"] --> C["league-cards"]
+  crowd --> S["summandos"]
   maths["maths"] --> S
+  render["render"] --> C
+  render --> S
+  render --> G["minigolf"]
+  platform["platform"] --> S
+  platform --> G
+  platform --> L["lillomon"]
 ```
 
 What each class does is in the comment at its top, and what it holds to in
