@@ -2525,7 +2525,7 @@ wheat parts, the line that it is waited for and not looked for is said, and it i
 of the Wayfarers and as they are, a treat in the bag asked for and a worn-out team turned away with
 their lines, the dart of no use. It joins by being won over, noted under a flag of its own that is
 no Wayfarer's; then the wake is gone. Fed, let go or lost to, it stays, and comes again only to
-whoever has taken a step and waited again. The album keeps it as the last page of the legendaries, says of it that it is waited for, and counts
+whoever has taken a step and waited again. The album keeps it as the last page of all, says of it that it is waited for, and counts
 it as any other creature: seen once the ending is seen, the player's once it joins. The wait SHALL
 not count while a menu, a dialog or a fight is open or the player is held, and starts from nothing
 after each and after a step. The wake, three tiles across, SHALL be covered by no tree or lamp.

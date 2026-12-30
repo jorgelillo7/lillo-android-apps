@@ -16,16 +16,12 @@ func before_each() -> void:
 
 
 ## A fight on a screen of `shape`, its view laid out.
-func _fight(shape: Vector2i, party: Array[LillomonMonster], foes: Array, wild := true, known := true) -> LillomonBattleView:
+func _fight(shape: Vector2i, party: Array[LillomonMonster], foes: Array, wild := true) -> LillomonBattleView:
 	screen.size = shape
 	game.save.party = party
 	var view: LillomonBattleView = game.battle_view
 	view.texts = game.texts
 	view.trainer = "" if wild else "rival"
-	view.known = {}
-	if known:
-		for foe: LillomonMonster in foes:
-			view.known[foe.species] = true
 	view.start(LillomonBattle.new(game.save.party, foes, wild, 0, game.save.bag), "")
 	for frame in 4:
 		await get_tree().process_frame
@@ -116,22 +112,28 @@ func test_a_technique_that_cannot_be_paid_says_so_on_its_button() -> void:
 	view.visible = false
 
 
-func test_a_hit_s_edge_is_told_with_a_word_and_an_unmet_foe_keeps_it_hidden() -> void:
+func test_a_hit_s_edge_is_told_with_a_word_the_first_time_a_foe_is_met() -> void:
 	var mine := _chispin(12)
 	var foe := _weak_to("rayo")
 	assert_ne(foe, "")
-	var view := await _fight(PHONE, [mine], [LillomonMonster.new(foe, 10)], true, true)
+	var view := await _fight(PHONE, [mine], [LillomonMonster.new(foe, 10)])
 	var edge: Control = _technique_button(view, "calambre").find_child("Edge", true, false)
 	assert_not_null(edge)
 	var said: Array = edge.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_has(said, game.texts.t("edge_strong"), "strong is a word beside its arrow")
-	assert_gt(edge.find_children("*", "Polygon2D", true, false).size(), 0)
+	assert_gt(edge.find_children("Arrow", "TextureRect", true, false).size(), 0)
 	assert_null(_technique_button(view, "brio").find_child("Edge", true, false), "nothing to tell of a technique that does not hit")
-	view = await _fight(PHONE, [mine], [LillomonMonster.new(foe, 10)], true, false)
+	view = await _fight(PHONE, [mine], [LillomonMonster.new("barbazo", 10)])
 	edge = _technique_button(view, "calambre").find_child("Edge", true, false)
 	said = edge.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	assert_eq(said, ["?"], "an unmet species gives nothing away")
-	assert_eq(edge.find_children("*", "Polygon2D", true, false).size(), 0)
+	assert_has(said, game.texts.t("edge_strong_twice"), "both of its elements fall to lightning")
+	var gone := LillomonMonster.new("acequion", 30)
+	view = await _fight(PHONE, [gone], [LillomonMonster.new("espadanon", 30)])
+	for button: Button in _buttons(view):
+		var tag: Control = button.find_child("Edge", true, false)
+		var line: Label = button.find_child("Brief", true, false)
+		if tag != null and line != null:
+			assert_lt(line.global_position.x + view._words_wide(line), tag.global_position.x + 1.0, "%s keeps clear of its tag" % button.text)
 	view.visible = false
 
 
@@ -209,7 +211,7 @@ func test_a_strong_hit_s_number_carries_a_mark_and_a_plain_one_none() -> void:
 	LillomonEffects.number(board, Vector2.ZERO, "-12", Color.WHITE, 1)
 	LillomonEffects.number(board, Vector2.ZERO, "-12", Color.WHITE, -1)
 	LillomonEffects.number(board, Vector2.ZERO, "-12", Color.WHITE)
-	var marks: Array = board.get_children().map(func(n: Node) -> int: return n.find_children("*", "Polygon2D", true, false).size())
+	var marks: Array = board.get_children().map(func(n: Node) -> int: return n.find_children("Arrow", "TextureRect", true, false).size())
 	assert_gt(marks[0], 0, "strong: an arrow up")
 	assert_gt(marks[1], 0, "weak: an arrow down")
 	assert_eq(marks[2], 0)
@@ -263,23 +265,22 @@ func test_the_fight_s_buttons_fit_a_phone_upright_and_sideways_in_both_languages
 
 func test_a_one_line_button_keeps_its_mark_clear_of_the_spark() -> void:
 	for shape: Vector2i in [Vector2i(1024, 720), Vector2i(827, 720)]:
-		for met in [true, false]:
-			var party: Array[LillomonMonster] = [LillomonMonster.new("cangrillo", 27)]
-			var view := await _fight(shape, party, [LillomonMonster.new("sedalia", 23)], true, met)
-			view.battle.foe.state = "enredado"
-			view._fill_menu()
-			await get_tree().process_frame
-			await get_tree().process_frame
-			var sparks := 0
-			for button: Button in _buttons(view):
-				var spark: Control = button.find_child("Spark", true, false)
-				var edge: Control = button.find_child("Edge", true, false)
-				if spark == null or edge == null:
-					continue
-				sparks += 1
-				assert_false(edge.get_global_rect().intersects(spark.get_global_rect()), "%s, met %s: the mark of %s keeps clear of its spark" % [shape, met, button.text])
-				assert_false(_name_at(button).intersects(edge.get_global_rect()), "%s, met %s: %s keeps clear of its mark" % [shape, met, button.text])
-			assert_gt(sparks, 0, "%s, met %s: a technique that sets the state off has a spark and a mark" % [shape, met])
+		var party: Array[LillomonMonster] = [LillomonMonster.new("cangrillo", 27)]
+		var view := await _fight(shape, party, [LillomonMonster.new("sedalia", 23)])
+		view.battle.foe.state = "enredado"
+		view._fill_menu()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var sparks := 0
+		for button: Button in _buttons(view):
+			var spark: Control = button.find_child("Spark", true, false)
+			var edge: Control = button.find_child("Edge", true, false)
+			if spark == null or edge == null:
+				continue
+			sparks += 1
+			assert_false(edge.get_global_rect().intersects(spark.get_global_rect()), "%s: the mark of %s keeps clear of its spark" % [shape, button.text])
+			assert_false(_name_at(button).intersects(edge.get_global_rect()), "%s: %s keeps clear of its mark" % [shape, button.text])
+		assert_gt(sparks, 0, "%s: a technique that sets the state off has a spark and a mark" % shape)
 	game.battle_view.visible = false
 
 

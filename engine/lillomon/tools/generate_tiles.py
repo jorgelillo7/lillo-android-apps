@@ -2554,8 +2554,14 @@ def cup():
     return outlined(im, WOOD_INK)
 
 
+# A bed from its side: "w" the wood, "p" the pillow, "b" the blanket and "f" its fold, "z" a breath asleep.
+BED = ["........zzzzz.", "...........z..", "..........z...", ".........z....", "w.......zzzzz.", "w.............", "wppp..........",
+       "wppppffbbbb...", "wppppffbbbbbb.", "wwwwwwwwwwwwww", "wwwwwwwwwwwwww", "ww..........ww", "ww..........ww", ".............."]
+BED_INKS = {"w": (112, 66, 40, 255), "p": (255, 255, 255, 255), "b": (226, 85, 58, 255), "f": (255, 196, 170, 255), "z": (255, 255, 255, 255)}
+
+
 def temper_icons():
-    """The three temperaments: a sun, a parasol and a moon."""
+    """The three temperaments: a sun, a bed and a moon."""
     out = {}
     sun = Image.new("RGBA", (14, 14), CLEAR)
     d = ImageDraw.Draw(sun)
@@ -2563,13 +2569,12 @@ def temper_icons():
         d.line((a, b), fill=(244, 176, 40, 255))
     d.ellipse((3, 3, 10, 10), fill=(252, 214, 72, 255))
     out["madrugador"] = sun
-    parasol = Image.new("RGBA", (14, 14), CLEAR)
-    d = ImageDraw.Draw(parasol)
-    d.pieslice((0, 1, 13, 14), 180, 360, fill=(226, 85, 58, 255))
-    d.pieslice((4, 1, 9, 14), 180, 360, fill=(250, 244, 230, 255))
-    d.line((6, 7, 6, 13), fill=(120, 84, 56, 255))
-    d.line((7, 7, 7, 13), fill=(120, 84, 56, 255))
-    out["siestero"] = parasol
+    bed = Image.new("RGBA", (14, 14), CLEAR)
+    for y, row in enumerate(BED):
+        for x, cell in enumerate(row):
+            if cell in BED_INKS:
+                bed.putpixel((x, y), BED_INKS[cell])
+    out["siestero"] = bed
     moon = Image.new("RGBA", (14, 14), CLEAR)
     d = ImageDraw.Draw(moon)
     d.ellipse((1, 1, 12, 12), fill=(196, 204, 240, 255))

@@ -1374,9 +1374,9 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 			assert_false(said.contains(word), "no word of games of chance or of prisons: %s" % word)
 
 
-func test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries() -> void:
+func test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_among_those_found_once() -> void:
 	var eight := ["pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
-	assert_eq(LillomonBestiary.LAST_PAGES.filter(func(id: String) -> bool: return eight.has(id)), eight, "in this order among the last pages")
+	assert_eq(LillomonBestiary.ONCE_PAGES.filter(func(id: String) -> bool: return eight.has(id)), eight, "in this order")
 	for id: String in eight:
 		assert_true(LillomonBestiary.SINGULAR.has(id), "%s has one form" % id)
 		assert_eq(LillomonBestiary.nexts(id), [], id)
@@ -1735,6 +1735,8 @@ func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own()
 	assert_eq(LillomonElements.against("agua", ["fuego"]), LillomonElements.STRONG)
 	assert_eq(LillomonElements.reads(LillomonElements.STRONG), 1)
 	assert_eq(LillomonElements.reads(LillomonElements.WEAK), -1)
+	for pair: Array in [["agua", ["fuego", "roca"], true], ["fuego", ["agua", "fuego"], true], ["agua", ["fuego"], false], ["fuego", ["agua"], false], ["fuego", ["planta", "agua"], false]]:
+		assert_eq(LillomonElements.twice(LillomonElements.against(pair[0], pair[1])), pair[2], "%s against %s" % [pair[0], pair[1]])
 	var two := LillomonMonster.new("hornazo", 30)
 	assert_eq(two.elements(), ["fuego", "roca"])
 	var target := LillomonMonster.new("liebarro", 30)
@@ -2108,17 +2110,16 @@ func test_a_fight_explains_each_thing_once_when_it_first_shows() -> void:
 	var mine := LillomonMonster.new("cangrillo", 5)
 	var battle := _fight([mine], [LillomonMonster.new("chivasco", 5)])
 	var told := {}
-	assert_eq(LillomonTips.next(battle, {}, told), "tip_breath", "breath is the first thing a fight shows")
+	assert_eq(LillomonTips.next(battle, told), "tip_breath", "breath is the first thing a fight shows")
 	told["tip_breath"] = true
-	assert_eq(LillomonTips.next(battle, {}, told), "", "an unknown foe shows no arrow and nothing else is new")
-	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "tip_arrow", "water reads strong against a known fire foe")
+	assert_eq(LillomonTips.next(battle, told), "tip_arrow", "water reads strong against a fire foe")
 	told["tip_arrow"] = true
 	mine.aliento = 0
-	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "tip_rest", "out of breath, the tip is to rest")
+	assert_eq(LillomonTips.next(battle, told), "tip_rest", "out of breath, the tip is to rest")
 	told["tip_rest"] = true
-	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "", "nothing is said twice")
+	assert_eq(LillomonTips.next(battle, told), "", "nothing is said twice")
 	var grown := _fight([LillomonMonster.new("cangrillo", 12)], [LillomonMonster.new("ciguin", 5)])
-	assert_eq(LillomonTips.next(grown, {}, told), "tip_rank", "from the level that opens strengths, they are explained")
+	assert_eq(LillomonTips.next(grown, told), "tip_rank", "from the level that opens strengths, they are explained")
 
 
 func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
@@ -2875,9 +2876,9 @@ func test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is() -
 	battle.turn(LillomonTechniques.REST)
 	assert_eq(early.aliento, int(ceil(early.max_aliento() * LillomonTechniques.REST_SHARE)) + LillomonTechniques.BREATH + LillomonBattle.HOUR_BREATH)
 	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true}
-	assert_eq(LillomonTips.next(battle, {}, told), "tip_hour", "the first fight in its hour says so")
+	assert_eq(LillomonTips.next(battle, told), "tip_hour", "the first fight in its hour says so")
 	battle.in_hour = "siestero"
-	assert_eq(LillomonTips.next(battle, {}, told), "", "and no other")
+	assert_eq(LillomonTips.next(battle, told), "", "and no other")
 
 
 func test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_the_fight_and_no_other() -> void:

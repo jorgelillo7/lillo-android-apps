@@ -81,7 +81,6 @@ func _matrix(language: String) -> void:
 				var view: LillomonBattleView = game.battle_view
 				view.texts = game.texts
 				view.trainer = "" if wild else "rival"
-				view.known = {"relampardal": true}
 				view.start(LillomonBattle.new(game.save.party, foes, wild, 0, game.save.bag), "")
 				await get_tree().create_timer(0.5).timeout
 				var said := "%s at %s, %d against %d, %s" % [language, shape, count, foes.size(), "wild" if wild else "trainer"]

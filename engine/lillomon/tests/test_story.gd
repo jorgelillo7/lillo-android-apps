@@ -1223,7 +1223,7 @@ func test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean() -> 
 	assert_not_null(key, "under the techniques")
 	var said: Array = key.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_eq(said, [game.texts.t("help_temper"), game.texts.t("help_temper_up"), game.texts.t("help_temper_down")])
-	assert_eq(key.find_children("*", "Polygon2D", true, false).size(), 4, "with the two marks drawn as the chips draw them")
+	assert_eq(key.find_children("Arrow", "TextureRect", true, false).size(), 2, "with the two marks drawn as the chips draw them")
 	for language: String in ["es", "en"]:
 		game.texts.language = language
 		for tip: String in LillomonTips.ORDER:
@@ -3033,13 +3033,40 @@ func test_the_chart_and_the_help_fit_every_screen_over_a_fight() -> void:
 		var view := LillomonBattleView.new()
 		view.texts = game.texts
 		port.add_child(view)
-		view.start(LillomonBattle.new([LillomonMonster.new("acequion", 40)], [LillomonMonster.new("ciguin", 3)], true, 0, {}), "")
+		view.start(LillomonBattle.new([LillomonMonster.new("acequion", 40)], [LillomonMonster.new("campanaria", 30)], true, 0, {}), "")
 		for open: Callable in [view._open_elements, view._open_help]:
 			open.call()
 			await wait_process_frames(4)
 			var panel: Control = view._overlay.find_children("*", "PanelContainer", true, false)[0]
 			assert_true(Rect2(Vector2.ZERO, size).encloses(panel.get_global_rect()), "%s at %s" % [open.get_method(), size])
 			assert_gt(panel.get_global_transform().get_scale().y, 0.7, "%s at %s stays readable" % [open.get_method(), size])
+
+
+func test_a_touch_on_the_foe_s_plate_opens_the_chart_with_its_elements_marked() -> void:
+	var view: LillomonBattleView = game.battle_view
+	view.texts = game.texts
+	view.start(LillomonBattle.new(_strong(), [LillomonMonster.new("campanaria", 30)], true, 0, {}), "")
+	await wait_process_frames(2)
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = true
+	view._sides.foe.box.gui_input.emit(touch)
+	assert_null(view._overlay, "nothing on the press: its release would land on the list")
+	touch.pressed = false
+	view._sides.foe.box.gui_input.emit(touch)
+	var chart: Control = view._overlay.find_child("ElementChart", true, false)
+	var marked: Array = LillomonElements.BEATS.keys().filter(func(e: String) -> bool: return chart.find_child(e, true, false).has_meta("marked"))
+	marked.sort()
+	assert_eq(marked, ["luz", "viento"])
+	var hurts: Node = view._overlay.find_child("HurtsFoe", true, false)
+	assert_not_null(hurts, "and what hits it hard over it")
+	assert_eq(hurts.get_child_count(), 1 + LillomonElements.loses_to(["viento", "luz"]).size())
+	view.back()
+	view._busy = true
+	view._open_elements()
+	assert_null(view._overlay, "not while a turn is told")
+	view._busy = false
+	view.visible = false
 
 
 func test_a_place_says_how_many_of_its_lillomon_have_been_met() -> void:
@@ -3069,6 +3096,12 @@ func test_the_chart_of_elements_opens_from_the_team_and_from_a_fight() -> void:
 			var said: Array = chart.find_child(element, true, false).get_node(NodePath(half[0])).find_children("*", "Label", true, false).map(
 				func(l: Label) -> String: return l.text)
 			assert_eq(said, half[1].map(func(e: String) -> String: return game.texts.t("element_" + e)), "%s %s" % [element, half[0]])
+	var ring: Control = chart.find_child("Tempers", true, false)
+	for one: String in LillomonElements.TEMPERAMENTS:
+		var badge: Control = ring.find_child(one, true, false)
+		var beaten: Control = ring.find_child(LillomonElements.TEMPERAMENTS[one], true, false)
+		var said: Control = ring.find_child(one + "Beats", true, false)
+		assert_almost_eq(said.position + said.size / 2.0, (badge.position + badge.size / 2.0 + beaten.position + beaten.size / 2.0) / 2.0, Vector2(4, 4), "%s beats is said between the two" % one)
 	game._enter_world()
 	game._back()
 	assert_not_null(_team_button_saying(game.texts.t("elements")), "back to the team")
@@ -3826,7 +3859,7 @@ func test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dum
 	assert_true(grown.learnt().has("chiton") and grown.learnt().has("sombrajo"), "its own, and the late one of its element")
 	assert_false(LillomonMonster.new("chupetoso", 45).learnt().has("sombrajo"))
 	var order: Array = LillomonBestiary.pages()
-	assert_eq(order.find("chupetoso"), order.find("dudurrey") + 1, "its page comes after the legendaries' and the line found before it")
+	assert_eq(order.find("chupetoso"), order.find("dudurrey") + 1, "its page comes after the line found before it")
 	for language: String in ["es", "en"]:
 		var texts := LillomonTexts.for_language(language)
 		for key: String in ["page_chupetoso", "bebe_llora", "bebe_vuelve", "bebe_despues", "chupetoso_joins", "sofa_chupete", "sofa_cogido", "sofa_pelusa", "goal_chupete", "chupete_propio", "sign_chalet_sofa"]:

@@ -1,9 +1,9 @@
 ---
 name: lillomon-cards
-description: A card for each child and each friend of Lillomon, with their picture, their teams, their title and a line of theirs, plus the check that no two children carry the same creature. Use when the owner asks for the children, the friends, their teams or their cards, or after a team, a trainer or a title changes.
+description: A card for each child and each friend of Lillomon, with their picture, their teams, their title and a line of theirs, the check that no two children carry the same creature, and one picture with every lillomon in the order of the bestiary. Use when the owner asks for the children, the friends, their teams or their cards, for a picture of all the lillomon, or after a team, a trainer or a title changes.
 ---
 
-# Cards of the children and the friends
+# Cards of the children and the friends, and the sheet of every lillomon
 
 ```bash
 .venv/bin/python engine/lillomon/tools/cards.py [who ...] [--game DIR] [--out DIR] [--shared]
@@ -31,6 +31,16 @@ it. The friends' titles, their notes and the pictures beside them are written in
 - A friend's team is a row: `[heading, set, id, size]`, with the set `maps`, `match` or `house` (see
   `Game.team`). Four creatures fit at 192, six at 128.
 - First names only, and nothing that tells who anybody is outside the game.
+
+## Every lillomon in one picture
+
+```bash
+.venv/bin/python engine/lillomon/tools/sheet.py [--hide] [--lang es|en] [--game DIR] [--out DIR]
+```
+
+Seven abreast, in the order of the pages, with a dot per element. Nothing is written in the script: a new
+creature is in it as soon as it is in the bestiary. For somebody still playing use `--hide`: the Old
+Ones and the legendaries are shapes without a name.
 
 ## Showing them
 

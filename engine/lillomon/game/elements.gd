@@ -75,6 +75,12 @@ static func reads(result: float) -> int:
 	return 0 if absf(result - 1.0) <= EVEN else (1 if result > 1.0 else -1)
 
 
+## True for a result in which both elements of the defender count the same way: as strong, or as
+## weak, as a hit can be.
+static func twice(result: float) -> bool:
+	return result >= MOST - EVEN or result <= LEAST + EVEN
+
+
 ## What the attacker's temperament does against the defender's: TEMPER, TEMPER_WEAK or 1.
 static func temper(attacker: String, defender: String) -> float:
 	if TEMPERAMENTS.get(attacker, "") == defender:

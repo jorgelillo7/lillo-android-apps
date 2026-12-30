@@ -146,7 +146,6 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	battle_view.scene = _scene if _scene != "" else fight_scene(world.map, leader, _hall)
 	battle_view.night = _night_brought or (LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night")
 	team_button.visible = false
-	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags
 	battle_view.trainer = trainer
 	for met in foes:

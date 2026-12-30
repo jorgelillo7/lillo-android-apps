@@ -98,11 +98,11 @@ func test_the_line_is_of_two_and_the_queen_stands_with_the_king_of_blankets() ->
 			assert_true(LillomonTexts.WORDS[language].has("page_" + id), "%s has its page in %s" % [id, language])
 
 
-func test_their_pages_come_after_the_eight_and_nobody_else_s_number_moves() -> void:
+func test_their_pages_come_after_the_eight_and_before_the_old_ones() -> void:
 	var numbers := LillomonScreens.page_numbers()
-	assert_eq([numbers[SMALL], numbers[QUEEN]], [146, 147])
+	assert_eq([numbers[SMALL], numbers[QUEEN]], [136, 137])
 	assert_eq(LillomonBestiary.pages().size(), 147)
-	assert_eq([numbers["dudu"], numbers["dudurrey"], numbers["chupetoso"], numbers["piruetina"], numbers["ballenares"]], [135, 136, 137, 145, 134])
+	assert_eq([numbers["dudu"], numbers["dudurrey"], numbers["chupetoso"], numbers["piruetina"], numbers["cortadon"]], [125, 126, 127, 135, 138])
 	assert_eq(LillomonBestiary.SPECIES.keys().slice(145, 147), [SMALL, QUEEN], "written after everybody before them")
 
 
