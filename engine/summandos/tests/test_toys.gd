@@ -145,9 +145,9 @@ func _triangles(mesh: Mesh) -> int:
 
 ## The drawings that pop up at the sides never reach over the ruler, so never cover a gate or the squad.
 func test_the_pop_up_drawings_stay_off_the_ruler() -> void:
-	var cards := _world("pencil").desk.notebook.popups.multimesh
-	for i in cards.instance_count:
-		var place := cards.get_instance_transform(i)
+	var stands := _world("pencil").desk.notebook.stands
+	assert_gt(stands.size(), 0)
+	for place in stands:
 		assert_gt(absf(place.origin.x) - place.basis.get_scale().x * 0.5, SummandosWorld.TRACK_WIDTH * 0.5)
 
 

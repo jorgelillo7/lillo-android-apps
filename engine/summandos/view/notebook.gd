@@ -27,6 +27,8 @@ const FAR := 19.0
 
 var popups: MultiMeshInstance3D
 var ahead := Node3D.new()
+## Where each of `popups` stands, in its own tiles.
+var stands: Array[Transform3D] = []
 
 
 func _init(palette: Dictionary, coil: Mesh) -> void:
@@ -99,6 +101,7 @@ func _popups(palette: Dictionary) -> MultiMeshInstance3D:
 				var at := Vector3(side * lerpf(NEAR, FAR, random.randf()), -SummandosDeskPlain.DROP, (t * PER_TILE + i + random.randf_range(0.1, 0.8)) * CARD_EVERY)
 				places.append(Transform3D(Basis(Vector3.UP, side * random.randf_range(0.0, 0.35)).scaled(Vector3.ONE * size), at))
 				looks.append(Color(card, 0.0, random.randf(), 1.0))
+	stands = places
 	return _many(_card(), places, looks, _paint(palette))
 
 
