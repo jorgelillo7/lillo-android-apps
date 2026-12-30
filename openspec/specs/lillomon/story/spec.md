@@ -2826,8 +2826,10 @@ place they have on the maps.
 #### Scenario: what is carried from fight to fight
 - **WHEN** a fight of a round ends **THEN** health, breath and states stay as they are and the figures go back, and any other fight gives the breath back
 - **WHEN** the next fight begins **THEN** the bag is empty and whoever was picked opens it
+- **WHEN** the question of who opens is shown upright or sideways, in either language **THEN** the words of each row are clear of its sprite and end inside it
 - *Verifies:* `test_a_fight_that_carries_leaves_health_breath_and_states_and_takes_the_figures_back`, `test_a_foe_can_start_raised`,
-  `test_nothing_heals_between_the_fights_of_a_round_and_who_opens_is_picked`
+  `test_nothing_heals_between_the_fights_of_a_round_and_who_opens_is_picked`,
+  `test_the_rows_of_who_opens_keep_their_words_off_the_sprite_on_every_shape`
 
 #### Scenario: a run
 - **WHEN** a fight is lost **THEN** the record is kept, and the team, the bag, the coins, the album and the place are as before

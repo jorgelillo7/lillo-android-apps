@@ -442,3 +442,34 @@ func test_the_photo_and_the_pass_fit_every_shape_in_both_languages() -> void:
 					assert_true(held.get_global_rect().position.x >= 0.0 and held.get_global_rect().end.x <= shape.x, "%s: the row %s" % [where, held.get_global_rect()])
 				box.queue_free()
 				await get_tree().process_frame
+
+
+func test_the_rows_of_who_opens_keep_their_words_off_the_sprite_on_every_shape() -> void:
+	for code: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(code)
+		for shape: Vector2i in SHAPES:
+			var box := SubViewport.new()
+			box.size = shape
+			add_child(box)
+			var dialog := LillomonDialog.new()
+			dialog.size = shape
+			box.add_child(dialog)
+			var row: String = texts.t("pachanga_row") % ["Relampardal", 452, 452, 70] + " · " + texts.t("state_deslumbrado")
+			var species: Array = ["relampardal", "relampardal", "relampardal", "relampardal", "relampardal"]
+			dialog.ask("", "", ["."], species.map(func(_s: String) -> String: return row), 0, true, species)
+			for i in 60:
+				dialog.advance()
+				await get_tree().process_frame
+				if dialog.answers_ready():
+					break
+			var rows: Array = dialog._answers.find_children("*", "Button", true, false)
+			assert_eq(rows.size(), 5)
+			for button: Button in rows:
+				var style := button.get_theme_stylebox("normal")
+				var written := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+				var sprite: Control = button.get_node("Sprite")
+				assert_gte(style.content_margin_left, sprite.position.x + sprite.size.x, "%s %s: the words start past the sprite" % [code, shape])
+				assert_lte(style.content_margin_left + written, button.size.x, "%s %s: and end inside the row" % [code, shape])
+				assert_lte(button.get_global_rect().end.x, float(shape.x), "%s %s: the row is on the screen" % [code, shape])
+			box.queue_free()
+			await get_tree().process_frame

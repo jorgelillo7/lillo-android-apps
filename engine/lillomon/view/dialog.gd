@@ -15,6 +15,9 @@ const ANSWERS_ROOM := 0.5
 ## The answers a sideways screen shows one under another before it pairs them.
 const SIDEWAYS_ROWS := 3
 const ANSWER_SPRITE := 60.0
+## What the sides of the screen and the gap take from a row of answers, and the smallest letters one is written in.
+const ROW_ROOM := 40.0
+const SMALLEST_ANSWER := 18
 ## A picture narrower than this is a drawing in pixels, kept hard-edged; a face is drawn smooth.
 const SMOOTH_FROM := 256
 
@@ -165,9 +168,26 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_answers.add_child(line)
 		line.add_child(button)
+		if button.has_node("Sprite"):
+			_clear_of_sprite(button, area.x * (1.0 if across == 1 else 0.5) - ROW_ROOM)
 	var rows := ceili(answers.size() / float(across)) if stacked else 1
 	var tall: float = _answers.get_child(0).get_combined_minimum_size().y if not answers.is_empty() else 0.0
 	_scroll.custom_minimum_size.y = minf(rows * tall + (rows - 1) * 14.0, area.y * ANSWERS_ROOM)
+
+
+## Keeps the words of `button` off the sprite at its left, in smaller letters when they would not fit in `wide`.
+## It copies the look the button has by then, so it goes after the button is in the tree.
+func _clear_of_sprite(button: Button, wide: float) -> void:
+	var left := 14.0 + ANSWER_SPRITE + 8.0
+	for state: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		var box := button.get_theme_stylebox(state, "Button").duplicate() as StyleBox
+		box.content_margin_left = left
+		button.add_theme_stylebox_override(state, box)
+	var font := button.get_theme_font("font", "Button")
+	var size_now := button.get_theme_font_size("font_size")
+	while size_now > SMALLEST_ANSWER and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_now).x > wide - left - 14.0:
+		size_now -= 1
+	button.add_theme_font_size_override("font_size", size_now)
 
 
 ## Chooses the answer at `index`.

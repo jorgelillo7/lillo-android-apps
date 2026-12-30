@@ -128,7 +128,7 @@ func _who_opens(who: Dictionary, friend: Dictionary, foe: LillomonMonster, team:
 		return up[0]
 	line += " " + texts.t("pachanga_opener")
 	var rows: Array = up.map(func(m: LillomonMonster) -> String:
-		return texts.t("pachanga_row") % [m.name(), m.hp, m.max_hp(), m.aliento, m.max_aliento()] + ("" if m.state == "" else " · " + texts.t("state_" + m.state)))
+		return texts.t("pachanga_row") % [m.name(), m.hp, m.max_hp(), m.aliento] + ("" if m.state == "" else " · " + texts.t("state_" + m.state)))
 	var species: Array = up.map(func(m: LillomonMonster) -> String: return m.species)
 	return up[await _referee_asks(who, [line], rows, maxi(0, up.find(last)), species)]
 
