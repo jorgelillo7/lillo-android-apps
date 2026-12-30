@@ -1,34 +1,19 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The bestiary can be completed in one game: where every species comes from, who hands over what
 ## the grass does not hold once the Lillostela is won, the clue of a page never met and the diploma
 ## for having every page, played through the real main scene.
 
-var SAVE := "user://test-album-settings-%d.cfg" % OS.get_process_id()
 const DEALER := {"id": "negociante", "actor": "diego"}
 
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("lagarroca", 40), LillomonMonster.new("liebarro", 40)]
+	super()
+	game = await playing({"team": [["lagarroca", 40], ["liebarro", 40]], "stamps": ["pano", "chatarra", "maqueta"], "flags": {"rival": true, "starter": "lagarroca"}})
 	game.save.note_owned()
-	game.save.stamps = ["pano", "chatarra", "maqueta"]
-	game.save.flags = {"rival": true, "starter": "lagarroca"}
 	game.today = 100
 	game._enter_world()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _talk_to(map: String, id: String) -> void:

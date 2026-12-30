@@ -1,20 +1,9 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## Games saved by the versions people play, opened by this one.
 
-var SAVE := "user://test-old-games-settings-%d.cfg" % OS.get_process_id()
 const WAYS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var game: Node
-
-
-func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _written(name: String) -> Variant:
@@ -70,10 +59,7 @@ func test_a_game_saved_on_any_tile_of_an_older_version_opens_on_ground_that_lead
 func test_a_game_of_0_20_1_opens_whole_and_walks_on() -> void:
 	var old: Dictionary = _written("save_0_20_1")
 	LilloSettings.write(LillomonSave.KEY, old)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	await get_tree().process_frame
+	game = await opened()
 	game._open_slot(0)
 	assert_true(game.in_world)
 	var save: LillomonSave = game.save
@@ -198,7 +184,6 @@ func test_no_game_kept_in_the_old_torrejon_wakes_past_the_way_that_asks_for_a_st
 	var lane := LillomonSave.from_dict({"version": 7, "party": party, "flags": {"rival": true}, "stamps": ["pano", "chatarra"], "map": "torrejon", "x": 30, "y": 8})
 	assert_eq([lane.map, lane.at], ["torrejon", Vector2i(36, 15)], "who stood by the old way to the lane stands on the same road, a map short of the gate")
 	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("torrejon_este", Vector2i(33, 8)), lane.stamps), "and the gate is still shut to it")
-
 
 
 func test_a_game_kept_on_a_way_out_stays_and_one_carried_onto_it_by_a_map_that_grew_wakes_beside_it() -> void:

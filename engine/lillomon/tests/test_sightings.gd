@@ -1,4 +1,4 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The road east before the lists: the children seen on the way, never fought, and the traces of what
 ## moves the wheat, in places that were already there.
 
@@ -28,7 +28,6 @@ const STAGES := [
 	{"rival": true, WON: true, "seen_villanueva": true, OPEN: true, HUGGED: true},
 	{"rival": true, WON: true, "seen_villanueva": true, OPEN: true, HUGGED: true, JOINED: true},
 ]
-const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 ## The new words, by who may hear them: none names what parts the wheat, the lists or their town.
 const NEW_WORDS := ["arturo_trigo", "gabriel_resalto", "bruno_rotonda", "emma_playa", "amaya_observatorio", "ruben_palacio", "adela_puente",
 	"arturo_trigo_2", "gabriel_resalto_2", "bruno_rotonda_2", "emma_playa_2", "amaya_observatorio_2", "ruben_palacio_2", "adela_puente_2",
@@ -235,20 +234,7 @@ func test_a_back_shows_once_over_the_reeds_of_the_ponds_until_the_whale_has_join
 
 
 func _game(flags: Dictionary, map: String, at: Vector2i) -> Node:
-	LilloSettings.redirect = "user://test_sightings.cfg"
-	LilloSettings.wipe(LilloSettings.redirect)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50)]
-	game.save.stamps = NINE.duplicate()
-	game.save.flags = flags.duplicate()
-	game.save.map = map
-	game.save.at = at
-	game._enter_world()
-	return game
+	return await playing({"team": [["acequion", 50]], "stamps": NINE, "flags": flags, "map": map, "at": at})
 
 
 func test_what_shows_once_does_not_show_to_a_game_the_whale_has_joined() -> void:

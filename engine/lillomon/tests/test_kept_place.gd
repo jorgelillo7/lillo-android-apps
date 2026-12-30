@@ -1,23 +1,12 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The world behind the title screen stands still, and a game reopens where it was left.
 
-var SAVE := "user://kept-place-settings-%d.cfg" % OS.get_process_id()
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	super()
+	game = await opened()
 
 
 func _water_tile(map: String) -> Vector2i:

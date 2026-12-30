@@ -1,10 +1,9 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The Pachanga on the beach of Alovera (LillomonPachanga): who comes and with what, what a round
 ## carries from one fight to the next, the record, and the run played through the real main scene.
 
 const Game := preload("res://main.gd")
 const P := preload("res://game/pachanga.gd")
-var SAVE := "user://test-pachanga-settings-%d.cfg" % OS.get_process_id()
 const SHAPES := [Vector2i(720, 1560), Vector2i(720, 1280), Vector2i(1280, 720), Vector2i(1560, 720)]
 const WON := {"rival": true, "league_champion": true, "seen_alovera": true}
 
@@ -20,18 +19,12 @@ var _on_sand := 0
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
+	super()
 	_said.clear()
 	_met.clear()
 	_came.clear()
 	_party.clear()
 	_on_sand = 0
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _rng(from: int) -> RandomNumberGenerator:
@@ -191,20 +184,10 @@ func test_every_friend_and_the_referee_have_their_words_in_both_languages() -> v
 # --- played through the main scene
 
 func _start(flags := WON, level := 60) -> void:
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = ["acequion", "hornazo", "relampardal"].map(func(s: String) -> LillomonMonster: return LillomonMonster.new(s, level))
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = flags.duplicate()
-	game.save.money = 77
-	game.save.bag = {"bocata": 3}
-	game.save.map = P.MAP
-	game.save.at = Vector2i(P.STANDS[0].x, 25)
-	game._enter_world()
+	game = await playing({
+		"team": [["acequion", level], ["hornazo", level], ["relampardal", level]], "stamps": NINE, "flags": flags, "money": 77, "bag": {"bocata": 3},
+		"map": P.MAP, "at": Vector2i(P.STANDS[0].x, 25),
+	})
 
 
 ## Speaks to the referee and plays: the team wins `wins` fights and then loses, or stops at the first

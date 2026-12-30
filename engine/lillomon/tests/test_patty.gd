@@ -1,8 +1,7 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The rabbit of the princess of the Port: a line of two that lives nowhere, fights for her from her
 ## first fight to the Jousts, and is handed over small once she is beaten after the Lillostela.
 
-var SAVE := "user://test-patty-settings-%d.cfg" % OS.get_process_id()
 const SMALL := "patty"
 const QUEEN := "pattyreina"
 
@@ -10,27 +9,13 @@ var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("lagarroca", 50), LillomonMonster.new("acequion", 50)]
+	super()
+	game = await playing({"team": [["lagarroca", 50], ["acequion", 50]], "stamps": ["pano"], "flags": {"rival": true, "starter": "lagarroca", "beat_adela": true, LillomonSave.LEAGUE_WON: true}})
 	game.save.note_owned()
-	game.save.stamps = ["pano"]
-	game.save.flags = {"rival": true, "starter": "lagarroca", "beat_adela": true, LillomonSave.LEAGUE_WON: true}
 	for map: String in LillomonMaps.MAPS:
 		game.save.flags[LillomonAtlas.SEEN + map] = true
 	game.today = 100
 	game._enter_world()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _talk_to(map: String, id: String) -> void:

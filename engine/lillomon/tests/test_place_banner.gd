@@ -1,34 +1,12 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The card that names a place: what it says, where it goes and when it stays away.
 
-var SAVE := "user://test-place-banner-settings-%d.cfg" % OS.get_process_id()
 const SIZES := [Vector2i(720, 1560), Vector2i(720, 1280), Vector2i(1560, 720), Vector2i(1280, 720), Vector2i(960, 720), Vector2i(826, 720), Vector2i(720, 780)]
 
 
-func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
-
-
 func _game(size: Vector2i, map: String, at: Vector2i, language := "es") -> Node:
-	var port := SubViewport.new()
-	port.size = size
-	add_child_autofree(port)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language(language)
-	port.add_child(game)
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50)]
-	game.save.flags = {"rival": true, "has_linterna": true, "has_bici": true, "has_barca": true, "sanfer": true}
-	game.save.map = map
-	game.save.at = at
-	game._enter_world()
+	var flags := {"rival": true, "has_linterna": true, "has_bici": true, "has_barca": true, "sanfer": true}
+	var game: Node = await playing({"team": [["acequion", 50]], "flags": flags, "map": map, "at": at}, language, screen_of(size))
 	await wait_process_frames(3)
 	return game
 

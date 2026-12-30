@@ -1,9 +1,8 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The card of what a level or a new form raises, and the scene of a creature that grows without being out.
 
 const SHAPES := [Vector2i(540, 1170), Vector2i(720, 1280), Vector2i(1920, 1080), Vector2i(1170, 540)]
 
-var SAVE := "user://test-level-card-settings-%d.cfg" % OS.get_process_id()
 var game: Node
 ## What each card that came up said: {title, gains}.
 var cards: Array = []
@@ -13,22 +12,16 @@ var _window: Vector2i
 
 
 func before_each() -> void:
+	super()
 	_window = get_tree().root.size
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
 	cards = []
 	scenes = 0
-	await get_tree().process_frame
+	game = await opened()
 
 
 func after_each() -> void:
 	get_tree().root.size = _window
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	super()
 
 
 func _watch(node: Node) -> void:

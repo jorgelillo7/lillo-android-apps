@@ -1,7 +1,6 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## What a fight's buttons and boxes say before anything is pressed.
 
-var SAVE := "user://test-fight-face-settings-%d.cfg" % OS.get_process_id()
 const PHONE := Vector2i(720, 1560)
 const SIDEWAYS := Vector2i(1280, 720)
 
@@ -10,21 +9,10 @@ var screen: SubViewport
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
+	super()
 	screen = SubViewport.new()
 	add_child_autofree(screen)
-	game.reparent(screen)
-	await get_tree().process_frame
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	game = await opened("es", screen)
 
 
 ## A fight on a screen of `shape`, its view laid out.

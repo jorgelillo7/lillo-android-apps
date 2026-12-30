@@ -1,34 +1,17 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The three legendaries met after the ending, played through the real main scene.
 
 const Game := preload("res://main.gd")
-
-var SAVE := "user://test-wayfarers-settings-%d.cfg" % OS.get_process_id()
-
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = []
-	for species: String in ["acequion", "murallon", "relampardal", "campanaria", "trasnochon"]:
-		game.save.party.append(LillomonMonster.new(species, 60))
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = {"rival": true, "league_champion": true, "has_cana": true, "has_tijeras": true}
-	game.save.bag = {"palomitas": 20}
+	super()
+	game = await playing({
+		"team": [["acequion", 60], ["murallon", 60], ["relampardal", 60], ["campanaria", 60], ["trasnochon", 60]], "stamps": NINE, "bag": {"palomitas": 20},
+		"flags": {"rival": true, "league_champion": true, "has_cana": true, "has_tijeras": true},
+	})
 	game.today = 700
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 ## Stands the player beside the sign of the legendary of `map` at `hour` and acts on it.

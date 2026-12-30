@@ -1,34 +1,10 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## What a phone shows and feels: the pad in odd window sizes, a shape glimpsed sideways, the small map
 ## of a long place.
 
-var SAVE := "user://test-on-a-phone-settings-%d.cfg" % OS.get_process_id()
-
-
-func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
-
 
 func _game(size: Vector2i, map: String, at: Vector2i) -> Node:
-	var port := SubViewport.new()
-	port.size = size
-	add_child_autofree(port)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	port.add_child(game)
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50)]
-	game.save.flags = {"rival": true, "has_linterna": true}
-	game.save.map = map
-	game.save.at = at
-	game._enter_world()
+	var game: Node = await playing({"team": [["acequion", 50]], "flags": {"rival": true, "has_linterna": true}, "map": map, "at": at}, "es", screen_of(size))
 	await wait_process_frames(3)
 	return game
 

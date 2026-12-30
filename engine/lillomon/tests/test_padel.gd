@@ -1,30 +1,17 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The Big Match played with the racket: the strokes, the points, and the scene at the court.
 
-var SAVE := "user://test-padel-settings-%d.cfg" % OS.get_process_id()
 
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("murallon", 60)]
-	game.save.flags = {"rival": true, "partido": true, "beat_partidazo": true, "javi_day": 400}
+	super()
+	game = await playing({"team": [["murallon", 60]], "flags": {"rival": true, "partido": true, "beat_partidazo": true, "javi_day": 400}})
 	game.today = 400
 	game.save.map = "alcala"
 	game.save.at = Vector2i(28, 21)
 	game._enter_world()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func test_a_stroke_on_the_bounce_wins_the_point_and_one_far_off_loses_it() -> void:

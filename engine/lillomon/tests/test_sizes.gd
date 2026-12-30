@@ -1,4 +1,4 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## How large a creature is drawn: the metres every species carries, the class they give and the
 ## height row of its bestiary page.
 
@@ -43,20 +43,8 @@ func test_the_smallest_is_extra_small_and_the_largest_extra_extra_large() -> voi
 	assert_eq(LillomonSizes.named("sietelomas"), "XXL")
 
 
-var SAVE := "user://test-sizes-settings-%d.cfg" % OS.get_process_id()
-
-
 func _page(size: Vector2i, id: String, had: bool, language := "es") -> Node:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	var port := SubViewport.new()
-	port.size = size
-	add_child_autofree(port)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language(language)
-	port.add_child(game)
-	await get_tree().process_frame
-	game.screens.close()
+	var game: Node = await playing({}, language, screen_of(size))
 	game.save.meet(id)
 	if had:
 		game.save.caught[id] = true
@@ -64,11 +52,6 @@ func _page(size: Vector2i, id: String, had: bool, language := "es") -> Node:
 	game.screens.show_entry(game.save, id, 1)
 	await wait_process_frames(6)
 	return game
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func test_the_page_of_a_creature_had_shows_its_height_and_one_only_seen_does_not() -> void:

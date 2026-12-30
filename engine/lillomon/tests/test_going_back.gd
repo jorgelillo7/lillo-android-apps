@@ -1,26 +1,15 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## Going back, by Escape, the phone's button or a controller's B, through the real main scene.
 
-var SAVE := "user://test-back-settings-%d.cfg" % OS.get_process_id()
 var game: Node
 var _left := 0
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
+	super()
 	_left = 0
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
+	game = await opened()
 	game.leave = func() -> void: _left += 1
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _on_the_map() -> void:

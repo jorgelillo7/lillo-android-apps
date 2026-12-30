@@ -1,9 +1,8 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The back room of the lemonade stall: who can be put up, what the dealer puts up, the fight on a
 ## rush and what winning, losing and winning back leave in the game, played through the real main
 ## scene.
 
-var SAVE := "user://test-back-room-settings-%d.cfg" % OS.get_process_id()
 const DEALER := {"id": "negociante", "actor": "diego"}
 const LEVEL := 24
 
@@ -12,30 +11,16 @@ var _done := false
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
+	super()
+	game = await playing({"stamps": ["pano", "chatarra", "maqueta"], "flags": {"rival": true, LillomonSave.DEAL_FREED: true}, "money": 77})
 	game.save.party = [_of(LillomonBackRoom.UNCOMMON, 0), _of(LillomonBackRoom.COMMON, 0), _of(LillomonBackRoom.COMMON, 1), _of(LillomonBackRoom.COMMON, 2)]
-	game.save.stamps = ["pano", "chatarra", "maqueta"]
-	game.save.flags = {"rival": true, LillomonSave.DEAL_FREED: true}
 	for map: String in LillomonMaps.MAPS:
 		game.save.flags[LillomonAtlas.SEEN + map] = true
 		for obstacle: Dictionary in LillomonMaps.obstacles(map):
 			game.save.flags[LillomonMaps.OPENED + str(obstacle.id)] = true
-	game.save.money = 77
 	game.today = 100
 	game._enter_world()
 	_done = false
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 ## The `n`th line of `rarity`, in the order of the names, as a creature at LEVEL.
