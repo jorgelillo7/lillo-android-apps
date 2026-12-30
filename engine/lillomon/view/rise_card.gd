@@ -5,11 +5,15 @@ extends PanelContainer
 
 ## The figures in the order the creature's page has them.
 const ORDER := ["hp", "breath", "attack", "defence", "speed"]
-const METER := Vector2(76, 12)
+const METER := Vector2(96, 14)
+## The least and the most a card is wide when it takes the width of what it stands over.
+const WIDTHS := Vector2(270, 350)
 const NAME_FONT := 21
 const VALUE_FONT := 24
-## What the card keeps from the edges of the screen and from what it stands beside.
+## What the card keeps from what it stands beside, and from the top and the foot of its room.
 const GAP := 10.0
+## What a place in line with neither edge of anything costs, in units of distance.
+const LOOSE := 24.0
 ## How full the longest bar of the card is, so that there is room to see it grow.
 const FULLEST := 0.92
 ## Seconds the card takes to come in, each bar to grow, each to start after the one over it, and
@@ -47,7 +51,7 @@ static func made(from: String, to: String, before: Dictionary, after: Dictionary
 	var card := LillomonRiseCard.new()
 	card.name = "Rise"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := LillomonWidgets.paper(10, 10)
+	var style := LillomonWidgets.paper(14, 10)
 	style.anti_aliasing = false
 	card.add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
@@ -94,6 +98,7 @@ func _row(rows: GridContainer, which: String, was: int, now: int, most: float, t
 	var meter := Meter.new()
 	meter.custom_minimum_size = METER
 	meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	meter.had = was / most
 	meter.has = now / most
 	var value := LillomonWidgets.text(str(now), VALUE_FONT, LillomonPalette.INK if moved != 0 else LillomonPalette.MUTED, true)
@@ -148,11 +153,14 @@ func leave() -> void:
 ## Where a card `card` large goes in `room`: clear of everything in `taken` and as near as it can be
 ## to `beside`; where it cannot be clear, where it covers least.
 static func seat(card: Vector2, room: Rect2, taken: Array, beside: Rect2) -> Vector2:
-	var across: Array = [room.position.x + GAP, room.end.x - GAP - card.x]
+	var across: Array = [room.position.x, room.end.x - card.x]
 	var down: Array = [room.position.y + GAP, room.end.y - GAP - card.y, beside.get_center().y - card.y / 2.0, beside.end.y - card.y, beside.position.y]
 	for other: Rect2 in taken:
-		across.append_array([other.position.x - GAP - card.x, other.end.x + GAP])
+		across.append_array([other.position.x - GAP - card.x, other.end.x + GAP, other.position.x, other.end.x - card.x])
 		down.append_array([other.position.y - GAP - card.y, other.end.y + GAP])
+	var lines: Array = []
+	for other: Rect2 in taken:
+		lines.append_array([other.position.x, other.end.x - card.x])
 	var best := Vector2(across[0], down[0])
 	var least := INF
 	for x: float in across:
@@ -163,7 +171,7 @@ static func seat(card: Vector2, room: Rect2, taken: Array, beside: Rect2) -> Vec
 			for other: Rect2 in taken:
 				covers += here.intersection(other).get_area()
 			var far := here.get_center().distance_to(beside.get_center())
-			var cost := covers * 100.0 + far
+			var cost := covers * 100.0 + far + (0.0 if lines.any(func(line: float) -> bool: return absf(line - at.x) < 0.5) else LOOSE)
 			if cost < least - 0.01:
 				least = cost
 				best = at

@@ -90,6 +90,31 @@ func test_a_level_shows_one_card_of_what_it_raised() -> void:
 	assert_eq(cards.size(), 1, "experience with no level shows none")
 
 
+func test_the_line_of_a_card_waits_to_be_read_and_a_press_sends_it_on() -> void:
+	var mine := LillomonMonster.new("cangrillo", 8)
+	await _start([mine])
+	var view: LillomonBattleView = game.battle_view
+	view.pause = LillomonBattleView.FAST_PAUSE
+	for pressed: bool in [false, true]:
+		var gone := [false]
+		var say := func() -> void:
+			await view._say_rise("x", "a", "b", mine.figures(), mine.figures())
+			gone[0] = true
+		say.call()
+		await get_tree().create_timer(LillomonBattleView.FAST_PAUSE + 0.2).timeout
+		assert_false(gone[0], "it outlasts a plain line of the fast setting")
+		assert_not_null(view._card)
+		if pressed:
+			view._tapped = true
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_true(gone[0], "one press is enough")
+		else:
+			await get_tree().create_timer(LillomonBattleView.CARD_LEAST).timeout
+			assert_true(gone[0], "with no press it goes by itself")
+	view.pause = 0.01
+
+
 func test_several_levels_at_once_show_one_card_from_the_first_to_the_last() -> void:
 	var mine := LillomonMonster.new("cangrillo", 5)
 	await _start([mine])
@@ -173,7 +198,7 @@ func test_the_card_covers_no_creature_no_plate_and_no_words() -> void:
 			var at := card.get_global_rect()
 			var when := "%s, %s" % [shape, who]
 			assert_true(Rect2(Vector2.ZERO, view.get_viewport_rect().size).encloses(at), when + ": whole on the screen")
-			assert_false(at.intersects(view._body("mine")), when + ": clear of the creature")
+			assert_false(at.intersects(view._outline("mine").grow(-LillomonBattleView.SWAY)), when + ": clear of the creature")
 			for side: String in ["mine", "foe"]:
 				assert_false(at.intersects(view._sides[side].box.get_global_rect()), when + ": clear of the plate of " + side)
 			assert_false(at.intersects(view._message.get_parent().get_parent().get_global_rect()), when + ": clear of the words")

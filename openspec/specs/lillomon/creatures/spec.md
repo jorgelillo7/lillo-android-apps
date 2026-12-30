@@ -35,12 +35,17 @@ used up: a second creature grows the same way. A counter SHALL not take the only
 team able to fight, and takes one case at a time; the case is in the save from the moment it is
 handed over, and comes back to the box when the team is full. The chocolate does nothing for any
 other creature and is not drunk in a fight. Leaders, trainers and the wild bring the grown forms as
-before, and a beaten trainer's creature still grows by level along its line.
+before, and a beaten trainer's creature still grows by level along its line. One that grows by a scene out in
+the world is shown as one that grows after a fight is (see fights), its card of figures beside it.
 
 #### Scenario: growing
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
 - *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: growing out in the world
+- **WHEN** a Raposín is swapped and swapped back **THEN** its scene shows it turn into a Raposal, with one card of what each figure gained
+- *Verifies:* `test_a_creature_that_grows_out_in_the_world_tells_what_it_raised`
 
 #### Scenario: a trainer worth a share
 - **WHEN** a trainer who pays a share is beaten **THEN** the coins and the experience are that share of what their team would give

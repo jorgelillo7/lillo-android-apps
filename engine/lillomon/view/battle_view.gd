@@ -136,8 +136,12 @@ const ARC_CLEAR := 70.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
-## How many times its usual time a line stays up when a card of figures goes with it.
+## How many times its usual time a line stays up when a card of figures goes with it, and the least
+## seconds of that: five figures take longer to read than a line, however fast the lines go.
 const CARD_LINE := 2.0
+const CARD_LEAST := 1.6
+## What a creature sways by as it breathes.
+const SWAY := 5.0
 ## What the scene of a second creature that grows in the same payment takes of the first's time.
 const NEXT_GROWS := 0.5
 
@@ -1149,6 +1153,17 @@ func _body(who: String) -> Rect2:
 	return Rect2(at - drawn / 2.0, drawn)
 
 
+## The drawn part of `who`'s creature on the screen, wherever in its picture it is drawn.
+func _outline(who: String) -> Rect2:
+	var sprite: TextureRect = _sides[who].sprite
+	var used := sprite.texture.get_image().get_used_rect()
+	var wide := float(sprite.texture.get_width())
+	var unit := SPRITE * PIXEL / wide * _full(who).x
+	var left := wide - used.end.x if sprite.flip_h else float(used.position.x)
+	var tall := used.size.y * unit
+	return Rect2(sprite.global_position.x + left * unit, sprite.global_position.y + sprite.size.y * sprite.scale.y - tall, used.size.x * unit, tall)
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	_shown[who] = battle.mine if who == "mine" else battle.foe
@@ -2021,15 +2036,16 @@ func _put(words: String) -> void:
 	_message.text = words
 
 
-## Waits for the line on screen to be read: `pause` seconds, or less with a tap; `longer` times that
-## for a line with a card.
-func _wait(longer := 1.0) -> void:
+## Waits for the line on screen to be read: `pause` seconds, longer with a card of figures
+## beside it, or less with a tap.
+func _wait(with_card := false) -> void:
 	if _hurried():
 		await get_tree().create_timer(pause).timeout
 		return
 	var waited := 0.0
+	var long := maxf(pause * CARD_LINE, CARD_LEAST) if with_card else pause
 	_tapped = false
-	while waited < pause * longer and not (_tapped and waited >= TAP_AFTER):
+	while waited < long and not (_tapped and waited >= TAP_AFTER):
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		if waited < TAP_AFTER:
@@ -2042,10 +2058,13 @@ func _say_rise(words: String, from: String, to: String, before: Dictionary, afte
 	_drop_card()
 	_card = LillomonRiseCard.made(from, to, before, after, texts, _pace())
 	_card.z_index = 3
+	if not _wide():
+		# Upright it goes over the player's plate, as one more sign on the same post.
+		_card.custom_minimum_size.x = clampf(_sides.mine.box.size.x, LillomonRiseCard.WIDTHS.x, LillomonRiseCard.WIDTHS.y)
 	add_child(_card)
 	_card_among = _card_clear_of()
 	_card.enter(_card_seat(), _pace())
-	await _wait(CARD_LINE)
+	await _wait(true)
 	_drop_card()
 
 
@@ -2062,9 +2081,10 @@ func _pace() -> float:
 
 ## What the card may not cover: both plates, the creatures that are standing and the trainer's head and chest.
 func _card_clear_of() -> Array:
-	var taken: Array = [_body("mine"), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
+	# A creature's box is drawn in a hair: it sways as it breathes, and its corners are air.
+	var taken: Array = [_outline("mine").grow(-SWAY), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
 	if not _monster("foe").fainted():
-		taken.append(_body("foe"))
+		taken.append(_outline("foe").grow(-SWAY))
 	var figure: TextureRect = _sides.foe.spot.get_node_or_null("Trainer")
 	if figure != null:
 		taken.append(_head_and_chest(figure))
@@ -2722,11 +2742,13 @@ func _grow_aside(m: LillomonMonster, was: String, before: Dictionary, nth: int) 
 	await scene.grow(load("res://assets/creatures/%s.png" % m.species), pace)
 	_message.text = texts.t("evolved") % m.name()
 	scene.tell(LillomonRiseCard.made(str(LillomonBestiary.species(was).name), m.name(), before, m.figures(), texts, _pace()), _pace())
-	await _wait(CARD_LINE)
+	await _wait(true)
 	if is_instance_valid(scene):
+		# The words stay over the shade until it has cleared.
+		scene.tree_exited.connect(func() -> void:
+			if is_instance_valid(words):
+				words.z_index = 0)
 		scene.leave()
-	if is_instance_valid(words):
-		words.z_index = 0
 
 
 func _lunge(who: String, direction: float) -> void:
