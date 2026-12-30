@@ -10,6 +10,8 @@ const DUMMY_BABY := "bebe"
 const SOFA := "sign_chalet_sofa"
 const SOFA_MAP := "chalet"
 const BEHIND_SOFA := [Vector2i(2, 2), Vector2i(1, 3)]
+## What the box of words takes at the foot of the screen while a creature grows out in the world.
+const UNDER_GROWING := 240.0
 
 
 ## What somebody has to say before their usual lines, about a side story that is going on. True
@@ -101,42 +103,26 @@ func _grows_by(way: String) -> LillomonMonster:
 	return null
 
 
-## `m` grows into its next form out in the world: the old and the new picture flicker in the
-## middle of the screen, and it is said and saved.
+## `m` grows into its next form out in the world: its scene in the middle of the screen, what it
+## raised on a card, and it is said and saved.
 func _grow_scene(m: LillomonMonster) -> void:
+	var was := m.name()
+	var before := m.figures()
 	var old: Texture2D = load("res://assets/creatures/%s.png" % m.species)
 	if not m.grow():
 		return
 	save.note_owned()
 	_keep()
-	var new: Texture2D = load("res://assets/creatures/%s.png" % m.species)
-	var shade := ColorRect.new()
-	shade.name = "Growing"
-	shade.color = Color(0, 0, 0, 0.55)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dialog.add_sibling(shade)
-	dialog.get_parent().move_child(shade, dialog.get_index())
-	shade.size = get_viewport().get_visible_rect().size
-	var picture := TextureRect.new()
-	picture.texture = old
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.size = Vector2(GROWN_SIDE, GROWN_SIDE)
-	picture.position = (shade.size - picture.size) / 2.0
-	shade.add_child(picture)
 	world.locked = true
+	var whole := get_viewport().get_visible_rect().size
+	var scene := LillomonGrowing.over(dialog.get_parent(), old, Rect2(0.0, 0.0, whole.x, whole.y - UNDER_GROWING))
+	dialog.get_parent().move_child(scene, dialog.get_index())
 	LillomonSound.play("evolve")
-	if not battle_view._hurried():
-		var wait := 0.22
-		for i in 9:
-			picture.texture = new if i % 2 == 0 else old
-			picture.modulate = Color(3, 3, 3) if i % 2 == 0 else Color.WHITE
-			await get_tree().create_timer(wait).timeout
-			wait *= 0.8
-	picture.texture = new
-	picture.modulate = Color.WHITE
+	var pace := battle_view._pace()
+	await scene.grow(load("res://assets/creatures/%s.png" % m.species), pace)
+	scene.tell(LillomonRiseCard.made(was, m.name(), before, m.figures(), texts, pace), pace)
 	await _tell(texts.t("evolved") % m.name())
-	shade.queue_free()
+	scene.leave()
 
 
 ## What somebody who helps a creature grow says and does: the lonely man of the swap, the

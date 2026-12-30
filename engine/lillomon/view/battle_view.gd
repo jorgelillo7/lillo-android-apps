@@ -136,6 +136,14 @@ const ARC_CLEAR := 70.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
+## How many times its usual time a line stays up when a card of figures goes with it, and the least
+## seconds of that: five figures take longer to read than a line, however fast the lines go.
+const CARD_LINE := 2.0
+const CARD_LEAST := 1.6
+## What a creature sways by as it breathes.
+const SWAY := 5.0
+## What the scene of a second creature that grows in the same payment takes of the first's time.
+const NEXT_GROWS := 0.5
 
 var texts: LillomonTexts
 var battle: LillomonBattle
@@ -158,6 +166,8 @@ var _used := {}
 ## picture -> where its drawn part starts, for a trainer's figure.
 var _used_from := {}
 var _cuts := {}
+## A creature's picture -> the part of it that is drawn.
+var _parts := {}
 ## Pixels each side's creature has given up to fit the screen.
 var _less := {}
 ## Where across its frame each side's creature grows from, once it has been moved off an edge.
@@ -243,6 +253,9 @@ var _held := false
 ## The highest rank the player wants to use this turn.
 var _rank_cap := 2
 var _tapped := false
+## The card of what a level or a new form raises, while its line is up, and what it was seated among.
+var _card: LillomonRiseCard
+var _card_among: Array = []
 ## The mark that says a tap sends the line on.
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
@@ -273,6 +286,8 @@ func _turned() -> void:
 		return
 	if _busy or battle.over():
 		_stale = true
+		# The card was seated for the shape the screen had.
+		_drop_card()
 		return
 	_stale = false
 	var words := _message.text if is_instance_valid(_message) else ""
@@ -1140,6 +1155,20 @@ func _body(who: String) -> Rect2:
 	return Rect2(at - drawn / 2.0, drawn)
 
 
+## The drawn part of `who`'s creature on the screen, wherever in its picture it is drawn.
+func _outline(who: String) -> Rect2:
+	var sprite: TextureRect = _sides[who].sprite
+	# Asked for every frame a card is up, and reading a picture back is slow.
+	if not _parts.has(sprite.texture):
+		_parts[sprite.texture] = sprite.texture.get_image().get_used_rect()
+	var used: Rect2i = _parts[sprite.texture]
+	var wide := float(sprite.texture.get_width())
+	var unit := SPRITE * PIXEL / wide * _full(who).x
+	var left := wide - used.end.x if sprite.flip_h else float(used.position.x)
+	var tall := used.size.y * unit
+	return Rect2(sprite.global_position.x + left * unit, sprite.global_position.y + sprite.size.y * sprite.scale.y - tall, used.size.x * unit, tall)
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	_shown[who] = battle.mine if who == "mine" else battle.foe
@@ -1992,6 +2021,12 @@ func _set_enabled(on: bool) -> void:
 
 
 func _say(words: String) -> void:
+	_put(words)
+	await _wait()
+
+
+## Puts `words` in the fight's box, laying the fight out again first when the phone was turned.
+func _put(words: String) -> void:
 	if _stale:
 		_stale = false
 		var resting := _busy
@@ -2004,26 +2039,88 @@ func _say(words: String) -> void:
 			if _monster(who).fainted():
 				_sides[who].sprite.modulate.a = 0.0
 	_message.text = words
-	await _wait()
 
 
-## Waits for the line on screen to be read: `pause` seconds, or less with a tap.
-func _wait() -> void:
+## Waits for the line on screen to be read: `pause` seconds, longer with a card of figures
+## beside it, or less with a tap.
+func _wait(with_card := false) -> void:
 	if _hurried():
 		await get_tree().create_timer(pause).timeout
 		return
 	var waited := 0.0
+	var long := maxf(pause * CARD_LINE, CARD_LEAST) if with_card else pause
 	_tapped = false
-	while waited < pause and not (_tapped and waited >= TAP_AFTER):
+	while waited < long and not (_tapped and waited >= TAP_AFTER):
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		if waited < TAP_AFTER:
 			_tapped = false
 
 
+## Says `words` with a card beside the player's creature of how `before` became `after`; the card goes with the line.
+func _say_rise(words: String, from: String, to: String, before: Dictionary, after: Dictionary) -> void:
+	_put(words)
+	_drop_card()
+	_card = LillomonRiseCard.made(from, to, before, after, texts, _pace())
+	_card.z_index = 3
+	if not _wide():
+		# Upright it goes over the player's plate, as one more sign on the same post.
+		_card.custom_minimum_size.x = clampf(_sides.mine.box.size.x, LillomonRiseCard.WIDTHS.x, LillomonRiseCard.WIDTHS.y)
+	add_child(_card)
+	_card_among = _card_clear_of()
+	_card.enter(_card_seat(), _pace())
+	await _wait(true)
+	_drop_card()
+
+
+func _drop_card() -> void:
+	if is_instance_valid(_card):
+		_card.leave()
+	_card = null
+
+
+## How long the card and the growing scene move for, as a share of their usual time.
+func _pace() -> float:
+	return 0.0 if _hurried() else clampf(pause / NORMAL_PAUSE, 0.0, 1.0)
+
+
+## What the card may not cover: the player's creature, the two plates, the foe while it stands and the trainer's head and chest.
+func _card_clear_of() -> Array:
+	# A creature's box is drawn in a hair at its sides, which sway as it breathes.
+	var taken: Array = [_outline("mine").grow_individual(-SWAY, 0.0, -SWAY, 0.0), _sides.mine.box.get_global_rect(), _sides.foe.box.get_global_rect()]
+	if not _monster("foe").fainted():
+		taken.append(_outline("foe").grow_individual(-SWAY, 0.0, -SWAY, 0.0))
+	var figure: TextureRect = _sides.foe.spot.get_node_or_null("Trainer")
+	if figure != null:
+		taken.append(_head_and_chest(figure))
+	return taken.map(func(r: Rect2) -> Rect2: return Rect2(r.position - global_position, r.size))
+
+
+func _card_seat() -> Vector2:
+	var margin: MarginContainer = _column.get_parent()
+	var room := Rect2(margin.get_theme_constant("margin_left"), margin.get_theme_constant("margin_top"), 0, 0)
+	room.end = Vector2(size.x - margin.get_theme_constant("margin_right"), _message.get_parent().get_parent().global_position.y - global_position.y)
+	var taken := _card_among.duplicate()
+	if _staged():
+		taken.append(Rect2(_menu.global_position - global_position, _menu.size))
+	return LillomonRiseCard.seat(_card.get_combined_minimum_size(), room, taken, _card_among[0], _card_among.slice(1, 3))
+
+
+## Moves the card when what it stands among has moved, as a creature does that has just grown.
+func _keep_card_clear() -> void:
+	var among := _card_clear_of()
+	for i in among.size():
+		if i >= _card_among.size() or not (among[i].position - _card_among[i].position).length() < 4.0 or not (among[i].size - _card_among[i].size).length() < 4.0:
+			_card_among = among
+			_card.position = _card_seat()
+			return
+
+
 func _process(_delta: float) -> void:
 	if visible and is_instance_valid(_more):
 		_more.modulate.a = (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _busy and _overlay == null else 0.0
+	if visible and is_instance_valid(_card) and _sides.size() == 2:
+		_keep_card_clear()
 
 
 func _input(event: InputEvent) -> void:
@@ -2514,23 +2611,31 @@ func _reward() -> void:
 
 
 ## Gives out `shares` ([[creature, experience]]) at once: the creature that is out fills its bar
-## and may grow or evolve on screen, saying `line`; the rest of the party is told in a line each.
+## and may grow or evolve on screen, saying `line`; the rest of the party is told in a line each,
+## and one of them that grows has a scene of its own.
 func _pay(shares: Array, line_key: String) -> void:
+	var scenes := 0
 	for share in shares:
 		var m: LillomonMonster = share[0]
 		var was := m.name()
+		var form := m.species
+		var from := m.level
+		var before := m.figures()
 		var knew := m.learnt()
 		var used := m.techniques()
 		var grown := m.gain(share[1])
+		# What the levels alone gave it: a new form comes after them, and is told apart.
+		var risen := LillomonMonster.figures_of(form, m.level)
 		if share[1] == 0:
 			# It can take no more, from this fight (LillomonBattle.LEVELS_A_FIGHT) or at all: only the win is told.
 			if m == battle.mine and line_key == "won":
 				await _say(texts.t("won_top" if m.level >= LillomonMonster.MAX_LEVEL else "won_full") % was)
 			if grown.evolved_to != "":
 				if m == battle.mine:
-					await _evolve()
+					await _evolve(was, risen)
 				else:
-					await _say(texts.t("evolved") % m.name())
+					await _grow_aside(m, form, before, scenes)
+					scenes += 1
 				await _tell_learnt(m, knew, used)
 			continue
 		if m != battle.mine:
@@ -2541,7 +2646,8 @@ func _pay(shares: Array, line_key: String) -> void:
 				line += " " + texts.t("level_up") % [was, m.level]
 			await _say(line)
 			if grown.evolved_to != "":
-				await _say(texts.t("evolved") % m.name())
+				await _grow_aside(m, form, before, scenes)
+				scenes += 1
 			await _tell_rank(m, grown.levels)
 			await _tell_learnt(m, knew, used)
 			continue
@@ -2554,13 +2660,22 @@ func _pay(shares: Array, line_key: String) -> void:
 			_xp.max_value = m.xp_to_next()
 			_xp.value = 0
 			create_tween().tween_property(_xp, "value", m.xp, 0.4)
-			_sides["mine"].bar.max_value = m.max_hp()
-			_sides["mine"].bar.value = m.hp
-			await _say(texts.t("level_up") % [was, m.level])
+			_show_health(m, risen.hp)
+			_show_aliento()
+			await _say_rise(texts.t("level_up") % [was, m.level], texts.t("level") % from, texts.t("level") % m.level, before, risen)
 		if grown.evolved_to != "":
-			await _evolve()
+			await _evolve(was, risen)
 		await _tell_rank(m, grown.levels)
 		await _tell_learnt(m, knew, used)
+
+
+## Shows `m`'s share of health on the player's plate out of `most`, which is not yet its own while
+## a new form is still to be told.
+func _show_health(m: LillomonMonster, most: int) -> void:
+	var bar: ProgressBar = _sides["mine"].bar
+	bar.max_value = most
+	bar.value = 0 if m.fainted() else maxi(1, roundi(float(m.hp) / m.max_hp() * most))
+	bar.value_changed.emit(bar.value)
 
 
 ## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank,
@@ -2592,23 +2707,15 @@ func _tell_learnt(m: LillomonMonster, knew: Array, used: Array) -> void:
 		await _say(texts.t("learns_leaves") % [m.name(), LillomonTechniques.KNOWN, LillomonTechniques.label(left[0], m.rank(), texts.language)])
 
 
-## The creature flickers into what it becomes.
-func _evolve() -> void:
+## The creature that is out turns into what it has become, and a card says what that raised: it was
+## called `was` and had the figures `before`.
+func _evolve(was: String, before: Dictionary) -> void:
 	var sprite: TextureRect = _sides["mine"].sprite
 	pose("mine", REST)
-	var old := sprite.texture
-	var new: Texture2D = LillomonWidgets.grounded(_art("mine", battle.mine.species, ""))
 	LillomonSound.play("evolve")
-	if not _hurried():
-		var wait := 0.22
-		for i in 9:
-			sprite.texture = new if i % 2 == 0 else old
-			sprite.modulate = Color(3, 3, 3) if i % 2 == 0 else Color.WHITE
-			await get_tree().create_timer(wait).timeout
-			wait *= 0.8
-	var was := sprite.scale
-	sprite.texture = new
-	sprite.modulate = Color.WHITE
+	_tapped = false
+	await LillomonGrowing.waver(sprite, LillomonWidgets.grounded(_art("mine", battle.mine.species, "")), _pace(), func() -> bool: return _tapped)
+	var small := sprite.scale
 	_less.erase("mine")
 	_from.erase("mine")
 	_size_up("mine")
@@ -2616,13 +2723,37 @@ func _evolve() -> void:
 	_fit_creatures()
 	if not _hurried():
 		var grown := sprite.scale
-		sprite.scale = was
+		sprite.scale = small
 		create_tween().tween_property(sprite, "scale", grown, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	LillomonEffects.burst(self, "viento", _centre("mine"), 60)
 	LillomonEffects.burst(self, "neutral", _centre("mine"), 40)
 	_sides["mine"].name.text = battle.mine.name()
-	await _say(texts.t("evolved") % battle.mine.name())
-	await _wait()
+	_show_health(battle.mine, battle.mine.max_hp())
+	await _say_rise(texts.t("evolved") % battle.mine.name(), was, battle.mine.name(), before, battle.mine.figures())
+
+
+## A creature of the team that is not out has grown from the form `was`, with the figures `before`:
+## its scene, over the fight and under the words. `nth` counts from 0 those of the same payment;
+## all but the first go faster.
+func _grow_aside(m: LillomonMonster, was: String, before: Dictionary, nth: int) -> void:
+	_put(_message.text)
+	var words: Control = _message.get_parent().get_parent()
+	var pace := _pace() * (NEXT_GROWS if nth > 0 else 1.0)
+	var scene := LillomonGrowing.over(self, load("res://assets/creatures/%s.png" % was),
+		Rect2(0.0, 0.0, size.x, words.global_position.y - global_position.y))
+	scene.z_index = 7
+	words.z_index = 8
+	LillomonSound.play("evolve")
+	await scene.grow(load("res://assets/creatures/%s.png" % m.species), pace)
+	_message.text = texts.t("evolved") % m.name()
+	scene.tell(LillomonRiseCard.made(str(LillomonBestiary.species(was).name), m.name(), before, m.figures(), texts, _pace()), _pace())
+	await _wait(true)
+	if is_instance_valid(scene):
+		# The words stay over the shade until it has cleared.
+		scene.tree_exited.connect(func() -> void:
+			if is_instance_valid(words):
+				words.z_index = 0)
+		scene.leave()
 
 
 func _lunge(who: String, direction: float) -> void:

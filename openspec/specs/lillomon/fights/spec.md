@@ -541,6 +541,43 @@ A new game reads its fight lines fast; a saved game keeps the speed it had.
   `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`,
   `test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever`
 
+### Requirement: What a level raises is seen
+
+While the line that says the player's creature has risen a level is up, a card SHALL show its health, breath,
+attack, defence and speed, each with a bar and what it gained; a figure that did not move is muted and one that
+fell says by how much. Several levels at once are one card, from the first to the last. The card stands beside the
+creature, takes no press, asks for none and goes with the line, which stays up twice its usual time, never under 1.6 seconds, or until a press.
+It SHALL cover no creature, no plate, none of the words and none of the choices. A new form comes after the
+card of the level, and has a card of its own of what the form raised.
+
+A creature of the team that is not out SHALL have its level said in one line, with no figures, and one that
+grows SHALL have a scene over the fight: its shape turns white, wavers between the two forms and stays the new
+one, and a card says all that the win raised in it. The second to grow after the same win goes twice as fast, a
+press cuts the wavering short, and with effects hurried nothing moves.
+
+#### Scenario: the card of a level
+- **WHEN** the creature that is out rises a level **THEN** one card says the level it left, the one it reached and what each figure gained, and it is gone with the line; experience that brings no level shows none
+- **WHEN** it rises three levels at once **THEN** one card goes from the first to the last
+- **WHEN** nobody presses **THEN** the line and its card go by themselves, later than a plain line does; **WHEN** somebody does **THEN** that one press sends both on
+- **WHEN** a figure stays or falls **THEN** it says nothing, or how much it fell
+- **WHEN** a level brings a new form **THEN** the first card counts the levels in the old form and the second what the new form raised, and the plate ends with the health of the new form
+- **WHEN** the card is up on a phone upright or sideways, or on a wide screen, beside small and large creatures, with and without a trainer **THEN** it is whole on the screen and clear of the creature, both plates, the words and the choices
+- *Verifies:* `test_the_figures_of_a_creature_are_those_of_its_form_and_level`,
+  `test_a_level_shows_one_card_of_what_it_raised`,
+  `test_the_line_of_a_card_waits_to_be_read_and_a_press_sends_it_on`,
+  `test_several_levels_at_once_show_one_card_from_the_first_to_the_last`,
+  `test_a_figure_that_falls_or_stays_is_said_so`,
+  `test_a_new_form_tells_its_own_rise_after_the_level_s`,
+  `test_the_card_covers_no_creature_no_plate_and_no_words`,
+  `test_the_card_s_words_are_there_in_both_languages`
+
+#### Scenario: one of the team that is not out
+- **WHEN** one of the team that stayed behind rises a level **THEN** a line says so and no card comes up
+- **WHEN** one of them grows **THEN** it has its scene and one card of all it rose, and whoever is out stays as it was
+- **WHEN** two grow after the same win and the player keeps pressing **THEN** both have their scene and the fight goes on in a few seconds
+- *Verifies:* `test_one_of_the_team_that_is_not_out_says_its_level_in_a_line_and_grows_in_a_scene`,
+  `test_two_that_grow_after_a_fight_have_a_scene_each_and_a_press_cuts_them_short`
+
 ### Requirement: Leaders
 
 A leader's strongest creature SHALL stand at level 11 plus 4 for each stamp the player holds, the
