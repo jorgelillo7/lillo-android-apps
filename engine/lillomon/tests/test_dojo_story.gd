@@ -1,8 +1,7 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## A master met through the real main scene: the fight, the lesson after it and on every visit, and
 ## the two screens it goes through.
 
-var SAVE := "user://test-dojo-story-settings-%d.cfg" % OS.get_process_id()
 const SHAPES := [Vector2i(720, 1560), Vector2i(720, 1280), Vector2i(1280, 720), Vector2i(1560, 720)]
 
 var game: Node
@@ -10,24 +9,9 @@ var _done := false
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 30), LillomonMonster.new("birretin", 30)]
-	game.save.stamps = ["pano", "chatarra"]
-	game.save.flags = {"rival": true}
-	game.save.money = 77
+	super()
+	game = await playing({"team": [["acequion", 30], ["birretin", 30]], "stamps": ["pano", "chatarra"], "flags": {"rival": true}, "money": 77})
 	game._enter_world()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _master() -> Dictionary:

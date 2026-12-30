@@ -1,4 +1,4 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The map of the Lejanías line: where its halts stand on any screen, which of them can be picked
 ## and what it tells of the ones not walked yet.
 
@@ -6,34 +6,15 @@ extends GutTest
 ## (the three come to 1280x720), a phone sideways, and a sideways screen so narrow that the line folds.
 const SCREENS := [Vector2i(720, 1560), Vector2i(720, 1280), Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1000, 720)]
 
-var SETTINGS := "user://test-line-map-settings-%d.cfg" % OS.get_process_id()
 var game: Node
 var port: SubViewport
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SETTINGS
-	LilloSettings.wipe(SETTINGS)
-	port = SubViewport.new()
-	port.size = Vector2i(720, 1560)
-	add_child_autofree(port)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	port.add_child(game)
-	await get_tree().process_frame
-	game.battle_view.pause = 0.01
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50)]
-	game.save.flags = {"rival": true, "seen_estacion": true}
-	game.save.map = "estacion"
-	game.save.at = Vector2i(6, 8)
-	game._enter_world()
+	super()
+	port = screen_of(Vector2i(720, 1560))
+	game = await playing({"team": [["acequion", 50]], "flags": {"rival": true, "seen_estacion": true}, "map": "estacion", "at": Vector2i(6, 8)}, "es", port)
 	await wait_process_frames(3)
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SETTINGS)
-	LilloSettings.redirect = ""
 
 
 func _line() -> LillomonLineMap:

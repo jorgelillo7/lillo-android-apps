@@ -1,13 +1,6 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The masters: what each teaches and to whom, how a taught technique lives in a creature and in a
 ## saved game, and that none of it opens the road before its time.
-
-var SAVE := "user://test-dojos-settings-%d.cfg" % OS.get_process_id()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 ## A creature that can be taught `t` by a master.

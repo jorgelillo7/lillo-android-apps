@@ -1,6 +1,7 @@
 extends GutTest
 ## The road east of Meco: who may take it, where it ends for now, and what has to be seen on it.
 
+const Reach := preload("res://tests/reach.gd")
 const FURTHER := ["azuqueca", "carrizal", "puente_arabe", "guadalajara", "calle_mayor", "sanroque"]
 
 const MAPS := ["tractores", "villanueva", "alovera"]
@@ -17,21 +18,6 @@ const FIGHTS := {
 	"sanroque": ["corredor_sanroque", "hortelana_sanroque", "nela"],
 }
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-
-
-## Every tile that can be walked to from the exits of `map`, past everybody who stands there.
-func _reached(map: String) -> Dictionary:
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if LillomonMaps.can_step(map, here, here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
 
 
 func _has(language: String, key: String) -> bool:
@@ -95,11 +81,11 @@ func test_alovera_has_its_works_fenced_and_its_lane_open_and_no_rim_of_the_road_
 		assert_false(exit.has("stamp") or exit.has("flag") or exit.has("after"), "the lane asks for nothing: whoever is here has been to Villanueva")
 	for map: String in MAPS + FURTHER:
 		var size := LillomonMaps.size(map)
-		var walked := _reached(map)
+		var walked := Reach.opened_up(map)
 		for at: Vector2i in walked:
 			var rim := at.x == 0 or at.y == 0 or at.x == size.x - 1 or at.y == size.y - 1
 			assert_true(not rim or not LillomonMaps.exit_at(map, at).is_empty(), "%s %s is a rim with no way out that can be walked to" % [map, at])
-	var reached := _reached("alovera")
+	var reached := Reach.opened_up("alovera")
 	var rows: Array = LillomonMaps.MAPS.alovera.rows
 	var works := 0
 	for y in rows.size():
@@ -140,7 +126,7 @@ func test_the_hump_lies_across_the_track_with_the_car_on_it_and_its_owner_beside
 	var art: Vector2 = load(hump.picture).get_size()
 	assert_eq(art.x, 320.0)
 	assert_gt(art.y, 3 * 32.0 + 64, "it rises two tiles over the track, the car on top of that")
-	var reached := _reached("tractores")
+	var reached := Reach.opened_up("tractores")
 	var track: Array = LillomonMaps.MAPS.tractores.rows
 	for x in range(8, 18):
 		for y in range(19, 22):
@@ -181,15 +167,15 @@ func test_villanueva_has_its_mayor_its_square_and_its_roundabout() -> void:
 
 func test_everybody_on_the_road_can_be_reached_and_speaks_both_languages() -> void:
 	for map: String in MAPS + FURTHER:
-		var reached := _reached(map)
+		var reached := Reach.opened_up(map)
 		var place: Dictionary = LillomonMaps.MAPS[map]
 		for who: Dictionary in place.npcs:
 			var at := Vector2i(who.at[0], who.at[1])
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return reached.has(at + side)), "%s of %s can be spoken to" % [who.id, map])
+			assert_true(Reach.beside(reached, at), "%s of %s can be spoken to" % [who.id, map])
 			assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % who.actor), who.actor)
 		for sign: Dictionary in place.signs:
 			var at := Vector2i(sign.at[0], sign.at[1])
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return reached.has(at + side)), "%s of %s can be read" % [sign.text, map])
+			assert_true(Reach.beside(reached, at), "%s of %s can be read" % [sign.text, map])
 			for language: String in ["es", "en"]:
 				assert_true(_has(language, sign.text), "%s in %s" % [sign.text, language])
 		for find: Dictionary in place.get("finds", []):
@@ -324,7 +310,7 @@ func test_the_road_on_from_azuqueca_is_shut_by_a_float_and_the_river_path_is_ope
 	assert_eq(LillomonMaps.MAPS.azuqueca.exits.map(func(e: Dictionary) -> String: return e.to), ["villanueva", "villanueva", "alovera", "alovera", "carrizal", "carrizal"])
 	assert_eq(LillomonMaps.MAPS.carrizal.exits.map(func(e: Dictionary) -> String: return e.to), ["azuqueca", "azuqueca", "puente_arabe", "puente_arabe"])
 	assert_false(LillomonMaps.MAPS.has("playa"), "the beach stays as Alovera's fenced works")
-	var town := _reached("azuqueca")
+	var town := Reach.opened_up("azuqueca")
 	var float_ := _picture_of("azuqueca", "carroza_2")
 	assert_false(float_.is_empty(), "a float of the parade stands in the road east")
 	assert_eq(LillomonMaps.tile("azuqueca", float_.at + Vector2i.LEFT), "=", "across the main street")
@@ -332,7 +318,7 @@ func test_the_road_on_from_azuqueca_is_shut_by_a_float_and_the_river_path_is_ope
 	for at: Vector2i in town:
 		assert_lt(at.x, LillomonMaps.size("azuqueca").x - 1, "nobody leaves by the east: %s" % at)
 		assert_false(Rect2i(float_.at, float_.size).has_point(at), "or walks through the float: %s" % at)
-	var ponds := _reached("carrizal")
+	var ponds := Reach.opened_up("carrizal")
 	var nests: Array = []
 	var rows: Array = LillomonMaps.MAPS.carrizal.rows
 	for y in rows.size():
@@ -417,7 +403,7 @@ func test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_see
 	var art: Texture2D = load(ship.picture)
 	assert_lte(art.get_height(), (ship.at.y + ship.size.y) * 32, "whole under the top of the map")
 	assert_true(LillomonTown.OPEN_GROUND.has("barco_juegos_8"), "a thing to play on, not a wall: it throws no wall's shade")
-	var reached := _reached("azuqueca")
+	var reached := Reach.opened_up("azuqueca")
 	var lookout := LillomonMaps.npc("azuqueca", "vigia_barco")
 	for x in range(ship.at.x - 1, ship.at.x + ship.size.x + 1):
 		assert_true(reached.has(Vector2i(x, ship.at.y + ship.size.y)) or x == lookout.at[0], "sand to walk on before it: %d" % x)
@@ -436,7 +422,7 @@ func test_the_park_of_the_north_has_a_ship_on_dry_land_and_a_lookout_who_has_see
 func test_the_old_bridge_joins_the_station_bank_to_the_town_bank_over_a_river_nobody_wades() -> void:
 	var rows: Array = LillomonMaps.MAPS.puente_arabe.rows
 	var size := LillomonMaps.size("puente_arabe")
-	var reached := _reached("puente_arabe")
+	var reached := Reach.opened_up("puente_arabe")
 	var station := _picture_of("puente_arabe", "estacion_guadalajara_7")
 	var faces: Array = LillomonMaps.MAPS.puente_arabe.over.filter(func(piece: Dictionary) -> bool: return piece.picture == "puente_arabe_cara")
 	assert_eq(faces.size(), 1, "the bridge shows one face, under its deck")
@@ -596,11 +582,11 @@ func test_the_main_street_runs_between_house_rows_to_the_south_square_and_its_pa
 	assert_gte(deep, 5, "the square north of the half church is five rows deep")
 	assert_gte(load(church.picture).get_height(), 200, "and the church stands at its height")
 	assert_gte(load(_picture_of("guadalajara", "concatedral_8").picture).get_height(), 280, "as the brick church's tower does")
-	for at: Vector2i in _reached("calle_mayor"):
+	for at: Vector2i in Reach.opened_up("calle_mayor"):
 		for b: Dictionary in LillomonTiles.buildings("calle_mayor"):
 			var top: int = (b.at.y + b.size.y) * LillomonTiles.SIZE - load(b.picture).get_height()
 			assert_false(at.x >= b.at.x and at.x < b.at.x + b.size.x and at.y < b.at.y and (at.y + 1) * LillomonTiles.SIZE - top > 13, "nobody walks behind %s at %s" % [b.picture, at])
-	for at: Vector2i in _reached("guadalajara"):
+	for at: Vector2i in Reach.opened_up("guadalajara"):
 		for b: Dictionary in LillomonTiles.buildings("guadalajara"):
 			var top: int = (b.at.y + b.size.y) * LillomonTiles.SIZE - load(b.picture).get_height()
 			assert_false(at.x >= b.at.x and at.x < b.at.x + b.size.x and at.y < b.at.y and (at.y + 1) * LillomonTiles.SIZE - top > 13, "nobody walks behind %s at %s" % [b.picture, at])
@@ -641,7 +627,7 @@ func test_the_stage_stands_beside_the_street_that_leaves_for_the_countryside() -
 	assert_eq(stage.at.x + stage.size.x, size.x - 1, "the stage reaches the edge of the map")
 	for exit: Dictionary in town.exits:
 		assert_true(exit.to in ["puente_arabe", "patio_leones", "calle_mayor", "campina"], "no other way out: %s" % exit.to)
-	for at: Vector2i in _reached("guadalajara"):
+	for at: Vector2i in Reach.opened_up("guadalajara"):
 		assert_false(at.x >= stage.at.x and at.y >= stage.at.y and at.y < stage.at.y + stage.size.y, "nobody walks through the stage")
 		assert_true(at.x < size.x - 1 or town.exits.any(func(e: Dictionary) -> bool: return Vector2i(e.at[0], e.at[1]) == at), "or out by the east but by a way")
 	var director := LillomonMaps.npc("guadalajara", "director_tenorio")
@@ -659,7 +645,7 @@ func test_the_promenade_ends_at_the_pantheon_which_is_only_seen_from_its_garden(
 	for exit: Dictionary in place.exits:
 		assert_eq(exit.at[0], 0, "by the west")
 	var pantheon := _picture_of("sanroque", "panteon_7")
-	var reached := _reached("sanroque")
+	var reached := Reach.opened_up("sanroque")
 	var rows: Array = place.rows
 	for y in range(pantheon.at.y, pantheon.at.y + pantheon.size.y):
 		for x in range(pantheon.at.x, pantheon.at.x + pantheon.size.x):

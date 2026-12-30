@@ -12,18 +12,13 @@ import sys
 from PIL import Image, ImageDraw
 
 from generate_meco import recoloured
-from kit import (ASSETS, B, BUILDINGS, CLEAR, D, INK, IRON, L, STONE, WOOD, WOOD_INK, block, bricks, grounded,
+from kit import (ASSETS, B, BUILDINGS, CLEAR, D, INK, IRON, L, STONE, WOOD, WOOD_INK, block, bricks, grounded, mix,
                  outlined, rgba, sheet, speckle)
 
 PALE_STONE = ((240, 230, 204), (216, 202, 170), (168, 150, 118))
 RENDER = ((232, 230, 224), (212, 210, 204), (172, 170, 170))
 BLIND = ((186, 206, 194), (150, 178, 168), (108, 138, 134))
 DEEP = (40, 34, 48, 255)
-
-
-def mix(a, b, share):
-    """The colour a `share` of the way from `a` to `b`."""
-    return tuple(round(p + (q - p) * share) for p, q in zip(a, b))
 
 
 def tint(art, box, colour):

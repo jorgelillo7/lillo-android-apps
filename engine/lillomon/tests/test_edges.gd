@@ -1,6 +1,7 @@
 extends GutTest
 ## What is seen past the edge of a map tells where the place is.
 
+const Scenes := preload("res://tests/scenes.gd")
 const FAR := 6
 
 
@@ -49,7 +50,7 @@ func test_the_humedal_lies_in_a_pine_wood_with_paths_of_pale_gravel() -> void:
 func test_the_humedal_alone_fights_before_its_pine_wood() -> void:
 	for map: String in LillomonMaps.MAPS:
 		assert_eq(LillomonMaps.MAPS[map].get("scene", "") == "pinar", map == "humedal", map)
-	assert_has(load("res://main.gd").OPEN_AIR, "pinar", "never behind a fight under a roof")
+	assert_has(Scenes.OPEN_AIR, "pinar", "never behind a fight under a roof")
 
 
 func test_the_naturalario_stands_past_the_meadow_where_nobody_walks() -> void:

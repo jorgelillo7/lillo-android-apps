@@ -1,9 +1,8 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The beta's story played through the real main scene.
 
 ## Where the story's games are kept while the tests run, so the player's own are left alone.
 ## One file per run: two checkouts testing at once share the user folder.
-var SAVE := "user://test-story-settings-%d.cfg" % OS.get_process_id()
 
 var game: Node
 ## Questions the helper has said yes to.
@@ -11,20 +10,9 @@ var _asked := 0
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
+	super()
 	_asked = 0
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	# The game follows the system's language; these tests read Spanish wherever they run.
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	game = await opened()
 
 
 func test_the_tests_keep_their_games_away_from_the_player_s() -> void:
@@ -1559,13 +1547,8 @@ func test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens() -> voi
 	# 960x720, and 1240x1080 in the units of the 720 base.
 	for size: Vector2i in [Vector2i(960, 720), Vector2i(827, 720), Vector2i(1560, 720), Vector2i(720, 1560)]:
 		for language: String in ["es", "en"]:
-			var port := SubViewport.new()
-			port.size = size
-			add_child_autofree(port)
-			var there: Node = load("res://main.tscn").instantiate()
-			there.texts = LillomonTexts.for_language(language)
-			port.add_child(there)
-			await get_tree().process_frame
+			var port := screen_of(size)
+			var there: Node = await opened(language, port)
 			there.today = 100
 			there.save.party = _strong()
 			there.save.stamps = ["pano"]
@@ -1634,7 +1617,6 @@ func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	game.pad.run = false
 	game.pad.run_switched.emit(false)
 	assert_false(game.world.running)
-
 
 
 func test_inside_a_building_the_player_walks_even_with_the_run_switch_on() -> void:
@@ -2725,11 +2707,7 @@ func _put_away() -> LillomonSave:
 func _killed_and_continued() -> void:
 	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	game.free()
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
+	game = await opened()
 	game._open_slot(0)
 	await get_tree().process_frame
 
@@ -3963,11 +3941,8 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 	await _play(func() -> bool: return not game.world.moving)
 	assert_true(_free.call(), "and it is not seen twice")
 	for language: String in ["es", "en"]:
-		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "sign_valla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
+		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
-
-
-const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 
 
 func _at_the_last_stage(party: Array, beaten: Array) -> void:
@@ -4504,7 +4479,6 @@ func test_the_mask_found_in_the_den_is_kept_for_good_and_shown_in_the_bag() -> v
 	for language: String in ["es", "en"]:
 		for key: String in ["item_antifaz", "item_about_antifaz", "kept", "kept_note", "found_antifaz", "mask_took"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key, "%s in %s" % [key, language])
-
 
 
 func test_the_fight_shows_a_called_move_a_spark_and_what_a_new_state_means() -> void:

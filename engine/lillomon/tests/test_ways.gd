@@ -1,29 +1,16 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The five creatures that grow by something done with them, never by level, played through the
 ## real main scene.
 
-var SAVE := "user://test-ways-settings-%d.cfg" % OS.get_process_id()
 
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.flags = {"rival": true}
+	super()
+	game = await playing({"flags": {"rival": true}})
 	game.today = 100
 	game._enter_world()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _free() -> bool:

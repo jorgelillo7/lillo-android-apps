@@ -1,4 +1,4 @@
-extends GutTest
+extends "res://tests/town_test.gd"
 ## The hills south of the Henares: Los Cerros, Villalbilla, the gullies, Los Santos and its hermitage.
 
 const HILLS := ["cerros", "villalbilla", "los_hueros", "carcavas", "lossantos", "ermita"]
@@ -11,20 +11,7 @@ const NEW := {
 
 func test_a_game_saved_on_any_tile_goes_on_where_the_player_can_leave() -> void:
 	for map: String in HILLS:
-		var free := _walked(map)
-		var size := LillomonMaps.size(map)
-		for y in range(size.y):
-			for x in range(size.x):
-				var save := LillomonSave.new()
-				save.party = [LillomonMonster.new("cangrillo", 30)]
-				save.flags["rival"] = true
-				save.map = map
-				save.at = Vector2i(x, y)
-				var again := LillomonSave.from_dict(save.to_dict())
-				if again.map != map or not free.has(again.at):
-					fail_test("%s %d,%d wakes on %s %s" % [map, x, y, again.map, again.at])
-					return
-	pass_test("all of them")
+		wakes_within(map, LillomonMaps.size(map), Reach.opened_up(map))
 
 
 func test_every_way_in_and_out_agrees_with_its_neighbour() -> void:
@@ -59,7 +46,7 @@ func test_each_place_has_its_landmark() -> void:
 
 func test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages() -> void:
 	for map: String in NEW:
-		var free := _walked(map)
+		var free := Reach.opened_up(map)
 		for id: String in NEW[map]:
 			var who := LillomonMaps.npc(map, id)
 			if who.is_empty():
@@ -67,8 +54,7 @@ func test_the_trainers_of_the_hills_can_be_met_and_speak_both_languages() -> voi
 				continue
 			assert_eq(who.get("pays", 0.0), 0.1, id)
 			assert_ne(str(who.get("gives", "")), "", id)
-			assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(
-				func(side: Vector2i) -> bool: return free.has(Vector2i(who.at[0], who.at[1]) + side)), "%s is within reach" % id)
+			assert_true(Reach.beside(free, Vector2i(who.at[0], who.at[1])), "%s is within reach" % id)
 			for language: String in LillomonTexts.WORDS:
 				for key: String in ["name_" + id, id, id + "_lost", id + "_after"]:
 					assert_true(LillomonTexts.WORDS[language].has(key), "%s %s" % [language, key])
@@ -86,7 +72,7 @@ func test_the_gullies_are_walled_in_high_banks_with_their_short_cut_and_their_tw
 	for at: Vector2i in [Vector2i(9, 4), Vector2i(15, 11)]:
 		for down in 3:
 			assert_eq(LillomonMaps.tile("carcavas", at + Vector2i(0, down)), "^", "a bank three tiles high shows all its beds at %s" % at)
-	var free := _walked("carcavas", LillomonMaps.obstacles("carcavas").map(func(o: Dictionary) -> Vector2i: return Vector2i(o.at[0], o.at[1])))
+	var free := Reach.tiles("carcavas")
 	for id: String in ["find_carcavas", "find_socavon"]:
 		var find: Dictionary = LillomonMaps.MAPS.carcavas.finds.filter(func(f: Dictionary) -> bool: return f.id == id)[0]
 		assert_false(free.has(Vector2i(find.at[0], find.at[1])), "%s waits behind its obstacle" % id)
@@ -120,23 +106,6 @@ func test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground() -> void:
 		assert_lt(burnt, 10, "%s is burnt white by %s" % lay)
 
 
-## The tiles of `map` a player reaches from its exits, everybody in their place and every obstacle open.
-func _walked(map: String, shut: Array = []) -> Dictionary:
-	var seen := {}
-	var queue: Array = []
-	for e: Dictionary in LillomonMaps.MAPS[map].exits:
-		queue.append(Vector2i(e.at[0], e.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if LillomonMaps.can_step(map, here, here + side, false, []) and not shut.has(here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
-
-
 func test_los_hueros_hangs_west_of_villalbilla_and_leads_nowhere_else() -> void:
 	var leads := {}
 	for e: Dictionary in LillomonMaps.MAPS.los_hueros.exits:
@@ -149,10 +118,10 @@ func test_los_hueros_hangs_west_of_villalbilla_and_leads_nowhere_else() -> void:
 	assert_eq(LillomonAtlasSheet.side("villalbilla", "los_hueros"), Vector2i.LEFT)
 	assert_eq(LillomonAtlasSheet.side("villalbilla", "carcavas"), Vector2i.RIGHT, "the gullies stay east")
 	assert_eq(LillomonAtlas.sheet_of("los_hueros"), LillomonAtlas.sheet_of("villalbilla"))
-	var free := _walked("los_hueros")
+	var free := Reach.opened_up("los_hueros")
 	for who: Dictionary in LillomonMaps.MAPS.los_hueros.npcs:
 		var at := Vector2i(who.at[0], who.at[1])
-		assert_true([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(side: Vector2i) -> bool: return free.has(at + side)), "%s is walked up to" % who.id)
+		assert_true(Reach.beside(free, at), "%s is walked up to" % who.id)
 	for map: String in ["villalbilla", "los_hueros"]:
 		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
 			for one: Array in who.get("team", []):
@@ -167,7 +136,7 @@ func test_villalbilla_has_a_lower_street_and_a_game_kept_on_its_old_edge_walks_o
 		for letter in row:
 			built += int(letter in "RBWD")
 	assert_gt(built, 140, "a village, not a crossing")
-	var free := _walked("villalbilla")
+	var free := Reach.opened_up("villalbilla")
 	for at: Vector2i in [Vector2i(25, 7), Vector2i(25, 8), Vector2i(24, 7), Vector2i(3, 1)]:
 		var save := LillomonSave.new()
 		save.party = [LillomonMonster.new("cangrillo", 30)]

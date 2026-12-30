@@ -1,6 +1,7 @@
 extends GutTest
 ## The last stretch of the road east: the countryside under the two hills, and Hita on its cone.
 
+const Reach := preload("res://tests/reach.gd")
 const WON := "league_champion"
 const HEARD := "seen_patio_leones"
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
@@ -8,22 +9,6 @@ const FIGHTS := {
 	"campina": ["corredor_tortola", "ciclista_campina", "hortelana_burgo", "parapentista_muela"],
 	"hita": ["exploradora_cerro", "pescador_pilon", "patinadora_cuesta", "aprendiz_palenque"],
 }
-const SIDES := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-
-
-## Every tile that can be walked to from the exits of `map`, past everybody who stands there.
-func _reached(map: String) -> Dictionary:
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in SIDES:
-			if LillomonMaps.can_step(map, here, here + side):
-				queue.append(LillomonMaps.landing(map, here + side))
-	return seen
 
 
 func _has(language: String, key: String) -> bool:
@@ -73,13 +58,13 @@ func test_the_way_to_the_countryside_opens_once_the_tale_has_been_heard() -> voi
 	assert_false(LillomonMaps.STATIONS.has("campina") or LillomonMaps.STATIONS.has("hita"), "no train stops past Guadalajara")
 	var stage := _picture_of("guadalajara", "tablado_3")
 	assert_false(stage.is_empty(), "the stage is still in the street's sight")
-	var reached := _reached("guadalajara")
+	var reached := Reach.opened_up("guadalajara")
 	for exit: Dictionary in out:
 		assert_true(reached.has(Vector2i(exit.at[0] - 1, exit.at[1])), "the street is walked to its end")
 		assert_gt(int(exit.at[1]), stage.at.y + stage.size.y - 1, "the stage stands north of the way, off it")
 	var director := LillomonMaps.npc("guadalajara", "director_tenorio")
 	assert_false(director.has("team"), "the director explains and does not fight")
-	assert_true(SIDES.any(func(side: Vector2i) -> bool: return reached.has(Vector2i(director.at[0], director.at[1]) + side)))
+	assert_true(Reach.beside(reached, Vector2i(director.at[0], director.at[1])))
 	assert_eq(director.get("with", {}), {"flag": HEARD, "says": "director_estreno"}, "he has other words once the way is open")
 	for language: String in ["es", "en"]:
 		for key: String in ["road_needs_cuento", "director_tenorio", "director_tenorio_2", "director_estreno", "director_estreno_2", "sign_tablado"]:
@@ -104,7 +89,7 @@ func test_the_countryside_lies_between_the_old_town_and_hita_and_leads_to_both()
 			assert_true(LillomonMaps.walkable(exit.to, land), "%s lets out onto open ground of %s" % [map, exit.to])
 			assert_true(LillomonMaps.exit_at(exit.to, land).is_empty(), "and not onto another way out")
 			assert_true(LillomonMaps.MAPS[exit.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s leads back to %s" % [exit.to, map])
-		var walked := _reached(map)
+		var walked := Reach.opened_up(map)
 		var here := LillomonMaps.size(map)
 		for at: Vector2i in walked:
 			var rim := at.x == 0 or at.y == 0 or at.x == here.x - 1 or at.y == here.y - 1
@@ -127,7 +112,7 @@ func test_the_stream_is_crossed_by_one_bridge_in_the_upper_third_with_the_monast
 	var wet: Array = range(size.y).filter(func(y: int) -> bool: return str(rows[y]).contains("w"))
 	assert_false(wet.is_empty())
 	assert_lt(int(wet.max()), size.y / 2, "the stream is in the upper half: the road's lowest point is near its end")
-	var reached := _reached("campina")
+	var reached := Reach.opened_up("campina")
 	var decks := {}
 	for y: int in wet:
 		for x in size.x:
@@ -172,7 +157,7 @@ func test_the_wheat_parts_once_more_between_the_two_hills() -> void:
 	assert_eq(LillomonMaps.tile("campina", at), "$", "it shows in wheat that nobody walks")
 	var wet: Array = range(place.rows.size()).filter(func(y: int) -> bool: return str(place.rows[y]).contains("w"))
 	assert_lt(at.y, int(wet.min()), "past the bridge")
-	var reached := _reached("campina")
+	var reached := Reach.opened_up("campina")
 	assert_true(reached.keys().any(func(t: Vector2i) -> bool: return maxi(absi(t.x - at.x), absi(t.y - at.y)) <= LillomonMaps.SIGHT_NEAR), "and whoever walks the road comes near enough to see it")
 	var wake := _over("campina", "estela_campina")
 	assert_true(wake.has("floor"), "its wake stays pressed on the wheat")
@@ -194,7 +179,7 @@ func test_the_wheat_parts_once_more_between_the_two_hills() -> void:
 func test_hita_is_known_by_its_hill_its_gate_its_square_its_ruin_and_its_lists() -> void:
 	var town: Dictionary = LillomonMaps.MAPS.hita
 	var size := LillomonMaps.size("hita")
-	var reached := _reached("hita")
+	var reached := Reach.opened_up("hita")
 	var hill := _over("hita", "vista_cerro")
 	assert_eq([hill.get("foot", [])[1], hill.get("centred", false)], [0, true], "the cone rises beyond the top of the map")
 	assert_eq(int(hill.foot[0]), size.x / 2, "over the middle of the map")
@@ -264,11 +249,11 @@ func test_the_book_is_read_in_its_house_and_tells_only_the_battle_of_the_kitchen
 	assert_true(LillomonMaps.indoors("casa_museo"))
 	assert_eq(LillomonMaps.MAPS.casa_museo.exits.map(func(e: Dictionary) -> String: return e.to), ["hita"])
 	assert_eq(LillomonAtlas.PLACES.casa_museo, {"in": "hita"})
-	var reached := _reached("casa_museo")
+	var reached := Reach.opened_up("casa_museo")
 	var signs: Array = LillomonMaps.MAPS.casa_museo.signs
 	assert_true(signs.any(func(s: Dictionary) -> bool: return s.text == "sign_libro_hita"))
 	for sign: Dictionary in signs:
-		assert_true(SIDES.any(func(side: Vector2i) -> bool: return reached.has(Vector2i(sign.at[0], sign.at[1]) + side)), "%s can be read" % sign.text)
+		assert_true(Reach.beside(reached, Vector2i(sign.at[0], sign.at[1])), "%s can be read" % sign.text)
 	for language: String in ["es", "en"]:
 		var told := _words(language, "sign_libro_hita")
 		for part: String in (["cocina", "cazuelas", "sartenes", "puerro", "gambas", "henares", "ballena", "abraz"] if language == "es" else ["kitchen", "pots", "pans", "leek", "prawns", "henares", "whale", "hug"]):
@@ -303,14 +288,14 @@ func test_the_keeper_of_the_lists_neither_fights_nor_sells_and_every_word_of_her
 
 func test_everybody_in_the_countryside_and_in_hita_can_be_reached_and_speaks_both_languages() -> void:
 	for map: String in ["campina", "hita", "casa_museo"]:
-		var reached := _reached(map)
+		var reached := Reach.opened_up(map)
 		var place: Dictionary = LillomonMaps.MAPS[map]
 		var taken := {}
 		for who: Dictionary in place.npcs:
 			var at := Vector2i(who.at[0], who.at[1])
 			assert_false(taken.has(at), "%s stands alone on its tile" % who.id)
 			taken[at] = true
-			assert_true(SIDES.any(func(side: Vector2i) -> bool: return reached.has(at + side)), "%s of %s can be spoken to" % [who.id, map])
+			assert_true(Reach.beside(reached, at), "%s of %s can be spoken to" % [who.id, map])
 			assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % who.actor), who.actor)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "R", "%s is not behind a roof" % who.id)
 			for language: String in ["es", "en"]:
@@ -320,7 +305,7 @@ func test_everybody_in_the_countryside_and_in_hita_can_be_reached_and_speaks_bot
 		for sign: Dictionary in place.signs:
 			var at := Vector2i(sign.at[0], sign.at[1])
 			assert_false(taken.has(at), "%s is not under somebody" % sign.text)
-			assert_true(SIDES.any(func(side: Vector2i) -> bool: return reached.has(at + side)), "%s of %s can be read" % [sign.text, map])
+			assert_true(Reach.beside(reached, at), "%s of %s can be read" % [sign.text, map])
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "R", "%s is not behind a roof" % sign.text)
 			for language: String in ["es", "en"]:
 				assert_true(_has(language, sign.text), "%s in %s" % [sign.text, language])
@@ -380,26 +365,13 @@ func test_the_goal_names_the_tale_then_the_countryside_then_hita() -> void:
 			assert_true(_has(language, key), "%s in %s" % [key, language])
 
 
-## Every tile of `map` walked to from its exits with its obstacles standing, or `opened`.
+## Every tile of `map` walked to from its exits with its obstacles standing, or `opened`; its finds lie in the way.
 func _walked(map: String, opened: bool) -> Dictionary:
-	var shut := {}
-	for thing: Dictionary in LillomonMaps.MAPS[map].npcs + LillomonMaps.finds(map) + ([] if opened else LillomonMaps.obstacles(map)):
-		shut[Vector2i(thing.at[0], thing.at[1])] = true
-	var seen := {}
-	var queue: Array = LillomonMaps.MAPS[map].exits.map(func(exit: Dictionary) -> Vector2i: return Vector2i(exit.at[0], exit.at[1]))
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_back()
-		if seen.has(here):
-			continue
-		seen[here] = true
-		for side: Vector2i in SIDES:
-			if LillomonMaps.walkable(map, here + side) and not shut.has(here + side):
-				queue.append(here + side)
-	return seen
+	return Reach.tiles(map, Reach.obstacles(map) if opened else [], null, false, [], Reach.finds(map))
 
 
 func _beside(walked: Dictionary, at: Array) -> bool:
-	return SIDES.any(func(side: Vector2i) -> bool: return walked.has(Vector2i(at[0], at[1]) + side))
+	return Reach.beside(walked, Vector2i(at[0], at[1]))
 
 
 func test_the_bales_and_the_dark_room_hide_a_small_prize_and_nothing_of_the_story() -> void:

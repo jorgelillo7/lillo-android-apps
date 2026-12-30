@@ -1,32 +1,15 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The six Old Ones the champion keeps at home after the Last Stage, played through the real main scene.
 
 const Game := preload("res://main.gd")
-
-var SAVE := "user://test-old-ones-settings-%d.cfg" % OS.get_process_id()
-
 var game: Node
 var _asked := 0
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
+	super()
 	_asked = 0
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50)]
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = {"rival": true, "league_champion": true}
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	game = await playing({"team": [["acequion", 50], ["murallon", 50], ["cardonal", 50]], "stamps": NINE, "flags": {"rival": true, "league_champion": true}})
 
 
 func _free() -> bool:

@@ -1,31 +1,17 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The board of trials: what each condition lets into a fight, and that a trial leaves nothing but
 ## its prize, played through the real main scene.
 
-var SAVE := "user://test-trials-settings-%d.cfg" % OS.get_process_id()
 
 var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50), LillomonMonster.new("liebarro", 12)]
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = {"rival": true, "league_champion": true}
-	game.save.bag = {"bocata": 3, "pipas": 4, "chocolate": 1}
-	game.save.money = 77
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	super()
+	game = await playing({
+		"team": [["acequion", 50], ["murallon", 50], ["cardonal", 50], ["liebarro", 12]], "stamps": NINE, "flags": {"rival": true, "league_champion": true},
+		"bag": {"bocata": 3, "pipas": 4, "chocolate": 1}, "money": 77,
+	})
 
 
 func _read_the_counter() -> void:

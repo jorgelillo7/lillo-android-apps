@@ -260,7 +260,7 @@ talk until the first leader is beaten.
 - *Verifies:* `test_the_drove_road_runs_north_to_south_with_the_hospital_south_of_the_street`,
   `test_the_real_site_goes_from_the_factory_to_the_river`,
   `test_the_ring_road_leads_north_to_the_library_the_theatre_and_the_square_of_the_clover`,
-  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+  `test_everybody_everything_and_every_sign_of_san_fernando_is_reached_and_seen`,
   `test_the_new_fights_can_be_walked_past`,
   `test_the_gardener_and_the_skater_fight_whoever_holds_the_first_stamp`, `test_the_way_into_the_cave_stays_as_it_was`
 
@@ -383,7 +383,7 @@ its hint names the creatures that could.
   `test_a_tall_piece_stands_among_the_people_with_its_foot_on_its_tile`,
   `test_it_thins_out_only_while_it_hides_the_player`,
   `test_it_stays_whole_while_the_player_shows_through_its_openings`,
-  `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`
+  `test_a_game_saved_on_any_tile_of_the_old_torrejon_goes_on_where_the_player_can_leave`
 
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
@@ -425,7 +425,7 @@ maps had SHALL go on where the player can stand and walk out.
 - **WHEN** any way between those maps is taken **THEN** it lands beside the way back, and every exit, person, sign and find is reached
 - **WHEN** the Calle Real is followed east out of Paracuellos **THEN** it reaches Miramadrid on the same map, a quarter of flats and houses that leads nowhere else, with two optional trainers at the town's levels
 - *Verifies:* `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave_walking_or_riding`,
-  `test_every_way_in_and_out_agrees_with_the_one_back`, `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
+  `test_every_way_in_and_out_of_the_road_to_paracuellos_agrees_with_the_one_back`, `test_every_exit_person_find_and_sign_of_the_road_to_paracuellos_is_reached_with_the_obstacles_open`,
   `test_at_the_viewpoint_a_tall_screen_looks_out_over_the_valley`, `test_the_bridge_goes_west_to_the_east_end_of_the_station`, `test_the_trainers_added_to_the_road_pay_a_tenth_and_speak_both_languages`,
   `test_the_calle_real_goes_on_east_to_miramadrid_and_the_old_town_stays_where_it_was`,
   `test_a_trainer_who_pays_a_share_gives_that_share_of_coins_and_experience`
@@ -478,8 +478,8 @@ stamp once Alcalá is reached by any way, and with the stamp down to the galleri
 - **WHEN** a game saved on any tile of the old lane, town, court, ruins or island loads **THEN** the player stands where they can leave
 - *Verifies:* `test_the_town_lies_as_it_does_college_east_tower_west_station_north_gate_to_the_ruins`,
   `test_calle_mayor_is_walked_under_the_arcades_of_both_sides`,
-  `test_every_exit_person_find_and_sign_is_reached_with_the_obstacles_open`,
-  `test_a_game_saved_on_any_tile_of_the_old_maps_goes_on_where_the_player_can_leave`,
+  `test_every_exit_person_find_and_sign_of_alcala_is_reached_with_the_obstacles_open`, `test_every_way_in_and_out_of_alcala_agrees_with_the_one_back`,
+  `test_a_game_saved_on_any_tile_of_the_old_alcala_goes_on_where_the_player_can_leave`,
   `test_a_floor_lies_under_whoever_walks_on_it`,
   `test_the_trainers_added_pay_a_tenth_and_speak_both_languages`,
   `test_the_storks_of_the_old_town_are_met_on_its_lawns`
@@ -710,12 +710,12 @@ usual coins and experience and hand one thing over.
 - **WHEN** a building of any town has street on both sides **THEN** it stands on street, and with a lawn on either side it keeps its lawn
 - **WHEN** the player looks for anybody, any sign or any find of Vallecas **THEN** there is a way to it and no building stands over it
 - **WHEN** the player walks past any of the eleven **THEN** no fight begins, and the leaders fight without them beaten
-- *Verifies:* `test_each_place_has_what_it_is_known_by`,
+- *Verifies:* `test_each_place_of_vallecas_has_what_it_is_known_by`,
   `test_it_is_city_and_only_the_avenue_has_stairs_underground`,
   `test_the_ways_in_and_out_agree_and_open_onto_ground`,
-  `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_the_new_fights_of_vallecas_can_be_walked_past_and_pay_a_share_and_a_thing`,
   `test_a_building_stands_on_the_street_only_with_street_on_both_sides`,
-  `test_everybody_everything_and_every_sign_is_reached_and_seen`
+  `test_everybody_everything_and_every_sign_of_vallecas_is_reached_and_seen`
 
 #### Scenario: the brush
 - **WHEN** the brush is faced without the shears **THEN** only a hint is said, whoever is in the team, and it stays
@@ -770,9 +770,9 @@ name only another way of going.
 - **WHEN** each is looked at **THEN** what it is known by stands there, and everybody, every sign and every find is reached and hidden by no building
 - **WHEN** the hill is climbed **THEN** it is by its path and by nowhere else
 - **WHEN** the player walks past any of the nine **THEN** no fight begins, and the leaders fight without them beaten
-- *Verifies:* `test_each_place_has_what_it_is_known_by`, `test_everybody_everything_and_every_sign_is_reached_and_seen`,
+- *Verifies:* `test_each_place_on_the_way_to_vallecas_has_what_it_is_known_by`, `test_everybody_everything_and_every_sign_on_the_way_to_vallecas_is_reached_and_seen`,
   `test_the_top_of_the_hill_is_climbed_by_its_path`, `test_nobody_is_ever_shut_in`,
-  `test_the_new_fights_can_be_walked_past_and_pay_a_share_and_a_thing`,
+  `test_the_new_fights_on_the_way_to_vallecas_can_be_walked_past_and_pay_a_share_and_a_thing`,
   `test_everything_said_there_is_written_in_both_languages`
 
 ### Requirement: Trainers of a leader's grade
@@ -1682,7 +1682,8 @@ where the team last rested, or at home, with the team and the coins as they were
 
 #### Scenario: the map has changed since
 - **WHEN** a game kept on any tile that could be walked on in the older Cañada, the older San Fernando or any of the five older places of Vallecas is opened **THEN** it goes on in the same map: on that tile when it is still open, else on a free one with a way out
-- *Verifies:* `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`
+- *Verifies:* `test_a_game_kept_on_the_older_ground_of_san_fernando_goes_on_in_the_same_place`,
+  `test_a_game_kept_on_the_older_ground_of_vallecas_goes_on_in_the_same_place`
 
 ### Requirement: A game closed half-way
 
@@ -1936,8 +1937,8 @@ before SHALL open on the same map, on free ground it can walk out from.
   `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,
   `test_the_lagoon_of_the_humedal_is_crossed_on_boards_past_the_hide_and_the_storks`,
   `test_the_dry_rim_of_the_lagoon_lies_round_its_water`,
-  `test_everybody_everything_and_every_sign_is_reached_and_seen`,
-  `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`,
+  `test_everybody_everything_and_every_sign_of_coslada_is_reached_and_seen`,
+  `test_a_game_kept_on_the_older_ground_of_coslada_goes_on_in_the_same_place`,
   `test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader`
 
 #### Scenario: from the wetland to the old town

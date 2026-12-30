@@ -1,17 +1,10 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## Dudú and Dudurrey: a line of two found once, wild nowhere, whose pages close the bestiary.
 
 const Game := preload("res://main.gd")
 const SMALL := "dudu"
 const KING := "dudurrey"
 const OWN := "capaestelar"
-
-var SAVE := "user://test-dudu-settings-%d.cfg" % OS.get_process_id()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _sum(id: String) -> int:
@@ -161,18 +154,10 @@ func test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back(
 
 
 func _game() -> Node:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 52), LillomonMonster.new("murallon", 52), LillomonMonster.new("cardonal", 52), LillomonMonster.new("relampardal", 52)]
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = {"rival": true, "league_champion": true, Game.MASK: true, LillomonJousts.READ: true, LillomonJousts.OPEN: true, "seen_patio_leones": true}
-	game.save.bag = {"bocata": 3}
+	var game: Node = await playing({
+		"team": [["acequion", 52], ["murallon", 52], ["cardonal", 52], ["relampardal", 52]], "stamps": NINE, "bag": {"bocata": 3},
+		"flags": {"rival": true, "league_champion": true, Game.MASK: true, LillomonJousts.READ: true, LillomonJousts.OPEN: true, "seen_patio_leones": true},
+	})
 	_stand(game, LillomonJousts.MAP, Vector2i(15, 28))
 	return game
 

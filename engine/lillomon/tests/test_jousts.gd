@@ -1,15 +1,8 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The lists of Hita: the creature that comes to them and the jousts' rules as data.
 
 const Game := preload("res://main.gd")
 const WHALE := "ballenares"
-
-var SAVE := "user://test-jousts-settings-%d.cfg" % OS.get_process_id()
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
 
 
 func _sum(id: String) -> int:
@@ -391,21 +384,11 @@ func test_a_day_of_bouts_fought_again_is_worth_no_more_than_a_daily_rematch() ->
 	assert_lte(taught, float(LillomonJousts.REMATCH_FOES) + 0.001, "and teaches no more than the creatures of one")
 
 
-## The game on a map, past the ending, with a team of four final forms and the mask.
 func _game() -> Node:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	var game: Node = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
-	await get_tree().process_frame
-	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50), LillomonMonster.new("relampardal", 50)]
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	game.save.flags = {"rival": true, "league_champion": true, Game.MASK: true}
-	game.save.bag = {"bocata": 3}
-	game.save.money = 77
+	var game: Node = await playing({
+		"team": [["acequion", 50], ["murallon", 50], ["cardonal", 50], ["relampardal", 50]], "stamps": NINE, "bag": {"bocata": 3}, "money": 77,
+		"flags": {"rival": true, "league_champion": true, Game.MASK: true},
+	})
 	game.world.show_map("sol", Vector2i(22, 6), "up")
 	game.save.map = "sol"
 	game.save.at = Vector2i(22, 6)

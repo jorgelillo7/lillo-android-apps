@@ -13,17 +13,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import BAYER, BUILDINGS, CLEAR, INK, SHADOW, B, D, L, ball, block, bricks, outlined, rgba, sheet, speckle  # noqa: E402
+from kit import BAYER, BUILDINGS, CLEAR, INK, SHADOW, B, D, L, ball, block, bricks, mix, outlined, rgba, sheet, speckle  # noqa: E402
 
 GIRDER = ((176, 138, 108), (126, 96, 82), (82, 62, 66))
 FAR_GIRDER = ((112, 88, 82), (86, 68, 72), (62, 50, 62))
 STEEL = [(62, 70, 98), (92, 104, 134), (128, 142, 170), (166, 180, 202), (204, 216, 230), (238, 244, 250)]
 GRANITE = ((226, 222, 210), (190, 186, 176), (140, 138, 140))
-
-
-def mix(a, b, share):
-    """The colour a `share` of the way from `a` to `b`."""
-    return tuple(round(p + (q - p) * share) for p, q in zip(a, b))
 
 
 def toned(ramp, light, x, y):

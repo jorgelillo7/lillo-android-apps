@@ -1,8 +1,7 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## The ways a last form's own technique opens, walked from the edge of the map in the real scene: up
 ## to the thing, its row, through it to the find, back out, and the saved game after.
 
-var SAVE := "user://test-side-settings-%d.cfg" % OS.get_process_id()
 const WAYS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 const LOOKS := {Vector2i.LEFT: "left", Vector2i.RIGHT: "right", Vector2i.UP: "up", Vector2i.DOWN: "down"}
 
@@ -10,25 +9,13 @@ var game: Node
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = await _opened()
+	super()
+	game = await playing()
 
 
 func after_each() -> void:
 	Engine.time_scale = 1.0
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
-
-
-func _opened() -> Node:
-	var it: Node = load("res://main.tscn").instantiate()
-	it.texts = LillomonTexts.for_language("es")
-	add_child_autofree(it)
-	it.battle_view.pause = 0.01
-	await get_tree().process_frame
-	it.screens.close()
-	return it
+	super()
 
 
 func _free() -> bool:
@@ -166,7 +153,7 @@ func test_every_side_way_is_walked_opened_and_kept() -> void:
 				assert_true(await _walk(land), "%s: back out the way they came" % name)
 				var kept := LillomonSave.load_from()
 				assert_true(kept.flags.get(LillomonMaps.OPENED + str(o.id), false), "%s: kept open" % name)
-				var again: Node = await _opened()
+				var again: Node = await playing()
 				again.save = kept
 				again._enter_world()
 				assert_eq(again.world.map, map)
@@ -246,4 +233,3 @@ func test_what_is_in_the_way_on_the_road_east_opens_for_its_element_and_hides_on
 		assert_true(kept.flags.get(LillomonMaps.OPENED + str(o.id), false), "%s: kept open" % name)
 		var weak := LillomonMonster.new(owner.species, 5)
 		assert_true(LillomonField.openers([weak], o).is_empty(), "%s: not for one that has not grown" % name)
-

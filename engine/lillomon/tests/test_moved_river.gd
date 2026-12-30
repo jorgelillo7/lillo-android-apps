@@ -1,6 +1,7 @@
 extends GutTest
 ## Games kept on the river to Rivas, its lagoon and its cliffs, as they were in 0.20 and 0.21, go on in today's.
 
+const Reach := preload("res://tests/reach.gd")
 const KEPT_MAPS := "res://tests/fixtures/rivas_0_21.json"
 const SEVEN := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza"]
 const SCORES := {
@@ -32,26 +33,11 @@ func _kept(map: String, at: Vector2i, score: Dictionary) -> Dictionary:
 
 
 ## Everywhere come to from the exits of `map` that `save` may take, by foot and by boat, with what still
-## bars the way left alone, walked backwards from none: a set of tiles.
+## bars the way left alone.
 func _in_reach(save: LillomonSave) -> Dictionary:
-	var shut := {}
-	for o: Dictionary in LillomonMaps.obstacles(save.map):
-		if not save.flags.get(LillomonMaps.OPENED + str(o.id), false):
-			shut[Vector2i(o.at[0], o.at[1])] = true
-	var seen := {}
-	var queue: Array = []
-	for exit: Dictionary in LillomonMaps.MAPS[save.map].exits:
-		if LillomonMaps.exit_open(exit, save.stamps, save.flags):
-			queue.append(Vector2i(exit.at[0], exit.at[1]))
-			seen[queue.back()] = true
-	while not queue.is_empty():
-		var here: Vector2i = queue.pop_front()
-		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var there := here + side
-			if not seen.has(there) and not shut.has(there) and LillomonMaps.can_step(save.map, here, there, save.flags.get("has_barca", false)):
-				seen[there] = true
-				queue.append(there)
-	return seen
+	var opened := Reach.obstacles(save.map).filter(func(id: String) -> bool: return save.flags.get(LillomonMaps.OPENED + id, false))
+	var ways := Reach.ways_out(save.map, func(exit: Dictionary) -> bool: return LillomonMaps.exit_open(exit, save.stamps, save.flags))
+	return Reach.tiles(save.map, opened, ways, save.flags.get("has_barca", false))
 
 
 func test_a_game_kept_on_any_tile_of_the_old_river_goes_on_there_also_afloat() -> void:

@@ -1,7 +1,6 @@
-extends GutTest
+extends "res://tests/game_test.gd"
 ## A fight with full teams on every screen: names whole, plates apart, every control inside the margins.
 
-var SAVE := "user://test-fight-teams-settings-%d.cfg" % OS.get_process_id()
 ## In units of the game: 1080x2424, 720x1560, 720x1280, 1920x1080 and 1280x720, 2400x1080, a 16:10 tablet, a fold.
 const SHAPES := [Vector2i(720, 1616), Vector2i(720, 1560), Vector2i(720, 1280), Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1152, 720), Vector2i(800, 720)]
 const SIZES := [1, 2, 4, 6]
@@ -11,21 +10,10 @@ var screen: SubViewport
 
 
 func before_each() -> void:
-	LilloSettings.redirect = SAVE
-	LilloSettings.wipe(SAVE)
-	game = load("res://main.tscn").instantiate()
-	game.texts = LillomonTexts.for_language("es")
-	add_child_autofree(game)
-	game.battle_view.pause = 0.01
+	super()
 	screen = SubViewport.new()
 	add_child_autofree(screen)
-	game.reparent(screen)
-	await get_tree().process_frame
-
-
-func after_each() -> void:
-	LilloSettings.wipe(SAVE)
-	LilloSettings.redirect = ""
+	game = await opened("es", screen)
 
 
 ## `count` creatures led by `first`, the longest names of all, each with a state and its figures moved.
@@ -204,7 +192,6 @@ func test_a_child_is_seen_head_and_chest_beside_a_creature_taller_than_them_on_a
 				assert_true(covered <= seen.size.x * view.HIDDEN_SHARE or figure.z_index > 0, said + ": head and chest are beside the creature or in front of it, %s behind %s" % [seen, body])
 			_check(view, shape, said)
 	game.battle_view.visible = false
-
 
 
 func test_both_faces_of_a_pair_are_seen_beside_a_creature_taller_than_them_on_a_sideways_screen() -> void:
