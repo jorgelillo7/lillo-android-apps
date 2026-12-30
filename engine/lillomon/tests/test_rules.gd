@@ -1049,6 +1049,8 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonSave.DUMMY_FOUND] = true
 	assert_eq(save.goal()[0], "goal_chupete", "until the dummy is handed back")
 	save.flags[LillomonSave.DUMMY_JOINED] = true
+	assert_eq(save.goal()[0], "goal_pachanga", "then the friends on the beach")
+	save.flags[LillomonPachanga.FINISHED] = 1
 	assert_eq(save.goal()[0], "goal_done", "and then the Way is complete")
 
 

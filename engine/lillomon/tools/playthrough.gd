@@ -32,8 +32,8 @@ extends SceneTree
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
 ##   … -- justas [bouts] [knight …]  the Frying Pan Jousts (with knights' ids, only their bouts and nothing after them): ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
 ##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
-##   … -- pachanga [runs] [rounds]  whole runs of the Pachanga with six creatures, as the story leaves them and at the highest level: how many of 100
-##                                   finish each round, on normal and on hard, and the fights won in a row (least, median, most); then how each friend's creature does
+##   … -- pachanga [runs] [rounds] [difficulty …] [at=level …]  whole runs of the Pachanga, as the story leaves them and at the highest level: how many of 100
+##                                   finish each round, on every difficulty, and the fights won in a row (least, median, most)
 ##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
 ##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
 ##   … -- climb [visits] [at=level] species …   from the first five species, swaps one at a time for another of the list while the team wins more visits on hard, under the game's rules (one starter's line, one form of the mascot)
@@ -179,6 +179,9 @@ var rushed := false
 const BACK_ROOM_LEVELS := [12, 25, 40]
 ## "mask": every fight of the player's is fought with the den's mask.
 var masked := false
+## For the Pachanga: the team keeps its breath and states after each fight, and the foe starts raised.
+var carries := false
+var raised := {}
 
 
 func _init() -> void:
@@ -229,6 +232,12 @@ func _init() -> void:
 	if args.has("trials"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_trials(int(asked[0]) if not asked.is_empty() else 100, args.filter(func(a: String) -> bool: return not a.is_valid_int() and a != "trials"))
+		quit()
+		return
+	if args.has("pachanga"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_pachanga(int(asked[0]) if not asked.is_empty() else 200, int(asked[1]) if asked.size() > 1 else 4,
+			args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a)), args.filter(func(a: String) -> bool: return a.begins_with("at=")).map(func(a: String) -> int: return int(a.trim_prefix("at="))))
 		quit()
 		return
 	if args.has("back"):
@@ -1099,6 +1108,55 @@ func _trials(runs: int, only: Array = []) -> void:
 		print(old)
 
 
+## Whole runs of the Pachanga by the bot that thinks, who sends in whoever stands best before each foe: how many
+## of 100 finish each round, no further than round `most`, and the fights won in a row.
+func _pachanga(runs: int, most: int, on: Array, levels: Array) -> void:
+	policy = "thinker"
+	lessons = false
+	carries = true
+	for difficulty: String in ["easy", "normal", "hard"] if on.is_empty() else on:
+		print("== the Pachanga, %s: runs of 100 that finish each round, %d runs each" % [difficulty, runs])
+		for level: int in [ENDS[0], 55, LillomonMonster.MAX_LEVEL] if levels.is_empty() else levels:
+			for team: String in ["water", "rock", "lightning"]:
+				var done: Array = []
+				done.resize(most)
+				done.fill(0)
+				var streaks: Array = []
+				for run in runs:
+					rng.seed = hash(["pachanga", team, level, run])
+					var save := _arrived(CHALLENGERS[team], level, difficulty)
+					var whole: Array = LillomonTrials.team(save.party, {})
+					var spent := {}
+					var streak := 0
+					var won := true
+					for n in range(1, most + 1):
+						raised = LillomonPachanga.raised(n, difficulty)
+						var out: Array = []
+						for id: String in LillomonPachanga.order(rng):
+							var brought := LillomonPachanga.brings(id, n, spent.get(id, []), out, whole, LillomonBestiary.OLD_ONES, rng)
+							out.append(brought[0])
+							spent[id] = spent.get(id, []) + [brought[0]]
+							var foe := LillomonPachanga.made(brought)
+							save.party = whole
+							var opens := _answer(LillomonBattle.new(whole, foe), save, null)
+							save.party = [opens] + whole.filter(func(m: LillomonMonster) -> bool: return m != opens)
+							won = _fight(save, [foe], false, false)
+							if not won:
+								break
+							streak += 1
+						if not won:
+							break
+						done[n - 1] += 1
+						for m: LillomonMonster in whole:
+							m.restore()
+					streaks.append(streak)
+				streaks.sort()
+				print("   %d %-10s %s   in a row %d-%d-%d" % [level, team, "  ".join(done.map(func(n: int) -> String: return "%5.1f" % (n * 100.0 / runs))), streaks[0], streaks[runs / 2], streaks[-1]])
+	raised = {}
+	carries = false
+	lessons = true
+
+
 ## Each of the gang come back with either plan, and each friend's friendly, against ordinary teams as
 ## the story leaves them and at the highest level: fights won of 100 by the bot that thinks.
 func _back(runs: int, friends_only := false) -> void:
@@ -1144,7 +1202,7 @@ func _back_won(id: String, team: String, level: int, difficulty: String, runs: i
 
 
 ## A save with nine stamps and `team`: its first at `level` and the rest as the story leaves them,
-## or all of them at the highest level when that is `level`.
+## or all of them at the highest level when that is `level`. Past the end of the story the rest stand as far under.
 func _arrived(team: Array, level: int, difficulty: String) -> LillomonSave:
 	var save := LillomonSave.new()
 	save.difficulty = difficulty
@@ -1152,7 +1210,7 @@ func _arrived(team: Array, level: int, difficulty: String) -> LillomonSave:
 	save.party = _challengers(team, level)
 	if level < LillomonMonster.MAX_LEVEL:
 		for i in range(1, save.party.size()):
-			var lower := LillomonMonster.new(save.party[i].species, ENDS[1])
+			var lower := LillomonMonster.new(save.party[i].species, maxi(ENDS[1], level - ENDS[0] + ENDS[1]))
 			lower.temperament = save.party[i].temperament
 			lower.train()
 			save.party[i] = lower
@@ -1745,6 +1803,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		battle.set_up(save.difficulty, leader, save.stamps.size())
 	if rushed:
 		battle.start_rush()
+	battle.carries = carries
+	battle.raise_foe(raised)
 	fights += 1
 	for turn in 400:
 		if battle.over():
@@ -1781,7 +1841,7 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 	elif wild and won and rng.randi() % Game.BASKET_ONE_IN == 0:
 		save.give({LillomonItems.PIPAS: 1})
 	battle.finish()
-	if save.worn_out():
+	if save.worn_out() and not carries:
 		save.heal()
 	return won
 

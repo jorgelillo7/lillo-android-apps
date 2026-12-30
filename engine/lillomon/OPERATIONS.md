@@ -24,7 +24,9 @@ Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<ma
 its box), `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
-`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
+`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction),
+`pachanga` (`--at=alovera,30,24 --won=<n>`, a run that plays itself up to there; `--until=fight` goes into the
+next fight) and `photo`; `--pachanga=<n>` is a record of that many in a row.
 
 They are read by `staging.gd`, the script of `staging.tscn`, which `scripts/engine-shot.sh` runs in place of
 the game's own scene; the package leaves both out, so the game a player installs takes no options.
@@ -118,6 +120,7 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos 200     # leaders, Last Stage, champion and Jousts, for a team without and with the best technique of the masters met by then (or ids, "stage", "jousts", "champion")
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos picks   # which technique of each master every creature would take
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- pachanga 300  # whole runs of the Pachanga by difficulty, team and level (or `pachanga 100 3 normal at=60`)
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks

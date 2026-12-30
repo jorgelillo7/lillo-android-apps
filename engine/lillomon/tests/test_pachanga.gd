@@ -114,7 +114,10 @@ func test_from_the_second_round_they_pick_against_whoever_still_stands() -> void
 		assert_true(now >= raised, "never easier")
 		raised = now
 	assert_gt(raised, 0)
-	assert_true(P.rule(1).raised.is_empty())
+	assert_eq(P.raised(1, "easy"), P.raised(1, "normal"))
+	assert_eq(P.raised(1, "normal"), {}, "the first round is with nothing raised")
+	assert_eq(P.raised(1, "hard"), {"speed": 1}, "but on tough they start faster")
+	assert_eq(P.rule(1).raised, {}, "the data is not touched by asking")
 	var fire := LillomonMonster.new("hornazo", 60)
 	var fallen := LillomonMonster.new("acequion", 60)
 	fallen.hp = 0
@@ -346,8 +349,8 @@ func test_the_third_round_gives_the_photo_and_its_foes_start_raised() -> void:
 	assert_eq(_met.size(), 24)
 	assert_true(P.golden(game.save))
 	assert_eq(_said.count("PHOTO"), 1)
-	assert_eq(_came[0][3], {})
-	assert_eq(_came[23][3], P.rule(3).raised)
+	assert_eq(_came[0][3], P.raised(1, "normal"))
+	assert_eq(_came[23][3], P.raised(3, "normal"))
 	assert_true(_met.slice(16).has("cortadon"), "one of the Old Ones comes in the third round")
 	assert_false(game.save.caught.has("cortadon"), "and is not caught for having been met")
 	assert_false(game.save.beat_old_ones())

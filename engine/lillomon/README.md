@@ -26,6 +26,8 @@ production release yet.
   a temperament that counts too. Three difficulties.
 - **Four masters** along the way: beat one and they teach a creature of yours one technique it would
   never learn alone, to change whenever you like.
+- **The Pachanga**, after the ending: eight friends on a beach under construction, one creature each,
+  no healing in between, winner stays on.
 - **A map that follows the real towns**, with a minimap. Stamps bring a bike, a lantern, a fishing
   rod, a boat and shears, and each opens more road.
 - **La Subterránea**, a side trip under San Fernando: a place left half tiled, with creatures of its
@@ -63,8 +65,8 @@ play/        the Google Play listing and the release notes
 ```
 
 The game's one node is scripted by a chain: `story/stage.gd` (state, talk, travel), `fights.gd`,
-`dojos.gd`, `road.gd`, `legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `trials.gd`, `encounters.gd` (what a
-word and a step lead to), then `main.gd`. A file calls what is in the files before
+`dojos.gd`, `road.gd`, `legends.gd`, `deals.gd`, `big_match.gd`, `ways.gd`, `trials.gd`, `jousts.gd`,
+`pachanga.gd`, `encounters.gd` (what a word and a step lead to), then `main.gd`. A file calls what is in the files before
 it, never after.
 
 ## Art

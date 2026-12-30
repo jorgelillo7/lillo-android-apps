@@ -19,46 +19,46 @@ const STANDS := [Vector2i(30, 27), Vector2i(31, 27), Vector2i(32, 27), Vector2i(
 ## the three may be a master's (LillomonDojos). `old` are brought from the round whose rule says so.
 const FRIENDS := {
 	"javi": {"name": "javi", "actor": "javi", "face": "javi", "figure": "javi", "team": [
-		["tumbon", "siestero", ["reposapies", "savia", "guardia"]],
-		["mangaviento", "madrugador", ["cernida", "bolardazo", "buche"]],
-		["vencejet", "madrugador", ["rasante", "calambre", "buche"]],
+		["tumbon", "siestero", ["reposapies", "savia", "bachazo"]],
+		["mangaviento", "madrugador", ["cernida", "bolardazo", "parrillada"]],
+		["vencejet", "madrugador", ["rasante", "calambre", "bachazo"]],
 		["campanaria", "madrugador", ["campanada", "intermitente", "calambre"]]]},
 	"ruben": {"name": "primo_ruben", "actor": "primo_ruben", "face": "primo_ruben", "figure": "primos", "team": [
-		["relampardal", "madrugador", ["tormenton", "rafaga", "pinza"]],
+		["relampardal", "madrugador", ["tormenton", "rafaga", "bachazo"]],
 		["galletin", "siestero", ["mojadadoble", "intermitente", "savia"]],
-		["bafleton", "siestero", ["acople", "susto", "polvareda"]]]},
+		["bafleton", "siestero", ["acople", "susto", "bachazo"]]]},
 	"fabio": {"name": "primo_fabio", "actor": "primo_fabio", "face": "primo_fabio", "figure": "primos", "team": [
-		["urracero", "madrugador", ["rapina", "rafaga", "timbrazo"]],
+		["urracero", "madrugador", ["rapina", "rafaga", "parrillada"]],
 		["cubitin", "madrugador", ["chispazogas", "susto", "savia"]],
-		["bafleton", "siestero", ["acople", "susto", "soplido"]]]},
+		["bafleton", "siestero", ["acople", "susto", "savia"]]]},
 	"luisin": {"name": "luisin", "actor": "luisin", "face": "luisin", "figure": "luisin", "team": [
 		["acequion", "siestero", ["riada", "chatarrazo", "savia"]],
 		["hornazo", "madrugador", ["hornada", "bolardazo", "savia"]],
 		["cardonal", "siestero", ["cardazo", "bachazo", "buche"]]],
 		"old": [
-		["cortadon", "siestero", ["despene", "rafaga", "brio"]],
-		["teselonte", "siestero", ["mosaico", "bolardazo", "guardia"]],
-		["alcarrion", "madrugador", ["cristalazo", "intermitente", "brio"]],
-		["avutarca", "madrugador", ["pavoneo", "bachazo", "brio"]],
-		["martinebla", "madrugador", ["neblinazo", "susto", "brio"]],
-		["sietelomas", "siestero", ["horapunta", "susto", "brio"]]]},
+		["cortadon", "siestero", ["despene", "rafaga", "parrillada"]],
+		["teselonte", "siestero", ["mosaico", "bolardazo", "savia"]],
+		["alcarrion", "madrugador", ["cristalazo", "intermitente", "savia"]],
+		["avutarca", "madrugador", ["pavoneo", "bachazo", "timbrazo"]],
+		["martinebla", "madrugador", ["neblinazo", "susto", "savia"]],
+		["sietelomas", "siestero", ["horapunta", "susto", "bachazo"]]]},
 	"diego": {"name": "negociante", "actor": "diego", "face": "diego", "figure": "diego", "team": [
-		["pelotazo", "madrugador", ["chilena", "bachazo", "timbrazo"]],
-		["garrapinon", "siestero", ["caramelazo", "pelusilla", "polvareda"]],
+		["pelotazo", "madrugador", ["chilena", "bachazo", "parrillada"]],
+		["garrapinon", "siestero", ["caramelazo", "pincho", "bachazo"]],
 		["mapachorro", "siestero", ["mangazo", "bachazo", "savia"]],
 		["extravion", "siestero", ["facturazo", "quitamiedos", "savia"]]]},
 	"manu": {"name": "manu", "actor": "manu", "face": "manu", "figure": "manu", "team": [
-		["relaton", "madrugador", ["golcantado", "rafaga", "pinza"]],
-		["pregonal", "madrugador", ["pregon", "rafaga", "buche"]],
-		["verbenal", "trasnochador", ["verbenazo", "rafaga", "pinza"]],
-		["sedalia", "siestero", ["urdimbre", "portazo", "polvareda"]],
-		["radiogrillo", "madrugador", ["interferencia", "quitamiedos", "soplido"]]]},
+		["relaton", "madrugador", ["golcantado", "rafaga", "bachazo"]],
+		["pregonal", "madrugador", ["pregon", "rafaga", "bachazo"]],
+		["verbenal", "trasnochador", ["verbenazo", "rafaga", "bachazo"]],
+		["sedalia", "siestero", ["urdimbre", "portazo", "bachazo"]],
+		["radiogrillo", "madrugador", ["interferencia", "quitamiedos", "bachazo"]]]},
 	"alberto": {"name": "alberto", "actor": "alberto", "face": "alberto", "figure": "alberto", "team": [
 		["derrapon", "madrugador", ["aceleron", "quitamiedos", "savia"]],
 		["bidoncol", "siestero", ["bidonazo", "bolardazo", "savia"]],
-		["retrason", "siestero", ["retrasoindefinido", "quitamiedos", "buche"]],
+		["retrason", "siestero", ["retrasoindefinido", "quitamiedos", "savia"]],
 		["paradon", "siestero", ["horamuerta", "bachazo", "savia"]],
-		["adelanton", "madrugador", ["antesdehora", "quitamiedos", "soplido"]]]},
+		["adelanton", "madrugador", ["antesdehora", "quitamiedos", "bachazo"]]]},
 	"pablo": {"name": "pablo", "actor": "pablo", "face": "pablo", "figure": "pablo", "team": [
 		["encajon", "siestero", ["piezasuelta", "intermitente", "savia"]],
 		["pretorion", "siestero", ["formacion", "quitamiedos", "savia"]],
@@ -67,15 +67,16 @@ const FRIENDS := {
 const ROUND := 8
 
 ## What each round is played by, the last one holding for every round after it: `fits` whether each
-## friend picks the creature best matched against those of the player's still standing, `smart` whether
-## they play as a leader does, `raised` the figures theirs starts with raised and by how many stages,
-## `old` whether one of the Old Ones may come.
+## friend picks the creature best matched against those of the player's still standing, `raised` the
+## figures theirs starts with raised and by how many stages, `old` whether one of the Old Ones may come.
 const ROUNDS := [
-	{"fits": false, "smart": false, "raised": {}, "old": false},
-	{"fits": true, "smart": true, "raised": {}, "old": false},
-	{"fits": true, "smart": true, "raised": {"attack": 1}, "old": true},
-	{"fits": true, "smart": true, "raised": {"attack": 1, "defence": 1}, "old": true},
+	{"fits": false, "raised": {}, "old": false},
+	{"fits": true, "raised": {}, "old": false},
+	{"fits": true, "raised": {"attack": 1}, "old": true},
+	{"fits": true, "raised": {"attack": 1, "speed": 1}, "old": true},
 ]
+## What the tough difficulty adds to the figures raised in every round.
+const TOUGH := {"speed": 1}
 
 ## The flags kept: the most fights won in a run, and the most rounds finished in one.
 const RECORD := "pachanga_record"
@@ -88,6 +89,15 @@ const PHOTO_AT := 3
 ## The rule of round `n`, counted from 1.
 static func rule(n: int) -> Dictionary:
 	return ROUNDS[clampi(n, 1, ROUNDS.size()) - 1]
+
+
+## The figures theirs starts with raised in round `n` on `difficulty`: stat -> stages.
+static func raised(n: int, difficulty: String) -> Dictionary:
+	var by: Dictionary = rule(n).raised.duplicate()
+	if difficulty == "hard":
+		for stat: String in TOUGH:
+			by[stat] = int(by.get(stat, 0)) + int(TOUGH[stat])
+	return by
 
 
 ## The friends in the order they come this round.

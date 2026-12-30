@@ -3,7 +3,7 @@ extends Node2D
 ## name, talking with somebody, travelling between maps and keeping the game.
 ##
 ## The game is one node whose script is a chain, each file extending the one before: stage, fights,
-## road, legends, deals, big_match, ways, encounters, and main.gd on top. A file may call
+## dojos, road, legends, deals, big_match, ways, trials, jousts, pachanga, encounters, and main.gd on top. A file may call
 ## what is in the files before it, never the ones after.
 
 ## The picture behind a leader's fight, whatever the map: her own hall.

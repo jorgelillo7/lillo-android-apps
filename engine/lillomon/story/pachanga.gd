@@ -69,12 +69,13 @@ func _pachanga(who: Dictionary) -> void:
 	var round_now := 0
 	_friends_on_the_sand(true)
 	world.watch(LillomonPachanga.STANDS[5])
+	_staged = true
 	_stays = true
 	_scene = LillomonPachanga.SCENE
 	var on := true
 	while on:
 		round_now += 1
-		var by := LillomonPachanga.rule(round_now)
+		var raised := LillomonPachanga.raised(round_now, save.difficulty)
 		var out: Array = []
 		for id: String in LillomonPachanga.order(rng):
 			var friend: Dictionary = LillomonPachanga.FRIENDS[id]
@@ -91,8 +92,8 @@ func _pachanga(who: Dictionary) -> void:
 					run.news = LillomonPachanga.note(save, run.streak)
 				else:
 					LillomonPachanga.note(save, run.streak)
-			_lent = {"party": [opener] + others, "bag": {}, "carries": true, "raised": by.raised}
-			on = await _fight([foe], false, texts.t("name_" + str(friend.name)) + ": %s", by.smart, friend.figure, false, false, settle)
+			_lent = {"party": [opener] + others, "bag": {}, "carries": true, "raised": raised}
+			on = await _fight([foe], false, texts.t("name_" + str(friend.name)) + ": %s", false, friend.figure, false, false, settle)
 			_lent = {}
 			if not on:
 				run.lost = true
@@ -102,6 +103,7 @@ func _pachanga(who: Dictionary) -> void:
 			on = await _round_won(who, team, round_now, run)
 	_stays = false
 	_scene = ""
+	_staged = false
 	if run.lost:
 		await _referee_says(who, [texts.t("pachanga_over") % run.streak])
 	if run.streak > record:
@@ -119,16 +121,16 @@ func _pachanga(who: Dictionary) -> void:
 func _who_opens(who: Dictionary, friend: Dictionary, foe: LillomonMonster, team: Array, last: LillomonMonster, streak: int) -> LillomonMonster:
 	var up: Array = team.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
 	var kinds: Array = foe.elements().map(func(e: String) -> String: return texts.t("element_" + e).to_lower())
-	var lines: Array = [texts.t("pachanga_starts") if streak == 0 else texts.t("pachanga_streak") % [streak, LillomonPachanga.record(save)],
-		texts.t("pachanga_next") % [texts.t("name_" + str(friend.name)), foe.name(), ", ".join(kinds)]]
+	var line: String = (texts.t("pachanga_starts") if streak == 0 else texts.t("pachanga_streak") % [streak, LillomonPachanga.record(save)]) \
+		+ " " + texts.t("pachanga_next") % [texts.t("name_" + str(friend.name)), foe.name(), ", ".join(kinds)]
 	if up.size() == 1:
-		await _referee_says(who, lines)
+		await _referee_says(who, [line])
 		return up[0]
-	lines[1] += " " + texts.t("pachanga_opener")
+	line += " " + texts.t("pachanga_opener")
 	var rows: Array = up.map(func(m: LillomonMonster) -> String:
 		return texts.t("pachanga_row") % [m.name(), m.hp, m.max_hp(), m.aliento, m.max_aliento()] + ("" if m.state == "" else " · " + texts.t("state_" + m.state)))
 	var species: Array = up.map(func(m: LillomonMonster) -> String: return m.species)
-	return up[await _referee_asks(who, lines, rows, maxi(0, up.find(last)), species)]
+	return up[await _referee_asks(who, [line], rows, maxi(0, up.find(last)), species)]
 
 
 ## A round finished: the team rests, the prize it is for is given the first time, and the player says
@@ -149,9 +151,8 @@ func _round_won(who: Dictionary, team: Array, round_now: int, run: Dictionary) -
 		await screens.lillostela_closed
 		screens.close()
 		_uncover_world()
-	var next := LillomonPachanga.rule(round_now + 1)
 	var lines: Array = [texts.t("pachanga_rests")]
-	if not next.raised.is_empty():
+	if LillomonPachanga.rule(round_now + 1).raised != LillomonPachanga.rule(round_now).raised:
 		lines.append(texts.t("pachanga_raised"))
 	if await _referee_asks(who, lines + [texts.t("pachanga_more")], [texts.t("yes"), texts.t("not_now")], 1) == 0:
 		return true

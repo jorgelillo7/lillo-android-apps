@@ -586,7 +586,7 @@ same day they say so and heal nobody.
 - **WHEN** a game with six stamps looks at the sofa or stands behind it **THEN** nothing is said and the game kept is the same
 - **WHEN** a game that had played with the baby holds the stamp of Meco **THEN** the baby cries each time and gives nothing, the sofa gives the dummy up once, the baby's Parlotín translates and Chupetoso joins at level 25 with no fight screen, it is kept, the baby then says another line before its fight that is none, and the sofa holds only fluff
 - **WHEN** the dummy is found by standing behind the sofa with a full team **THEN** it is found once and Chupetoso goes to the box
-- **WHEN** the Way is complete **THEN** the goal is the errand until Chupetoso has come along, and then that the Way is complete
+- **WHEN** the Way is complete **THEN** the goal is the errand until Chupetoso has come along, then the Pachanga until its first round is finished, and then that the Way is complete
 - *Verifies:* `test_the_dummy_of_the_house_goes_missing_with_the_stamp_of_meco_and_comes_along_once_handed_back`,
   `test_the_dummy_is_found_by_standing_behind_the_sofa_and_goes_to_the_box_of_a_full_team`,
   `test_the_goal_follows_the_story`
@@ -2780,3 +2780,74 @@ says whether that one is forgotten. Nothing changes until it is confirmed; going
 - **WHEN** a lesson is shown upright or sideways, in either language **THEN** every word is inside its row
 - **WHEN** a controller is used **THEN** the first technique that can be learnt has the focus, and back returns to the team
 - *Verifies:* `test_the_screens_hold_their_words_on_every_shape_in_both_languages`, `test_a_controller_goes_from_the_technique_picked_to_teaching_it`
+
+### Requirement: The Pachanga on Alovera's beach
+
+Once the Lillostela is won, a referee SHALL stand by the works of Alovera's beach with the mark of a
+fight, until the first round is finished, and offer the Pachanga: winner stays on. Luisín tells of it
+the first time he is visited at home after the Lillostela, and with everything else done the goal names
+it until its first round is finished. The road and its goals do not change.
+
+A round SHALL be one fight with each of eight friends (Javi, Rubén, Fabio, Luisín, `name_negociante`,
+Manu, Alberto and Pablo), in an order drawn each time, each with one creature of their own: at the
+highest level, in its last form, with three techniques that include its own and may include a master's.
+Nobody brings one another has brought that round, and each round a friend brings another of theirs
+while they have one. The rounds are data (`LillomonPachanga.ROUNDS`): from the second each friend picks
+the creature best matched against those of the player's still standing; from the third theirs starts
+with its attack raised, and from the fourth its speed too; on tough all start faster. From the third
+Luisín may bring one of the Old Ones, only to a player who has seen it at his home: it counts as seen,
+never as had.
+
+The player fights with rested copies of the team and the bag shut, as on the trials' board: nothing is
+learnt, and the team, the bag, the coins and the place stay as they were. Within a round health, breath
+and states SHALL carry over from one fight to the next, and what raises or lowers a figure SHALL not.
+Before each fight the referee says how many are won in a row, the record, who comes and with what, and
+the player picks who opens among those standing, whoever ended the last fight offered first. After a
+round the team rests and the player may stop. The run ends when the whole team has fallen, with no
+coins lost and no waking elsewhere.
+
+The record (fights won in a row) and the most rounds finished in one run SHALL be kept in the flags of
+the saved game, noted as each fight is won; the run is not kept, so a game closed half-way loses it and
+gains nothing. The first round finished gives a pennant on the pass, once; the third, a photo of the
+friends round the player, seen again from the pass, and the pennant turns golden. It can be played again
+at any time.
+
+While it is played the friends stand on the sand, and they leave it when it ends. They keep every other
+place they have on the maps.
+
+#### Scenario: who comes and with what
+- **WHEN** the teams are read **THEN** each friend has three or more last forms at the highest level with three techniques they can use, their own among them, and only Luisín has Old Ones, brought from the third round to who has seen them
+- **WHEN** a round is drawn **THEN** every friend comes once, no creature comes twice, and each brings another than in the rounds before
+- **WHEN** the second round begins **THEN** each picks against those still standing, whatever the dice, and no later round is raised less than the one before
+- *Verifies:* `test_eight_friends_bring_grown_creatures_at_the_top_with_three_techniques_they_can_use`,
+  `test_the_old_ones_belong_to_luisin_alone_and_only_to_who_has_seen_them`, `test_a_round_is_every_friend_once_in_an_order_of_its_own`,
+  `test_each_round_every_friend_brings_another_and_nobody_repeats_one_of_the_round`, `test_from_the_second_round_they_pick_against_whoever_still_stands`
+
+#### Scenario: what is carried from fight to fight
+- **WHEN** a fight of a round ends **THEN** health, breath and states stay as they are and the figures go back, and any other fight gives the breath back
+- **WHEN** the next fight begins **THEN** the bag is empty and whoever was picked opens it
+- *Verifies:* `test_a_fight_that_carries_leaves_health_breath_and_states_and_takes_the_figures_back`, `test_a_foe_can_start_raised`,
+  `test_nothing_heals_between_the_fights_of_a_round_and_who_opens_is_picked`
+
+#### Scenario: a run
+- **WHEN** a fight is lost **THEN** the record is kept, and the team, the bag, the coins, the album and the place are as before
+- **WHEN** a round is finished **THEN** the team is healed, the pennant is given the first time only, and the player can stop there
+- **WHEN** the third round is finished **THEN** the photo is shown once, its foes started raised, and an Old One met is not had
+- **WHEN** the game is closed half-way **THEN** what was won in a row is the record and nothing of the run is in the save
+- *Verifies:* `test_a_run_lost_costs_nothing_and_leaves_the_team_the_bag_and_the_place_as_they_were`,
+  `test_a_round_won_heals_the_team_gives_the_pennant_once_and_can_be_left_there`,
+  `test_the_third_round_gives_the_photo_and_its_foes_start_raised`, `test_closing_the_game_half_way_loses_the_run_and_keeps_the_record`,
+  `test_the_record_and_the_rounds_only_go_up_and_live_in_the_flags`
+
+#### Scenario: where it is and who tells of it
+- **WHEN** the Lillostela is not won **THEN** the referee is not there; with it, the referee stands by the fence with the mark of a fight until the first round is finished
+- **WHEN** it is played **THEN** the eight stand on free sand, and are gone from it when it ends
+- **WHEN** everything else is done **THEN** the goal names it until its first round is finished, and Luisín's words at home name the place in both languages
+- *Verifies:* `test_the_referee_only_stands_there_with_the_lillostela_won_and_can_be_reached`,
+  `test_the_mark_of_a_fight_hangs_over_the_referee_until_the_first_round_is_won`, `test_the_friends_keep_their_places_while_it_is_played`,
+  `test_the_goal_tells_of_it_once_all_the_rest_is_done`, `test_every_friend_and_the_referee_have_their_words_in_both_languages`
+
+#### Scenario: the pass and the photo
+- **WHEN** the pass is shown **THEN** it has no row for the Pachanga before the first round, the pennant and the record after it, and the button to the photo after the third
+- **WHEN** the photo or the pass is shown upright or sideways, in either language **THEN** the photo is whole on the screen with the eight, the player and the referee, and the row fits its width
+- *Verifies:* `test_the_pass_shows_the_pennant_and_opens_the_photo`, `test_the_photo_and_the_pass_fit_every_shape_in_both_languages`
