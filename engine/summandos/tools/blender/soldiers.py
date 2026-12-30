@@ -270,8 +270,8 @@ def trooper() -> Soldier:
             [LEATHER, squad(0.62, CLOTH), LEATHER, squad(0.72, CLOTH), squad(0.72, CLOTH), squad(0.72, CLOTH)], torso, squash=(1, 0.86))
     s.limbs(squad(0.72, CLOTH), CREAM, CANVAS_DARK, LEATHER)
     # Head and helmet, tipped back so the face shows from the front.
-    s.ball((0, -0.05, 1.52), (0.52, 0.5, 0.38), SKIN, "head", 10, 4)
-    s.eyes(-0.535, 1.47, 0.18, 0.07)
+    s.ball((0, -0.05, 1.52), (0.52, 0.5, 0.38), SKIN, "head", 12, 4)
+    s.eyes(-0.55, 1.47, 0.18, 0.07)
     tip = Matrix.Translation((0, 0, 1.6)) @ Matrix.Rotation(math.radians(-15), 4, "X")
     s.lathe([(0.52, -0.02), (0.7, -0.06), (0.735, 0.03), (0.645, 0.09), (0.64, 0.24), (0.56, 0.48), (0.36, 0.67), (0.0, 0.75)], 16,
             [DARK, STEEL, STEEL, squad(), squad(), squad(), squad()], "head", tip)
@@ -289,7 +289,7 @@ def trooper() -> Soldier:
     s.box((0, 0.56, 0.92), (0.74, 0.46, 0.62), 0.1, CANVAS, "chest")
     s.box((0, 0.6, 1.17), (0.8, 0.52, 0.2), 0.07, CANVAS_DARK, "chest")
     s.tube([(-0.5, 0.72, 1.36), (-0.44, 0.72, 1.36), (0.44, 0.72, 1.36), (0.5, 0.72, 1.36)],
-           [(0.1, 0.1), (0.15, 0.15), (0.15, 0.15), (0.1, 0.1)], 9, [LEATHER, CREAM, LEATHER], "chest", Vector((0, 0, 1)))
+           [(0.1, 0.1), (0.15, 0.15), (0.15, 0.15), (0.1, 0.1)], 9, [LEATHER, paint("E3BE82"), LEATHER], "chest", Vector((0, 0, 1)))
     s.lathe([(0.2, 0.0), (0.21, 0.05), (0.14, 0.09), (0.0, 0.1)], 9, STEEL, "chest",
             Matrix.Translation((0, 0.78, 0.86)) @ Matrix.Rotation(math.radians(-90), 4, "X"))
     # The pop-gun: a fat tube beside the head, its bell to the back.
