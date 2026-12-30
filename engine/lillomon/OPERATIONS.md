@@ -22,7 +22,7 @@ Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<ma
 `--starter=<species>`, `--level=<n>`, `--stamps=<stamp>,…` with `--seen=<map>,…` (a game that far into the story: its goal line and the places its map shows), `--hall=<backdrop>` (the hall of `--screen=leader`), `--rematch=<trainer>` (today's rematch is theirs; with `--screen=ask --who=<trainer>`, the question) and `--screen=<name>`. Screens: `elements` (the chart; over a fight,
 `--screen=wild --open=elements`), `swap` (the question after a capture with the team full, `--pick` for
 its box), `battle`, `wild` (`--foe=`,
-`--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
+`--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
 `entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction),
 `pachanga` (`--at=alovera,30,24 --won=<n>`, a run that plays itself up to there; `--until=fight` goes into the
@@ -558,12 +558,12 @@ and the book's last page is told in the game's own words.
 ## The rag rabbit and its king
 
 `dudu` and `dudurrey` are written in `SPECIES` after everybody older, so nobody's place in that list moves, and
-`LillomonBestiary.LAST_PAGES` puts their pages after the legendaries': 135 and 136. The line is in no
+`LillomonBestiary.ONCE_PAGES` puts their pages before the Old Ones': 125 and 126. The line is in no
 grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú grows at 32 as the
 other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
 `sip` and `cleanse` together, which no other technique has.
 
-`patty` and `pattyreina` are written after them all and close `LAST_PAGES`: pages 146 and 147. The
+`patty` and `pattyreina` are written after them all and close `ONCE_PAGES`: pages 136 and 137. The
 line is in one child's teams only (her first four, the six she comes back with, her squire at the
 Jousts) and she hands the first form over through `LillomonGang.STARS`, at the level `STAR_FIRST`
 gives it, under the 36 it grows at, the level the hare of the fields takes its last form, so her team is

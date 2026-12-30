@@ -269,7 +269,6 @@ var _built_staged := false
 var _seats := {}
 ## The phone was turned in the middle of a turn: lay out again when it ends.
 var _stale := false
-var known := {}
 ## The saved game's flags: the tips already given are marked here.
 var told := {}
 
@@ -437,6 +436,8 @@ func _side(who: String) -> Control:
 	box.add_theme_stylebox_override("panel", _plate(who))
 	box.clip_contents = true
 	box.resized.connect(_room_changed.bind(box, who, false))
+	if who == "foe":
+		box.gui_input.connect(_plate_touched)
 	side.resized.connect(_room_changed.bind(side, who, true))
 	var inside := VBoxContainer.new()
 	box.add_child(inside)
@@ -457,6 +458,12 @@ func _side(who: String) -> Control:
 		_party_count = count
 	var level := LillomonWidgets.text("", 24, LillomonPalette.MUTED if who == "mine" else Color(1, 1, 1, 0.85))
 	top.add_child(level)
+	if who == "foe":
+		var ask := LillomonWidgets.chip("?", Color.WHITE)
+		ask.name = "Ask"
+		ask.add_theme_color_override("font_color", PLATE)
+		ask.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(ask)
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 4)
@@ -544,6 +551,12 @@ func _side(who: String) -> Control:
 	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
 		"top": top, "inside": inside, "box": box, "seat": seat, "spot": spot, "shadow": shadow}
 	return side
+
+
+## Letting go of the foe's plate opens the chart: on the press, its release would land on the list.
+func _plate_touched(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and _overlay == null:
+		_open_elements()
 
 
 ## A status box as a plate of the road: the foe's blue with a white edge, the player's own paper.
@@ -1867,6 +1880,15 @@ func _technique_button(t: String) -> Button:
 				edge.offset_right = -EDGE_LIP
 				edge.offset_top = -18.0
 				edge.offset_bottom = -18.0
+				# A double one's words are long: the element, already on the tile, leaves its line to the power.
+				var line := b.get_node_or_null("Brief") as Label
+				var tag_wide := edge.get_combined_minimum_size().x + EDGE_LIP + 6.0
+				if line != null:
+					var whole := line.text
+					b.resized.connect(func() -> void:
+						line.text = whole
+						if left + _words_wide(line) + tag_wide > b.size.x:
+							line.text = str(LillomonTechniques.power(t, shown)))
 			elif _tight():
 				edge.position = Vector2(16.0, 0.0)
 			else:
@@ -1890,33 +1912,58 @@ func _technique_button(t: String) -> Button:
 	return b
 
 
-## How a hit of `t` fares against the foe, for its button: an arrow up or down, with its `word`
-## where there is room; a "?" for a species not met yet, which tells nothing; null for a plain hit.
+## How wide the words of `line` are, whatever it is cut to.
+func _words_wide(line: Label) -> float:
+	return line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
+
+
+## How a hit of `t` fares against the foe, for its button: an arrow up or down, with its `word` on a
+## tag of its colour where there is room, a strong one's arrow hopping; a word and a
+## colour of their own, or two arrows with no word, when both of the foe's elements count the same way; null for a plain hit.
 func _edge(t: String, word: bool) -> Control:
-	var effect := LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))
-	var met: bool = known.has(battle.foe.species)
-	if met and effect == 0:
+	var result := LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements())
+	var effect := LillomonElements.reads(result)
+	var twice := LillomonElements.twice(result)
+	if effect == 0:
 		return null
 	var edge := HBoxContainer.new()
 	edge.name = "Edge"
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	edge.add_theme_constant_override("separation", 6)
 	var small := _tight()
-	if not met:
-		var unknown := LillomonWidgets.text("?", 16 if small else 22, Color.WHITE, true)
-		if small:
-			unknown.add_theme_constant_override("line_spacing", -6)
-		edge.add_child(unknown)
+	# A strong one's word stands on gold when it is double, so one arrow is enough beside it.
+	for i in 2 if twice and not word else 1:
+		var colour: Color = LillomonPalette.HP if effect > 0 else (LillomonPalette.ACCENT if twice else LillomonPalette.HP_LOW)
+		var mark := LillomonWidgets.arrow(effect > 0, colour, 16.0 if small else 26.0)
+		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		edge.add_child(mark)
+		if effect > 0 and not _hurried():
+			var drawn: Control = mark.get_node("Arrow")
+			var hop := drawn.create_tween().set_loops()
+			hop.tween_property(drawn, "position:y", -3.0, 0.35).set_trans(Tween.TRANS_SINE)
+			hop.tween_property(drawn, "position:y", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	if not word:
 		return edge
-	var mark := LillomonWidgets.arrow(effect > 0, LillomonPalette.HP if effect > 0 else LillomonPalette.HP_LOW, 16.0 if small else 24.0)
-	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	edge.add_child(mark)
-	if word:
-		var said := LillomonWidgets.text(texts.t("edge_strong" if effect > 0 else "edge_weak"), 20, Color.WHITE)
-		said.add_theme_constant_override("outline_size", 6)
-		said.add_theme_color_override("font_outline_color", LillomonPalette.INK)
-		edge.add_child(said)
-	return edge
+	var super_hit := effect > 0 and twice
+	var says := ("edge_strong" if effect > 0 else "edge_weak") + ("_twice" if twice else "")
+	var said := LillomonWidgets.text(texts.t(says), 20, LillomonPalette.INK if super_hit else Color.WHITE, true)
+	edge.add_child(said)
+	edge.name = "Row"
+	var tag := PanelContainer.new()
+	tag.name = "Edge"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = LillomonPalette.XP if super_hit else (LillomonPalette.RISE if effect > 0 else LillomonPalette.INK)
+	style.border_color = Color.WHITE if effect > 0 else (LillomonPalette.ACCENT if twice else LillomonPalette.HP_LOW)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 6
+	style.content_margin_right = 7
+	style.content_margin_top = 0
+	style.content_margin_bottom = 1
+	tag.add_theme_stylebox_override("panel", style)
+	tag.add_child(edge)
+	return tag
 
 
 ## A press kept on technique `t`'s button for HOLD opens its card, and its release chooses nothing.
@@ -2231,13 +2278,25 @@ func _open_help(only := "") -> void:
 	rows.add_sibling(hold)
 
 
-## The whole chart of elements over the fight, made smaller when it is taller than the screen.
+## The whole chart of elements over the fight, with the foe's marked, made smaller when it is taller
+## than the screen. Over it, what hits the foe hard.
 func _open_elements() -> void:
 	if _busy:
 		return
 	var rows := _open_list(texts.t("elements"), false)
 	rows.columns = 1
-	rows.add_child(LillomonWidgets.element_chart(2 if size.x > size.y and size.x >= WIDE_ROOM else 1, texts))
+	var foe := battle.foe
+	var hard := LillomonElements.loses_to(foe.elements())
+	if not hard.is_empty():
+		var hurts := HFlowContainer.new()
+		hurts.name = "HurtsFoe"
+		hurts.alignment = FlowContainer.ALIGNMENT_CENTER
+		hurts.add_theme_constant_override("h_separation", 6)
+		hurts.add_child(LillomonWidgets.text(texts.t("hurts_foe") % foe.name(), 24, LillomonPalette.INK))
+		for element: String in hard:
+			hurts.add_child(LillomonWidgets.element_chip(element, texts))
+		rows.add_child(hurts)
+	rows.add_child(LillomonWidgets.element_chart(2 if size.x > size.y and size.x >= WIDE_ROOM else 1, texts, foe.elements(), size.x > size.y))
 	_fit_list(rows)
 
 
@@ -2314,7 +2373,7 @@ func _breathless() -> String:
 
 ## The line that explains what this turn shows for the first time, marked as given; "" when none.
 func _tip() -> String:
-	var tip := LillomonTips.next(battle, known, told)
+	var tip := LillomonTips.next(battle, told)
 	if tip == "":
 		return ""
 	told[tip] = true
@@ -2549,7 +2608,7 @@ func _on_technique(e: Dictionary) -> void:
 	if reads > 0 or e.crit:
 		LillomonEffects.shake(self)
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
-		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE), reads)
+		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE), reads * (2 if LillomonElements.twice(e.effect) else 1))
 	_drain(other, e.left)
 	if e.has("user_left"):
 		_drain(e.who, e.user_left)
@@ -2559,7 +2618,7 @@ func _on_technique(e: Dictionary) -> void:
 	if e.crit:
 		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
 	if reads != 0:
-		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
+		_message.text += " " + texts.t(("strong" if reads > 0 else "weak") + ("_twice" if LillomonElements.twice(e.effect) else ""))
 	if e.has("reacted"):
 		_message.text += " " + texts.t("reacted") % texts.t("state_" + e.reacted)
 		LillomonEffects.burst(self, element, _centre(other), 30)

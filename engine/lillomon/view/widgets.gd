@@ -269,8 +269,10 @@ static func element_chip(element: String, texts: LillomonTexts) -> Label:
 
 
 ## The whole chart: each element with the ones it hits hard and the ones that hit it hard, `columns`
-## abreast, then what each temperament does to the next and what a reaction is.
-static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
+## abreast, then what each temperament does to the next and what a reaction is. The rows of the
+## elements in `marked` stand out. On a `low` screen, or with two abreast, the ring of temperaments
+## stands beside its words and not under them.
+static func element_chart(columns: int, texts: LillomonTexts, marked: Array = [], low := false) -> VBoxContainer:
 	var chart := VBoxContainer.new()
 	chart.name = "ElementChart"
 	chart.add_theme_constant_override("separation", 10)
@@ -295,6 +297,9 @@ static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 6)
 		grid.add_child(row)
+		if marked.has(element):
+			row.set_meta("marked", true)
+			row.draw.connect(func() -> void: row.draw_rect(Rect2(Vector2(-6, -4), row.size + Vector2(12, 8)), Color(LillomonPalette.XP, 0.45)))
 		var own := element_chip(element, texts)
 		own.custom_minimum_size.x = 118
 		own.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -308,18 +313,24 @@ static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
 			for other: String in side[1]:
 				half.add_child(element_chip(other, texts))
 			row.add_child(half)
-	var tempers := HFlowContainer.new()
-	tempers.name = "Tempers"
-	tempers.alignment = FlowContainer.ALIGNMENT_CENTER
-	tempers.add_theme_constant_override("h_separation", 5)
-	var temperament := "madrugador"
-	for i in LillomonElements.TEMPERAMENTS.size() + 1:
-		if i > 0:
-			tempers.add_child(_chart_mark(true))
-		# The ring closes on the picture alone of the first, so it stays on one line upright.
-		tempers.add_child(temper_chip(temperament, texts, i == LillomonElements.TEMPERAMENTS.size()))
-		temperament = LillomonElements.TEMPERAMENTS[temperament]
-	chart.add_child(tempers)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 8)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var told := text(texts.t("temper_ring"), 20, LillomonPalette.MUTED)
+	told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(told)
+	var ring := temper_ring(texts, Vector2(500, 196) if columns > 1 else (Vector2(470, 184) if low else Vector2(500, 236)))
+	ring.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if columns > 1 or low:
+		var foot := HBoxContainer.new()
+		foot.add_theme_constant_override("separation", 14)
+		foot.add_child(ring)
+		foot.add_child(words)
+		chart.add_child(foot)
+	else:
+		words.add_child(ring)
+		chart.add_child(words)
 	var reaction := HBoxContainer.new()
 	reaction.name = "Reaction"
 	reaction.add_theme_constant_override("separation", 8)
@@ -330,8 +341,77 @@ static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reaction.add_child(rule)
-	chart.add_child(reaction)
+	words.add_child(reaction)
 	return chart
+
+
+const TEMPER_COLOURS := {"madrugador": Color("e8a020"), "siestero": Color("2f9e9a"), "trasnochador": Color("5b57a8")}
+const RING_BADGE := 58.0
+
+
+## The three temperaments at the corners of a triangle `size` across, each a badge of its colour with
+## its name, and from each a long arrow to the one it beats that takes the loser's colour on the way.
+static func temper_ring(texts: LillomonTexts, size := Vector2(500, 236)) -> Control:
+	var ring := Control.new()
+	ring.name = "Tempers"
+	ring.custom_minimum_size = size
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var half := RING_BADGE / 2.0
+	var low := size.y - half - 32.0
+	var at := {"madrugador": Vector2(size.x / 2.0, half + 2.0), "siestero": Vector2(size.x - 84.0, low), "trasnochador": Vector2(84.0, low)}
+	ring.draw.connect(func() -> void:
+		for one: String in at:
+			var other: String = LillomonElements.TEMPERAMENTS[one]
+			_long_arrow(ring, at[one], at[other], TEMPER_COLOURS[one], TEMPER_COLOURS[other]))
+	for one: String in at:
+		var badge := Panel.new()
+		badge.name = one
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.bg_color = TEMPER_COLOURS[one]
+		style.border_color = LillomonPalette.INK
+		style.set_border_width_all(4)
+		style.set_corner_radius_all(14)
+		badge.add_theme_stylebox_override("panel", style)
+		badge.size = Vector2(RING_BADGE, RING_BADGE)
+		badge.position = at[one] - badge.size / 2.0
+		ring.add_child(badge)
+		var drawn := object(one, 40)
+		drawn.size = Vector2(40, 40)
+		drawn.position = (badge.size - drawn.size) / 2.0
+		badge.add_child(drawn)
+		var name := text(texts.t("temper_" + one), 22, LillomonPalette.INK, true)
+		ring.add_child(name)
+		name.size = name.get_minimum_size()
+		# The top one's name goes beside it: under it the arrows leave.
+		name.position = at[one] + (Vector2(half + 10.0, -name.size.y / 2.0) if one == "madrugador" else Vector2(-name.size.x / 2.0, half))
+		var beats := text(texts.t("temper_beats").replace(" ", "  "), 20, LillomonPalette.INK, true)
+		beats.name = one + "Beats"
+		beats.add_theme_constant_override("outline_size", 8)
+		beats.add_theme_color_override("font_outline_color", LillomonPalette.PAPER)
+		ring.add_child(beats)
+		beats.size = beats.get_minimum_size()
+		beats.position = (at[one] + at[LillomonElements.TEMPERAMENTS[one]]) / 2.0 - beats.size / 2.0
+	return ring
+
+
+## Draws on `board` an arrow from near `from` to near `to`, badges both, edged in ink, its colour going
+## from `first` to `last`.
+static func _long_arrow(board: Control, from: Vector2, to: Vector2, first: Color, last: Color) -> void:
+	var along := (to - from).normalized()
+	var across := along.orthogonal()
+	var gone := (RING_BADGE / 2.0) / maxf(absf(along.x), absf(along.y)) + 10.0
+	var tail := from + along * gone
+	var tip := to - along * gone
+	for layer: Array in [[4.0, LillomonPalette.INK, LillomonPalette.INK], [0.0, first, last]]:
+		var more: float = layer[0]
+		var neck := tip - along * 24.0
+		var shaft := across * (7.0 + more)
+		var start := tail - along * more
+		board.draw_polygon(PackedVector2Array([start + shaft, neck + shaft, neck - shaft, start - shaft]), PackedColorArray([layer[1], layer[2], layer[2], layer[1]]))
+		var wing := across * (18.0 + more * 1.9)
+		var back := neck - along * more
+		board.draw_colored_polygon(PackedVector2Array([back + wing, tip + along * more * 1.5, back - wing]), layer[2])
 
 
 static func _chart_mark(up: bool) -> Control:
@@ -452,19 +532,34 @@ static func breath_cost(cost: int) -> HBoxContainer:
 	return row
 
 
-## A small triangle, pointing up or down, in `colour`: an edge or a handicap at a glance.
+## The arrow that points up, in pixels: "#" its ink edge, "l" its lit side, "c" its body, "d" its
+## shaded side. Turned over, it points down and keeps its light on the left.
+const ARROW := [".....#.....", "....#l#....", "...#lcd#...", "..#lcccd#..", ".#lcccccd#.", "#lcccccccd#",
+	"####lcd####", "...#lcd#...", "...#lcd#...", "...#ddd#...", "...#####..."]
+
+
+## An arrow `side` across, pointing up or down, in `colour` with light and shade: an edge or a
+## handicap at a glance.
 static func arrow(up: bool, colour: Color, side := 18.0) -> Control:
+	var shades := {"#": LillomonPalette.INK, "l": colour.lightened(0.55), "c": colour, "d": colour.darkened(0.3)}
+	var image := Image.create_empty(ARROW.size(), ARROW.size(), false, Image.FORMAT_RGBA8)
+	for y in ARROW.size():
+		for x in ARROW.size():
+			if shades.has(ARROW[y][x]):
+				image.set_pixel(x, y if up else ARROW.size() - 1 - y, shades[ARROW[y][x]])
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(side, side)
+	box.pivot_offset = box.custom_minimum_size / 2.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for layer in [[LillomonPalette.INK, 0.0], [colour, 3.0]]:
-		var shape := Polygon2D.new()
-		var inset: float = layer[1]
-		var tip := inset * 1.6 if up else side - inset * 1.6
-		var base := side - inset if up else inset
-		shape.polygon = PackedVector2Array([Vector2(side / 2.0, tip), Vector2(side - inset, base), Vector2(inset, base)])
-		shape.color = layer[0]
-		box.add_child(shape)
+	var drawn := TextureRect.new()
+	drawn.name = "Arrow"
+	drawn.texture = ImageTexture.create_from_image(image)
+	drawn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	drawn.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	drawn.size = box.custom_minimum_size
+	drawn.pivot_offset = drawn.size / 2.0
+	drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(drawn)
 	return box
 
 

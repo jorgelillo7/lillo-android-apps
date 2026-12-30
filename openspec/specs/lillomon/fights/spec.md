@@ -16,16 +16,21 @@ A technique SHALL hit a creature of an element it beats harder and one it is wea
 a creature of two elements the two effects multiply, never beyond half or double, and one strong
 with one weak SHALL read as neither. A technique of any of its user's own elements hits harder. A
 temperament adds a little against the one it beats. The whole chart, each element with the ones it
-hits hard and the ones that hit it hard, and the ring of temperaments, SHALL be on one page, opened
-from the team screen and from a fight's help.
+hits hard and the ones that hit it hard, and the three temperaments as a triangle with an
+arrow from each to the one it beats, SHALL be on one page, opened
+from the team screen, from a fight's help and by touching the foe's plate. Over a fight the rows of
+the foe's elements SHALL stand out and a line over the chart
+says which elements hit it hard.
 
 #### Scenario: the chart, two elements and temperaments
 - **WHEN** water hits fire and rock **THEN** the hit is doubled, and no more
 - **WHEN** fire hits plant and water **THEN** it reads as neither strong nor weak
 - **WHEN** the three starters meet at the same level **THEN** each beats one and loses to another
 - **WHEN** the chart is opened from the team or from a fight **THEN** every element shows what the rules say, and back closes it
+- **WHEN** the foe's plate is touched on the player's turn **THEN** the chart opens on the release with the foe's rows marked and what hits it hard over them, and nothing opens while a turn is told
 - **WHEN** the chart or the help is opened over a fight upright, sideways, near-square or on a short upright screen **THEN** all of it shows
-- *Verifies:* `test_the_chart_and_the_help_fit_every_screen_over_a_fight`, `test_the_chart_of_elements_opens_from_the_team_and_from_a_fight`, `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
+- *Verifies:* `test_the_chart_and_the_help_fit_every_screen_over_a_fight`, `test_the_chart_of_elements_opens_from_the_team_and_from_a_fight`,
+  `test_a_touch_on_the_foe_s_plate_opens_the_chart_with_its_elements_marked`, `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
   `test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own`,
   `test_the_three_starters_beat_each_other_in_a_ring`, `test_a_temperament_adds_a_little_against_the_one_it_beats`
 
@@ -229,18 +234,20 @@ shortened to element and power; the whole card stays behind a hold. Over them, i
 strengths are round stamps, the chosen one in gold, and team, bag and flee are small signs in the
 colours of the road's, each with its picture over its word. One press of a card plays it. Sideways the
 line shows where three such buttons fit; a smaller screen keeps the one-line button. A hit's edge against the foe is an arrow, with the word strong or weak beside it
-upright; against a species not met yet the button shows a "?" and tells nothing. A technique the
+upright, from the first time a species is met; when both of the foe's elements count the same way it has a
+word and a colour of its own, or two arrows where no word fits, and the line that tells the hit says so. A technique the
 creature has no breath for SHALL say so in place of that line, on a button plainly spent. Rest wears the
 mark of breath, and when no technique can be paid a controller starts on it.
 
-The button never tells what the rules keep back: the damage a hit will do, the foe's health or breath in
-numbers, or anything about a species not met.
+The button never tells what the rules keep back: the damage a hit will do, or the foe's health or breath
+in numbers.
 
 #### Scenario: the card on the button
 - **WHEN** a fight is shown on a tall upright phone or a wide sideways screen **THEN** each technique's button says its line, a hit's with its element as a word and its power at the strength chosen, and a lower strength its own power
 - **WHEN** any technique's line is written at any strength, in either language **THEN** it fits its button
 - **WHEN** the creature has breath for no technique **THEN** each button says so and cannot be pressed, and Rest leads; with breath again, the techniques lead
-- **WHEN** a hit would be strong against a foe already met **THEN** its button shows an arrow up and the word; against one not met, a "?" and no arrow
+- **WHEN** a hit would be strong against the foe **THEN** its button shows an arrow up and the word, met before or not
+- **WHEN** both elements of the foe fall to the hit, or both withstand it **THEN** the button has the word for it, clear of the technique's line
 - **WHEN** the fight is shown on a phone upright and sideways, a tablet and a near-square screen, in either language **THEN** every button is whole and apart, a name keeps clear of its cost and its mark, and the boxes stay over the words
 - **WHEN** any technique's name or line is written on a card half the screen wide, in either language **THEN** it fits, and the name ends before the cost
 - **WHEN** a controller is used, upright or on a handheld's sideways screen **THEN** every choice takes the focus, is reached from the others and is whole on the screen
@@ -251,7 +258,7 @@ numbers, or anything about a species not met.
   `test_a_controller_reaches_every_choice_of_a_fight`,
   `test_every_technique_s_line_fits_its_button_in_both_languages`,
   `test_a_technique_that_cannot_be_paid_says_so_on_its_button`,
-  `test_a_hit_s_edge_is_told_with_a_word_and_an_unmet_foe_keeps_it_hidden`,
+  `test_a_hit_s_edge_is_told_with_a_word_the_first_time_a_foe_is_met`,
   `test_the_fight_s_buttons_fit_a_phone_upright_and_sideways_in_both_languages`
 
 ### Requirement: The boxes tell both teams and the player's own numbers

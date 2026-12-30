@@ -6,15 +6,14 @@ const ORDER := ["tip_breath", "tip_rest", "tip_arrow", "tip_rank", "tip_hour", "
 
 
 ## The tip the player's turn calls for and has not been `told`, or "" when there is none.
-## `known` holds the species whose elements the player has seen.
-static func next(battle: LillomonBattle, known: Dictionary, told: Dictionary) -> String:
+static func next(battle: LillomonBattle, told: Dictionary) -> String:
 	for tip: String in ORDER:
-		if not told.get(tip, false) and _applies(tip, battle, known):
+		if not told.get(tip, false) and _applies(tip, battle):
 			return tip
 	return ""
 
 
-static func _applies(tip: String, battle: LillomonBattle, known: Dictionary) -> bool:
+static func _applies(tip: String, battle: LillomonBattle) -> bool:
 	var mine := battle.mine
 	match tip:
 		"tip_breath":
@@ -25,8 +24,6 @@ static func _applies(tip: String, battle: LillomonBattle, known: Dictionary) -> 
 					return true
 			return false
 		"tip_arrow":
-			if not known.has(battle.foe.species):
-				return false
 			for t: String in mine.techniques():
 				if LillomonTechniques.hits(t) and LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements())) != 0:
 					return true

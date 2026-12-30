@@ -1,6 +1,5 @@
-Beta 0.30.1
-- Pachanga en la playa de Alovera: ocho amigos, ganador se queda. Al nivel 60
-- Cuatro maestros enseñan a los tuyos técnicas nuevas
-- Al subir de nivel ves qué mejora
-- Humedal, Feria del Lago y Las Cárcavas, nuevos
-- Casas, plazas y carteles más parecidos a los de verdad
+Beta 0.30.2
+- Cada técnica te dice si es fuerte, floja o súper fuerte contra el rival, desde el primer encuentro
+- Toca la placa del rival y verás qué elemento gana a cuál
+- Bestiario ordenado: los legendarios, al final
+- Y de la 0.30: la pachanga de Alovera, cuatro maestros de técnicas y zonas nuevas

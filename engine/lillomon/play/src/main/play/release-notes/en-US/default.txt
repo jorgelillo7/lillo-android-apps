@@ -1,6 +1,5 @@
-Beta 0.30.1
-- A kickabout on Alovera's beach: eight friends, winner stays on. Level 60
-- Four masters teach yours new techniques
-- Gain a level and see what gets better
-- The wetland, the fair by the lake and the clay gullies, made anew
-- Houses, squares and signs closer to the real ones
+Beta 0.30.2
+- Each technique says if it is strong, weak or super strong against the foe, from the first meeting
+- Touch the foe's plate to see which element beats which
+- Bestiary in order: the legendaries go last
+- And from 0.30: the kickabout in Alovera, four masters of techniques and places made anew

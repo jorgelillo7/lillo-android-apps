@@ -272,20 +272,20 @@ fight says so in a line when it wakes.
 
 The pages of the bestiary SHALL be numbered from one order, held in one place: the three starters each
 with its line, then the other ordinary creatures line by line with the two given at the bar last, then
-the six Old Ones, then the legendaries: the three Wayfarers and the one of the lists; and, closing it, those that are found
-once and live wild nowhere. Every form SHALL stand right after the line it grows
+those that are found once and live wild nowhere, then the six Old Ones and, closing it, the
+legendaries: the three Wayfarers and the one of the lists. Every form SHALL stand right after the line it grows
 from. The numbers SHALL be the same whether or not the Old Ones are shown, and a saved game, which
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 to 130 the Old Ones, 131 to 133 the three Wayfarers, 134 the wheat whale and 135 and 136 the rag rabbit and its king and 137 the dummy and, from 138 on, the eight of one form that somebody carries, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 and 126 the rag rabbit and its king, 127 the dummy, 128 to 135 the eight of one form that somebody carries, 136 and 137 the princess's rabbit and its queen, 138 to 143 the Old Ones, 144 to 146 the three Wayfarers and 147 the wheat whale, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
-- *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`,
+- *Verifies:* `test_the_pages_of_the_bestiary_go_starters_ordinary_found_once_old_ones_and_legendaries`,
   `test_every_grown_form_stands_beside_its_line_in_the_bestiary`,
   `test_a_game_saved_before_the_pages_moved_keeps_what_it_saw_and_caught`,
-  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`
+  `test_their_pages_open_those_found_once_after_the_two_of_the_bar`
 
 
 ### Requirement: The rabbit of the princess of the Port
@@ -294,16 +294,16 @@ Patty (light) SHALL grow at 36 into Pattyreina (light and plant), a line of two 
 grass or water, is in nobody's team but its owner's and is never put up in the back room. The queen's
 figures SHALL add up to what the king of the rag rabbits' do, her pair of elements is not his, and
 Clover Shower is her own technique: a hit of plant that may lower the foe's attack. Their pages SHALL
-come after the eight of one form, 146 and 147, and nobody else's number moves. The bestiary reaches
+come after the eight of one form, 136 and 137. The bestiary reaches
 both in one game: the small one is handed over and the queen grows from it, and a diploma signed
 before they came stays signed.
 
 #### Scenario: the line and its pages
 - **WHEN** the line is read **THEN** it is of two, of one element and then two with the first kept, the queen's figures add up to the king's with another pair of elements, only she has a technique of her own, neither lives on any map and the dealer has neither
-- **WHEN** the pages are numbered **THEN** theirs are 146 and 147 and the rag rabbit's, the dummy's, the eight's and the whale's are where they were
+- **WHEN** the pages are numbered **THEN** theirs are 136 and 137, after the eight's and before the Old Ones'
 - **WHEN** what one game can have is worked out **THEN** both are in it for every first creature, the clue of the small one is that of a gift whose giver must be beaten, and a diploma signed before stays signed and is not signed twice
 - *Verifies:* `test_the_line_is_of_two_and_the_queen_stands_with_the_king_of_blankets`,
-  `test_their_pages_come_after_the_eight_and_nobody_else_s_number_moves`,
+  `test_their_pages_come_after_the_eight_and_before_the_old_ones`,
   `test_the_bestiary_reaches_both_and_a_diploma_already_signed_is_kept`
 
 ### Requirement: Eight creatures of one form that somebody carries
@@ -312,12 +312,12 @@ Eight creatures SHALL have one form and no home in any grass or water: Pelotazo 
 Derrapón (fire and metal), Encajón (rock and light), Tumbón (earth), Relatón (lightning and wind),
 Palosaurio (plant and rock), Algodogo (light) and Piruetina (wind and lightning). Each stands with the
 last forms of the lines in its figures and has a technique of its own, of one of its elements, that
-costs and hits as every own technique does. Their pages come after the legendaries', in that order,
-and before the line that closes the bestiary.
+costs and hits as every own technique does. Their pages come after the dummy's, in that order,
+and before the line of the princess's rabbit.
 
 #### Scenario: the eight
-- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages are the last ones but for the rabbit's line
-- *Verifies:* `test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_the_legendaries`,
+- **WHEN** the bestiary is read **THEN** the eight are of one form, live nowhere, are not legendary, add up to what a last form does, each has its own technique and its page in both languages, and their pages stand together among those found once
+- *Verifies:* `test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_among_those_found_once`,
   `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
 
 ### Requirement: Pages, bestiary and box
@@ -481,7 +481,7 @@ and one that holds it SHALL be read back as saved, in the same format.
 - *Verifies:* `test_the_wayfarers_stay_three_and_the_whale_is_counted_apart`,
   `test_the_whale_is_met_only_through_the_lists`,
   `test_every_legendary_has_a_place_its_words_and_its_pictures`,
-  `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_found_once_old_ones_and_legendaries`
 
 #### Scenario: games from before it
 - **WHEN** a game saved before the whale is read **THEN** it loads with what it held and without the whale; with the whale added and saved again it is read back the same, in the same format
@@ -502,8 +502,8 @@ it takes and ends its user's state: no other technique does both, and no other c
 technique cleans its user.
 
 The line SHALL live in no grass, be handed over by nobody, be put up by nobody and be in no dealer's
-stock, and it is nobody's on the road. Its two pages SHALL come right after the whale's, so
-that no older page changes its number, and it is written among the species after everybody older, so
+stock, and it is nobody's on the road. Its two pages SHALL come right after the two of the
+bar, and it is written among the species after everybody older, so
 that nobody's place in that list moves. A game saved before the line existed SHALL load, and one that holds it
 SHALL be read back as saved, in the same format.
 
@@ -524,11 +524,11 @@ SHALL be read back as saved, in the same format.
 
 #### Scenario: pictures, pages and where it is not
 - **WHEN** their pictures and pages are looked for **THEN** each has its picture on everybody's grid, its poses and both from behind, and its page in both languages, the king's with no word of fierceness
-- **WHEN** the pages are numbered **THEN** theirs are 135 and 136, the whale's is 134 and the two of the bar, the Old Ones and the Wayfarers keep theirs
+- **WHEN** the pages are numbered **THEN** theirs are 125 and 126, right after the two of the bar
 - **WHEN** the grass, the teams of the road, what is handed over, what is put up and the dealer's stock are read **THEN** neither is in any
 - **WHEN** a game saved before the line is read **THEN** it loads with what it held; with a Dudú added and saved again it is read back the same, in the same format
 - *Verifies:* `test_the_two_have_their_pictures_and_their_pages_in_both_languages`,
-  `test_their_pages_close_the_bestiary_after_the_whale_and_nobody_else_s_number_moves`,
+  `test_their_pages_open_those_found_once_after_the_two_of_the_bar`,
   `test_the_line_lives_in_no_grass_and_nobody_puts_it_up_or_hands_it_over`,
   `test_a_game_saved_before_the_line_loads_and_one_that_holds_it_is_read_back`
 
@@ -539,14 +539,14 @@ and figures worth what the last form of a short line is (296). It SHALL live in 
 team and be given once, by the errand of the house in Meco. Its own technique, Hush, of darkness, SHALL
 hit harder than any other of darkness it learns and may leave the foe winded, which is the state that
 gets no breath back. Like every creature it takes the common techniques of its element at their levels.
-Its page SHALL come after the legendaries'. A dummy shown in the bag out of a fight while it leads the
+Its page SHALL come after the rag rabbit's king's. A dummy shown in the bag out of a fight while it leads the
 team SHALL say that it wears its own, and the dummy stays in the bag.
 
 #### Scenario: what it is
-- **WHEN** its data are read **THEN** it is of darkness with no second element, does not grow, is given nowhere wild and carried by nobody, its figures add up to 296, Hush is its own and leaves the foe winded six, seven and eight times in ten, at fifty it knows Hush and the late technique of darkness, and its page follows the whale's
+- **WHEN** its data are read **THEN** it is of darkness with no second element, does not grow, is given nowhere wild and carried by nobody, its figures add up to 296, Hush is its own and leaves the foe winded six, seven and eight times in ten, at fifty it knows Hush and the late technique of darkness, and its page follows the king's
 - **WHEN** the dummy in the bag is pressed with Chupetoso first in the team **THEN** it says it wears its own; with another first, what a dummy is for
 - *Verifies:* `test_chupetoso_is_a_gentle_dark_one_of_one_form_with_its_own_hush_and_a_dummy_it_will_not_take`,
-  `test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendaries`
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_found_once_old_ones_and_legendaries`
 
 ### Requirement: A technique keeps its place
 

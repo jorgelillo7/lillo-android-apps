@@ -255,8 +255,6 @@ func _debug_start(args: PackedStringArray) -> bool:
 				padel._stroke(LilloArgs.value("--play", "clean", args))
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), int(LilloArgs.value("--foe-level", "4", args)))
-			if LilloArgs.has("--known", args):
-				save.meet(met.species)
 			_fight(met, true, texts.t("wild") % met.name())
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))

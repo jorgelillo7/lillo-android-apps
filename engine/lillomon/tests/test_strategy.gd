@@ -136,9 +136,9 @@ func test_the_first_technique_that_would_react_brings_its_tip() -> void:
 	var foe := LillomonMonster.new("latacol", 60)
 	var battle := LillomonBattle.new([mine], foe, false, 5)
 	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true, "tip_hour": true}
-	assert_ne(LillomonTips.next(battle, {}, told), "tip_reaction")
+	assert_ne(LillomonTips.next(battle, told), "tip_reaction")
 	foe.state = "empapado"
-	assert_eq(LillomonTips.next(battle, {}, told), "tip_reaction")
+	assert_eq(LillomonTips.next(battle, told), "tip_reaction")
 
 
 func _marked_fight(mark: String, foe_species := "latacol") -> LillomonBattle:
@@ -270,8 +270,8 @@ func test_only_a_leader_calls_its_moves_and_the_tip_comes_with_the_first() -> vo
 	assert_true(_leader_fight(3, "easy").calls)
 	assert_false(_leader_fight(3, "hard").calls, "on tough a leader keeps the play to themselves")
 	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true, "tip_hour": true}
-	assert_ne(LillomonTips.next(plain, {}, told), "tip_called")
-	assert_eq(LillomonTips.next(_leader_fight(3), {}, told), "tip_called")
+	assert_ne(LillomonTips.next(plain, told), "tip_called")
+	assert_eq(LillomonTips.next(_leader_fight(3), told), "tip_called")
 	for language: String in ["es", "en"]:
 		var texts := LillomonTexts.for_language(language)
 		for key: String in ["calls", "calls_rest", "calls_switch", "calls_item"]:
