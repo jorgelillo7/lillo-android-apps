@@ -6,7 +6,7 @@ and, in `grande/`, at the game's own size.
   scripts/godot.sh --path engine/lillomon --script tools/draw_maps.gd -- MAPS_DIR/wood 12 14 parque
   .venv/bin/python engine/lillomon/tools/site_maps.py MAPS_DIR OUT_DIR
 
-A new town: its maps go in REG and SPALL as {map: (column, row)}, its name in TOWN. It stops when a place of
+A new town: its maps go in REG and SPALL as {map: (column, row)}, its name in TOWN, with its stamp or None. It stops when a place of
 the atlas is in neither, and names every road that crosses another or runs over a map."""
 import os,re,sys
 from PIL import Image,ImageDraw,ImageFont
@@ -166,13 +166,20 @@ SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'tor
 UNSHOWN={'lago','feria','noria','rusa','sol'}
 TOWN=[('casco','Coslada',0),('realsitio','San Fernando',1),('mejorada','Mejorada',2),('torrejon','Torrejón',3),('paracuellos','Paracuellos',4),
 ('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None),
-('alovera','Azuqueca',None),('guadalajara','Guadalajara',None),('hita','Hita',None)]
+
+('los_hueros','Los Hueros',None),('villalbilla','Villalbilla',None),('villanueva','Villanueva',None),('alovera','Alovera',None),('azuqueca','Azuqueca',None),('guadalajara','Guadalajara',None),('hita','Hita',None)]
+# How far a town's label moves sideways from the middle of its map, in pixels of the whole map.
+ASIDE={'realsitio':-30,'torrejon':-640,'velilla':200,'villanueva':-300,'alovera':60,'los_hueros':-130}
+def town(d,pos,im,k,text,num,W):
+    """The label of town k over its map: large with its stamp's number (0: the start), smaller without one."""
+    fs,up=(.017,.0092) if num is None else (.024,.018 if k=='realsitio' else .0125)
+    return tag(d,(pos[k][0]+im[k].width//2+ASIDE.get(k,0),pos[k][1]-int(W*up)),text,W*fs,W,num)
 # The road east: reached after the tale, and framed apart on the whole map.
 EXTRA=('tractores','villanueva','alovera','azuqueca','carrizal','puente_arabe','guadalajara','calle_mayor','sanroque','campina','hita')
 EXTRA_SAYS={'es':'Zona extra · después de la Lillostela','en':'Extra zone · after the Lillostela'}
 def extra(d,out,pos,im,at,says):
     """Frames the maps of EXTRA and their town labels with cream dashes, and names the frame on its lower side.
-    A dash that would lie on a road is left out; it prints what the frame or its name would cover."""
+    A dash that would lie on a road or a map is left out; it prints what its name would cover."""
     W=out.width; pad=int(W*.006); w=max(4,int(W*.0016)); dash=int(W*.007)
     boxes=[(pos[k][0],pos[k][1],pos[k][0]+im[k].width,pos[k][1]+im[k].height) for k in EXTRA]+[at[k] for k in at if k in EXTRA]
     x1=min(b[0] for b in boxes)-pad; y1=max(w,min(b[1] for b in boxes)-pad); x2=min(W-w-1,max(b[2] for b in boxes)+pad); y2=max(b[3] for b in boxes)+pad*3
@@ -180,8 +187,7 @@ def extra(d,out,pos,im,at,says):
     def piece(box):
         xs=range(max(0,box[0]),min(W,box[2]+1),4); ys=range(max(0,box[1]),min(out.height,box[3]+1),4)
         if any(px[x,y] in (ROAD,EDGE) for x in xs for y in ys): return
-        for k,(x,y) in pos.items():
-            if hit(box,(x,y,x+im[k].width,y+im[k].height)): print('frame over',k)
+        if any(hit(box,(x,y,x+im[k].width,y+im[k].height)) for k,(x,y) in pos.items()): return
         d.rectangle(box,fill=PAPER)
     for x in range(x1,x2,dash*2):
         for y in (y1,y2): piece((x,y-w,min(x+dash,x2),y+w))
@@ -207,7 +213,7 @@ if __name__=='__main__':
     for c,at,n in [('cigona',(0.9,0.9),22),('parlotin',(7.3,7.2),24)]:
         a=Image.open(G+f'assets/creatures/{c}.png').convert('RGBA'); a=a.crop(a.getbbox()); a=a.resize((a.width*n,a.height*n),Image.NEAREST)
         o.paste(a,(int(at[0]*W/10),int(at[1]*o.height/10)),a)
-    at=dict((k,tag(d,(pos[k][0]+im[k].width//2+{'realsitio':-30,'torrejon':-640,'velilla':270,'alovera':-330,'guadalajara':-300}.get(k,0),pos[k][1]-int(W*(.018 if k=='realsitio' else .0125))),t,W*.024,W,n)) for k,t,n in TOWN)
+    at={k:town(d,pos,im,k,t,n,W) for k,t,n in TOWN}
     tags(pos,im,at)
     for lang,n in (('es','mapa'),('en','mapa-en')):
         i=o.copy(); extra(ImageDraw.Draw(i),i,pos,im,at,EXTRA_SAYS[lang])
