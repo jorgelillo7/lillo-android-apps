@@ -397,6 +397,7 @@ LETTERS = {
     "S": ("111", "100", "111", "001", "111"), "P": ("111", "101", "111", "100", "100"),
     "I": ("1", "1", "1", "1", "1"), "T": ("111", "010", "010", "010", "010"),
     "A": ("111", "101", "111", "101", "101"), "L": ("100", "100", "100", "100", "111"),
+    "E": ("111", "100", "110", "100", "111"), "R": ("110", "101", "110", "101", "101"),
 }
 
 
@@ -769,7 +770,152 @@ def library():
     return art
 
 
+OCHRE = ((246, 224, 176), (230, 200, 144), (190, 154, 104))
+TOWER = ((226, 142, 104), (200, 112, 80), (150, 78, 62))
+WINE = ((190, 70, 84), (146, 44, 62), (98, 28, 48))
+GOLD = ((255, 240, 170), (246, 206, 96), (190, 140, 56))
+LOBBY = ((255, 226, 160), (240, 182, 106), (176, 112, 76))
+
+
+def poster(d, x, y, kind):
+    """A playbill in its glazed frame, 22 x 32: a mask, a moon over roofs or a pair of figures, with no words."""
+    d.rectangle((x, y, x + 21, y + 31), fill=INK)
+    d.rectangle((x + 1, y + 1, x + 20, y + 30), fill=B(GOLD))
+    back = {"mask": (72, 112, 148), "moon": (60, 52, 104), "pair": (74, 134, 110)}[kind]
+    d.rectangle((x + 3, y + 3, x + 18, y + 28), fill=rgba(back))
+    if kind == "mask":
+        d.ellipse((x + 6, y + 6, x + 15, y + 18), fill=(250, 244, 226, 255))
+        d.point([(x + 8, y + 10), (x + 9, y + 10), (x + 12, y + 10), (x + 13, y + 10)], fill=INK)
+        d.arc((x + 8, y + 10, x + 13, y + 15), 20, 160, fill=INK)
+    elif kind == "moon":
+        d.ellipse((x + 9, y + 5, x + 16, y + 12), fill=(255, 240, 170, 255))
+        d.polygon([(x + 3, y + 21), (x + 7, y + 16), (x + 11, y + 21), (x + 14, y + 18), (x + 18, y + 21)], fill=rgba((36, 30, 66)))
+    else:
+        for cx, tone in ((x + 7, (240, 150, 90)), (x + 14, (240, 214, 120))):
+            d.ellipse((cx - 2, y + 7, cx + 2, y + 11), fill=(250, 226, 196, 255))
+            d.polygon([(cx - 4, y + 20), (cx, y + 11), (cx + 4, y + 20)], fill=rgba(tone))
+    for row, wide in ((23, 12), (25, 8)):
+        d.line((x + 11 - wide // 2, y + row, x + 10 + wide // 2, y + row), fill=(250, 244, 226, 255))
+
+
+def theatre():
+    """A town's theatre: a plain ochre front with playbills on both sides of a foyer of lit glass, a canopy with its
+    word in bulbs over the doors, and the blind tower of the stage behind, 256 x 172. The doors are on the fourth and
+    the fifth tile."""
+    art, d = sheet(256, 172)
+    foot = 163
+    # the tower of the stage, ribbed and with no windows
+    d.rectangle((64, 6, 191, 80), fill=INK)
+    d.rectangle((65, 7, 190, 80), fill=B(TOWER))
+    for x in range(65, 190, 6):
+        d.line((x, 12, x, 80), fill=D(TOWER))
+        d.line((x + 1, 12, x + 1, 80), fill=L(TOWER))
+    block(d, (62, 5, 193, 11), PALE_STONE)
+    d.rectangle((61, 4, 194, 4), fill=INK)
+    d.line((61, 12, 194, 12), fill=INK)
+    # the hall
+    d.rectangle((2, 58, 253, foot), fill=INK)
+    d.rectangle((3, 59, 252, foot), fill=B(OCHRE))
+    speckle(art, (3, 59, 252, foot), [OCHRE[0], mix(OCHRE[1], OCHRE[2], 0.3)], 0.04, "theatre")
+    for y in range(74, 150, 15):
+        d.line((3, y, 252, y), fill=rgba(mix(OCHRE[1], OCHRE[2], 0.4)))
+    block(d, (1, 56, 254, 61), PALE_STONE)
+    d.rectangle((0, 55, 255, 55), fill=INK)
+    d.line((1, 62, 254, 62), fill=INK)
+    tint(art, (3, 63, 252, 66), (60, 34, 48, 80))
+    # tall slits of light high on both wings
+    for x0 in (12, 206):
+        for i in range(4):
+            x = x0 + i * 10
+            d.rectangle((x, 72, x + 5, 96), fill=INK)
+            d.rectangle((x + 1, 73, x + 4, 95), fill=B(GLASS_WALL))
+            d.line((x + 1, 73, x + 1, 84), fill=L(GLASS_WALL))
+    # the foyer: glass from pier to pier, lamps and a red curtain inside
+    d.rectangle((58, 68, 197, foot), fill=INK)
+    d.rectangle((60, 70, 195, foot), fill=B(LOBBY))
+    d.rectangle((60, 70, 195, 78), fill=L(LOBBY))
+    d.rectangle((60, 128, 195, foot), fill=rgba(mix(LOBBY[1], LOBBY[2], 0.5)))
+    for x0, x1 in ((60, 82), (174, 195)):
+        for x in range(x0, x1 + 1):
+            d.line((x, 71, x, foot - 4), fill=(L if x % 5 == 0 else D if x % 5 == 3 else B)(WINE))
+    for x in (100, 127, 155):
+        d.line((x, 70, x, 76), fill=INK)
+        d.ellipse((x - 4, 76, x + 4, 84), fill=(255, 252, 224, 255))
+    for x in range(60, 197, 27):
+        d.line((x, 70, x, foot), fill=INK)
+    # the doors
+    for x0 in (100, 130):
+        d.rectangle((x0, 122, x0 + 26, foot), fill=INK)
+        for x in (x0 + 1, x0 + 14):
+            d.rectangle((x, 124, x + 11, foot - 1), fill=B(WINE))
+            d.line((x, 124, x, foot - 1), fill=L(WINE))
+            d.rectangle((x + 3, 128, x + 8, 146), fill=L(LOBBY))
+        d.line((x0 + 11, 148, x0 + 11, 153), fill=L(GOLD))
+        d.line((x0 + 15, 148, x0 + 15, 153), fill=L(GOLD))
+    # the canopy and its bulbs
+    d.rectangle((50, 92, 205, 117), fill=INK)
+    d.rectangle((51, 93, 204, 116), fill=B(WINE))
+    d.line((51, 93, 204, 93), fill=L(WINE))
+    d.line((51, 116, 204, 116), fill=D(WINE))
+    for x in range(54, 204, 6):
+        for y in (95, 114):
+            d.point([(x, y), (x + 1, y)], fill=L(GOLD))
+    lettered(d, 93, 97, "TEATRO", (255, 248, 214, 255), D(WINE), 3)
+    tint(art, (58, 118, 197, 124), (40, 24, 44, 110))
+    # playbills on both wings, a lamp over each pair
+    for x, kind in ((4, "mask"), (27, "moon"), (207, "pair"), (230, "mask")):
+        poster(d, x, 112, kind)
+    for x in (26, 229):
+        d.rectangle((x - 5, 103, x + 5, 106), fill=INK)
+        d.line((x - 4, 105, x + 4, 105), fill=L(GOLD))
+    # plinth and the step before the doors
+    d.rectangle((1, foot - 6, 58, foot + 1), fill=INK); d.rectangle((197, foot - 6, 254, foot + 1), fill=INK)
+    for x0, x1 in ((2, 57), (198, 253)):
+        block(d, (x0, foot - 5, x1, foot), STONE)
+    d.rectangle((54, foot, 201, 170), fill=INK)
+    block(d, (55, foot + 1, 200, foot + 3), PALE_STONE)
+    block(d, (55, foot + 4, 200, 169), STONE)
+    return outlined(art)
+
+
+POOL = ((178, 226, 248), (94, 172, 226), (52, 118, 184))
+
+
+def clover_pool():
+    """The basin of the clover fountain seen from above: three round leaves of stone full of water, joined in the middle,
+    96 x 96. Its jet stands on the middle tile."""
+    wide, high = 96, 96
+    leaves_at = ((48, 28), (25, 60), (71, 60))
+
+    def leaf(grow):
+        hold = Image.new("L", (wide, high), 0)
+        on = ImageDraw.Draw(hold)
+        for cx, cy in leaves_at:
+            on.ellipse((cx - 23 + grow, cy - 20 + grow, cx + 23 - grow, cy + 20 - grow), fill=255)
+        on.ellipse((34 + grow, 36 + grow, 62 - grow, 62 - grow), fill=255)
+        return hold
+
+    art = Image.new("RGBA", (wide, high), CLEAR)
+    edge, rim, water, still = leaf(0), leaf(1), leaf(6), leaf(8)
+    for drop in range(9, 0, -1):
+        art.paste(INK if drop == 9 else D(PALE_STONE) if drop > 5 else rgba(mix(PALE_STONE[1], PALE_STONE[2], 0.6)), (0, drop), edge if drop == 9 else rim)
+    art.paste(INK, (0, 0), edge)
+    art.paste(L(PALE_STONE), (0, 0), rim)
+    art.paste(B(PALE_STONE), (0, 1), leaf(3))
+    art.paste(INK, (0, 0), water)
+    art.paste(D(POOL), (0, 0), leaf(7))
+    art.paste(B(POOL), (0, 2), still)
+    d = ImageDraw.Draw(art)
+    for cx, cy in leaves_at:
+        for dx, dy, half in ((-6, -4, 5), (4, 3, 6), (-3, 8, 4)):
+            d.line((cx + dx - half, cy + dy, cx + dx + half, cy + dy), fill=L(POOL))
+    d.ellipse((38, 46, 58, 58), outline=L(POOL))
+    return art
+
+
 PICTURES = {
+    "buildings/teatro_real_8.png": theatre,
+    "buildings/fuente_trebol.png": clover_pool,
     "buildings/real_fabrica_11.png": factory,
     "buildings/tejedores_6.png": weavers_6,
     "buildings/tejedores_4.png": weavers_4,

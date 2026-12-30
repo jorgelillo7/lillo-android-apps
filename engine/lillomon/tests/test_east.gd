@@ -121,7 +121,7 @@ func test_alovera_has_its_works_fenced_and_its_lane_open_and_no_rim_of_the_road_
 		var at := Vector2i(int(key.get_slice(",", 0)), int(key.get_slice(",", 1)))
 		if LillomonMaps.MAPS.alovera.pictures[key] == "iglesia_alovera_7":
 			church = at
-		elif LillomonMaps.MAPS.alovera.pictures[key] == "ayuntamiento_6":
+		elif LillomonMaps.MAPS.alovera.pictures[key] == "ayto_alovera_6":
 			hall = at
 	assert_gt(hall.y - 2 - (church.y + 3), 4, "the square lies between the church's arcade and the roof of the town hall")
 	for y in range(church.y + 3, hall.y - 2):

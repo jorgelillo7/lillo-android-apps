@@ -11,7 +11,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IEJ".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79@$#IEJK".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -987,6 +987,32 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 		assert_between(int(bite.level), int(fish.levels[0]), int(fish.levels[1]))
 		assert_true(LillomonBestiary.SPECIES.has(bite.species))
 	assert_eq(int(LillomonMaps.cast("ermita", 0.0, 0.5, 1.0, 10).level), 9, "never above the level under the player's strongest")
+
+
+## A pair of terraced houses has its doors on these tiles, whatever its rows say.
+const TERRACE_DOORS := [1, 4]
+
+
+func test_nothing_stands_before_a_door() -> void:
+	var doors := 0
+	for map: String in LillomonMaps.MAPS:
+		var size := LillomonMaps.size(map)
+		var before := {}
+		for y in size.y - 1:
+			for x in size.x:
+				if LillomonMaps.tile(map, Vector2i(x, y)) == "D":
+					before[Vector2i(x, y + 1)] = true
+		for b: Dictionary in LillomonTiles.buildings(map):
+			if b.picture.get_file().begins_with("adosados"):
+				for t: int in TERRACE_DOORS:
+					before[b.at + Vector2i(t, b.size.y)] = true
+		doors += before.size()
+		for at: Vector2i in before:
+			assert_true(LillomonMaps.WALKABLE.contains(LillomonMaps.tile(map, at)), "%s: '%s' at %s stands before a door" % [map, LillomonMaps.tile(map, at), at])
+			for kind: String in ["finds", "obstacles"]:
+				for thing: Dictionary in LillomonMaps.MAPS[map].get(kind, []):
+					assert_ne(Vector2i(thing.at[0], thing.at[1]), at, "%s: %s lies before a door" % [map, thing.id])
+	assert_gt(doors, 150, "every door of every map")
 
 
 func test_every_sign_can_be_faced_from_somewhere() -> void:

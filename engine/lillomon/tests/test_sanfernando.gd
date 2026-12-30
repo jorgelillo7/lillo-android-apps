@@ -161,7 +161,7 @@ func test_the_ring_road_leads_north_to_the_library_the_theatre_and_the_square_of
 		leads[e.to] = true
 		assert_true(LillomonMaps.walkable("realsitio", Vector2i(e.land[0], e.land[1])), "the way back lands on the road")
 	assert_eq(leads.keys(), ["realsitio"], "a dead end")
-	for name: String in ["biblioteca_real_7", "casa_cultura_torrejon_8", "tejedores_6"]:
+	for name: String in ["biblioteca_real_7", "teatro_real_8", "tejedores_6"]:
 		assert_true(town.pictures.values().has(name), "%s stands there" % name)
 	assert_true(ResourceLoader.exists("res://assets/buildings/biblioteca_real_7.png"))
 	var fountain := 0

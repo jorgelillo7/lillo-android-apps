@@ -4,7 +4,7 @@ extends GutTest
 const SIDES := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 ## town -> its new pictures, by the tile of their top left corner.
 const BUILT := {
-	"alovera": {"30,1": "bloque_ropa_5", "30,8": "pisos_soportal_torrejon_5", "30,14": "bloque_5", "12,2": "bloque_ropa_5", "24,1": "casa_5", "26,32": "nave_blanca_6"},
+	"alovera": {"30,1": "bloque_ropa_5", "30,8": "pisos_alovera_5", "30,14": "bloque_5", "12,2": "bloque_ropa_5", "24,1": "casa_5", "26,32": "nave_blanca_6"},
 	"azuqueca": {"20,1": "adosados_6", "30,24": "adosados_crema_6", "1,12": "casa_5"},
 	"mejorada": {"8,31": "adosados_6", "16,31": "casa_5", "23,31": "casa_4"},
 }
