@@ -16,6 +16,9 @@ scripts/godot-templates.sh                                   # Android export te
 scripts/engine-export.sh [--arm64] engine/<game>             # Android APK
 scripts/engine-export.sh --aab engine/<game>                 # Play bundle, through Godot's Gradle build
 scripts/engine-release.sh engine/<game>                      # build and upload the bundle from the Mac
+scripts/engine-beta.sh prepare engine/<game> <version>       # version, checks and smoke test, before the PR
+scripts/engine-beta.sh publish engine/<game> <PR>            # merge, upload, open testing
+python3 scripts/engine_unused.py engine/<game>               # functions, constants and texts nothing uses
                                                              # (clean origin/master; --dry-run: any clean branch)
 engine/<game>/tools/smoke_test.sh                            # the exported release APK on the emulator
 ```

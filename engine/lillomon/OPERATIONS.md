@@ -64,9 +64,9 @@ internal and stay when a name changes, so saved games keep working.
 In open testing on Google Play: anyone joins from the
 [store page](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) or
 `https://play.google.com/apps/testing/com.jorgelillo.lillomon`. A new version goes up from the Mac
-with `scripts/engine-release.sh engine/lillomon --track beta`, plus
-`--listing` when its texts or images changed. Its builds skip internal testing, so the move to
-production takes them from open testing:
+with `scripts/engine-beta.sh`: `prepare engine/lillomon <version>` before the pull request and
+`publish engine/lillomon <PR>` after it, which uploads to internal testing and promotes from there
+to open testing with the listing. The move to production takes it from open testing:
 `gh workflow run release.yml -f app=lillomon -f action=promote -f from=beta -f track=production`. The listing is in
 `play/src/main/play/`: texts, icon, feature graphic, 6 phone and 6 tablet screenshots in Spanish and
 English, and the release notes. To redraw the graphics:
