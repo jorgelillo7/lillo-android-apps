@@ -236,6 +236,10 @@ class Soldier:
     def eyes(self, y: float, z: float, apart: float, size: float, paints=EYE) -> None:
         for s in (-1, 1):
             self.ball((s * apart, y, z), (size, size * 0.45, size * 1.45), paints, "head", 6, 4)
+            if paints == EYE:
+                # The glint that brings them to life, on the same side of both.
+                self.ball((s * apart - size * 0.3, y - size * 0.42, z + size * 0.6), (size * 0.34, size * 0.16, size * 0.42),
+                          paint("FFFFFF"), "head", 4, 3)
 
 
 def torso(p: Vector) -> dict:
@@ -259,24 +263,24 @@ def in_hand() -> Matrix:
 
 
 def trooper() -> Soldier:
-    """A round-helmet toy trooper: glossy dome with a cream stripe, a fat canvas pack with a bedroll
+    """A round-helmet toy trooper: glossy dome with a brass comb, a fat canvas pack with a bedroll
     and a shiny mess tin, and a brass-belled pop-gun on the shoulder."""
     s = Soldier()
     s.lathe([(0.0, 0.42), (0.36, 0.44), (0.43, 0.62), (0.43, 0.74), (0.40, 0.98), (0.27, 1.2), (0.0, 1.26)], 10,
             [LEATHER, squad(0.62, CLOTH), LEATHER, squad(0.72, CLOTH), squad(0.72, CLOTH), squad(0.72, CLOTH)], torso, squash=(1, 0.86))
     s.limbs(squad(0.72, CLOTH), CREAM, CANVAS_DARK, LEATHER)
     # Head and helmet, tipped back so the face shows from the front.
-    s.ball((0, -0.05, 1.52), (0.52, 0.5, 0.38), SKIN, "head", 12, 5)
+    s.ball((0, -0.05, 1.52), (0.52, 0.5, 0.38), SKIN, "head", 10, 4)
     s.eyes(-0.535, 1.47, 0.18, 0.07)
     tip = Matrix.Translation((0, 0, 1.6)) @ Matrix.Rotation(math.radians(-15), 4, "X")
     s.lathe([(0.52, -0.02), (0.7, -0.06), (0.735, 0.03), (0.645, 0.09), (0.64, 0.24), (0.56, 0.48), (0.36, 0.67), (0.0, 0.75)], 16,
             [DARK, STEEL, STEEL, squad(), squad(), squad(), squad()], "head", tip)
-    arc = [math.radians(a) for a in range(-14, 215, 28)]
+    arc = [math.radians(a) for a in range(-12, 212, 22)]
     ridge, width = [], 0.115
     for angle in arc:
-        out = Vector((0, -math.cos(angle) * 0.655, 0.09 + math.sin(angle) * 0.68))
+        out = Vector((0, -math.cos(angle) * 0.675, 0.09 + math.sin(angle) * 0.7))
         ridge.append(out)
-    s.tube(ridge, [(width, 0.05)] * len(ridge), 6, CREAM, "head", place=tip)
+    s.tube(ridge, [(width, 0.075)] * len(ridge), 6, GOLD, "head", place=tip)
     # Goggles pushed up on the front.
     for side in (-1, 1):
         s.lathe([(0.15, 0.0), (0.16, 0.08), (0.11, 0.1), (0.0, 0.08)], 8, [GOLD, GOLD, DARK], "head",
@@ -286,11 +290,11 @@ def trooper() -> Soldier:
     s.box((0, 0.6, 1.17), (0.8, 0.52, 0.2), 0.07, CANVAS_DARK, "chest")
     s.tube([(-0.5, 0.72, 1.36), (-0.44, 0.72, 1.36), (0.44, 0.72, 1.36), (0.5, 0.72, 1.36)],
            [(0.1, 0.1), (0.15, 0.15), (0.15, 0.15), (0.1, 0.1)], 9, [LEATHER, CREAM, LEATHER], "chest", Vector((0, 0, 1)))
-    s.lathe([(0.2, 0.0), (0.21, 0.05), (0.14, 0.09), (0.0, 0.1)], 10, STEEL, "chest",
+    s.lathe([(0.2, 0.0), (0.21, 0.05), (0.14, 0.09), (0.0, 0.1)], 9, STEEL, "chest",
             Matrix.Translation((0, 0.78, 0.86)) @ Matrix.Rotation(math.radians(-90), 4, "X"))
     # The pop-gun: a fat tube beside the head, its bell to the back.
     gun = in_hand() @ Matrix.Translation((0, 0.36, 0.4)) @ Matrix.Rotation(math.radians(90), 4, "Y")
-    s.lathe([(0.0, -0.6), (0.24, -0.8), (0.33, -0.8), (0.19, -0.48), (0.19, 0.42), (0.26, 0.44), (0.26, 0.64), (0.17, 0.64), (0.0, 0.5)], 10,
+    s.lathe([(0.0, -0.6), (0.24, -0.8), (0.33, -0.8), (0.19, -0.48), (0.19, 0.42), (0.26, 0.44), (0.26, 0.64), (0.17, 0.64), (0.0, 0.5)], 9,
             [DARK, GOLD, GOLD, DARK_STEEL, GOLD, GOLD, GOLD, DARK], "handslot.r", gun)
     s.box((0.02, 0.1, 0.2), (0.12, 0.4, 0.14), 0.03, LEATHER, "handslot.r", in_hand())
     return s
@@ -310,8 +314,8 @@ def plume() -> Soldier:
             [DARK, GOLD, STEEL, slot, STEEL, STEEL, STEEL], "head", turn=math.radians(11.25))
     s.eyes(-0.645, 1.56, 0.17, 0.07, CREAM)
     s.tube([(0, -0.65, 1.66), (0, -0.57, 1.95), (0, -0.33, 2.17)], [(0.075, 0.05)] * 3, 5, GOLD, "head")
-    path = [(0, -0.30, 2.14), (0, -0.25, 2.38), (0, -0.06, 2.57), (0, 0.22, 2.65), (0, 0.52, 2.57), (0, 0.78, 2.36), (0, 0.95, 2.05), (0, 1.0, 1.66)]
-    s.tube(path, [(0.08, 0.08), (0.14, 0.15), (0.18, 0.21), (0.21, 0.25), (0.225, 0.26), (0.21, 0.23), (0.15, 0.16), (0.02, 0.02)], 8,
+    path = [(0, -0.30, 2.14), (0, -0.26, 2.38), (0, -0.1, 2.57), (0, 0.16, 2.66), (0, 0.44, 2.62), (0, 0.7, 2.46), (0, 0.88, 2.2), (0, 0.94, 1.92)]
+    s.tube(path, [(0.08, 0.08), (0.15, 0.15), (0.2, 0.21), (0.235, 0.25), (0.245, 0.25), (0.22, 0.22), (0.15, 0.15), (0.02, 0.02)], 8,
            [GOLD] + [squad(tone, SILK) for tone in (0.95, 1.05, 0.85, 1.1, 0.88, 1.2)], "head")
     for side, name in ((1, "l"), (-1, "r")):
         s.lathe([(0.24, -0.1), (0.28, -0.08), (0.27, 0.0), (0.17, 0.14), (0.0, 0.18)], 9, [GOLD, GOLD, STEEL, STEEL], f"upperarm.{name}",
@@ -347,7 +351,7 @@ def pencil() -> Soldier:
     ferrule for a belt and the pink rubber below it, a page of squared paper for a cape and a
     crossbow made of a ruler."""
     s = Soldier()
-    bare = paint("F3C78A")
+    bare = paint("F8D09A")
     rubber = paint("FF8FA3")
     paper = paint("FFFBF0")
     line = paint("5AA9E6")
@@ -391,7 +395,7 @@ def pencil() -> Soldier:
           [rubber, rubber, STEEL, STEEL, DARK_STEEL, DARK_STEEL, STEEL, STEEL, squad(0.75), squad(0.75)], torso, bottom=rubber)
     s.limbs(squad(0.62), paint("FFFFFF", PLASTIC), DARK, CREAM, arm=0.115, leg=0.12, hand=0.18)
     # Head: paint up to the scallops the sharpener leaves, wood, lead.
-    prism([ring(0.42, 1.2), ring(0.6, 1.24), ring(0.635, 1.36), ring(0.62, 1.86)], [DARK, squad(), squad()], "head")
+    prism([ring(0.42, 1.2), ring(0.6, 1.24), ring(0.635, 1.36), ring(0.62, 1.87)], [DARK, squad(), squad()], "head")
     # Twenty-four points where paint meets wood, dipping at each corner and rising on each flat.
     low = ring(0.62, 0.0)
     edge, base = [], []
@@ -400,11 +404,12 @@ def pencil() -> Soldier:
         flat = i % 2 == 1
         for k in range(2):
             p = a.lerp(b, k / 2)
-            edge.append((p.x, p.y, 1.86))
+            # Tucked just inside the paint, so no gap opens in the outline between them.
+            edge.append((p.x * 0.985, p.y * 0.985, 1.78))
             rise = (0.24 if k else 0.03) if flat else (0.0 if k else 0.03)
             shrink = 1 - rise * 0.9
             base.append((p.x * shrink * 1.004, p.y * shrink * 1.004, 1.86 + rise))
-    tip = [(p[0] * 0.3, p[1] * 0.3, 2.46) for p in edge]
+    tip = [(p[0] * 0.305, p[1] * 0.305, 2.46) for p in edge]
     points = edge + base + tip + [(0, 0, 2.74)]
     faces, colours = [], []
     for n, colour in ((0, squad(1.0, CLOTH)), (1, bare)):

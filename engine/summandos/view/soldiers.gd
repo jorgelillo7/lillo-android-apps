@@ -12,17 +12,19 @@ const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 0.92}
 ## How much bigger the leader is than his soldiers.
 const LEADER_SCALE := 1.5
 const OUTLINE_WIDTH := 2.6
+## The outline yields to the faces it touches where two parts meet (outline.gdshader's depth_push).
+const OUTLINE_PUSH := 0.003
 ## How far apart the crowd stands, in metres: SPREAD up to a hundred, closing to TIGHT at capacity.
-const SPREAD := 0.48
+const SPREAD := 0.5
 const TIGHT := 0.42
 ## How much wider than deep the crowd is, so its last soldiers stay on screen.
 const OVAL := 1.3
 ## How much each soldier strays from his place (a share of the spacing), turns (radians) and differs
 ## in size.
-const STRAY := 0.2
+const STRAY := 0.13
 const TURN := 0.14
 const SIZE := 0.05
-const SHADOW_SIZE := 0.56
+const SHADOW_SIZE := 0.68
 
 
 static func exists(name: String) -> bool:
@@ -44,6 +46,7 @@ static func material(palette: Dictionary) -> ShaderMaterial:
 	toy.set_shader_parameter("light_tint", light)
 	toy.set_shader_parameter("shade_tint", light * Color(0.62, 0.5, 0.66))
 	LilloMaterials.outlined(toy, palette.outline, SummandosModels.outline_width() * OUTLINE_WIDTH / SummandosModels.OUTLINE_WIDTH)
+	(toy.next_pass as ShaderMaterial).set_shader_parameter("depth_push", OUTLINE_PUSH)
 	return toy
 
 
