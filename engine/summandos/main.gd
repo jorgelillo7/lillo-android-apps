@@ -5,6 +5,7 @@
 ## `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--paused` pauses any of
 ## these runs a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card,
 ## `--settings` the Settings card, `--help-card` How to play, `--palette=sunset|night` and `--squad=<colour>` override the saved choices,
+## `--soldier=<name>` draws the squad with one of SummandosSoldiers, a prototype reachable only from here,
 ## `--colours` opens the squad colour picker, `--leaders` the leaders, `--bosses` the bosses, `--practice`
 ## the practice card, `--result` a made-up result (`--lost` for a lost one, with `--daily` today's), and
 ## `--lang=es|en` overrides the phone's language, and LilloCapture's `--shot=<png> --after=<s>
@@ -85,6 +86,7 @@ func _ready() -> void:
 	var leader := LilloArgs.value("--leader", SummandosLeaders.worn(), args)
 	world = SummandosWorld.new(palette, texts)
 	world.leader_name = leader
+	world.soldier_name = LilloArgs.value("--soldier", "", args)
 	add_child(world)
 	var map := LilloLevelMap.new(SummandosLevel.LEVELS_PER_MODE,
 		func(n: int) -> int: return SummandosProgress.stars(difficulty, n),

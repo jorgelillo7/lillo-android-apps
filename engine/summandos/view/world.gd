@@ -114,6 +114,10 @@ var scenery: SummandosScenery
 var leader: Node3D
 ## Who leads (SummandosLeaders); set before the world enters the tree.
 var leader_name := SummandosLeaders.FIRST
+## One of SummandosSoldiers for the whole squad, or "" for the crossbowmen; set before the world enters
+## the tree.
+var soldier_name := ""
+var soldier_shadows: LilloCrowdView
 ## The leader's clip while the squad shoots.
 var leader_shoot := SHOOT
 ## The leader's AnimationPlayer when it is a model, to switch between running and shooting.
@@ -281,6 +285,8 @@ func _build() -> void:
 		figure.rotation.y = PI
 		leader = Node3D.new()
 		leader.add_child(figure)
+	if SummandosSoldiers.exists(soldier_name):
+		_enlist(soldier_name)
 	add_child(soldiers_view)
 	add_child(enemies_view)
 	add_child(leader)
@@ -326,6 +332,43 @@ func _build() -> void:
 
 	camera = Camera3D.new()
 	add_child(camera)
+
+
+## Puts soldier `name` in the squad's and the leader's place, each with a soft shadow.
+func _enlist(name: String) -> void:
+	soldiers_view.free()
+	leader.free()
+	var height: float = SummandosSoldiers.HEIGHTS[name]
+	var packed := SummandosSoldiers.scene(name)
+	var toy := SummandosSoldiers.material(palette)
+	soldiers_view = LilloAnimatedCrowd.new(LilloPoseBaker.bake(self, packed, RUN, 4, height, [], SQUAD_TRIANGLES), SOLDIER_CAPACITY, 10.0, toy)
+	soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, packed, SHOOT, 4, height, [], SQUAD_TRIANGLES))
+	leader = SummandosSoldiers.character(name, RUN, height * SummandosSoldiers.LEADER_SCALE, palette)
+	leader_shoot = SHOOT
+	leader_player = leader.get_meta("player")
+	soldier_shadows = SummandosSoldiers.shadows(SOLDIER_CAPACITY + 1)
+	add_child(soldier_shadows)
+
+
+## The squad of designed soldiers round `x`, `z`, in SummandosSoldiers.crowd's loose round shape,
+## kept whole on the deck.
+func _draw_loose(count: int, x: float, z: float) -> void:
+	var key := "loose%d" % count
+	if not formation_cache.has(key):
+		if formation_cache.size() > 64:
+			formation_cache.clear()
+		formation_cache[key] = SummandosSoldiers.crowd(count, TRACK_WIDTH - 1.0)
+	var crowd: Dictionary = formation_cache[key]
+	var room := maxf(0.0, TRACK_WIDTH * 0.5 - 0.4 - float(crowd.half_width))
+	var at := Vector3(clampf(x, -room, room), 0.0, z)
+	var points: PackedVector3Array = crowd.points.duplicate()
+	for i in points.size():
+		points[i] += at
+	soldiers_view.show_points(points, crowd.scales, crowd.yaws)
+	for i in points.size():
+		points[i].y = 0.03
+	points.append(Vector3(x, 0.03, z + 0.2))
+	soldier_shadows.show_points(points)
 
 
 ## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
@@ -634,7 +677,10 @@ func _enemy_offsets(count: int) -> PackedVector3Array:
 ## A small squad standing at the start, behind the menus.
 func draw_idle() -> void:
 	soldiers_view.play("default")
-	soldiers_view.show_at(Vector3.ZERO, _offsets(12).duplicate(), true)
+	if soldier_shadows:
+		_draw_loose(12, 0.0, 0.6)
+	else:
+		soldiers_view.show_at(Vector3.ZERO, _offsets(12).duplicate(), true)
 	enemies_view.show_points(PackedVector3Array())
 	bullets_view.show_points(PackedVector3Array())
 	fireballs_view.show_points(PackedVector3Array())
@@ -657,17 +703,21 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	var squad := Vector3(x, 0.35, run.z)
 	# Only the soldiers drawn are placed: a squad can count tens of thousands, and its number changes
 	# every frame of a fight.
-	var squad_offsets := _offsets(mini(run.soldiers, SOLDIER_CAPACITY))
 	var behind := PackedVector3Array()
-	behind.resize(squad_offsets.size())
-	for i in squad_offsets.size():
-		var o := squad_offsets[i]
-		behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
+	if soldier_shadows == null:
+		var squad_offsets := _offsets(mini(run.soldiers, SOLDIER_CAPACITY))
+		behind.resize(squad_offsets.size())
+		for i in squad_offsets.size():
+			var o := squad_offsets[i]
+			behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
 	var shooting := run.shooting()
 	soldiers_view.play(SHOOT if shooting else "default")
 	if leader_player and leader_player.current_animation != (leader_shoot if shooting else RUN):
 		leader_player.play(leader_shoot if shooting else RUN, 0.2)
-	soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
+	if soldier_shadows:
+		_draw_loose(mini(run.soldiers, SOLDIER_CAPACITY), x, run.z)
+	else:
+		soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
 	leader.position = Vector3(x, 0.0, run.z + 0.2)
 	var running := run.state == SummandosRun.State.RUNNING
 	fight = _boss_near(run)

@@ -1,0 +1,40 @@
+// A toy soldier (assets/soldiers): painted cloth, glossy enamel and shiny metal from vertex colours,
+// with the light worked out here instead of by the scene's sun, so a crowd of hundreds costs one
+// cheap pass and its backs, all the chase camera sees, are never in shadow.
+// COLOR is the part's colour (or a grey where the squad's goes); UV.x is 1 where the squad's colour
+// goes; UV.y is how it shines: 0 cloth, 0.5 enamel, 1 metal.
+shader_type spatial;
+render_mode unshaded;
+uniform vec4 team : source_color;
+uniform vec4 light_tint : source_color = vec4(1.0);
+uniform vec4 shade_tint : source_color = vec4(0.62, 0.5, 0.66, 1.0);
+// The key light's direction, in the world: over the camera's left shoulder.
+uniform vec3 key = vec3(0.45, 0.75, -0.5);
+uniform float shine = 1.0;
+void fragment() {
+	vec3 n = normalize(NORMAL);
+	vec3 world = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
+	vec3 base = mix(COLOR.rgb, team.rgb * COLOR.rgb * 1.25, UV.x);
+	float metal = smoothstep(0.6, 0.9, UV.y);
+	float gloss = smoothstep(0.2, 0.45, UV.y);
+	float lit = smoothstep(-0.25, 0.65, dot(world, normalize(key)));
+	vec3 colour = base * mix(shade_tint.rgb, light_tint.rgb, lit);
+	// Metal mirrors a painted scene: warm ground below, a dark horizon, then a bright sky that cools
+	// upwards. It turns with the camera, so every helmet in a crowd shows the whole of it.
+	float up = n.y * 0.92 - n.x * 0.3;
+	vec3 ground = mix(vec3(0.3, 0.27, 0.34), vec3(0.75, 0.62, 0.55), smoothstep(-0.2, -0.85, up));
+	vec3 sky = mix(vec3(1.35), vec3(0.62, 0.72, 0.88), smoothstep(0.0, 0.62, up));
+	sky = mix(sky, vec3(1.2), smoothstep(0.7, 0.95, up));
+	vec3 mirror = base * light_tint.rgb * mix(ground, sky, smoothstep(-0.24, -0.12, up));
+	colour = mix(colour, mirror, metal);
+	// A crisp highlight towards the key light, with a soft bloom round it.
+	vec3 toward = normalize((VIEW_MATRIX * vec4(normalize(key), 0.0)).xyz + VIEW);
+	float facing = max(dot(n, toward), 0.0);
+	float spot = smoothstep(0.955, 0.975, facing);
+	float bloom = pow(facing, 14.0);
+	colour += light_tint.rgb * shine * gloss * (spot * mix(0.55, 0.9, metal) + bloom * mix(0.14, 0.3, metal));
+	// Edges catch the sky.
+	float edge = pow(1.0 - max(dot(n, VIEW), 0.0), 3.0) * max(world.y * 0.5 + 0.5, 0.0);
+	colour += base * light_tint.rgb * edge * 0.6;
+	ALBEDO = colour;
+}
