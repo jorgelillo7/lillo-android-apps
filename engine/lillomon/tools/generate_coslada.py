@@ -11,8 +11,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import (ASSETS, BAYER, BUILDINGS, CHARCOAL, CLEAR, GALVANISED, INK, IRON, LEAF, OBJECTS, SANDSTONE, SKY,  # noqa: E402
-                 STONE, WOOD, B, D, L, awning, ball, block, bricks, clock, grounded, outlined, rgba, sheet, speckle)
+from kit import (ASSETS, BAYER, BUILDINGS, CHARCOAL, CLEAR, GALVANISED, INK, IRON, LEAF, OBJECTS, PALE_WOOD, RED, SANDSTONE,  # noqa: E402
+                 SKY, STONE, WOOD, YELLOW, B, D, L, awning, ball, block, bricks, clock, grounded, mix, outlined, rgba, sheet, speckle)
 
 DRUM = ((226, 146, 98), (198, 114, 72), (162, 84, 56), (118, 60, 50))
 ORANGE_BRICK = ((226, 144, 92), (202, 112, 68), (156, 78, 52))
@@ -1339,50 +1339,175 @@ def small_roundabout():
     return art
 
 
-SHORE_AT = (3, 5)
-SHORE = [(5, 7), (6, 7), (7, 7), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (6, 9), (7, 9), (8, 9)]
-REEDS_AT = [(5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (4, 7), (4, 8), (10, 8), (5, 9), (9, 9)]
+# The lagoon of the Humedal as the map lays it, from tile SHORE_AT: "w" water, "k" boards, "." bank.
+SHORE_AT = (2, 5)
+LAGOON = (
+    "..................",
+    "........kkk.......",
+    "...wwwwwkkwwwww...",
+    "..wwwwwwkkkwwwww..",
+    "..wwwwwwkkkkkkkkk.",
+    "..wwwwwwkkwwwwww..",
+    "...wwwwkkkwwwww...",
+    "....www.kk.www....",
+    "........kk........",
+    "..................",
+)
+PLATE = 24
 
 
 def dry_shore():
-    """The rim the lagoon of the Humedal leaves as it dries: mud cracked in plates round the water, with its reeds,
-    256 x 192, laid from SHORE_AT."""
-    wide, high = 256, 192
+    """The rim the lagoon of the Humedal leaves as it dries: mud cracked in plates round the water, laid from SHORE_AT."""
+    across, down = len(LAGOON[0]), len(LAGOON)
+    wide, high = across * 32, down * 32
     art, _d = sheet(wide, high)
     px = art.load()
     r = random.Random("shore")
-    water = [*SHORE, (8, 7), (9, 7)]
-    boards = (8, 7, 12, 8)
-    lagoon = {*water, (10, 7), (11, 7)}
-    banks = [(x, y) for x in range(2, 13) for y in range(5, 12) if (x, y) not in lagoon]
+    cells = {kind: [(x, y) for y in range(down) for x in range(across) if LAGOON[y][x] in kind] for kind in ("w", "k", ".")}
 
     def gap(gx, gy, tile):
         """How far a point is from a tile, in tiles."""
         return math.hypot(max(tile[0] - gx, gx - tile[0] - 1, 0), max(tile[1] - gy, gy - tile[1] - 1, 0))
-    seeds = [(r.uniform(-8, wide + 8), r.uniform(-8, high + 8), r.uniform(-0.12, 0.12)) for _ in range(560)]
+    seeds = {}
+    for _ in range(wide * high // 88):
+        x, y = r.uniform(-8, wide + 8), r.uniform(-8, high + 8)
+        seeds.setdefault((int(x // PLATE), int(y // PLATE)), []).append((x, y, r.uniform(-0.12, 0.12)))
     for y in range(high):
         for x in range(wide):
-            gx, gy = SHORE_AT[0] + x / 32, SHORE_AT[1] + y / 32
-            if boards[0] <= gx < boards[2] and boards[1] - 0.05 <= gy < boards[3]:
+            gx, gy = x / 32, y / 32
+            here = LAGOON[int(gy)][int(gx)]
+            if here == "k" or any(gap(gx, gy, tile) < 0.05 for tile in cells["k"]):
                 continue
             wave = 0.13 * math.sin(gx * 4.1 + gy) + 0.09 * math.sin(gy * 5.3 + 1) + 0.05 * math.sin(gx * 11)
-            if (int(gx), int(gy)) in lagoon:
-                near = -min(gap(gx, gy, tile) for tile in banks)
-            else:
-                near = min(gap(gx, gy, tile) for tile in water)
-            if not -0.2 + 0.5 * wave < near < 0.72 + wave or gy > 10.2:
+            near = -min(gap(gx, gy, tile) for tile in cells["."]) if here == "w" else min(gap(gx, gy, tile) for tile in cells["w"])
+            if not -0.2 + 0.5 * wave < near < 0.8 + 1.3 * wave:
                 continue
-            close = sorted((math.hypot(x - a, (y - b) * 1.3), lift) for a, b, lift in seeds if abs(x - a) < 24 and abs(y - b) < 24)[:2]
+            about = [s for i in (-1, 0, 1) for j in (-1, 0, 1) for s in seeds.get((x // PLATE + i, y // PLATE + j), [])]
+            close = sorted((math.hypot(x - a, (y - b) * 1.3), lift) for a, b, lift in about)[:2]
             crack = close[1][0] - close[0][0] if len(close) > 1 else 9
             light = 0.62 + close[0][1] if close else 0.6
-            wet = max(0.0, 0.1 - near)
-            tone = stepped(MUD, light - 1.5 * wet, x, y)
+            tone = stepped(MUD, light - 1.5 * max(0.0, 0.1 - near), x, y)
             if crack < 1.1:
                 tone = rgba(MUD[0] if near > 0.1 else (96, 78, 66))
             px[x, y] = tone
-    reeds = Image.open(OBJECTS / "reeds.png").convert("RGBA")
-    for x, y in REEDS_AT:
-        art.alpha_composite(reeds, ((x - SHORE_AT[0]) * 32, (y - SHORE_AT[1]) * 32))
+    return art
+
+
+THATCH = ((226, 200, 140), (190, 158, 100), (138, 108, 72))
+OLD_WOOD = ((190, 158, 124), (150, 118, 92), (104, 78, 68))
+
+
+def bird_hide():
+    """The bird hide of the lagoon: a cabin of old boards on posts over the water, under a deep roof of cut reed, with a long
+    slit to look through and two eyes that look back, 96 x 128."""
+    art, d = sheet(96, 128)
+    r = random.Random("hide")
+    for x in (10, 30, 60, 80):
+        d.rectangle((x, 96, x + 5, 121), fill=INK)
+        d.rectangle((x + 1, 96, x + 4, 120), fill=B(OLD_WOOD))
+        d.line((x + 1, 96, x + 1, 120), fill=L(OLD_WOOD))
+    for a, b in (((14, 118), (32, 100)), ((64, 100), (82, 118))):
+        d.line((*a, *b), fill=INK, width=4)
+        d.line((*a, *b), fill=D(OLD_WOOD), width=2)
+    d.rectangle((6, 48, 89, 100), fill=INK)
+    for i, y in enumerate(range(49, 99, 7)):
+        d.rectangle((7, y, 88, y + 6), fill=B(OLD_WOOD))
+        d.line((7, y, 88, y), fill=L(OLD_WOOD))
+        d.line((7, y + 6, 88, y + 6), fill=D(OLD_WOOD))
+        for _ in range(5):
+            x = r.randrange(9, 80)
+            d.line((x, y + 3, x + r.randrange(3, 9), y + 3), fill=D(OLD_WOOD))
+        d.line((20 + 23 * (i % 3), y, 20 + 23 * (i % 3), y + 6), fill=D(OLD_WOOD))
+    under_eave(art, (7, 49, 88, 60), 0.62)
+    d.rectangle((14, 64, 81, 75), fill=INK)
+    d.rectangle((16, 66, 79, 73), fill=(26, 24, 38, 255))
+    for x in (43, 50):
+        d.rectangle((x, 68, x + 3, 71), fill=(250, 248, 236, 255))
+        d.rectangle((x + 1, 69, x + 2, 71), fill=INK)
+    d.rectangle((12, 76, 83, 79), fill=INK)
+    d.line((13, 77, 82, 77), fill=L(PALE_WOOD))
+    d.line((13, 78, 82, 78), fill=B(PALE_WOOD))
+    d.rectangle((2, 100, 93, 106), fill=INK)
+    d.rectangle((3, 101, 92, 103), fill=L(OLD_WOOD))
+    d.rectangle((3, 104, 92, 105), fill=D(OLD_WOOD))
+    for y in range(6, 56):
+        t = (y - 6) / 49
+        half = 24 + 23 * t
+        edge = r.choice((0, 0, 1, 2)) if y > 6 else 0
+        for x in range(round(47 - half) + edge, round(48 + half) - edge + 1):
+            stem = (x * 7 + (y // 9) * 5) % 9
+            tone = L(THATCH) if stem in (0, 1, 4) else D(THATCH) if stem in (6,) or y % 14 == 13 else B(THATCH)
+            if x > 47 + half * 0.55 and tone != D(THATCH):
+                tone = rgba(mix(tone[:3], THATCH[2], 0.4))
+            art.putpixel((max(0, min(95, x)), y), tone)
+    for x in range(2, 94):
+        for i in range(r.choice((0, 1, 2, 3, 4))):
+            if art.getpixel((x, 55))[3]:
+                art.putpixel((x, 56 + i), D(THATCH) if i % 2 else B(THATCH))
+    d.rectangle((22, 3, 73, 9), fill=INK)
+    for x in range(23, 73):
+        d.line((x, 4, x, 8), fill=L(THATCH) if x % 6 < 3 else B(THATCH))
+    art = outlined(art)
+    d = ImageDraw.Draw(art)
+    for x in (10, 30, 60, 80):
+        d.line((x - 4, 122, x + 9, 122), fill=(230, 246, 255, 200))
+    return art
+
+
+def stork_nest():
+    """The storks of the lagoon at home: a great nest of sticks on a platform at the top of a wooden pole, one standing and one
+    sitting, 72 x 152."""
+    art, d = sheet(72, 152)
+    r = random.Random("nest")
+    d.rectangle((33, 66, 39, 145), fill=B(OLD_WOOD))
+    d.line((33, 66, 33, 145), fill=L(OLD_WOOD), width=2)
+    d.line((39, 66, 39, 145), fill=D(OLD_WOOD))
+    for y in range(78, 140, 13):
+        d.line((35, y, 35, y + 5), fill=D(OLD_WOOD))
+    for x0, x1 in ((16, 34), (56, 38)):
+        d.line((x0, 66, x1, 84), fill=B(OLD_WOOD), width=3)
+    d.rectangle((12, 62, 60, 66), fill=B(OLD_WOOD))
+    d.line((12, 62, 60, 62), fill=L(OLD_WOOD))
+    white = ((255, 255, 250), (236, 236, 232), (190, 194, 204))
+    beak = (226, 86, 54, 255)
+    # the sitting one, only its back, neck and head over the rim
+    ball(d, (36, 34, 58, 50), white)
+    d.polygon([(48, 38), (62, 44), (50, 49)], fill=(48, 46, 58, 255))
+    d.line((40, 38, 38, 26), fill=B(white), width=4)
+    ball(d, (35, 20, 42, 27), white)
+    d.line((35, 24, 26, 27), fill=beak, width=2)
+    d.point((37, 23), fill=INK)
+    # the standing one
+    for x in (21, 26):
+        d.line((x, 36, x, 50), fill=beak, width=2)
+    ball(d, (12, 22, 33, 38), white)
+    d.polygon([(14, 26), (4, 38), (24, 37)], fill=(48, 46, 58, 255))
+    d.line((29, 26, 31, 12), fill=B(white), width=4)
+    ball(d, (28, 5, 36, 13), white)
+    d.line((36, 9, 47, 12), fill=beak, width=2)
+    d.point((33, 8), fill=INK)
+    for _ in range(150):
+        x, y = r.uniform(10, 60), r.uniform(48, 62)
+        if abs(x - 36) > 26 - (y - 48) * 0.5:
+            continue
+        lean = r.uniform(-3, 3)
+        d.line((x - 6, y - lean, x + 6, y + lean), fill=rgba(r.choice(((112, 84, 66), (150, 118, 86), (184, 152, 108), (86, 62, 54)))))
+    return grounded(outlined(art), (24, 142, 50, 151))
+
+
+def kite_pine():
+    """A pine of the rows with a red kite caught in its crown, 80 x 116."""
+    art, _ = sheet(80, 116)
+    art.alpha_composite(park_pine(100), (0, 16))
+    kite, d = sheet(80, 116)
+    d.polygon([(52, 2), (64, 14), (54, 32), (43, 15)], fill=B(RED))
+    d.polygon([(52, 2), (43, 15), (53, 15)], fill=L(RED))
+    d.polygon([(53, 15), (64, 14), (54, 32)], fill=D(RED))
+    d.line((52, 2, 54, 32), fill=B(YELLOW))
+    d.line((43, 15, 64, 14), fill=B(YELLOW))
+    for i, (x, y) in enumerate(((55, 36), (58, 42), (56, 48), (59, 54))):
+        d.polygon([(x - 3, y - 2), (x + 3, y + 2), (x + 3, y - 2), (x - 3, y + 2)], fill=B(YELLOW) if i % 2 else L(RED))
+    art.alpha_composite(outlined(kite))
     return art
 
 
@@ -1491,6 +1616,9 @@ PICTURES = {
     "mujer_coslada": (BUILDINGS, bronze_woman),
     "rotonda_mujer": (BUILDINGS, small_roundabout),
     "orilla_humedal": (BUILDINGS, dry_shore),
+    "observatorio_aves_3": (BUILDINGS, bird_hide),
+    "nido_ciguena": (OBJECTS, stork_nest),
+    "pino_cometa": (OBJECTS, kite_pine),
     "pino_carrasco": (OBJECTS, lambda: park_pine(100)),
     "pino_carrasco_bajo": (OBJECTS, lambda: park_pine(74)),
     "ayuntamiento_coslada_7": (BUILDINGS, town_hall),

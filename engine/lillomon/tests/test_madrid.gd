@@ -57,8 +57,31 @@ func test_everybody_and_everything_to_read_can_be_reached() -> void:
 			assert_true(afloat or _beside(free, at), "%s: %s" % [map, who.id])
 		for sign: Dictionary in LillomonMaps.MAPS[map].signs:
 			var at := Vector2i(sign.at[0], sign.at[1])
-			assert_true(LillomonMaps.tile(map, at) == "s", "%s: %s has its board" % [map, sign.text])
+			if sign.text.begins_with("sign_"):
+				assert_true(LillomonMaps.tile(map, at) == "s", "%s: %s has its board" % [map, sign.text])
+			else:
+				assert_false(LillomonMaps.walkable(map, at), "%s: %s is a thing to look at" % [map, sign.text])
 			assert_true(_beside(free, at), "%s: %s" % [map, sign.text])
+
+
+func test_the_avenue_of_the_fair_has_its_gate_its_rides_and_their_lights() -> void:
+	var free := _walked("feria")
+	for x in [27, 28]:
+		for y in [7, 8, 9]:
+			assert_true(free.has(Vector2i(x, y)), "the gate is walked through at %d,%d" % [x, y])
+	for x in [26, 29]:
+		assert_false(LillomonMaps.walkable("feria", Vector2i(x, 8)), "its panels are not")
+	var fair: Dictionary = LillomonMaps.MAPS.feria
+	for ride: String in ["coches_choque_8", "pesca_patos_5"]:
+		assert_true(fair.pictures.values().has(ride), ride)
+	var read: Array = fair.signs.map(func(s: Dictionary) -> String: return s.text)
+	for text: String in ["look_portada", "look_coches", "look_patos", "look_martillo", "look_algodon"]:
+		assert_true(read.has(text), text)
+	var ground := Rect2(Vector2.ZERO, LillomonMaps.size("feria")).grow(6)
+	assert_gt(fair.lights.size(), 3)
+	for light: Dictionary in fair.lights:
+		assert_true(ground.has_point(Vector2(light.at[0], light.at[1])), "a light by the avenue")
+		assert_true(Color.html_is_valid(light.tint), light.tint)
 
 
 func test_the_station_is_by_the_line_and_the_lake_away_from_it() -> void:

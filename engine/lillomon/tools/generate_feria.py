@@ -936,9 +936,301 @@ def coaster():
         art.alpha_composite(body, (round(x - body.width / 2 + 6 * math.sin(slope)), round(y - body.height / 2 - 9)))
     return outlined(art)
 
+BLUE = ((130, 176, 240), (76, 120, 210), (48, 76, 156))
+WHITEWASH = ((255, 252, 244), (238, 230, 220), (196, 186, 184))
+
+
+def fair_gate():
+    """The gate of the fair, a front of painted boards as wide as a street and as tall as four people: two towers with domed caps
+    and flags, a wide open arch between two painted panels, waves of the lake over it under a moon, and bulbs along every
+    edge, half of them lit. Its opening is two tiles wide, 256 x 208."""
+    art, d = sheet(256, 208)
+
+    def arch(x, r, top):
+        return top + r - math.sqrt(max(0, r * r - x * x))
+    # the panels, their caps stepping up to the middle
+    for x in range(28, 228):
+        t = abs(x - 127.5) / 100
+        crest = round(40 + 34 * t + 5 * math.sin(t * 15))
+        d.line((x, crest, x, 203), fill=B(PURPLE))
+        d.line((x, crest, x, crest + 3), fill=L(BRASS))
+        d.line((x, crest + 4, x, crest + 5), fill=D(BRASS))
+    for x in range(28, 228, 10):
+        for y in range(96, 203):
+            if art.getpixel((x, y))[3]:
+                d.point((x, y), fill=D(PURPLE))
+    # the lake over the arch: rows of waves, a moon and its stars
+    for row, tone in enumerate((D(BLUE), B(BLUE), L(BLUE))):
+        for x in range(50, 206):
+            y = 78 + row * 7 + round(2.4 * math.sin(x / 5.0 + row * 2))
+            if (x - 127.5) ** 2 / 78 ** 2 < 1:
+                d.line((x, y, x, y + 6), fill=tone)
+    d.ellipse((112, 50, 142, 80), fill=B(BRASS))
+    d.ellipse((112, 50, 138, 76), fill=L(YELLOW))
+    d.ellipse((121, 46, 147, 72), fill=B(PURPLE))
+    for x, y, r in ((92, 66, 5), (164, 66, 5), (76, 82, 4), (180, 82, 4), (140, 58, 3)):
+        star(d, x, y, r, L(YELLOW))
+    # the painted panels at each side: a horse and a wheel, each in its frame
+    for x0 in (34, 172):
+        d.rounded_rectangle((x0, 122, x0 + 50, 190), 8, fill=INK)
+        d.rounded_rectangle((x0 + 2, 124, x0 + 48, 188), 7, fill=B(TEAL))
+        d.rounded_rectangle((x0 + 2, 124, x0 + 48, 140), 7, fill=L(TEAL))
+        d.rectangle((x0 + 2, 178, x0 + 48, 184), fill=D(TEAL))
+    twisted_pole(d, 59, 126, 184)
+    horse(d, 44, 144, CREAM, RED)
+    for r, tone in ((21, INK), (19, L(CREAM)), (16, B(TEAL))):
+        d.ellipse((197 - r, 153 - r, 197 + r, 153 + r), fill=tone)
+    for k in range(8):
+        a = math.radians(45 * k)
+        ex, ey = 197 + 18 * math.cos(a), 153 + 18 * math.sin(a)
+        d.line((197, 153, ex, ey), fill=L(CREAM), width=2)
+        d.ellipse((ex - 4, ey - 4, ex + 4, ey + 4), fill=INK)
+        d.ellipse((ex - 3, ey - 3, ex + 3, ey + 3), fill=B(CABIN_COLOURS_GATE[k % 4]))
+    d.line((197, 156, 184, 184), fill=L(CREAM), width=3)
+    d.line((197, 156, 210, 184), fill=L(CREAM), width=3)
+    # the open arch
+    hole = Image.new("L", art.size, 0)
+    h = ImageDraw.Draw(hole)
+    for x in range(-34, 35):
+        h.line((128 + x, round(arch(x, 36, 106)), 128 + x, 207), fill=255)
+    rim = Image.new("L", art.size, 0)
+    h = ImageDraw.Draw(rim)
+    for x in range(-42, 43):
+        h.line((128 + x, round(arch(x, 43, 98)), 128 + x, 203), fill=255)
+    art.paste(B(RED), (0, 0), rim)
+    d = ImageDraw.Draw(art)
+    for k in range(0, 13):
+        a = math.radians(180 + 15 * k)
+        d.line((128 + 36 * math.cos(a), 141 + 36 * math.sin(a), 128 + 43 * math.cos(a), 141 + 43 * math.sin(a)), fill=L(CREAM), width=4)
+    for y in range(146, 203, 14):
+        for x0 in (86, 163):
+            d.rectangle((x0, y, x0 + 7, y + 6), fill=L(CREAM))
+    art.paste(CLEAR, (0, 0), hole)
+    # the two towers
+    d = ImageDraw.Draw(art)
+    for x0 in (2, 222):
+        d.rectangle((x0, 62, x0 + 31, 203), fill=INK)
+        for x in range(x0 + 1, x0 + 31):
+            for y in range(63, 203):
+                tone = RED if ((x - x0) + (y - 63)) // 9 % 2 == 0 else CREAM
+                d.point((x, y), fill=(L if x < x0 + 6 else D if x > x0 + 25 else B)(tone))
+        d.rectangle((x0 - 1, 56, x0 + 32, 63), fill=INK)
+        d.rectangle((x0, 57, x0 + 31, 62), fill=B(BRASS))
+        d.line((x0, 57, x0 + 31, 57), fill=L(BRASS))
+        d.pieslice((x0 + 1, 26, x0 + 30, 86), 180, 360, fill=B(BLUE))
+        d.pieslice((x0 + 4, 28, x0 + 16, 84), 180, 360, fill=L(BLUE))
+        d.pieslice((x0 + 23, 30, x0 + 30, 84), 180, 360, fill=D(BLUE))
+        d.line((x0 + 15, 6, x0 + 15, 27), fill=B(BRASS), width=2)
+        d.polygon([(x0 + 17, 6), (x0 + 30, 11), (x0 + 17, 16)], fill=B(YELLOW))
+        d.rectangle((x0 - 1, 196, x0 + 32, 203), fill=INK)
+        d.rectangle((x0, 197, x0 + 31, 202), fill=B(PALE_WOOD))
+    art = outlined(art)
+    edge = [(x, round(40 + 34 * abs(x - 127.5) / 100 + 5 * math.sin(abs(x - 127.5) / 100 * 15)) - 4) for x in range(38, 220, 11)]
+    ring = [(round(128 + 40 * math.cos(math.radians(a))) - 1, round(141 + 40 * math.sin(math.radians(a))) - 1) for a in range(180, 361, 18)]
+    posts = [(x0 + 14, y) for x0 in (2, 222) for y in range(72, 194, 14)]
+    every = edge + ring + posts
+    bulbs(art, every, {i for i in range(len(every)) if i % 5 not in (1, 3)})
+    return art
+
+
+CABIN_COLOURS_GATE = [RED, YELLOW, BLUE, PINK]
+
+
+def bumper_car(d, x, y, m, turned=False):
+    """A bumper car seen from the front, 34 wide with its top left at (x, y), its pole rising behind the seat."""
+    pole = x + (8 if turned else 26)
+    d.line((pole, y - 40, pole, y + 6), fill=B(STEEL))
+    d.rounded_rectangle((x, y + 8, x + 34, y + 24), 6, fill=INK)
+    d.rounded_rectangle((x + 1, y + 16, x + 33, y + 23), 4, fill=B(CHARCOAL))
+    d.line((x + 4, y + 17, x + 30, y + 17), fill=L(CHARCOAL))
+    d.rounded_rectangle((x + 3, y, x + 31, y + 17), 6, fill=INK)
+    d.rounded_rectangle((x + 4, y + 1, x + 30, y + 16), 5, fill=B(m))
+    d.rounded_rectangle((x + 8, y + 1, x + 26, y + 7), 3, fill=D(CHARCOAL))
+    d.line((x + 6, y + 9, x + 24, y + 9), fill=L(m))
+    star(d, x + 17, y + 12, 3, rgba(CREAM[0]))
+    for lx in (x + 7, x + 25):
+        d.ellipse((lx - 2, y + 11, lx + 3, y + 15), fill=INK)
+        d.ellipse((lx - 1, y + 12, lx + 2, y + 14), fill=WARM_GLASS)
+
+
+def bumper_cars():
+    """The bumper cars, stopped where the power went: a striped roof with its scallops and bulbs over a shining floor, five
+    cars facing every way and one row of posts, 256 x 176."""
+    art, d = sheet(256, 176)
+    d.rectangle((6, 52, 249, 164), fill=(38, 34, 58, 255))
+    d.rectangle((6, 52, 249, 84), fill=(28, 26, 46, 255))
+    for x in range(10, 250, 12):
+        d.line((x, 56, x, 84), fill=(58, 54, 84, 255))
+    d.line((6, 70, 249, 70), fill=(58, 54, 84, 255))
+    # the back wall, painted with lightning and stars, then the floor
+    for x in range(22, 240, 36):
+        d.polygon([(x + 6, 62), (x, 74), (x + 5, 74), (x + 1, 84), (x + 12, 71), (x + 7, 71), (x + 11, 62)], fill=B(YELLOW))
+    for y in range(88, 164):
+        for x in range(6, 250):
+            tile = (x + (y - 88) // 2) // 18 + (y - 88) // 13
+            d.point((x, y), fill=(122, 134, 176, 255) if tile % 2 else (98, 108, 152, 255))
+    for x in range(30, 230, 48):
+        d.line((x, 96, x + 22, 90), fill=(170, 184, 220, 255))
+        d.line((x + 10, 128, x + 36, 121), fill=(160, 174, 212, 255))
+    for x, y, m, t in ((24, 94, RED, False), (86, 100, YELLOW, True), (146, 92, TEAL, False), (200, 104, PINK, True), (50, 128, BLUE, True), (122, 132, KIOSK_GREEN, False), (180, 134, RED, True)):
+        bumper_car(d, x, y, m, t)
+    # the rail and the kerb in front
+    d.rectangle((2, 160, 253, 175), fill=INK)
+    d.rectangle((3, 161, 252, 174), fill=B(PALE_WOOD))
+    for i, x in enumerate(range(3, 253, 14)):
+        d.polygon([(x, 161), (x + 7, 161), (x + 13, 174), (x + 6, 174)], fill=B(RED))
+    d.line((3, 161, 252, 161), fill=L(PALE_WOOD))
+    for x in (4, 84, 166, 245):
+        d.rectangle((x, 44, x + 7, 164), fill=INK)
+        d.rectangle((x + 1, 44, x + 6, 163), fill=B(BRASS))
+        d.line((x + 1, 44, x + 1, 163), fill=L(BRASS))
+    # the roof
+    for x in range(256):
+        rise = round(26 - 18 * (1 - ((x - 128) / 128) ** 2))
+        stripe = RED if (x // 16) % 2 == 0 else CREAM
+        d.line((x, rise, x, 44), fill=B(stripe))
+        d.line((x, rise, x, rise + 3), fill=L(stripe))
+    for x in range(0, 256, 16):
+        d.pieslice((x, 36, x + 15, 56), 0, 180, fill=D(RED) if (x // 16) % 2 == 0 else D(CREAM))
+    star(d, 128, 24, 13, INK)
+    star(d, 128, 24, 11, L(YELLOW))
+    art = outlined(art)
+    row = [(x, 43) for x in range(6, 252, 12)]
+    bulbs(art, row, {i for i in range(len(row)) if i % 4 != 2})
+    return art
+
+
+def duck_pond():
+    """The duck-fishing stall: a round tub of water with yellow ducks going round, a ring of rods on hooks and a striped roof on
+    four poles with a great duck on top, 160 x 136."""
+    art, d = sheet(160, 136)
+    d.ellipse((6, 78, 153, 134), fill=INK)
+    d.ellipse((7, 86, 152, 133), fill=B(BLUE))
+    for x in range(12, 150, 12):
+        half = math.sqrt(max(0, 1 - ((x - 80) / 73) ** 2)) * 23
+        d.line((x, 109 + half - 9, x, 109 + half), fill=L(CREAM), width=5)
+    d.ellipse((7, 78, 152, 122), fill=L(CREAM))
+    d.ellipse((13, 82, 146, 118), fill=INK)
+    d.ellipse((14, 83, 145, 117), fill=(72, 142, 206, 255))
+    d.ellipse((14, 87, 145, 117), fill=(104, 176, 232, 255))
+    for x, y in ((34, 92), (62, 110), (104, 90), (116, 106), (78, 95)):
+        d.line((x - 6, y, x + 8, y), fill=(206, 236, 252, 255))
+    for x, y, m in ((28, 92, YELLOW), (54, 100, YELLOW), (84, 104, PINK), (112, 97, YELLOW), (92, 86, YELLOW), (62, 86, BLUE)):
+        d.ellipse((x - 1, y + 2, x + 15, y + 12), fill=INK)
+        ball(d, (x, y + 3, x + 14, y + 11), m)
+        d.ellipse((x + 7, y - 6, x + 17, y + 4), fill=INK)
+        ball(d, (x + 8, y - 5, x + 16, y + 3), m)
+        d.point((x + 13, y - 2), fill=INK)
+        d.rectangle((x + 16, y - 1, x + 19, y), fill=(240, 130, 50, 255))
+    for x in (24, 132):
+        d.rectangle((x, 44, x + 4, 100), fill=INK)
+        d.rectangle((x + 1, 44, x + 3, 99), fill=B(BRASS))
+    for x in (40, 54, 104, 118):
+        d.line((x, 52, x + 3, 80), fill=B(WOOD), width=2)
+        d.line((x + 3, 54, x + 9, 72), fill=(230, 230, 240, 255))
+    for i in range(12):
+        xa, xb = 12 + i * 136 / 12, 12 + (i + 1) * 136 / 12
+        d.polygon([(80, 22), (xa, 50), (xb, 50)], fill=B(YELLOW if i % 2 else BLUE))
+        d.pieslice((xa, 44, xb, 58), 0, 180, fill=D(YELLOW if i % 2 else BLUE))
+    d.ellipse((62, 10, 94, 32), fill=B(YELLOW))
+    d.ellipse((62, 10, 90, 26), fill=L(YELLOW))
+    ball(d, (84, 0, 104, 18), YELLOW)
+    d.polygon([(103, 8), (113, 11), (103, 14)], fill=(240, 130, 50, 255))
+    d.rectangle((97, 6, 99, 8), fill=INK)
+    art = outlined(art)
+    row = [(round(14 + i * 129 / 11), 47) for i in range(12)]
+    bulbs(art, row, {0, 1, 3, 4, 6, 7, 9, 10})
+    return art
+
+
+def high_striker():
+    """A strength tester: a tall painted board with a bell on top, a puck stuck half way up its lane, and the mallet leaning on
+    its block, 48 x 156."""
+    art, d = sheet(48, 156)
+    d.rectangle((13, 18, 33, 140), fill=B(PURPLE))
+    d.line((13, 18, 13, 140), fill=L(PURPLE))
+    d.line((33, 18, 33, 140), fill=D(PURPLE))
+    for i, y in enumerate(range(22, 136, 15)):
+        m = (RED, ORANGE_PAINT, YELLOW, KIOSK_GREEN, TEAL, BLUE, PINK, CREAM)[i]
+        d.rectangle((15, y, 20, y + 11), fill=B(m))
+        d.rectangle((27, y, 31, y + 11), fill=B(m))
+    d.rectangle((22, 20, 25, 138), fill=TUNNEL)
+    d.rectangle((20, 78, 27, 82), fill=INK)
+    d.rectangle((21, 79, 26, 81), fill=B(STEEL))
+    ball(d, (14, 4, 33, 20), BRASS)
+    d.rectangle((12, 16, 35, 19), fill=B(BRASS))
+    d.line((23, 0, 23, 4), fill=D(BRASS))
+    d.rectangle((8, 138, 38, 150), fill=B(WOOD))
+    d.line((8, 138, 38, 138), fill=L(WOOD))
+    d.ellipse((16, 134, 31, 141), fill=B(RED))
+    d.line((44, 146, 37, 118), fill=B(PALE_WOOD), width=3)
+    d.rounded_rectangle((29, 110, 45, 120), 2, fill=B(RED))
+    d.line((30, 111, 44, 111), fill=L(RED))
+    art = outlined(art)
+    points = [(10, y) for y in range(24, 134, 18)] + [(34, y) for y in range(24, 134, 18)]
+    bulbs(art, points, {0, 2, 3, 5, 6, 8, 9, 11, 13})
+    return grounded(art, (4, 146, 44, 155))
+
+
+ORANGE_PAINT = ((255, 170, 80), (236, 120, 40), (184, 80, 34))
+
+
+def floss_cart():
+    """A candy-floss cart: a red cart on two wheels with a striped awning and three clouds of floss on sticks, 48 x 68."""
+    art, d = sheet(48, 68)
+    for x in (8, 38):
+        d.line((x, 14, x, 40), fill=B(BRASS), width=2)
+    for x, y, m in ((13, 24, PINK), (23, 21, ((200, 226, 255), (156, 196, 244), (112, 150, 214))), (33, 24, PINK)):
+        d.line((x + 1, y + 8, x + 1, y + 18), fill=L(CREAM))
+        ball(d, (x - 5, y - 6, x + 6, y + 6), m)
+        ball(d, (x - 3, y - 9, x + 5, y - 1), m)
+    d.rectangle((5, 40, 42, 57), fill=B(RED))
+    d.line((5, 40, 42, 40), fill=L(RED))
+    d.rectangle((9, 44, 38, 53), fill=B(CREAM))
+    star(d, 23, 49, 4, B(PINK))
+    d.rectangle((3, 37, 44, 40), fill=B(PALE_WOOD))
+    for x in (6, 30):
+        d.ellipse((x, 51, x + 13, 64), fill=INK)
+        d.ellipse((x + 2, 53, x + 11, 62), fill=B(BRASS))
+        d.line((x + 6, 53, x + 6, 62), fill=INK)
+        d.line((x + 2, 57, x + 11, 57), fill=INK)
+    awning(d, 1, 46, 4, 15, (226, 110, 150), (252, 244, 228))
+    return grounded(outlined(art), (2, 59, 46, 67))
+
+
+def paper_lanterns(tiles=7):
+    """Paper lanterns, red, white and yellow, on a string that sags between two lamps `tiles` apart: every third one is out."""
+    wide = tiles * 32
+    art, d = sheet(wide, 52)
+
+    def sag(x):
+        half = wide / 2
+        return 4 + 18 * (1 - ((x % half - half / 2) / (half / 2)) ** 2)
+    d.line([(x, sag(x)) for x in range(wide)], fill=INK, width=2)
+    for i, x in enumerate(range(13, wide - 8, 22)):
+        y = round(sag(x)) + 2
+        m = (RED, CREAM, YELLOW)[i % 3]
+        if i % 4 != 2:
+            halo = Image.new("RGBA", art.size, CLEAR)
+            ImageDraw.Draw(halo).ellipse((x - 11, y - 4, x + 11, y + 20), fill=(*L(m)[:3], 70))
+            art.alpha_composite(halo)
+            d = ImageDraw.Draw(art)
+        d.ellipse((x - 7, y, x + 7, y + 16), fill=INK)
+        ball(d, (x - 6, y + 1, x + 6, y + 15), m)
+        for dx in (-3, 0, 3):
+            d.line((x + dx, y + 2, x + dx, y + 14), fill=D(m))
+        d.rectangle((x - 2, y - 1, x + 2, y + 1), fill=B(BRASS))
+        d.line((x, y + 17, x, y + 19), fill=B(BRASS))
+    return art
 
 
 PICTURES = {
+    "buildings/portada_feria_8.png": fair_gate,
+    "buildings/coches_choque_8.png": bumper_cars,
+    "buildings/pesca_patos_5.png": duck_pond,
+    "buildings/farolillos_7.png": paper_lanterns,
+    "objects/martillo_feria.png": high_striker,
+    "objects/carrito_algodon.png": floss_cart,
     "buildings/tren_bruja_5.png": ghost_train,
     "buildings/caseta_tiro_5.png": shooting_gallery,
     "buildings/caseta_churros_5.png": churros_stall,

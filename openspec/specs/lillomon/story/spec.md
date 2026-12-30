@@ -498,7 +498,7 @@ Santos and there to its stamp.
 
 These hills SHALL be dry country under broom, not a green wood, and each of their places SHALL be
 known by what stands in it: the badlands and the survey pillar of Los Cerros, the plain gable
-church and the wash-house of Villalbilla, the great gully among the banks of ochre clay, the tower church and
+church and the wash-house of Villalbilla, the round red Peña Bermeja with its two pines and the great gully among high banks of layered clay, the tower church and
 the old school of Los Santos, the brick hermitage by the bridge. At the railing of Los Santos the
 screen SHALL climb to show the valley, the river and the towns beyond it, never so far that the
 player leaves the screen. A trainer on the hills outside the main fights pays a tenth and is
@@ -515,8 +515,12 @@ nothing is written brings nothing. Nobody worn out casts.
 - *Verifies:* `test_los_hueros_hangs_west_of_villalbilla_and_leads_nowhere_else`,
   `test_villalbilla_has_a_lower_street_and_a_game_kept_on_its_old_edge_walks_on`
 
+#### Scenario: the gullies
+- **WHEN** the gullies are walked **THEN** the red hill and the great gully stand in them, their banks are high enough to show every bed of clay, the village is reached with no obstacle cleared, and each of the two pockets waits behind its own
+- *Verifies:* `test_each_place_has_its_landmark`, `test_the_gullies_are_walled_in_high_banks_with_their_short_cut_and_their_two_pockets`
+
 #### Scenario: up to the village and down to the river
-- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as white faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, Villalbilla, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn as layered faces over a floor of pale ochre whose grain shows, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
 - **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
 - **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
@@ -1216,12 +1220,19 @@ a boss who is no leader and gives no stamp, fights with six different creatures 
 levels; he asks for no rematch. The staff gate between the avenue and the wheel SHALL stay shut
 both ways until he is beaten. A generator opened by lightning or fire shortens the witch train,
 opens a siding on the coaster and a yard of prizes on the avenue, where a shut booth opens only
-to one last form's own technique. The goal line SHALL send the holder of nine stamps to the fair
+to one last form's own technique. The avenue SHALL be told at a glance by its painted gate, which
+is walked through, its bumper cars, its duck pond and its strength tester under strings of
+lanterns, with coloured light over the rides after dark and the wheel and the coaster showing over
+the trees to the north; none of them asks for money or bets. The goal line SHALL send the holder of nine stamps to the fair
 and, past the watchman, to the cable car.
 
 #### Scenario: the way through the rides
 - **WHEN** the map is looked at **THEN** the wheel is reached from the avenue of Vallecas by the lake, the fair, the witch train and the coaster and only with the ninth stamp, the four places under the sky are night at noon and on the seventh sheet of the map, the dark ride asks for the lantern, the watchman has six different creatures and no stamp and is not among the daily rematches, the staff gate opens only once he is beaten, and the yard, the booth and the siding lie behind their obstacles
 - *Verifies:* `test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates`
+
+#### Scenario: the avenue at a glance
+- **WHEN** the avenue is entered **THEN** its gate is passed under its arch, its rides are there to be read about, and each of its coloured lights shines inside or just past the map
+- *Verifies:* `test_the_avenue_of_the_fair_has_its_gate_its_rides_and_their_lights`
 
 #### Scenario: the watchman
 - **WHEN** the staff gate is stepped on before he is beaten **THEN** a notice is said and the player is sent back
@@ -1893,8 +1904,8 @@ It SHALL thin out while it hides the player, and the marks of a fight are drawn 
 - **WHEN** the plain's edge is looked past, corners too **THEN** the wheat goes on, and it cannot be walked into
 - *Verifies:* `test_ripe_wheat_carries_on_to_the_horizon_and_nobody_walks_into_it`
 
-The towns SHALL be told by what they have in reality. In Coslada: a dry meadow in a pine wood, with paths of
-pale gravel and a pool with a dry rim, in the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
+The towns SHALL be told by what they have in reality. In Coslada: a pine wood with paths of
+pale gravel round a reedy lagoon with a dry rim, crossed on boards past a bird hide and a storks' nest, in the Humedal; the lake, the ringed olive tree and the velodrome of the Puerto; the round brick town hall
 on a bare paved square, with its church and its glass station, in the Casco; the Woman, a
 bronze that comes out of the ground from the waist up, on the roundabout met first on leaving the Casco, and a lake crossed by a wooden deck in Valleaguado; the station called San Fernando and the old
 station house in its quarter, whose bridge leaves to the east. A game kept on any tile these maps had
@@ -1919,6 +1930,8 @@ before SHALL open on the same map, on free ground it can walk out from.
   `test_the_lake_lies_between_the_library_and_the_shopping_centre_and_is_crossed_by_its_deck`,
   `test_the_station_is_shared_by_two_towns_and_the_bridge_leaves_to_the_east`,
   `test_the_wetland_is_a_dry_meadow_with_a_pool_and_rows_of_pines`,
+  `test_the_lagoon_of_the_humedal_is_crossed_on_boards_past_the_hide_and_the_storks`,
+  `test_the_dry_rim_of_the_lagoon_lies_round_its_water`,
   `test_everybody_everything_and_every_sign_is_reached_and_seen`,
   `test_a_game_kept_on_the_older_ground_goes_on_in_the_same_place`,
   `test_the_new_fights_can_be_walked_past_and_stay_under_the_first_leader`
