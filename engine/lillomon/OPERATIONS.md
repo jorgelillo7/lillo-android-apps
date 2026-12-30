@@ -24,7 +24,9 @@ Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<ma
 its box), `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
-`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
+`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction),
+`pachanga` (`--at=alovera,30,24 --won=<n>`, a run that plays itself up to there; `--until=fight` goes into the
+next fight) and `photo`; `--pachanga=<n>` is a record of that many in a row.
 
 They are read by `staging.gd`, the script of `staging.tscn`, which `scripts/engine-shot.sh` runs in place of
 the game's own scene; the package leaves both out, so the game a player installs takes no options.
@@ -118,6 +120,7 @@ scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- keepers 300   # every Stampkeeper and the road east, against a team that uses its usual three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos 200     # leaders, Last Stage, champion and Jousts, for a team without and with the best technique of the masters met by then (or ids, "stage", "jousts", "champion")
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- dojos picks   # which technique of each master every creature would take
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- pachanga 300  # whole runs of the Pachanga by difficulty, team and level (or `pachanga 100 3 normal at=60`)
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
@@ -238,6 +241,27 @@ whole prize lifts its leader's win rate by up to thirty points, and at a tenth b
   Quitamiedos (Máximo, Casimiro), Acecho (nearly every creature took it), Parapeto (the Last Stage
   22 → 65) and Bolardazo (Rubén on tough 20 → 62). These bots choose a lesson by the hardest hit, so
   they say nothing of the states Nela teaches.
+
+- **The Pachanga** (`pachanga 300`): runs of 100 that finish each round, by the bot that thinks, with the
+  water / rock / lightning teams (their mean in bold), and the fights won in a row by the median run. At
+  60 the whole team is at the highest level; at 55 and 50 the first is, and the rest two under: 50 is a
+  player who has just won the Lillostela. The friends are always at 60.
+
+  | Difficulty | Level | Round 1 | Round 2 | Round 3 | In a row |
+  |---|---|---|---|---|---|
+  | Normal | 60 | 85 / 24 / 58 (**56**) | 54 / 1 / 16 (**24**) | 7 / 0 / <1 (**2**) | 21 / 7 / 14 |
+  | Normal | 55 | 2 / 0 / <1 (**1**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 6 / 4 / 5 |
+  | Normal | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 4 / 3 / 3 |
+  | Tough | 60 | 66 / 8 / 22 (**32**) | 16 / 0 / 1 (**6**) | <1 / 0 / 0 (**<1**) | 14 / 6 / 7 |
+  | Tough | 55 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 5 / 4 / 4 |
+  | Tough | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 4 / 3 / 3 |
+  | Easy | 60 | 99 / 68 / 85 (**84**) | 96 / 27 / 64 (**62**) | 50 / 0 / 9 (**20**) | 28 / 15 / 21 |
+  | Easy | 55 | 23 / <1 / 8 (**10**) | 2 / 0 / 0 (**<1**) | 0 / 0 / 0 (**0**) | 7 / 5 / 6 |
+  | Easy | 50 | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 0 / 0 / 0 (**0**) | 5 / 4 / 4 |
+
+  The team counts as much as the round. The bot keeps its usual techniques, early birds only and no
+  master's lesson, and picks who opens by the matchup: what a prepared team does is not measured. The
+  knobs are `LillomonPachanga.ROUNDS`, `TOUGH` and the friends' sets.
 
 Run both after changing a team, a reward, a price or a rule of the fight.
 

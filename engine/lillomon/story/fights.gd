@@ -105,7 +105,8 @@ static func prize_of(foes: Array) -> int:
 
 
 ## What a fight is fought with in place of the player's whole team and bag: `party`, `bag` and `turns`
-## (LillomonBattle.turn_limit). With `own` the party is creatures of the player's, picked for the fight.
+## (LillomonBattle.turn_limit). With `own` the party is creatures of the player's, picked for the fight; with
+## `carries` it keeps its breath and states after it; `raised` is what the foe starts with raised.
 ## Empty for every other fight.
 var _lent := {}
 
@@ -164,8 +165,10 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		battle.set_up("hard", true)
 	else:
 		battle.set_up(save.difficulty, leader, save.stamps.size())
+	battle.carries = _lent.get("carries", false)
 	if _lent.get("rush", false):
 		battle.start_rush()
+	battle.raise_foe(_lent.get("raised", {}))
 	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening, 0.0 if hurried else LillomonTransition.OPEN_SECONDS * 0.5)
 	if not hurried:
 		transition.open()

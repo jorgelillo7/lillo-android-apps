@@ -114,6 +114,41 @@ class Ribbon extends Control:
 		draw_circle(Vector2(mid, knot), maxf(1.0, knot - line), PIN)
 
 
+## A pennant on its pole, drawn in `ink` with a trim and a star.
+class Pennant:
+	extends Control
+	const OUTLINE := Color("2b2d42")
+	const POLE := Color("8a5a36")
+	const TRIM := Color("f7f3e8")
+	var ink := Color("d4493a")
+
+	func _draw() -> void:
+		var line := maxf(1.5, size.y / 22.0)
+		var pole := size.x * 0.09
+		draw_rect(Rect2(0.0, 0.0, pole, size.y), POLE)
+		draw_rect(Rect2(0.0, 0.0, pole, size.y), OUTLINE, false, line)
+		var cloth := PackedVector2Array([Vector2(pole, size.y * 0.06), Vector2(size.x, size.y * 0.36), Vector2(pole, size.y * 0.66)])
+		draw_colored_polygon(cloth, ink)
+		draw_colored_polygon(PackedVector2Array([cloth[0], Vector2(pole + size.x * 0.12, size.y * 0.1), Vector2(pole + size.x * 0.12, size.y * 0.62), cloth[2]]), TRIM)
+		draw_polyline(cloth + PackedVector2Array([cloth[0]]), OUTLINE, line)
+		var star := PackedVector2Array()
+		for i in 10:
+			star.append(Vector2(pole + size.x * 0.34, size.y * 0.37) + Vector2.UP.rotated(TAU * i / 10.0) * size.y * (0.13 if i % 2 == 0 else 0.055))
+		draw_colored_polygon(star, TRIM)
+
+
+## A pennant `tall` high, the golden one or the plain one.
+static func pennant(tall: float, golden := false) -> Control:
+	var one := Pennant.new()
+	if golden:
+		one.ink = Color("e0a92e")
+	one.custom_minimum_size = Vector2(roundf(tall * 1.1), tall)
+	one.size = one.custom_minimum_size
+	one.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return one
+
+
 ## A ribbon of those two `inks`, `tall` high.
 static func ribbon(inks: Array, tall: float) -> Control:
 	var one := Ribbon.new()
