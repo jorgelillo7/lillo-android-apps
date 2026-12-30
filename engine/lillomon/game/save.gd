@@ -356,7 +356,9 @@ func goal() -> Array:
 						return ["goal_" + town, 0, 0]
 			if beat_old_ones() and dummy() in ["missing", "found"]:
 				return ["goal_chupete", 0, 0]
-			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
+			if beat_old_ones():
+				return ["goal_done" if LillomonPachanga.pennant(self) else "goal_pachanga", 0, 0]
+			return ["goal_casa_luisin", 0, 0]
 		if flags.get("beat_sereno", false):
 			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
 		return ["goal_noria" if flags.get(LillomonAtlas.SEEN + "lago", false) else "goal_feria", 0, 0]

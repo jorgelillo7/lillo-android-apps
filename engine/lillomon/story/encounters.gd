@@ -1,4 +1,4 @@
-extends "res://story/jousts.gd"
+extends "res://story/pachanga.gd"
 ## What a word with somebody and a step on the map lead to.
 
 ## The road the rival will not let the player take before their second fight.
@@ -176,6 +176,8 @@ func _interacted(kind: String, id: String) -> void:
 			if await _side_word(who):
 				pass
 			elif await _joust_word(who):
+				pass
+			elif await _pachanga_word(who):
 				pass
 			elif who.has("deal"):
 				await _deal_word(who)

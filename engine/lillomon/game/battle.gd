@@ -240,6 +240,11 @@ static func _danger(threat: LillomonMonster, m: LillomonMonster) -> int:
 	return worst
 
 
+## How well `m` is matched against `threat`: more for what its elements do, less for what they take.
+static func matched(m: LillomonMonster, threat: LillomonMonster) -> int:
+	return _danger(m, threat) * 2 - _danger(threat, m) * 3
+
+
 ## The foe's standing creature best matched against `threat`, leaving out `but`: the one least in
 ## danger from it, then the one that hits it hardest.
 func _best_against(threat: LillomonMonster, but: LillomonMonster) -> LillomonMonster:
@@ -248,7 +253,7 @@ func _best_against(threat: LillomonMonster, but: LillomonMonster) -> LillomonMon
 	for m: LillomonMonster in foes:
 		if m == but or m.fainted():
 			continue
-		var score := _danger(m, threat) * 2 - _danger(threat, m) * 3
+		var score := matched(m, threat)
 		if score > most:
 			most = score
 			best = m
@@ -279,13 +284,27 @@ func out_of_time() -> bool:
 	return turn_limit > 0 and turns >= turn_limit and not _all_down(foes)
 
 
-## Ends what only lasts a fight, on both sides, and gives the party its breath back.
+## True for a fight of a run with no rest: the party keeps its breath and its states when it ends.
+var carries := false
+
+
+## Ends what only lasts a fight, on both sides, and gives the party its breath back unless it `carries`.
 func finish() -> void:
 	for m in party + foes:
+		var ails := [m.state, m.state_turns]
 		m.settle()
+		if carries and party.has(m) and not m.fainted():
+			m.state = ails[0]
+			m.state_turns = ails[1]
 	for m in party:
-		if not m.fainted():
+		if not m.fainted() and not carries:
 			m.aliento = m.max_aliento()
+
+
+## The foe's creature starts with those figures raised: stat -> stages.
+func raise_foe(by: Dictionary) -> void:
+	for stat: String in by:
+		foe.stages[stat] = int(by[stat])
 
 
 ## The highest rank of `technique` that `who` has unlocked and can pay for, no higher than

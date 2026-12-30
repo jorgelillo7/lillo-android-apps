@@ -698,6 +698,20 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		for id: String in tied:
 			lance.add_child(ribbon(LillomonJousts.knight(id), 40.0))
 		column.add_child(lance)
+	if LillomonPachanga.pennant(save):
+		var beach := HBoxContainer.new()
+		beach.name = "Pachanga"
+		beach.alignment = BoxContainer.ALIGNMENT_CENTER
+		beach.add_theme_constant_override("separation", 12)
+		beach.add_child(LillomonWidgets.pennant(44.0, LillomonPachanga.golden(save)))
+		var streak := LillomonWidgets.text(texts.t("pass_pachanga") % LillomonPachanga.record(save), 22, LillomonPalette.INK, true)
+		streak.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		beach.add_child(streak)
+		if LillomonPachanga.golden(save):
+			var photo := LillomonWidgets.button(texts.t("pass_photo"), func() -> void: show_photo(save, true), 22, 48)
+			photo.name = "SeePhoto"
+			beach.add_child(photo)
+		column.add_child(beach)
 	if save.won_league():
 		var sheets := HBoxContainer.new()
 		sheets.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2324,6 +2338,89 @@ const RURAL_INK := Color("5a3a1c")
 ## How many ribbons a row of the Rural Lillostela holds, for a list of `knights`.
 static func rural_columns(knights: int) -> int:
 	return maxi(1, ceili(sqrt(float(knights))))
+
+
+## The photo of the Pachanga, in its own pixels: the picture of the beach it is taken before, from where, and the paper round it.
+const PHOTO := Rect2(0, 150, 420, 300)
+const PHOTO_EDGE := 12.0
+const PHOTO_FOOT := 44.0
+## How large the figures are in it, the feet of each of its two rows and how far apart they stand.
+const PHOTO_FIGURE := 1.5
+const PHOTO_ROWS := [236.0, 288.0]
+const PHOTO_STEP := 76.0
+
+
+## The photo of the eight friends round the player on the sand, the referee just in time at the end of the back
+## row, over the whole screen. Emits lillostela_closed when left, or goes back to the pass it was opened from.
+func show_photo(save: LillomonSave, from_pass := false) -> void:
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	if from_pass:
+		_up = func() -> void: show_pass(save)
+	var back := ColorRect.new()
+	back.color = LillomonPalette.INK.darkened(0.45)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var view := get_viewport().get_visible_rect().size
+	var whole := PHOTO.size + Vector2(PHOTO_EDGE * 2.0, PHOTO_EDGE + PHOTO_FOOT)
+	var scale := maxf(1.0, floorf(minf(view.x * 0.96 / whole.x, (view.y - 120.0) / whole.y) * 4.0) / 4.0)
+	var paper := ColorRect.new()
+	paper.name = "Photo"
+	paper.color = Color("f7f3e8")
+	paper.size = whole * scale
+	paper.position = Vector2((view.x - paper.size.x) / 2.0, maxf(12.0, (view.y - 100.0 - paper.size.y) / 2.0))
+	add_child(paper)
+	var beach := AtlasTexture.new()
+	beach.atlas = load("res://assets/battle/%s.png" % LillomonPachanga.SCENE)
+	beach.region = PHOTO
+	_in_photo(paper, beach, Rect2(Vector2.ONE * PHOTO_EDGE, PHOTO.size), scale)
+	var friends: Array = LillomonPachanga.FRIENDS.values().map(func(f: Dictionary) -> String: return f.actor)
+	var hero := LillomonWorld.hero_sheet(save.hero, save.won_league())
+	var back_row: Array = friends.slice(0, 4) + [LillomonMaps.npc(LillomonPachanga.MAP, LillomonPachanga.REFEREE).actor]
+	var rows := [back_row, friends.slice(4, 6) + [hero] + friends.slice(6)]
+	for r in rows.size():
+		for i in rows[r].size():
+			var sheet: Texture2D = load("res://assets/actors/%s.png" % rows[r][i])
+			var figure := AtlasTexture.new()
+			figure.atlas = sheet
+			figure.region = Rect2(LillomonWorld.figure_of(sheet))
+			var large := figure.region.size * PHOTO_FIGURE
+			var foot := Vector2(PHOTO_EDGE + PHOTO.size.x / 2.0 + (i - 2) * PHOTO_STEP + (PHOTO_STEP * 0.25 if r == 0 else 0.0), PHOTO_EDGE + PHOTO_ROWS[r])
+			_in_photo(paper, figure, Rect2(foot - Vector2(large.x / 2.0, large.y), large), scale).name = "Of_%d_%d" % [r, i]
+	var flag := LillomonWidgets.pennant(64.0 * scale, true)
+	paper.add_child(flag)
+	flag.position = Vector2(PHOTO_EDGE + 14.0, PHOTO_EDGE + 14.0) * scale
+	var words := LillomonWidgets.text(texts.t("photo_caption"), int(20 * scale), LillomonPalette.INK, true)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	paper.add_child(words)
+	words.position = Vector2(0.0, (PHOTO_EDGE + PHOTO.size.y) * scale)
+	words.size = Vector2(whole.x, PHOTO_FOOT) * scale
+	var on := LillomonWidgets.button(texts.t("back" if from_pass else "demo_go_on"), func() -> void:
+		if from_pass:
+			show_pass(save)
+		else:
+			lillostela_closed.emit(), 28, 68)
+	on.name = "PhotoOn"
+	on.size = Vector2(320.0, 68.0)
+	on.position = Vector2((view.x - 320.0) / 2.0, minf(view.y - 92.0, paper.position.y + paper.size.y + 14.0))
+	add_child(on)
+	on.grab_focus()
+
+
+## Lays `picture` on `paper` over `room`, both in the photo's own pixels.
+func _in_photo(paper: Control, picture: Texture2D, room: Rect2, scale: float) -> TextureRect:
+	var one := TextureRect.new()
+	one.texture = picture
+	one.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	one.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	one.stretch_mode = TextureRect.STRETCH_SCALE
+	one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_child(one)
+	one.position = room.position * scale
+	one.size = room.size * scale
+	return one
 
 
 ## Where the ribbon of the knight at `place` of a list of `knights` hangs, in cells from the paper's corner to its

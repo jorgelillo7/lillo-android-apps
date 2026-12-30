@@ -8,7 +8,7 @@ const PLAYED_FRAME_MOST := 1.0
 
 ## Pictures of fights under the sky, and the roofed maps that are open to it: a fight under a roof
 ## shows none of the first anywhere else.
-const OPEN_AIR := ["campo", "humedal", "pinar", "vega", "barrio", "estacion", "maqueta", "pista"]
+const OPEN_AIR := ["campo", "humedal", "pinar", "vega", "barrio", "estacion", "maqueta", "pista", "playa"]
 const COURTYARDS := ["claustro"]
 
 ## Closes the game; a test puts its own in its place.

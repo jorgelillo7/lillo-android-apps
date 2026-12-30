@@ -32,6 +32,8 @@ extends SceneTree
 ##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
 ##   … -- justas [bouts] [knight …]  the Frying Pan Jousts (with knights' ids, only their bouts and nothing after them): ordinary teams as the story leaves them against each knight with every group that can ride, a sitting beside a day of a beaten list, and the whale in a team beside each Wayfarer in its place
 ##   … -- trials [fights] [id | id=key:value …]  ordinary teams, as the story leaves them and at the highest level, at each trial of the board, the gang come back and the Old Ones beside them; with ids only those trials, on normal, and `id=key:value` tries one under another condition
+##   … -- pachanga [runs] [rounds]  whole runs of the Pachanga with six creatures, as the story leaves them and at the highest level: how many of 100
+##                                   finish each round, on normal and on hard, and the fights won in a row (least, median, most); then how each friend's creature does
 ##   … -- rank [times] [at=level] [species …]   every grown creature a player can own against every other at the highest level (or `level`), one against one, each pair `times` times each way on normal; with species, only their lines
 ##   … -- teams [how many] [visits] [at=level]   that many random teams of five of them against the six Old Ones on hard: "team <visits won of 100> <species …>"
 ##   … -- climb [visits] [at=level] species …   from the first five species, swaps one at a time for another of the list while the team wins more visits on hard, under the game's rules (one starter's line, one form of the mascot)
