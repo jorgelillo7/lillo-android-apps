@@ -13,7 +13,7 @@ func _pachanga_word(who: Dictionary) -> bool:
 	if world.map != LillomonPachanga.MAP or who.get("id", "") != LillomonPachanga.REFEREE:
 		return false
 	var knows: bool = save.flags.has(LillomonPachanga.RECORD)
-	var key := "pachanga_again" if knows else "pachanga_opens"
+	var key := "peajero_playa" if knows else "pachanga_opens"
 	var lines: Array = texts.saying(key, _spoken.get(key, 0)).duplicate()
 	_spoken[key] = int(_spoken.get(key, 0)) + 1
 	if knows:

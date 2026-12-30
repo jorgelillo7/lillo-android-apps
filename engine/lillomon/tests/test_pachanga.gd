@@ -182,7 +182,7 @@ func test_every_friend_and_the_referee_have_their_words_in_both_languages() -> v
 			assert_ne(texts.t("name_" + P.FRIENDS[id].name), "name_" + str(P.FRIENDS[id].name))
 			for key: String in ["pachanga_" + id, "pachanga_%s_2" % id, "pachanga_%s_won" % id]:
 				assert_true(LillomonTexts.WORDS[code].has(key), "%s %s" % [code, key])
-		for key: String in ["pachanga_opens", "pachanga_again", "pachanga_ask", "pachanga_no", "pachanga_next", "pachanga_streak", "pachanga_round_won",
+		for key: String in ["pachanga_opens", "peajero_playa", "pachanga_ask", "pachanga_no", "pachanga_next", "pachanga_streak", "pachanga_round_won",
 				"pachanga_more", "pachanga_rests", "pachanga_stop", "pachanga_over", "pachanga_record_new", "pachanga_pennant", "pachanga_photo",
 				"pass_pachanga", "pass_photo", "photo_caption", "goal_pachanga", "name_" + str(LillomonMaps.npc(P.MAP, P.REFEREE).name)]:
 			assert_true(LillomonTexts.WORDS[code].has(key), "%s %s" % [code, key])
