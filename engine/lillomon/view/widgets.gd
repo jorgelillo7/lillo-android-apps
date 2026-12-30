@@ -23,6 +23,15 @@ static func button(words: String, action: Callable, font_size := 30, height := 7
 	return LilloTheme.button(words, action, roundi(font_size * LillomonFonts.BUTTON_SCALE), height)
 
 
+## The boxes of a button of `colour` by state; `lip` and `pressed_lip` say how much darker its edge is.
+static func coloured(colour: Color, lip := 0.35, pressed_lip := 0.45) -> Dictionary:
+	return {
+		"normal": LilloTheme.box(colour, colour.darkened(lip), false, CORNER),
+		"hover": LilloTheme.box(colour, colour.darkened(lip), false, CORNER),
+		"pressed": LilloTheme.box(colour.darkened(0.15), colour.darkened(pressed_lip), true, CORNER),
+	}
+
+
 ## Takes the roundness and the soft shadow off a theme's buttons, so they sit with the pixel frames.
 static func square_buttons(theme: Theme) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:

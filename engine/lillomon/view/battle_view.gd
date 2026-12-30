@@ -1673,8 +1673,10 @@ func _sign(b: Button, what: String) -> void:
 ## Gives `b` the colour of the road's sign for `what`; `side` and `top` are its margins, when given.
 func _sign_colour(b: Button, what: String, side := -1, top := -1) -> void:
 	var colour: Color = SIGN[what]
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		var style := LilloTheme.box(colour.darkened(0.15) if state == "pressed" else colour, colour.darkened(0.4), state == "pressed", LillomonWidgets.CORNER)
+	var styles := LillomonWidgets.coloured(colour, 0.4, 0.4)
+	styles["disabled"] = styles["normal"].duplicate()
+	for state: String in styles:
+		var style: StyleBoxFlat = styles[state]
 		if side >= 0:
 			style.content_margin_left = side
 			style.content_margin_right = side
@@ -1791,9 +1793,7 @@ func _technique_button(t: String) -> Button:
 	_opens_its_card_when_held(b, t)
 	var payable := LillomonBattle.can_use(mine, t)
 	var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
-	var styles := {"normal": LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER),
-		"hover": LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER),
-		"pressed": LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER)}
+	var styles := LillomonWidgets.coloured(colour)
 	if not payable:
 		var spent := LillomonPalette.INK.lightened(0.12)
 		styles["disabled"] = LilloTheme.box(spent, spent.darkened(0.3), false, LillomonWidgets.CORNER)
@@ -1957,12 +1957,11 @@ func _fill_offer() -> void:
 		var words: String = "×%d · %s" % [battle.bag[treat], texts.t("ease_" + ease)]
 		var offer := LillomonWidgets.button("%s %s" % [texts.t("item_" + treat), words], func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _rows() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
-		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
-		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
-		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
-		if _rows():
-			for state in ["normal", "hover", "pressed"]:
-				offer.get_theme_stylebox(state).content_margin_left = TREAT_ROOM
+		var styles := LillomonWidgets.coloured(colour)
+		for state: String in styles:
+			if _rows():
+				styles[state].content_margin_left = TREAT_ROOM
+			offer.add_theme_stylebox_override(state, styles[state])
 		short[offer] = words
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
