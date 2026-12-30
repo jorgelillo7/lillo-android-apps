@@ -292,7 +292,9 @@ Sun ability name, and names must also read clearly to any player.
   (where an upright screen looks further west). `$` is ripe
   wheat, which carries on to the horizon.
 - A trainer added to a road already in balance carries `pays`, the share of the usual coins and experience they are worth.
-- `tools/generate_coslada.py` draws the landmarks of Coslada.
+- `tools/generate_coslada.py [name ...]` draws the landmarks of Coslada, `tools/generate_lossantos.py [name ...]` the hills, gullies and villages south of the river, and `tools/generate_feria.py [name ...]` the rides and booths of the fair.
+- `lights` on a map gives it coloured glows after dark, `{at, wide, tint}` in tiles; lamps bring their own.
+- A face `^` three tiles high shows its top, its middle and its foot, which is where the beds of `carcava_estratos` fall whole.
 - `tools/generate_east_obstacles.py` draws what is in the way on the road east (the drift of sand and its beach hut in Alovera, the bank under the play ship and its bollard in Azuqueca, the stuck door of Guadalajara). Each opens for an element, hides a small prize and nothing else, and is gone once opened.
 - `tools/generate_madrid.py [name ...]` draws what stands by the lake and in the Puerta del Sol, the bulbs of the fair
   and the person who stands still for a living.
@@ -336,7 +338,7 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `granja` | invented farm | north of the Humedal in the game only | `humedal` |
-| `humedal` | Parque del Humedal: on the old Laguna del Esparragal: a wood of Aleppo pines, paths of pale gravel, a dry meadow and a pool that comes and goes with a rim of cracked mud. El Naturalario, the nature centre, is a low pavilion of glass between leaning white posts; its place on the north edge is the game's | the south-west | `puerto` (north-west), `ambroz` (west, with the ninth stamp), `elcerro` (east, with the first stamp) |
+| `humedal` | Parque del Humedal: on the old Laguna del Esparragal: a wood of Aleppo pines, paths of pale gravel, meadow, and a lagoon among reeds with a rim of cracked mud. The boardwalk over it, the thatched bird hide, the storks' nest on its post and the kite in the pine are the game's, and so is water all year: the real pool comes and goes. El Naturalario, the nature centre, is a low pavilion of glass between leaning white posts; its place on the north edge is the game's | the south-west | `puerto` (north-west), `ambroz` (west, with the ninth stamp), `elcerro` (east, with the first stamp) |
 | `elcerro` | Parque de El Cerro: a low hill of stone pines and scattered shrubs, the summer pool, the football ground. The shape of the pool is a guess | south of Valleaguado, between the Humedal and the hospital | `valleaguado` (north), `humedal` (west, with the first stamp) |
 | `puerto` | Barrio del Puerto; south of its street the Parque del Olivo, with its lake and the old olive, and the velodrome | north-west of the Humedal, west of the station | `casco` (east) |
 | `casco` | Plaza Mayor, bare, with the round town hall and its arcades; south of it the church of San Pedro y San Pablo, brick with a plain tower and its bells in an open cage (really west of the square) and Coslada Central | the centre-west | `valleaguado` (east) |
@@ -403,7 +405,7 @@ The sixth stretch, on the hills south of the Henares, by OpenStreetMap and photo
 | `cerros` | the badlands of Los Cerros, their steep hill of brick-red earth, their survey pillar and the river at their north foot | south-east of Alcalá, across the river | `villalbilla` (south) |
 | `villalbilla` | the church, one plain gable front of pale stone with a single door and a belfry set back to its left; the wash-house, one slope of tiles beside a stone fountain. The town hall stands east of the church (a plain house in the game), and a lower street of houses runs south of the old one: the game's arrangement | south of the hills | `carcavas` (east), `los_hueros` (west) |
 | `los_hueros` | the second village of the same town, 5 km from it by road and nearer Alcalá than the first: rows of twin houses, a small church, a park with swings and a fountain before the cultural centre (OpenStreetMap has the centre with its fountain, a park and a place of worship; none drawn after a photograph, the church is the game's small hermitage). It hangs west of the village as a dead end; in life it lies north-west | west of Villalbilla | `villalbilla` (east) |
-| `carcavas` | banks of ochre clay cut by clefts and the great gully that branches uphill, among broom and olives. The great gully is no one gully of the place | between the two villages | `lossantos` (north) |
+| `carcavas` | the Peña Bermeja, a round hill of red earth with a foot of white gypsum and two pines; banks three tiles high cut through beds of cream, ochre, red and grey clay, with a colony of bee-eaters in one; and the great gully, among broom and rows of olives. The great gully is no one gully of the place, and where the hill stands on the map is the game's | between the two villages | `lossantos` (north) |
 | `lossantos` | the church on the highest point, the old school that is now the culture house, the railing over the valley and the masts | on the edge of the plateau, 900 m high | `ermita` (north) |
 | `ermita` | the hermitage of brick and rubble with its lantern, among holm oaks | below the village, by the bridge over the Henares | `galiana` (north, over the bridge) |
 
@@ -477,7 +479,7 @@ The last stretch, by OpenStreetMap, the city's own pages and photographs on Wiki
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
 | `lago` | the lake of the Casa de Campo: its jet, the row of boats and the boathouse on the south bank, the information hut on the east one, stone pines; the halt south of it all. The service train that stops there is invented, and so is the picnic in the reeds | west of the centre; the game puts it a train ride from Vallecas | `albufera` (the train), `feria` (west) |
-| `feria`, `bruja`, `rusa`, `noria` | an invented fair, shut for the night: no ride, name or layout of the real amusement park | nowhere | each other, `lago`, `sol` by a cable car on no map |
+| `feria`, `bruja`, `rusa`, `noria` | an invented fair, shut for the night: a painted gate, bumper cars, a duck pond, a strength tester and lanterns along the avenue, with the wheel and the coaster over its trees. No ride, name or layout of the real amusement park | nowhere | each other, `lago`, `sol` by a cable car on no map |
 | `sol` | Puerta del Sol **looking south**, because only fronts that look down the screen can be drawn: the clock building at the top, the king on his horse and the white statue to its right (west), the glass dome to its left (east), cream terraces round it all and nine streets, all fenced off: one at each side of the clock building, two to the east, two to the west and three behind the player | the centre. The pit, the cable car and the counter are invented | `noria` (the cable car), `sala_1` (the Casa de los Sellos) |
 
 The Casa de los Sellos keeps the outline of the building with the clock and nothing else of it: no name, no flag,

@@ -3440,7 +3440,7 @@ const MAPS := {
 		"obstacles": [{"id": "generador_feria", "at": [24, 16], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}, {"id": "tombola_feria", "at": [28, 18], "kind": "tombola", "elements": ["oscuridad"], "rank": 2, "techniques": ["trasnochada"]}],
 		"signs": [{"at": [30, 12], "text": "sign_feria"}, {"at": [7, 6], "text": "sign_tren_bruja"}, {"at": [18, 12], "text": "sign_tiovivo"}, {"at": [18, 2], "text": "sign_puerta_personal"}, {"at": [23, 15], "text": "sign_generador"},
 			{"at": [26, 8], "text": "look_portada"}, {"at": [5, 18], "text": "look_coches"}, {"at": [4, 23], "text": "look_patos"}, {"at": [22, 17], "text": "look_martillo"}, {"at": [9, 6], "text": "look_algodon"}], "pictures": {"3,3": "tren_bruja_5", "10,3": "caseta_tiro_5", "19,3": "caseta_churros_5", "9,21": "caseta_tombola_5", "2,15": "coches_choque_8", "2,21": "pesca_patos_5", "15,14": "tiovivo_4"},
-		"over": [{"foot": [24, 8], "picture": "portada_feria_8"}, {"foot": [0, -1], "picture": "montana_rusa"}, {"foot": [19, -1], "picture": "noria_5"},
+		"over": [{"foot": [24, 8], "picture": "portada_feria_8"}, {"foot": [0, 0], "picture": "montana_rusa"}, {"foot": [19, 0], "picture": "noria_5"},
 			{"at": [1.5, 8.2], "picture": "farolillos_7"}, {"at": [8.5, 8.2], "picture": "farolillos_7"}, {"at": [18.5, 8.2], "picture": "farolillos_7"}, {"at": [25.5, 8.2], "picture": "farolillos_7"},
 			{"at": [12.5, 12.2], "picture": "guirnalda_9"}], "lookout": 5,
 		"lights": [{"at": [28, 6], "wide": 9, "tint": "ffb45a"}, {"at": [6, 16.5], "wide": 9, "tint": "8f7bff"}, {"at": [4.5, 22], "wide": 6, "tint": "5ab4ff"}, {"at": [17, 16], "wide": 7, "tint": "ffc860"},

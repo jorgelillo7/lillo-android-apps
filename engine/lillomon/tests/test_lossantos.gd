@@ -86,7 +86,7 @@ func test_the_gullies_are_walled_in_high_banks_with_their_short_cut_and_their_tw
 	for at: Vector2i in [Vector2i(9, 4), Vector2i(15, 11)]:
 		for down in 3:
 			assert_eq(LillomonMaps.tile("carcavas", at + Vector2i(0, down)), "^", "a bank three tiles high shows all its beds at %s" % at)
-	var free := _walked("carcavas")
+	var free := _walked("carcavas", LillomonMaps.obstacles("carcavas").map(func(o: Dictionary) -> Vector2i: return Vector2i(o.at[0], o.at[1])))
 	for id: String in ["find_carcavas", "find_socavon"]:
 		var find: Dictionary = LillomonMaps.MAPS.carcavas.finds.filter(func(f: Dictionary) -> bool: return f.id == id)[0]
 		assert_false(free.has(Vector2i(find.at[0], find.at[1])), "%s waits behind its obstacle" % id)
@@ -121,7 +121,7 @@ func test_the_tints_of_the_dry_country_keep_the_grain_of_the_ground() -> void:
 
 
 ## The tiles of `map` a player reaches from its exits, everybody in their place and every obstacle open.
-func _walked(map: String) -> Dictionary:
+func _walked(map: String, shut: Array = []) -> Dictionary:
 	var seen := {}
 	var queue: Array = []
 	for e: Dictionary in LillomonMaps.MAPS[map].exits:
@@ -132,7 +132,7 @@ func _walked(map: String) -> Dictionary:
 			continue
 		seen[here] = true
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if LillomonMaps.can_step(map, here, here + side, false, []):
+			if LillomonMaps.can_step(map, here, here + side, false, []) and not shut.has(here + side):
 				queue.append(LillomonMaps.landing(map, here + side))
 	return seen
 
