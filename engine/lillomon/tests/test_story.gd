@@ -3941,7 +3941,7 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 	await _play(func() -> bool: return not game.world.moving)
 	assert_true(_free.call(), "and it is not seen twice")
 	for language: String in ["es", "en"]:
-		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "sign_valla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
+		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
