@@ -106,13 +106,13 @@ func test_a_technique_that_cannot_be_paid_says_so_on_its_button() -> void:
 		assert_true(button.disabled)
 		assert_eq((button.find_child("Brief", true, false) as Label).text, game.texts.t("no_breath"))
 	var rest: Button = _buttons(view).filter(func(b: Button) -> bool: return b.text == game.texts.t("rest")).front()
-	assert_true(rest.has_meta(LillomonKeys.LEAD), "a controller starts on Rest when nothing else can be done")
+	assert_true(rest.has_meta(LilloKeys.LEAD), "a controller starts on Rest when nothing else can be done")
 	assert_not_null(rest.find_child("Breath", true, false), "Rest wears the mark of what it gives back")
 	mine.aliento = mine.max_aliento()
 	view._fill_menu()
 	await get_tree().process_frame
 	rest = _buttons(view).filter(func(b: Button) -> bool: return b.text == game.texts.t("rest")).front()
-	assert_false(rest.has_meta(LillomonKeys.LEAD), "with breath, the techniques lead")
+	assert_false(rest.has_meta(LilloKeys.LEAD), "with breath, the techniques lead")
 	view.visible = false
 
 

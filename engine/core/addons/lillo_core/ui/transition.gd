@@ -1,12 +1,13 @@
-## Covers the screen between two places: white flashes and closing bars into a fight, a quick fade
-## between maps.
-class_name LillomonTransition
+## Covers the screen between two scenes: white flashes and closing bars for the big moment, a quick
+## fade for the rest.
+class_name LilloTransition
 extends Control
 
 const BARS := 10
-## Seconds the bars take to open off a fight: the creatures come in once they are in sight.
+## Seconds the bars take to open.
 const OPEN_SECONDS := 0.4
 
+var _ink: Color
 ## 0 open, 1 closed.
 var closed := 0.0:
 	set(value):
@@ -22,6 +23,11 @@ var fade := 0.0:
 		queue_redraw()
 
 
+## `ink`: the colour of the bars and of the fade.
+func _init(ink := Color("28304e")) -> void:
+	_ink = ink
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,17 +38,17 @@ func _draw() -> void:
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, flash))
 	if fade > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(LillomonPalette.INK, fade))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(_ink, fade))
 	if closed > 0.0:
 		var tall := size.y / BARS
 		for i in BARS:
 			var wide := size.x * closed
 			var x := 0.0 if i % 2 == 0 else size.x - wide
-			draw_rect(Rect2(x, i * tall, wide, tall + 1.0), LillomonPalette.INK)
+			draw_rect(Rect2(x, i * tall, wide, tall + 1.0), _ink)
 
 
 ## Three flashes, then the bars close and hold a moment. Await it, change the screen, then call `open`.
-func into_fight() -> void:
+func flash_and_close() -> void:
 	var tween := create_tween()
 	for i in 3:
 		tween.tween_property(self, "flash", 0.9, 0.06)

@@ -161,7 +161,7 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 			sprite.size = Vector2(ANSWER_SPRITE, ANSWER_SPRITE)
 			button.add_child(sprite)
 		if i == refusal:
-			button.set_meta(LillomonKeys.LEAD, true)
+			button.set_meta(LilloKeys.LEAD, true)
 		if across > 1 and i % across == 0:
 			line = HBoxContainer.new()
 			line.add_theme_constant_override("separation", 14)

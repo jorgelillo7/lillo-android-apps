@@ -154,7 +154,7 @@ var screens := LillomonScreens.new()
 var battle_view := LillomonBattleView.new()
 var darts := LillomonDartsView.new()
 var padel := LillomonPadelView.new()
-var transition := LillomonTransition.new()
+var transition := LilloTransition.new(LillomonPalette.INK)
 var banner := LillomonPlaceBanner.new()
 ## map -> when the player left it, in the engine's milliseconds.
 var _left_at := {}
@@ -162,7 +162,7 @@ var team_button: Button
 var minimap := LillomonMinimap.new()
 var _pad_gave_way := false
 var _team_gave_way := false
-var keys := LillomonKeys.new()
+var keys := LilloKeys.new(LillomonPalette.XP, LillomonPalette.INK)
 var _backed_at := 0
 var _run_held := false
 var _backed_by := ""

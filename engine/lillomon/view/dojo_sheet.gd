@@ -122,7 +122,7 @@ func _offer(width: float) -> VBoxContainer:
 				_picked = t
 				_refresh())
 			if t == _picked:
-				row.set_meta(LillomonKeys.LEAD, true)
+				row.set_meta(LilloKeys.LEAD, true)
 		else:
 			row.focus_mode = Control.FOCUS_NONE
 			row.disabled = true

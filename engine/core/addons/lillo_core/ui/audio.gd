@@ -16,6 +16,7 @@ var _players := {}
 var _last := {}
 var _music: AudioStreamPlayer
 var _track: AudioStream
+var _tunes := {}
 
 
 ## `effects`: name -> AudioStream.
@@ -59,6 +60,23 @@ func music(track: AudioStream) -> void:
 	_music.stream = track
 	if music_on:
 		_music.play()
+
+
+## Loops the tune `name`, kept as `<folder>/music_<name>.wav` (unchanged if it is already playing).
+func tune(name: String, folder := "res://assets/sounds") -> void:
+	var path := _tune_path(name, folder)
+	if not _tunes.has(path):
+		_tunes[path] = looping(load(path))
+	music(_tunes[path])
+
+
+## True when the tune `name` has its file in `folder`.
+static func has_tune(name: String, folder := "res://assets/sounds") -> bool:
+	return ResourceLoader.exists(_tune_path(name, folder))
+
+
+static func _tune_path(name: String, folder: String) -> String:
+	return "%s/music_%s.wav" % [folder, name]
 
 
 ## Stops the music until a track is asked for again, the same one included.

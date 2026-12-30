@@ -104,7 +104,7 @@ func test_a_controller_goes_from_the_technique_picked_to_teaching_it() -> void:
 	game.screens.show_lesson(game.save, "liarla", 0)
 	await get_tree().process_frame
 	var offered := _row("Offer_chamusquina")
-	assert_true(offered.has_meta(LillomonKeys.LEAD), "the first that can be learnt takes the focus")
+	assert_true(offered.has_meta(LilloKeys.LEAD), "the first that can be learnt takes the focus")
 	var closed := _row("Offer_rociada")
 	assert_true(closed.disabled, "what it learns by itself is not offered")
 	assert_false(_row("Teach").disabled)

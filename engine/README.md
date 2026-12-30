@@ -35,7 +35,7 @@ What each class does is in the comment at its top, and what it holds to in
 | Folder | Classes (`Lillo…`) |
 |---|---|
 | `save/` | `Settings` (what is kept on the phone, with a backup), `Daily` (the day's number) |
-| `ui/` | `Theme` and `Texts` (typefaces, buttons, shared words); `Audio`; `Back`, `SafeArea`, `Fit` (the phone's button, cutouts, cards too big); `LevelMap`, `UnlockRow`, `SwatchPicker`, `StatChart`; `About`, `InfoCard`; `Skin`, `IconButton`, `Stars`, `Backdrop`, `Sticker`, `ModelStage`, `Fx`; `Colours` (colour blindness checks); `SecretTaps` |
+| `ui/` | `Theme` and `Texts` (typefaces, buttons, shared words); `Audio`; `Back`, `SafeArea`, `Fit` (the phone's button, cutouts, cards too big); `Keys` (menus by controller or keyboard); `Transition` (flashes, bars and fades between scenes); `LevelMap`, `UnlockRow`, `SwatchPicker`, `StatChart`; `About`, `InfoCard`; `Skin`, `IconButton`, `Stars`, `Backdrop`, `Sticker`, `ModelStage`, `Fx`; `Colours` (colour blindness checks); `SecretTaps` |
 | `crowd/` | `Formation`, `CrowdView`, `PoseBaker`, `AnimatedCrowd` (hundreds on screen in few draw calls), `Figure` (characters with no model file) |
 | `render/` | `Materials`, `Burst`, `Sky`, `RibbonTrail` |
 | `maths/` | `Gate`, `MathPuzzle` |

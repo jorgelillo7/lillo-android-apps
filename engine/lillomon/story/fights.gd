@@ -141,7 +141,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		LillomonSound.music(fight_tune(wild, leader or champion, wild and LillomonBestiary.legendary(foes[0].species)))
 		if wild:
 			await world.surprise()
-		await transition.into_fight()
+		await transition.flash_and_close()
 	pad.visible = false
 	battle_view.scene = _scene if _scene != "" else fight_scene(world.map, leader, _hall)
 	battle_view.night = _night_brought or (LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night")
@@ -169,7 +169,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	if _lent.get("rush", false):
 		battle.start_rush()
 	battle.raise_foe(_lent.get("raised", {}))
-	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening, 0.0 if hurried else LillomonTransition.OPEN_SECONDS * 0.5)
+	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening, 0.0 if hurried else LilloTransition.OPEN_SECONDS * 0.5)
 	if not hurried:
 		transition.open()
 		_play_the_win(battle)

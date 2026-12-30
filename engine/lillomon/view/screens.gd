@@ -283,7 +283,7 @@ func show_title() -> void:
 	newer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(newer)
 	var play := LillomonWidgets.button(texts.t("play"), func() -> void: play_pressed.emit(), 36, 84)
-	play.set_meta(LillomonKeys.LEAD, true)
+	play.set_meta(LilloKeys.LEAD, true)
 	column.add_child(play)
 	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
 	beta.add_theme_constant_override("outline_size", 8)
@@ -557,7 +557,7 @@ func show_team(save: LillomonSave, sorting := false, picked := -1, at := 0) -> v
 				save.reorder(picked, i)
 				show_team(save, true, -1, i))
 		if i == at:
-			row.set_meta(LillomonKeys.LEAD, true)
+			row.set_meta(LilloKeys.LEAD, true)
 		grid.add_child(row)
 	var buttons := GridContainer.new()
 	buttons.columns = 4 if _wide() else (3 if short else 2)
@@ -1779,7 +1779,7 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "", lea
 		cell.pressed.connect(func() -> void: tap.call("team", i))
 		if i == 0 and straight and not picked.is_empty():
 			# With a newcomer in hand, a controller starts on the team, not on another place of the box.
-			cell.set_meta(LillomonKeys.LEAD, true)
+			cell.set_meta(LilloKeys.LEAD, true)
 		team.add_child(cell)
 	var chosen: LillomonMonster = null
 	if not picked.is_empty():

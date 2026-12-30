@@ -1715,7 +1715,7 @@ func _rest_card(action: Callable) -> Button:
 	brief.offset_bottom = -16
 	b.add_child(brief)
 	if urged:
-		b.set_meta(LillomonKeys.LEAD, true)
+		b.set_meta(LilloKeys.LEAD, true)
 	return b
 
 
@@ -1754,7 +1754,7 @@ func _dress_rest(rest: Button) -> void:
 			rest.add_theme_stylebox_override(state, roomy)
 	if _breathless() == "":
 		return
-	rest.set_meta(LillomonKeys.LEAD, true)
+	rest.set_meta(LilloKeys.LEAD, true)
 	for state in ["normal", "hover"]:
 		var edged := LilloTheme.box(LillomonPalette.BUTTON, LillomonPalette.XP, false, LillomonWidgets.CORNER)
 		edged.content_margin_left = REST_MARK_ROOM if rest.has_node("Breath") else edged.content_margin_left
@@ -1885,7 +1885,7 @@ func _technique_button(t: String) -> Button:
 			spark.position += Vector2(-SPARK - 4.0 - (cost.get_combined_minimum_size().x + 14.0 if half else 0.0), 2.0)
 			b.add_child(spark)
 	b.disabled = not payable
-	b.set_meta(LillomonKeys.LEAD, true)
+	b.set_meta(LilloKeys.LEAD, true)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
 
