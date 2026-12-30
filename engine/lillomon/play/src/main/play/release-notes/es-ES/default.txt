@@ -1,4 +1,4 @@
-Beta 0.30.0
+Beta 0.30.1
 - Pachanga en la playa de Alovera: ocho amigos, ganador se queda. Al nivel 60
 - Cuatro maestros enseñan a los tuyos técnicas nuevas
 - Al subir de nivel ves qué mejora

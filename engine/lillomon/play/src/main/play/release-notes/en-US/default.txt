@@ -1,4 +1,4 @@
-Beta 0.30.0
+Beta 0.30.1
 - A kickabout on Alovera's beach: eight friends, winner stays on. Level 60
 - Four masters teach yours new techniques
 - Gain a level and see what gets better
