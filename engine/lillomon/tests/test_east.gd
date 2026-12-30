@@ -14,7 +14,7 @@ const FIGHTS := {
 	"puente_arabe": ["jefe_estacion", "remera_henares", "ciclista_puente_arabe"],
 	"guadalajara": ["exploradora_guadalajara", "aprendiz_guadalajara"],
 	"calle_mayor": ["viajero_guadalajara", "patinadora_guadalajara", "corredor_calle_mayor", "pescador_jardinillo"],
-	"sanroque": ["corredor_sanroque", "hortelana_sanroque"],
+	"sanroque": ["corredor_sanroque", "hortelana_sanroque", "nela"],
 }
 const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 

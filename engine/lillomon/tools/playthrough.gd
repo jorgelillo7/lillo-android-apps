@@ -601,27 +601,43 @@ static func _best_lesson(m: LillomonMonster, foes: Array, offered: Array) -> Arr
 	return best
 
 
+## The fights a lesson is tried in before it is kept.
+const TRIES := 40
+
+
 ## Fights won of 100 without a lesson and with the best one for each creature: `team` gives the party, `foes` those to
-## learn for and `play` a fight with a save, true when it is won.
+## learn for and `play` a fight with a save, true when it is won. Each creature's hardest-hitting lesson is kept only
+## when the team wins more of TRIES other fights with it.
 func _with_and_without(key: String, runs: int, team: Callable, offered: Array, foes: Callable, play: Callable) -> String:
-	var out := ""
-	var taken: Array = []
-	for lessons_too: bool in [false, true]:
+	var share := func(kind: String, fights: int, taken: Array) -> float:
 		var won := 0
-		for run in runs:
-			rng.seed = hash([key, run])
+		for run in fights:
+			rng.seed = hash([key, kind, run])
 			var save := LillomonSave.new()
 			save.party = team.call()
-			if lessons_too:
-				for i in save.party.size():
-					if run == 0:
-						taken.append(_best_lesson(save.party[i], foes.call(save), offered))
-					if not taken[i].is_empty():
-						save.party[i].teach(taken[i][0], taken[i][1])
-				rng.seed = hash([key, run])
+			for i in mini(taken.size(), save.party.size()):
+				if not taken[i].is_empty():
+					save.party[i].teach(taken[i][0], taken[i][1])
+			rng.seed = hash([key, kind, run])
 			won += int(play.call(save))
-		out += "%s%3.0f" % [" > " if lessons_too else "", won * 100.0 / runs]
-	return "%s (%s)" % [out, " ".join(taken.map(func(t: Array) -> String: return "-" if t.is_empty() else str(t[0])))]
+		return won * 100.0 / fights
+	rng.seed = hash(key)
+	var first := LillomonSave.new()
+	first.party = team.call()
+	var against: Array = foes.call(first)
+	var taken: Array = first.party.map(func(_m: LillomonMonster) -> Array: return [])
+	var best: float = share.call("try", TRIES, taken)
+	for i in taken.size():
+		var with: Array = taken.duplicate()
+		with[i] = _best_lesson(first.party[i], against, offered)
+		if with[i].is_empty():
+			continue
+		var wins: float = share.call("try", TRIES, with)
+		if wins > best:
+			best = wins
+			taken = with
+	return "%3.0f > %3.0f (%s)" % [share.call("play", runs, []), share.call("play", runs, taken),
+		" ".join(taken.map(func(t: Array) -> String: return "-" if t.is_empty() else str(t[0])))]
 
 
 func _dojos(runs: int, only: Array) -> void:

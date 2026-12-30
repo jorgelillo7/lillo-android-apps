@@ -7,7 +7,7 @@ extends RefCounted
 ##           after (how many stamps open the way to them)}, in the order they are met.
 const STYLES := {
 	"delante": {"master": "eufrasia", "teaches": ["timbrazo", "soplido", "bachazo", "tembleque", "fichar"], "after": 2},
-	"aguantar": {"master": "hipolito", "teaches": ["parapeto", "savia", "parrillada", "relumbron"], "after": 5},
+	"aguantar": {"master": "hipolito", "teaches": ["pinza", "savia", "parrillada", "relumbron"], "after": 5},
 	"respirar": {"master": "eustaquio", "teaches": ["buche", "sombrajo", "polvareda", "pelusilla"], "after": 8},
 	"liarla": {"master": "nela", "teaches": ["chamusquina", "rociada", "enredo", "corral", "abollon"], "after": 9},
 }
