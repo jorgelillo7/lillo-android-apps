@@ -1,11 +1,12 @@
 # Capability: story
 
-The demo's route from home to the first stamp, the people on it, money, and the saved game.
+The journey from home to the ninth stamp, the Lillostela and what comes after it: the maps and their
+people, money, and the saved game.
 
 - **Source:** `engine/lillomon/main.gd`, `engine/lillomon/story/`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
   `engine/lillomon/game/feedback.gd`, `engine/lillomon/game/atlas.gd`, `engine/lillomon/view/screens.gd`,
   `engine/lillomon/view/minimap.gd`, `engine/lillomon/view/atlas_sheet.gd`
-- **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)
+- **Verified by:** `engine/lillomon/tests/`; each scenario names its tests, and `scripts/check_specs.py` checks that they exist
 
 ---
 
@@ -2691,7 +2692,8 @@ reached by stairs beside the market that a game without the stamp is told about 
 own. Wild creatures SHALL be met only on the untiled floor of the far end, and nobody arrives or
 stands on it. The den SHALL be reached only past a pallet of tiles that an earth, rock or metal
 technique shifts. Its texts in both languages, its names and its pictures SHALL be about the tiling
-and nothing else: none says what the place was meant to be.
+and nothing else: none says what the place was meant to be. None SHALL use the words metro, line,
+station, train, platform or tunnel works, nor joke about cracks, damp, damaged houses or evictions.
 
 #### Scenario: the way in and down
 - **WHEN** a game holds San Fernando's stamp **THEN** the stairs lead to the hall, the hall to the far end and the far end to the den; without the stamp the stairs stay closed
@@ -2700,7 +2702,7 @@ and nothing else: none says what the place was meant to be.
   `test_the_den_is_reached_only_past_the_pallet_of_tiles`
 
 #### Scenario: what nobody says
-- **WHEN** the texts of its maps, people, signs, finds and creatures are read in both languages **THEN** none holds a word of the list its plan forbids
+- **WHEN** the texts of its maps, people, signs, finds and creatures are read in both languages **THEN** none holds a word of that list
 - *Verifies:* `test_nobody_in_la_subterranea_says_what_it_was_meant_to_be`
 
 ### Requirement: The mask kept from the den
@@ -2870,3 +2872,121 @@ place they have on the maps.
 - **WHEN** the pass is shown **THEN** it has no row for the Pachanga before the first round, the pennant and the record after it, and the button to the photo after the third
 - **WHEN** the photo or the pass is shown upright or sideways, in either language **THEN** the photo is whole on the screen with the eight, the player and the referee, and the row fits its width
 - *Verifies:* `test_the_pass_shows_the_pennant_and_opens_the_photo`, `test_the_photo_and_the_pass_fit_every_shape_in_both_languages`
+
+### Requirement: The maps' data is complete
+
+Everything the data of a map names SHALL exist, in both languages, before it can be met: a new map, a
+person, a sign or a picture that lacks a piece fails here and not in front of a player. The rules hold
+for every map there is, with no list to keep.
+
+#### Scenario: everything drawn
+- **WHEN** the rows of any map are read **THEN** they are a rectangle of known tiles, and every tile has its ground or its picture
+- **WHEN** a building stands on any map, or a piece hangs over it **THEN** its picture exists, a building's is as wide as the tiles it stands on and at least as tall, and no picture is named for a corner where nothing stands
+- **WHEN** a person is on any map **THEN** their actor has a walking sheet whose frames are one tile wide, and a trainer has a figure drawn whole or their own from the map
+- **WHEN** something is in the way on any map **THEN** it is drawn, and never as the scenery of that map is
+- **WHEN** a fight's backdrop fills an upright screen **THEN** no blank band of cloud crosses it
+- *Verifies:* `test_every_map_is_a_rectangle_of_known_tiles`,
+  `test_every_building_and_every_thing_on_a_map_has_its_picture`, `test_every_named_building_has_its_picture`,
+  `test_every_building_covers_the_tiles_it_stands_on`, `test_every_picture_hung_over_a_map_exists`,
+  `test_every_piece_that_stands_or_hangs_is_drawn_and_its_foot_is_on_the_map`,
+  `test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture`, `test_every_person_has_a_walking_sheet`,
+  `test_every_trainer_has_a_figure_drawn_whole_or_their_own_from_the_map`,
+  `test_a_thing_in_the_way_never_looks_like_the_scenery_of_its_map`,
+  `test_every_backdrop_fills_an_upright_screen_with_no_blank_band_of_cloud`
+
+#### Scenario: everything said
+- **WHEN** the two languages are compared **THEN** they hold the same keys, and every map, person and trainer has a name and lines
+- **WHEN** a sign is drawn on any map **THEN** it has words, it stands on something, and there is ground beside it to read it from
+- **WHEN** two people live in different places **THEN** they do not share a first name
+- **WHEN** a place is named on the atlas in either language **THEN** the name fits its room
+- **WHEN** a trainer pays a share **THEN** they give a thing or teach
+- *Verifies:* `test_both_languages_have_the_same_words`, `test_every_drawn_sign_speaks_and_no_sign_is_bare_ground`,
+  `test_every_sign_can_be_faced_from_somewhere`,
+  `test_two_people_of_different_places_do_not_share_a_first_name`, `test_the_names_of_the_atlas_fit_their_room`,
+  `test_a_trainer_who_pays_a_share_still_gives_a_thing_or_teaches`
+
+#### Scenario: everything reached
+- **WHEN** any way out of any map is taken **THEN** it lands on ground, and not on another way out
+- **WHEN** the whole world is walked from the start with every obstacle open **THEN** every tile that can be stood on is reached, and everybody can be talked to
+- **WHEN** a road is closed by a guard **THEN** there is no way out beside them
+- **WHEN** a person stands on any map **THEN** no building and no tree hides them, and the crowd of the ending stands on free ground in sight
+- *Verifies:* `test_every_exit_leads_to_ground_and_back`, `test_everything_can_be_walked_to_from_the_start`,
+  `test_a_closed_road_has_a_guard_and_no_exit`, `test_nobody_stands_hidden_behind_a_building_or_under_the_trees`,
+  `test_the_ending_puts_nobody_on_somebody_or_behind_a_building`
+
+#### Scenario: the tool that measures the road
+- **WHEN** the road of `tools/playthrough.gd` is read **THEN** it names only places and people the maps hold
+- *Verifies:* `test_the_playthrough_s_road_names_only_places_and_people_the_maps_hold`
+
+### Requirement: The ground joins up
+
+A tile SHALL be drawn by its neighbours: a patch of ground has its edges and corners, a fence joins the
+fences beside it, and a thing that stands on a tile shows the ground beside it. Past the edge of a map
+the country goes on as it is there: a path carries on, a town has a street and blocks, the country its
+woods or its scrub, and a room only its wall.
+
+#### Scenario: edges, corners and what stands on them
+- **WHEN** a tile lies alone, on an edge, on a bend or in the middle of a field **THEN** it takes rounded corners, that edge, the inside corner or the whole piece
+- **WHEN** a fence, a lamp or a foot of something stands on a tile **THEN** the fence joins its neighbours and the ground under the thing is the ground beside it; reeds beside a bridge grow on the bank
+- **WHEN** a patch of tall grass is drawn **THEN** its blades rise over the tile behind its top row and leave most of it in sight
+- *Verifies:* `test_a_tile_alone_takes_rounded_corners_and_one_in_a_field_is_whole`,
+  `test_a_tile_on_an_edge_takes_that_edge`, `test_a_bend_takes_an_inside_corner`,
+  `test_a_fence_joins_the_fences_next_to_it`, `test_a_lamp_stands_on_the_ground_beside_it`,
+  `test_the_foot_of_a_piece_is_in_the_way_and_lies_on_the_ground_beside_it`,
+  `test_reeds_beside_a_bridge_grow_on_the_bank`,
+  `test_tall_grass_has_blades_that_rise_over_the_tile_behind_it`
+
+#### Scenario: past the edge
+- **WHEN** a path leaves the map **THEN** it carries on past its edge
+- **WHEN** the player looks past a town, the country, a slope of scrub or a room **THEN** there is a street and blocks, the woods, bare ground with a bush here and there, or only the wall
+- *Verifies:* `test_a_path_that_leaves_the_map_carries_on_past_its_edge`,
+  `test_past_a_town_s_edge_come_a_street_and_blocks_and_past_the_country_s_the_woods`,
+  `test_past_a_slope_of_scrub_there_is_no_wood`, `test_past_the_edge_of_a_room_there_is_only_its_wall`
+
+### Requirement: Who comes out of the grass
+
+Wild creatures SHALL come out only where the grass is tall, on few of its steps, under the level of the
+player's best and never under 2. Some come out only at night, and each place may have one that comes out
+now and then; the creatures the game gives are in no grass but where a map says so.
+
+#### Scenario: a step in the grass
+- **WHEN** the player steps on tall grass **THEN** now and then a creature of that place comes out, and on a path none does
+- **WHEN** the player's best stands low **THEN** what comes out stays under it, and never under level 2
+- **WHEN** it is night **THEN** those of the night come out too, and by day they do not
+- **WHEN** the fight begins **THEN** it can be run from
+- *Verifies:* `test_tall_grass_meets_wild_creatures_and_nothing_else_does`,
+  `test_wild_creatures_stay_under_the_players_best`, `test_some_creatures_only_come_out_at_night`,
+  `test_a_rare_creature_comes_out_now_and_then`, `test_tall_grass_starts_a_wild_fight_that_can_be_run_from`
+
+### Requirement: Games of older versions open whole
+
+A game kept by any version that was ever released SHALL open with its team, its box, its bag, its coins and
+all it had done, and on ground that leads somewhere: when a map has grown at the top, on the same spot
+of it, moved once and never twice.
+
+#### Scenario: opened by this version
+- **WHEN** a whole game kept by 0.20.1 is opened **THEN** nothing of it is lost, it stands where it was left and it walks on
+- **WHEN** a game was kept on any tile of the maps of 0.20.1 **THEN** it opens on ground with a way out
+- **WHEN** a game was kept in Meco before the map grew at the top **THEN** it wakes on the same paving, and saved and opened again it does not move
+- **WHEN** a game has the first stamp of 0.15, or comes from before there was a bag **THEN** it loads whole, and has the bag that the first fight gives
+- **WHEN** a game was kept behind something it had already opened **THEN** it stays there
+- *Verifies:* `test_a_game_of_0_20_1_opens_whole_and_walks_on`,
+  `test_a_game_saved_on_any_tile_of_an_older_version_opens_on_ground_that_leads_somewhere`,
+  `test_a_game_kept_in_meco_before_it_grew_at_the_top_wakes_on_the_same_spot`,
+  `test_a_game_saved_by_0_15_with_the_first_stamp_loads_whole`,
+  `test_a_save_from_before_the_bag_gets_one_after_the_first_fight`,
+  `test_a_game_kept_behind_an_obstacle_it_has_opened_stays_there`,
+  `test_a_game_kept_behind_the_opened_bramble_stays_there`
+
+### Requirement: The package holds the game and nothing else
+
+What opens the game at any place for a test or a picture SHALL be the game itself with a way in, SHALL
+stay out of the package, and the game SHALL take nothing from the command line. Tests SHALL keep their
+games in a file of their own.
+
+#### Scenario: what is left out
+- **WHEN** the export's filter is read **THEN** the staging scene, the tests and the tools are left out, and no script of the game reads the command line
+- **WHEN** a test keeps a game **THEN** it goes to the tests' own file
+- *Verifies:* `test_the_debug_set_up_stays_out_of_the_package_and_the_game_does_not_lean_on_it`,
+  `test_the_debug_set_up_is_the_game_itself_with_a_way_in`, `test_nothing_under_tools_is_imported`,
+  `test_the_tests_keep_their_games_away_from_the_player_s`

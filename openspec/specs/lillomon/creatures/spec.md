@@ -5,7 +5,7 @@ bestiary and box that keep them.
 
 - **Source:** `engine/lillomon/game/bestiary.gd`, `engine/lillomon/game/monster.gd`,
   `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/save.gd`, `engine/lillomon/game/texts.gd`
-- **Verified by:** `engine/lillomon/tests/test_rules.gd`
+- **Verified by:** `engine/lillomon/tests/`; each scenario names its tests, and `scripts/check_specs.py` checks that they exist
 
 ---
 
