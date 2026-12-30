@@ -49,8 +49,9 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** a test points the settings at a file of its own **THEN** the player's file keeps its bytes
 - **WHEN** a tune is looped, plain or imported compressed **THEN** its loop ends at its last sample
 - **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
+- **WHEN** a tune is asked for by name, and again while it plays **THEN** it loops from its file, and goes on without starting over; a tune with no file is known as missing
 - **WHEN** the music is stopped and the same track is asked for again **THEN** there is silence, and then it plays
-- *Verifies:* `test_the_music_stops_until_a_track_is_asked_for_again`, `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
+- *Verifies:* `test_the_music_stops_until_a_track_is_asked_for_again`, `test_a_tune_plays_by_name_and_goes_on_when_asked_for_again`, `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
   `test_a_debug_run_may_name_its_own_settings_file_and_a_released_one_may_not`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
@@ -350,3 +351,30 @@ count again. `LilloAndroid` SHALL answer nothing, with no error, where there is 
 - **WHEN** a game asks for its link or shares off Android **THEN** there is no link and nothing is shared
 - *Verifies:* `test_seven_quick_taps_unlock_and_count_down_on_the_way`, `test_a_pause_starts_the_count_again`,
   `test_off_android_there_is_no_link_and_nothing_is_shared`
+
+### Requirement: Menus are driven by a controller or a keyboard
+
+`LilloKeys` SHALL keep one button of the screen on top in focus, with a ring round it, while a controller
+or a keyboard is in use, and put it away on a touch.
+
+#### Scenario: the focus follows the device and the screen
+- **WHEN** a button, a key or a stick pushed past half way is used **THEN** the first button takes the focus; a touch lets go of it, and a stick barely moved does nothing
+- **WHEN** a screen opens over another, or closes **THEN** the focus goes to the one on top
+- **WHEN** a button is marked to lead **THEN** it goes first; one switched off never takes the focus
+- **WHEN** a talk with nothing to press is on top **THEN** nothing under it takes the focus
+- **WHEN** a controller's buttons are set up, even twice **THEN** A accepts and B cancels, tied once
+- *Verifies:* `test_a_controller_or_a_keyboard_wakes_the_focus_and_a_touch_puts_it_away`,
+  `test_the_screen_on_top_takes_the_focus`, `test_the_button_marked_to_lead_goes_first_and_one_switched_off_never`,
+  `test_a_talk_with_nothing_to_press_keeps_the_focus_off_what_is_under_it`,
+  `test_a_controller_s_buttons_accept_and_cancel_once_each`
+
+### Requirement: The change of scene is covered
+
+`LilloTransition` SHALL cover the screen with flashes and closing bars, or with a fade, so that the scene
+behind can change unseen.
+
+#### Scenario: bars and fade
+- **WHEN** the bars close or the screen darkens **THEN** it is all covered when the wait ends, and clear once opened
+- **WHEN** a transition is on the screen **THEN** it fills the window and takes no touch
+- *Verifies:* `test_the_bars_close_the_screen_and_open_it_again`, `test_a_fade_covers_the_screen_and_clears_it`,
+  `test_it_never_takes_a_touch_and_covers_whatever_the_window_is`

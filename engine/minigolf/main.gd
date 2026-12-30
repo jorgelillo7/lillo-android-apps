@@ -320,10 +320,6 @@ func _sounds() -> Dictionary:
 	return LilloAudio.load_effects(["click", "putt", "rail", "bumper", "tick", "cup", "lip", "splash", "land", "medal", "fanfare"])
 
 
-func _music(name: String) -> void:
-	audio.music(LilloAudio.looping(load("res://assets/sounds/music_%s.wav" % name)))
-
-
 func _connect_ui() -> void:
 	ui.today_picked.connect(_start_daily)
 	ui.courses_picked.connect(_show_courses)
@@ -371,7 +367,7 @@ func _settings_state() -> Dictionary:
 func _show_menu() -> void:
 	_stop()
 	_roll_day()
-	_music("menu")
+	audio.tune("menu")
 	_backdrop()
 	ui.today_twist = twist
 	# A round or a hole left before its card: what it unlocked is news before the menu draws its gear's dot.
@@ -611,7 +607,7 @@ func _play(on_hole: MinigolfHole) -> void:
 	ball_view.set_ghosts(racing, MinigolfUi.FONT)
 	auto_next = 0
 	auto_wait = 0
-	_music("play")
+	audio.tune("play")
 	var label := "%s · %s" % [texts.hole % hole.number, hole.name_in(texts.language)]
 	if mode == "daily":
 		label = "%s · %s" % [texts.hole_of % [round_index + 1, round_ids.size()], hole.name_in(texts.language)]

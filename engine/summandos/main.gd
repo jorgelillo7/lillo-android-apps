@@ -168,10 +168,6 @@ func _sounds() -> Dictionary:
 	return LilloAudio.load_effects(["click", "gate_up", "gate_down", "shot", "crunch", "tick", "boss", "star", "win", "lose"])
 
 
-func _music(name: String) -> void:
-	audio.music(LilloAudio.looping(load("res://assets/sounds/music_%s.wav" % name)))
-
-
 func _show_menu() -> void:
 	get_tree().paused = false
 	run = null
@@ -180,7 +176,7 @@ func _show_menu() -> void:
 	endless = false
 	daily = false
 	practice = false
-	_music("menu")
+	audio.tune("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
 	_show_daily()
@@ -268,7 +264,7 @@ func _open_levels(picked: int) -> void:
 	endless = false
 	daily = false
 	practice = false
-	_music("menu")
+	audio.tune("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
 	waiting_level = 0
@@ -387,7 +383,7 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	ui.show_hint("")
 	ui.show_leave(SummandosCards.leave_label(texts, endless, daily or practice))
 	ui.pause_again_button.visible = SummandosCards.pause_has_again(endless)
-	_music("run")
+	audio.tune("run")
 	ui.show_screen("run")
 
 

@@ -67,6 +67,19 @@ func test_effects_load_by_name_from_a_folder() -> void:
 	assert_true(audio._players.has("ping"), "the loaded effects are what the audio plays by name")
 
 
+func test_a_tune_plays_by_name_and_goes_on_when_asked_for_again() -> void:
+	var audio := _audio()
+	audio.set_music(true)
+	audio.tune("ping", "res://tests/fixtures")
+	assert_true(audio._music.playing)
+	var track := audio._track as AudioStreamWAV
+	assert_eq(track.loop_mode, AudioStreamWAV.LOOP_FORWARD, "it loops")
+	audio.tune("ping", "res://tests/fixtures")
+	assert_eq(audio._track, track, "the same tune is not made again, so it does not start over")
+	assert_true(LilloAudio.has_tune("ping", "res://tests/fixtures"))
+	assert_false(LilloAudio.has_tune("pong", "res://tests/fixtures"), "a tune with no file")
+
+
 func test_a_looped_tune_ends_its_loop_at_its_last_sample_whatever_its_compression() -> void:
 	var plain := AudioStreamWAV.new()
 	plain.format = AudioStreamWAV.FORMAT_16_BITS

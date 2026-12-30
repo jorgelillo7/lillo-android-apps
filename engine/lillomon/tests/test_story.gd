@@ -1408,7 +1408,7 @@ func test_the_team_is_put_in_order_from_its_own_screen() -> void:
 		_team_rows()[i].pressed.emit()
 		await get_tree().process_frame
 	assert_eq(order.call(), ["ciguin", "cangrillo", "chispin"])
-	assert_true(_team_rows()[2].has_meta(LillomonKeys.LEAD), "a controller stays where it left the creature")
+	assert_true(_team_rows()[2].has_meta(LilloKeys.LEAD), "a controller stays where it left the creature")
 	await get_tree().process_frame
 	game.screens.back()
 	await get_tree().process_frame
@@ -2524,7 +2524,7 @@ func test_the_title_offers_the_store_page_and_a_controller_starts_on_play() -> v
 	game.screens.show_title()
 	await get_tree().process_frame
 	assert_not_null(_team_button_saying(game.texts.t("look_for_update")))
-	assert_true(_team_button_saying(game.texts.t("play")).has_meta(LillomonKeys.LEAD))
+	assert_true(_team_button_saying(game.texts.t("play")).has_meta(LilloKeys.LEAD))
 	var presets := ConfigFile.new()
 	assert_eq(presets.load("res://export_presets.cfg"), OK)
 	assert_true(LillomonScreens.STORE.ends_with("?id=" + str(presets.get_value("preset.0.options", "package/unique_name"))), "this game's own page")

@@ -12,7 +12,7 @@ var leave := func() -> void: get_tree().quit()
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(LillomonPalette.INK)
-	_controller_buttons()
+	LilloKeys.controller_buttons()
 	rng.randomize()
 	var audio := LilloAudio.new(LilloAudio.load_effects(LillomonSound.EFFECTS))
 	add_child(audio)
@@ -273,26 +273,11 @@ func _process(delta: float) -> void:
 		world.held = d
 
 
-## Puts a controller's A and B on "accept" and "cancel": the engine ties only keys to them.
-static func _controller_buttons() -> void:
-	for pair: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
-		var press := InputEventJoypadButton.new()
-		press.button_index = pair[1]
-		press.device = -1
-		if not InputMap.action_has_event(pair[0], press):
-			InputMap.action_add_event(pair[0], press)
-
-
 ## A controller's or a keyboard's buttons: they wake the focus, B or Escape goes back (over a text
 ## already read, on to the next), and Start, X, Y, E or Tab opens the team from the map. A touch puts the focus away.
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch or event is InputEventMouseButton:
-		keys.active = false
+	if not keys.heed(event):
 		return
-	if not (event is InputEventJoypadButton or event is InputEventKey \
-			or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)):
-		return
-	keys.active = true
 	if _is_run(event):
 		# On the map B is for running, held; the way back to the title is Escape or the phone's own.
 		if not event.pressed or _on_free_map():

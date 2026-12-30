@@ -9,7 +9,6 @@ const EFFECTS := ["click", "blip", "bump", "rustle", "door", "encounter", "hit",
 	"throw", "wobble", "caught", "up", "down", "rest", "run", "heal", "levelup", "evolve", "victory", "defeat"]
 
 static var audio: LilloAudio
-static var _tunes := {}
 
 
 ## True while `what`, "effects" or "music", is heard.
@@ -34,7 +33,7 @@ static func play(name: String, pitch := 1.0) -> void:
 
 ## True when the tune `name` has its file in assets/sounds.
 static func has_tune(name: String) -> bool:
-	return ResourceLoader.exists("res://assets/sounds/music_%s.wav" % name)
+	return LilloAudio.has_tune(name)
 
 
 ## The first of `names` that has its file: a tune not composed yet gives way to the next.
@@ -54,8 +53,5 @@ static func hush() -> void:
 ## Loops the tune `name` ("title", "campo", "barrio", "combate", "rival", and "lider" and
 ## "victoria" where they exist).
 static func music(name: String) -> void:
-	if audio == null:
-		return
-	if not _tunes.has(name):
-		_tunes[name] = LilloAudio.looping(load("res://assets/sounds/music_%s.wav" % name))
-	audio.music(_tunes[name])
+	if audio != null:
+		audio.tune(name)

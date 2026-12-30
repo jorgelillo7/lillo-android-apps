@@ -576,7 +576,7 @@ How a Dudú is had is in `LillomonJousts` (`LOST…`) and `story/jousts.gd`, and
 
 ## Controller
 
-A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
+A controller or a keyboard plays the whole game (the core's `LilloKeys`, wired in `main.gd`): directions
 walk and move the focus, A talks and presses, B goes back, Start, X or Y opens the team. On the
 emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_START`.
 
