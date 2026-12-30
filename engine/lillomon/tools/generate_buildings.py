@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import CLEAR, INK  # noqa: E402
+from kit import CLEAR, INK, outlined  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 S = 16
@@ -161,21 +161,6 @@ def shopfront(d, x0, x1, y0, y1, seed):
 def signboard(d, cx, y, w, colour=(250, 246, 232, 255)):
     d.rectangle((cx - w // 2, y, cx + w // 2, y + 5), fill=INK)
     d.rectangle((cx - w // 2 + 1, y + 1, cx + w // 2 - 1, y + 4), fill=colour)
-
-
-def outlined(im):
-    out = im.copy()
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            if px[x, y][3]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < im.width and 0 <= ny < im.height and px[nx, ny][3] == 255:
-                    out.putpixel((x, y), INK)
-                    break
-    return out
 
 
 ## No building is lower than the three rows of tiles the lowest of them stands on.

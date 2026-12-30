@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import CLEAR, INK, WOOD_INK  # noqa: E402
+from kit import CLEAR, INK, WOOD_INK, outlined  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ## The unit the first drawings were made on, and the size the world is drawn at.
@@ -1586,22 +1586,6 @@ def ground():
             for i, kind in enumerate(["outer", "rows", "columns", "inner"]):
                 sheet.paste(edged(name, kind), ((4 + i) * SIZE, row * SIZE))
     return sheet
-
-
-def outlined(im, colour=INK):
-    """`im` with a 1 px outline round its opaque pixels."""
-    out = im.copy()
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            if px[x, y][3]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < im.width and 0 <= ny < im.height and px[nx, ny][3] == 255:
-                    out.putpixel((x, y), colour)
-                    break
-    return out
 
 
 WOOD = [(150, 116, 88, 255), (124, 92, 70, 255), (96, 68, 54, 255)]
