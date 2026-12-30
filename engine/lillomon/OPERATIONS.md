@@ -509,6 +509,12 @@ grass, no team of the road, no `brings` or `offers` and no dealer's stock. Dudú
 other handed-over lines of two do. Dudurrey's own technique is `capaestelar`: a hit of light with
 `sip` and `cleanse` together, which no other technique has.
 
+`patty` and `pattyreina` are written after them all and close `LAST_PAGES`: pages 146 and 147. The
+line is in one child's teams only (her first four, the six she comes back with, her squire at the
+Jousts) and she hands the first form over through `LillomonGang.STARS`, at the level `STAR_FIRST`
+gives it, under the 36 it grows at, the level the hare of the fields takes its last form, so her team is
+in its last form at the same stamps as before. Pattyreina's own technique is `trebolada`.
+
 How one is had, all of it in `LillomonJousts` (`LOST…`) and `story/jousts.gd`:
 
 - **Arturo's word**: with `ribbon_arturo` held, `justa_arturo` tells of the brother

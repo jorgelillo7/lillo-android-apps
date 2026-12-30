@@ -441,7 +441,7 @@ func _star_word(who: Dictionary) -> bool:
 	if not LillomonGang.star_due(giver, save):
 		return false
 	await _say(who.get("name", who.id), _face(who), giver + "_estrella")
-	var star := _wild(LillomonGang.STARS[giver], LillomonGang.STAR_LEVEL)
+	var star := _wild(LillomonGang.STARS[giver], LillomonGang.star_level(giver))
 	var joined := save.keep(star)
 	save.flags[LillomonGang.STAR_GIVEN + giver] = true
 	save.note_owned()

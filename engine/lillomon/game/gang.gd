@@ -10,7 +10,7 @@ const BACK := {
 		["acequion", 48, ["riada", "rociada", "guardia"], ["riada", "chatarrazo", "brio"]]],
 	"adela": [["raposal", 44], ["espadanon", 45], ["trashumon", 45], ["sisonazo", 46, ["pedorreta", "pincho", "despeine"], ["rafaga", "savia", "amago"]],
 		["atardecin", 47, ["fogonazo", "contraluz", "amago"], ["chamusquina", "clarear", "destello"]],
-		["praderon", 48, ["atolladero", "zancadilla", "brio"], ["atolladero", "polvareda", "soplido"]]],
+		["pattyreina", 48, ["trebolada", "contraluz", "amago"], ["trebolada", "clarear", "enredo"]]],
 	"bruno": [["somierana", 44], ["trasnochon", 45], ["miliarin", 45], ["graveron", 46, ["pedrada", "chorro", "guardia"], ["parapeto", "buche", "polvareda"]],
 		["rosayeso", 47, ["pedrada", "destello", "guardia"], ["parapeto", "contraluz", "brio"]],
 		["murallon", 48, ["derrumbe", "fichar", "guardia"], ["derrumbe", "polvareda", "brio"]]],
@@ -41,10 +41,12 @@ const FRIENDS := {
 		["extravion", 46, ["facturazo", "quitamiedos", "guardia"]], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
 }
 ## The one each of these hands over, once, to whoever has beaten them where it says in `star_due`: a
-## creature of one form at STAR_LEVEL. One more is one more row.
+## creature of one form at STAR_LEVEL, or the first form of a line at its level of STAR_FIRST, under
+## the one it grows at. One more is one more row.
 const STARS := {"gabriel": "palosaurio", "bruno": "algodogo", "emma": "piruetina", "manu": "relaton", "alberto": "derrapon",
-	"pablo": "encajon", "diego": "pelotazo", "javi": "tumbon"}
+	"pablo": "encajon", "diego": "pelotazo", "javi": "tumbon", "adela": "patty"}
 const STAR_LEVEL := 40
+const STAR_FIRST := {"patty": 30}
 ## The flag that keeps a star handed over, before its giver.
 const STAR_GIVEN := "star_"
 ## The flags a friendly leaves, before the friend's actor: the day of the last one won, and one won ever.
@@ -93,6 +95,11 @@ static func friend_team(id: String, best: int) -> Array:
 	var written: Array = FRIENDS[id]
 	return written.map(func(member: Array) -> Array:
 		return [member[0], clampi(best + FRIEND_OVER, int(member[1]), LillomonMonster.MAX_LEVEL), member[2] if member.size() > 2 else []])
+
+
+## The level the star of `giver` is handed over at.
+static func star_level(giver: String) -> int:
+	return int(STAR_FIRST.get(STARS[giver], STAR_LEVEL))
 
 
 ## True when `giver` has a star to hand over to this game: beaten after the Lillostela (a child's

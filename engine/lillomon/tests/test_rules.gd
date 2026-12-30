@@ -1104,7 +1104,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 145)
+	assert_eq(LillomonBestiary.SPECIES.size(), 147)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1388,7 +1388,7 @@ func test_eight_creatures_of_one_form_live_nowhere_and_have_their_pages_after_th
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 52)
+	assert_eq(finals.size(), 53)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)

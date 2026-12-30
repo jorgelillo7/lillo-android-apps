@@ -20,7 +20,7 @@ production release yet.
 
 - **The whole story**, from the first choice to the ending, and things to do after it: a board of
   trials, three legendaries to win over, stronger rematches.
-- **145 creatures**, all drawn, that grow and change form, and a bestiary that one game can
+- **147 creatures**, all drawn, that grow and change form, and a bestiary that one game can
   complete: a page never met shows a shape and a clue of where to look.
 - **Turn-based fights**: ten elements, techniques that spend breath, a rest that brings it back, and
   a temperament that counts too. Three difficulties.

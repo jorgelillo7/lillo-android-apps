@@ -624,13 +624,14 @@ func _idle() -> bool:
 	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
 
 
-func test_the_hare_is_one_child_s_star_and_on_nobody_else_s_bench() -> void:
+func test_the_rabbit_is_one_child_s_star_and_on_nobody_else_s_bench() -> void:
 	var stars: Array = LillomonGang.BACK.values().map(func(written: Array) -> String: return written[-1][0])
-	assert_eq(LillomonGang.BACK.adela[-1][0], "praderon", "her rabbit in its last form")
-	assert_eq(stars.count("praderon"), 1)
+	assert_eq(LillomonGang.BACK.adela[-1][0], "pattyreina", "her rabbit in its last form")
+	assert_eq(stars.count("pattyreina"), 1)
 	for id: String in LillomonGang.BACK:
-		var of_the_line: Array = LillomonGang.team(id, 50).filter(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) == "liebarro")
-		assert_eq(of_the_line.size(), int(id == "adela"), "nobody else carries one of the hare's line (%s)" % id)
+		var of_the_line: Array = LillomonGang.team(id, 50).filter(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) == "patty")
+		assert_eq(of_the_line.size(), int(id == "adela"), "nobody else carries one of the rabbit's line (%s)" % id)
+		assert_true(LillomonGang.team(id, 50).all(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) != "liebarro"), "and the hare of the fields is nobody's (%s)" % id)
 
 
 func test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height() -> void:
@@ -697,9 +698,14 @@ func test_a_friend_asks_for_a_friendly_a_day_that_pays_no_coin_and_costs_nothing
 
 
 func test_a_star_is_handed_over_once_by_whoever_was_already_beaten_and_goes_to_the_box_of_a_full_team() -> void:
-	assert_eq(LillomonGang.STARS.keys(), ["gabriel", "bruno", "emma", "manu", "alberto", "pablo", "diego", "javi"])
+	assert_eq(LillomonGang.STARS.keys(), ["gabriel", "bruno", "emma", "manu", "alberto", "pablo", "diego", "javi", "adela"])
 	for giver: String in LillomonGang.STARS:
-		assert_true(LillomonBestiary.SINGULAR.has(LillomonGang.STARS[giver]), "%s gives one of one form" % giver)
+		if LillomonGang.STAR_FIRST.has(LillomonGang.STARS[giver]):
+			assert_eq(LillomonBestiary.base_of(LillomonGang.STARS[giver]), LillomonGang.STARS[giver], "%s gives the first form of a line" % giver)
+			assert_lt(LillomonGang.star_level(giver), int(LillomonBestiary.SPECIES[LillomonGang.STARS[giver]].at), "under the level it grows at")
+		else:
+			assert_true(LillomonBestiary.SINGULAR.has(LillomonGang.STARS[giver]), "%s gives one of one form" % giver)
+			assert_eq(LillomonGang.star_level(giver), LillomonGang.STAR_LEVEL)
 		assert_true(LillomonBestiary.LAST_PAGES.has(LillomonGang.STARS[giver]), "with its page among the last")
 		for language: String in ["es", "en"]:
 			assert_false(LillomonTexts.for_language(language).lines(giver + "_estrella").is_empty(), "%s has words for it in %s" % [giver, language])
@@ -783,17 +789,17 @@ func test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_
 	assert_true(game.dialog._lines == game.texts.lines("bruno_back_after") or game.dialog.asking or game.dialog._lines == game.texts.lines("bruno_rematch"), "then he talks, or asks for the day's rematch")
 
 
-func test_the_fourth_of_coslada_comes_back_with_six_and_her_hare_in_its_last_form() -> void:
+func test_the_fourth_of_coslada_comes_back_with_six_and_her_rabbit_in_its_last_form() -> void:
 	var seen := {"foes": []}
 	var met := func(battle: LillomonBattle) -> void:
 		seen.foes = battle.foes.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
 		assert_true(battle.smart, "as a leader's fight")
-		assert_true(battle.foes[-1].techniques().has(LillomonTechniques.signature("praderon")), "the star uses its own technique")
+		assert_true(battle.foes[-1].techniques().has(LillomonTechniques.signature("pattyreina")), "the star uses its own technique")
 		_fell(battle)
 	_talk_to("puerto", "adela")
 	await _answer(_idle, met)
 	assert_eq(seen.foes.size(), 6)
-	assert_eq(seen.foes[-1], ["praderon", 49], "the star one under the player's best")
+	assert_eq(seen.foes[-1], ["pattyreina", 49], "the star one under the player's best")
 	assert_true(game.save.flags.get("beat_adela", false), "the first pin")
 	assert_true(LillomonGang.won(game.save, "adela"), "and the polished one")
 	assert_eq(int(game.save.bag.get("bocata", 0)), 4, "and the thing a first win gives")
@@ -1029,7 +1035,7 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_old_ones_and_legendarie
 	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "the two of the bar close the ordinary ones")
 	assert_eq(order.slice(124, 130), LillomonBestiary.OLD_ONES)
 	assert_eq(order.slice(130, 134), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
-	assert_eq(order.slice(134), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"], "and those found last close it")
+	assert_eq(order.slice(134), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty", "pattyreina"], "and those found last close it")
 	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
 	var legends: Array = LillomonMaps.legends() + LillomonJousts.GIVES
 	legends.sort()
