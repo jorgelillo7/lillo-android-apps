@@ -1017,7 +1017,7 @@ func _build_hud() -> Control:
 	weapon_badge = VBoxContainer.new()
 	weapon_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	weapon_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	weapon_badge.position.y = WEAPON_BADGE_TOP + (0 if desk == null else 24)
+	weapon_badge.position.y = WEAPON_BADGE_TOP + (0 if desk == null else 44)
 	weapon_badge.add_theme_constant_override("separation", 0)
 	weapon_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	weapon_badge.visible = false
