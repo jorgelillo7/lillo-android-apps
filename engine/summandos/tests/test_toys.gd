@@ -34,7 +34,7 @@ func test_without_the_option_nothing_of_the_desk_is_there() -> void:
 	var world := _world("")
 	assert_null(world.toys)
 	assert_null(world.desk)
-	assert_null(world.soldier_shadows)
+	assert_null(world.platoon)
 	assert_not_null(world.scenery)
 	_played(world, 3.0)
 	assert_eq(world.stood_off, Vector3.ONE, "the camera stands where it always did")

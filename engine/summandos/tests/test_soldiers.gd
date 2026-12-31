@@ -55,3 +55,20 @@ func test_the_ruler_stays_apart_from_every_squad_and_boss_for_everyone() -> void
 			for boss in SummandosPalette.BOSS_COLOURS:
 				assert_gt(LilloColours.worst_difference(boss, SummandosPalette.named(theme)[deck]), SummandosPalette.MIN_DIFFERENCE,
 					"boss %s on the %s %s" % [boss.to_html(false), theme, deck])
+
+
+## Up to the last one drawn, the whole squad stands above the screen's lower edge, and a bigger squad is seen from further.
+func test_a_big_squad_is_whole_on_the_screen() -> void:
+	var far := 0.0
+	for count in [300, 600, 1200, 1600]:
+		var rig := SummandosWorld.RIG_UPRIGHT * SummandosSoldiers.stand_off(count)
+		var view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+		assert_almost_eq(rig.z, SummandosWorld.RIG_UPRIGHT.z, 0.01)
+		assert_gt(SummandosSoldiers.reach(SummandosSoldiers.stand_off(count)), far)
+		far = SummandosSoldiers.reach(SummandosSoldiers.stand_off(count))
+		var half := tan(deg_to_rad(SummandosWorld.FOV_UPRIGHT) * 0.5) / 0.45
+		var lowest := minf(1.5, atan2(rig.x, rig.y + rig.z) + atan(half * SummandosWorld.FOOT))
+		var crowd := SummandosSoldiers.crowd(count, rig.y - rig.x / tan(lowest) - SummandosSoldiers.BEHIND, 5.0, 0.1)
+		assert_eq(crowd.points.size(), count, "everyone is drawn")
+		for point: Vector3 in crowd.points:
+			assert_lt(SummandosWorld.screen_point(view, point, SummandosWorld.FOV_UPRIGHT, true, 0.45).y, 0.985)
