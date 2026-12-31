@@ -3,6 +3,7 @@
 // camera comes near, when it springs up.
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled;
+global uniform float clock;
 uniform sampler2D drawings : source_color, filter_linear_mipmap;
 uniform vec2 cells;
 uniform vec4 card : source_color;
@@ -16,7 +17,7 @@ void vertex() {
 	float number = floor(INSTANCE_CUSTOM.r + 0.5);
 	UV = (vec2(mod(number, cells.x), floor(number / cells.x)) + UV) / cells;
 	kind = INSTANCE_CUSTOM.g;
-	float sway = sin(TIME * 1.3 + INSTANCE_CUSTOM.b * 6.28);
+	float sway = sin(clock * 1.3 + INSTANCE_CUSTOM.b * 6.28);
 	if (INSTANCE_CUSTOM.a > 0.5) {
 		float away = MODEL_MATRIX[3].z - CAMERA_POSITION_WORLD.z;
 		float up = clamp((up_from - INSTANCE_CUSTOM.b * 12.0 - away) / (up_from - up_by), 0.0, 1.0);

@@ -140,3 +140,17 @@ func test_the_settings_card_fits_with_room_both_ways_round() -> void:
 		var need := card.get_combined_minimum_size()
 		assert_lte(need.y, size.y - 160.0, "%s: %d tall" % [size, need.y])
 		assert_lte(need.x, size.x - 32.0, "%s: %d wide" % [size, need.x])
+
+
+func test_a_paused_run_stands_still_to_its_drawings() -> void:
+	game._start("play", 1)
+	await wait_process_frames(2)
+	var before: float = game.world.desk.clock
+	await wait_process_frames(3)
+	assert_gt(game.world.desk.clock, before)
+	get_tree().paused = true
+	before = game.world.desk.clock
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(game.world.desk.clock, before, "the clock its shaders move by")
+	get_tree().paused = false

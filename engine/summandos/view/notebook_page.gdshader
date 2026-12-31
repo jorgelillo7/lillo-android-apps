@@ -2,6 +2,7 @@
 // twice a second, as in a cartoon drawn by hand.
 shader_type spatial;
 render_mode unshaded, fog_disabled;
+global uniform float clock;
 uniform sampler2D drawing : source_color, repeat_enable, filter_linear_mipmap;
 uniform vec4 paper : source_color;
 uniform vec4 line : source_color;
@@ -16,7 +17,7 @@ float ruled(float at) {
 }
 void fragment() {
 	vec2 at = vec2((UV.x - 0.5) * size.x, (1.0 - UV.y) * size.y);
-	float beat = floor(TIME * 2.0);
+	float beat = floor(clock * 2.0);
 	vec2 shake = 0.22 * vec2(sin(at.y * 0.35 + beat * 2.4), sin(at.x * 0.3 + beat * 4.1));
 	vec2 spot = (at + shake) / wide;
 	// Above the drawing its sky goes on, mirrored.

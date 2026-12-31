@@ -2,11 +2,12 @@
 // and a stretch as it rises. Each one's own size sets its beat, so a wave never hops in step.
 shader_type spatial;
 render_mode unshaded;
+global uniform float clock;
 uniform vec4 ink : source_color;
 uniform vec4 shine : source_color = vec4(0.85, 0.75, 1.0, 1.0);
 uniform float hop = 0.3;
 void vertex() {
-	float beat = TIME * 7.0 + length(MODEL_MATRIX[0].xyz) * 251.0;
+	float beat = clock * 7.0 + length(MODEL_MATRIX[0].xyz) * 251.0;
 	float up = abs(sin(beat));
 	float tall = mix(0.8, 1.14, up);
 	VERTEX.y = VERTEX.y * tall + hop * up * up;

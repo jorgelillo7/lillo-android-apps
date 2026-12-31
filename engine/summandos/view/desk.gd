@@ -9,6 +9,8 @@ const MODELS := "res://assets/desk/desk.glb"
 
 var palette: Dictionary
 var plain: SummandosDeskPlain
+## Seconds the world has been going: what its shaders move by, so that a paused run stands still.
+var clock := 0.0
 var notebook: SummandosNotebook
 
 
@@ -19,6 +21,11 @@ func _init(colours: Dictionary) -> void:
 	add_child(plain)
 	notebook = SummandosNotebook.new(palette)
 	add_child(notebook)
+
+
+func _process(delta: float) -> void:
+	clock = fmod(clock + delta, 3600.0)
+	RenderingServer.global_shader_parameter_set(&"clock", clock)
 
 
 ## The paint of the things on the desk, for one standing on the ruler.

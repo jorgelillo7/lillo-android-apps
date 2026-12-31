@@ -31,11 +31,11 @@ still="$("$ADB" shell 'cmp -s /sdcard/paused-a.png /sdcard/paused-b.png && echo 
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 1   # on the pause card, back carries on
 sleep 45              # long enough for level 1 to end, won or lost
 shot result
-at 0.50 0.585 4       # Again (the first button on the card)
+at 0.50 0.61 4        # Again on a lost card, Next level on a won one (the first button)
 shot run_again
 sleep 45
 shot result_again
-at 0.50 0.64 3        # the second button: Levels on a lost card, Again on a won one
+at 0.50 0.665 3       # the second button: Levels on a lost card, Again on a won one
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # once, back to the menu (on the menu it leaves the game)
 shot after_result
 "$ADB" shell settings put system user_rotation 1

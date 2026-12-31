@@ -148,10 +148,13 @@ menu after an endless or daily level, and say so ("Levels" or "Menu").
 #### Scenario: pausing on the phone
 - **WHEN** the pause button is tapped during level 1 on the emulator **THEN** two screens taken 3 s apart are the same, and back carries on to the result card
 
-> **GAP — no GUT test that a paused run stands still.** Pausing stops the whole scene tree, GUT's
-> runner with it, so GUT checks only that back pauses the tree and carries on (below); the emulator
-> smoke test (`engine/summandos/tools/smoke_test.sh`) checks the frozen frames. Where the buttons
-> lead is decided by `SummandosCards`, which is tested.
+- **WHEN** a run is paused **THEN** the clock its drawings sway and hop by stops too
+- *Verifies:* `test_a_paused_run_stands_still_to_its_drawings`
+
+> **GAP — no GUT test that the screen of a paused run stands still.** Pausing stops the whole scene
+> tree, GUT's runner with it, so GUT checks the drawings' clock and that back pauses the tree and
+> carries on (below); the emulator smoke test (`engine/summandos/tools/smoke_test.sh`) checks the
+> frozen frames. Where the buttons lead is decided by `SummandosCards`, which is tested.
 
 #### Scenario: where the cards' buttons lead
 - **WHEN** an endless level is paused **THEN** its card has no Again; a paused rank or daily level's card has it
