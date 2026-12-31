@@ -23,6 +23,7 @@ sys.path.insert(0, str(GAME.parent.parent / "scripts"))
 from store_assets import phone_frame  # noqa: E402
 
 FONT = GAME.parent / "core/addons/lillo_core/fonts/LuckiestGuy-Regular.ttf"
+ICON, ICON_LINE = (47, 155, 255), (78, 172, 255)
 PAGE, LINE, MARGIN, INK, WHITE = (172, 222, 255), (125, 192, 238), (240, 110, 130), (39, 48, 107), (255, 254, 249)
 CRAYONS = [(255, 91, 107), (255, 201, 40), (69, 176, 250), (93, 203, 99), (255, 150, 50)]
 HEADLINES = {
@@ -43,7 +44,12 @@ POSES = {
     "sharpener": "--who=Skeleton_Warrior.glb --turn=-0.45",
     "scissors": "--who=Skeleton_Rogue.glb --turn=-0.4",
     "glue": "--who=Necromancer.glb --turn=-0.45",
+    "run-0": "--who=crossbow --clip=Running_A --at=0.0 --turn=0.95",
+    "run-1": "--who=crossbow --clip=Running_A --at=0.2 --turn=0.95",
+    "run-2": "--who=crossbow --clip=Running_A --at=0.4 --turn=0.95",
+    "run-3": "--who=crossbow --clip=Running_A --at=0.6 --turn=0.95",
 }
+SLATE, SLATE_LIGHT, WOOD, WOOD_DARK = (12, 128, 122), (34, 150, 142), (214, 150, 84), (150, 92, 44)
 
 
 def grown(alpha: Image.Image, by: float) -> Image.Image:
@@ -71,13 +77,13 @@ def pose(folder: Path, name: str) -> Image.Image:
     return image.crop(image.getbbox())
 
 
-def page(width: int, height: int, pitch: float, line: int, margin: float | None = None) -> Image.Image:
-    image = Image.new("RGBA", (width, height), PAGE + (255,))
+def page(width: int, height: int, pitch: float, line: int, margin: float | None = None, paper: tuple = PAGE, ink: tuple = LINE) -> Image.Image:
+    image = Image.new("RGBA", (width, height), paper + (255,))
     pen = ImageDraw.Draw(image)
     for i in range(int(max(width, height) / pitch) + 2):
         at = round((i + 0.5) * pitch)
-        pen.line([(at, 0), (at, height)], fill=LINE, width=line)
-        pen.line([(0, at), (width, at)], fill=LINE, width=line)
+        pen.line([(at, 0), (at, height)], fill=ink, width=line)
+        pen.line([(0, at), (width, at)], fill=ink, width=line)
     if margin is not None:
         pen.line([(margin, 0), (margin, height)], fill=MARGIN, width=line * 2)
     return image
@@ -109,12 +115,12 @@ def icon(folder: Path) -> None:
     figure = Image.new("RGBA", (size, size))
     lead = pose(folder, "lead")
     # So near that his feet are out of the picture: a face reads at 48 pixels, a whole pencil does not.
-    tall = 82 * unit
+    tall = 80 * unit
     lead = sticker(lead.resize((round(lead.width * tall / lead.height), tall), Image.LANCZOS), 1.1 * unit, 1.3 * unit)
     cross = sticker(plus(27 * unit), 1.1 * unit, 1.3 * unit)
-    with_shadow(figure, lead, (51 * unit - lead.width / 2, 23 * unit), 1.2 * unit)
-    with_shadow(figure, cross, (71 * unit - cross.width / 2, 68 * unit - cross.height / 2), 1.2 * unit)
-    back = page(size, size, 12 * unit, round(0.7 * unit))
+    with_shadow(figure, lead, (50 * unit - lead.width / 2, 25 * unit), 1.2 * unit)
+    with_shadow(figure, cross, (74 * unit - cross.width / 2, 75 * unit - cross.height / 2), 1.2 * unit)
+    back = page(size, size, 12 * unit, round(0.7 * unit), None, ICON, ICON_LINE)
     small = lambda image, side: image.resize((side, side), Image.LANCZOS)  # noqa: E731
     small(figure, 432).save(folder / "adaptive_foreground_432.png", optimize=True)
     small(back, 432).convert("RGB").save(folder / "adaptive_background_432.png", optimize=True)
@@ -160,41 +166,58 @@ def letters(text: str, size: int) -> Image.Image:
     return out
 
 
-def feature(folder: Path, locale: str, title: str, line: str) -> None:
+def gate(k: int, words: str) -> Image.Image:
+    """The game's gate: a blackboard in a wooden frame on two posts, with `words` in chalk."""
+    image = Image.new("RGBA", (300 * k, 330 * k))
+    pen = ImageDraw.Draw(image)
+    for x in (16, 258):
+        pen.rounded_rectangle([x * k, 40 * k, (x + 26) * k, 326 * k], 5 * k, fill=WOOD_DARK)
+        pen.rounded_rectangle([x * k, 40 * k, (x + 18) * k, 326 * k], 5 * k, fill=WOOD)
+    pen.rounded_rectangle([2 * k, 4 * k, 298 * k, 168 * k], 9 * k, fill=WOOD_DARK)
+    pen.rounded_rectangle([2 * k, 4 * k, 298 * k, 161 * k], 9 * k, fill=WOOD)
+    pen.rectangle([17 * k, 18 * k, 283 * k, 147 * k], fill=SLATE)
+    pen.polygon([(190 * k, 18 * k), (232 * k, 18 * k), (150 * k, 147 * k), (108 * k, 147 * k)], fill=SLATE_LIGHT)
+    font = ImageFont.truetype(str(FONT), 128 * k)
+    pen.text((150 * k, 90 * k), words, font=font, fill=WHITE, anchor="mm", stroke_width=5 * k, stroke_fill=INK)
+    return image
+
+
+def feature(folder: Path, locale: str, title: str) -> None:
+    """A squad of small pencils running along the ruler to a gate that doubles it, with the bosses past it."""
     k = 2
     image = page(1024 * k, 500 * k, 42 * k, 2 * k, 60 * k)
-    # A ruler lies along the foot, for them all to stand on.
     pen = ImageDraw.Draw(image)
-    top = 405 * k
+    top = 385 * k
     pen.rectangle([0, top, 1024 * k, 500 * k], fill=(255, 178, 92))
     pen.rectangle([0, top, 1024 * k, top + 5 * k], fill=INK)
     small = ImageFont.truetype(str(FONT), 24 * k)
     for i in range(65):
         x = (10 + i * 16) * k
-        pen.line([(x, top + 5 * k), (x, top + (30 if i % 5 == 0 else 18) * k)], fill=(160, 92, 40), width=2 * k)
+        pen.line([(x, 500 * k), (x, (474 if i % 5 == 0 else 484) * k)], fill=(160, 92, 40), width=2 * k)
         if i % 5 == 0:
-            pen.text((x + 5 * k, top + 50 * k), str(i // 5), font=small, fill=(160, 92, 40), anchor="lm")
-    for name, x, foot, tall in (("sky", 78, 428, 200), ("orange", 268, 426, 235), ("lead", 172, 452, 285),
-                                ("scissors", 772, 428, 200), ("glue", 955, 428, 222), ("sharpener", 868, 456, 262)):
-        figure = pose(folder, name)
-        figure = figure.resize((round(figure.width * tall * k / figure.height), tall * k), Image.LANCZOS)
-        figure = sticker(figure, 3.5 * k, 5 * k)
+            pen.text((x + 5 * k, 462 * k), str(i // 5), font=small, fill=(160, 92, 40), anchor="lm")
+
+    def stand(figure: Image.Image, x: float, foot: float, tall: float, ink: float = 3.5, paper: float = 5) -> None:
+        figure = figure.resize((round(figure.width * tall * k / figure.height), round(tall * k)), Image.LANCZOS)
+        figure = sticker(figure, ink * k, paper * k)
         # An element may run off the side.
         spot = Image.new("RGBA", (image.width + 800, image.height))
-        with_shadow(spot, figure, (400 + x * k - figure.width / 2, foot * k - figure.height), 6 * k)
+        with_shadow(spot, figure, (400 + x * k - figure.width / 2, foot * k - figure.height), 4 * k)
         image.alpha_composite(spot.crop((400, 0, 400 + image.width, image.height)))
+
+    stand(pose(folder, "scissors"), 838, 414, 182)
+    stand(pose(folder, "glue"), 968, 414, 196)
+    stand(pose(folder, "sharpener"), 905, 448, 200)
+    stand(gate(k, "x2"), 640, 424, 262)
+    # Rows from the back to the front, each a step ahead of the last, and the leader out in front.
+    for row, (foot, count) in enumerate(((398, 8), (418, 8), (440, 8))):
+        for i in range(count):
+            stand(pose(folder, f"run-{(i * 3 + row) % 4}"), 34 + i * 59 + row * 16 + (0, 11, -5, 7, -9)[(i * 2 + row * 3) % 5], foot + 5 * (i % 2), 92 + row * 6, 1.8, 2)
+    stand(pose(folder, "run-1"), 590, 446, 138, 2.5, 3.5)
     name = letters(title, 118 * k)
-    wide = min(1.0, 640 * k / name.width)
+    wide = min(1.0, 700 * k / name.width)
     name = name.resize((round(name.width * wide), round(name.height * wide)), Image.LANCZOS)
-    with_shadow(image, name, ((image.width - name.width) / 2, 26 * k), 6 * k)
-    font = ImageFont.truetype(str(FONT), 27 * k)
-    pen = ImageDraw.Draw(image)
-    for i, words in enumerate(line.split("|")):
-        half = font.getlength(words) / 2 + 18 * k
-        y = (222 + i * 54) * k
-        pen.rounded_rectangle([512 * k - half, y - 21 * k, 512 * k + half, y + 23 * k], 10 * k, fill=INK)
-        pen.rounded_rectangle([512 * k - half + 3 * k, y - 18 * k, 512 * k + half - 3 * k, y + 17 * k], 8 * k, fill=WHITE)
-        pen.text((512 * k, y + 1 * k), words, font=font, fill=INK, anchor="mm")
+    with_shadow(image, name, ((image.width - name.width) / 2, 12 * k), 6 * k)
     image.resize((1024, 500), Image.LANCZOS).convert("RGB").save(folder / f"feature-graphic-{locale}.png", optimize=True)
 
 
@@ -222,8 +245,8 @@ def main() -> None:
         if (folder / "raw" / f"{name}.png").exists():
             card(folder / "raw" / f"{name}.png", lines).save(folder / f"phone-{name}.png", optimize=True)
     icon(folder)
-    feature(folder, "es-ES", "SUMANDOS", "Mates de cabeza|Un pelotón enorme|Sin anuncios")
-    feature(folder, "en-US", "SUMMANDOS", "Mental maths|A huge squad|No ads")
+    feature(folder, "es-ES", "SUMANDOS")
+    feature(folder, "en-US", "SUMMANDOS")
 
 
 if __name__ == "__main__":
