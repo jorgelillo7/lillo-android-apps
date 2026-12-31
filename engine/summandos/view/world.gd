@@ -36,9 +36,9 @@ const BOARD_NEAR := 16.0
 const BOARD_FAR := 48.0
 const BOARD_GROWTH := 1.9
 const BOARD_LIFT := 1.6
+const BOARD_SIDEWAYS := Vector2(1.6, 1.0)
 ## How much of the camera's stepping back for a big squad the signs near by make up for, a share.
 const NEAR_BOARDS := 0.6
-const BOARD_SIDEWAYS := Vector2(1.6, 1.0)
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -62,6 +62,8 @@ const EDGE := 0.45
 const LEADER_KEEPS := 0.55
 ## How much of the run's stepping back for a big squad the camera keeps in a boss fight, a share.
 const FIGHT_KEEPS := 0.35
+## The seconds the camera takes to go back to the run's place once the boss has fallen.
+const FIGHT_LETS_GO := 0.6
 ## How far down from the middle of the screen the last soldier's feet are, a share of its half.
 const FOOT := 0.94
 ## The squad seen from behind is a field of hoods: bigger heads, a body painted darker than the
@@ -125,12 +127,12 @@ const COUNT_ABOVE := Vector3(0, 2.25, 0)
 const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
 const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
+const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 ## The size and opacity of a designed squad's count while there is something to shoot, and the seconds it takes to move.
 const COUNT_NEAR := Vector2(0.8, 0.7)
 const BUSY_SECONDS := 0.3
 ## Where it stands then: its height over the ground and how far behind the leader, in metres.
 const COUNT_ON_ROWS := Vector2(0.7, -2.1)
-const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 ## After a gate the count runs up (or down) to the new number over this many seconds, flashing
 ## the gain or loss colour.
 const COUNT_UP_SECONDS := 0.45
@@ -163,6 +165,8 @@ var dressed := 0.0
 var bump := 0.0
 ## How far the count has moved out of the way of a fight, 0 to 1.
 var busy := 0.0
+## How far the camera is in the boss fight's place, 0 to 1.
+var filmed := 0.0
 ## Seconds since the boss was left alone with the squad, or -1 before: see _reveal.
 var revealed := -1.0
 ## The leader's clip while the squad shoots.
@@ -267,6 +271,7 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 		dressed = level.start_soldiers
 	bump = 0.0
 	busy = 0.0
+	filmed = 0.0
 	revealed = -1.0
 	last_soldiers = level.start_soldiers
 	count_left = 0.0
@@ -934,7 +939,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		bump = maxf(0.0, bump - delta)
 	pulled = lerpf(pulled, pull_back(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
-	var view := _view_for(fight)
+	filmed = maxf(fight, move_toward(filmed, fight, delta / FIGHT_LETS_GO)) if platoon else fight
+	var view := _view_for(filmed)
 	var push := _push_in()
 	if platoon:
 		camera.fov = lerpf(full_fov, full_fov * PUSH.x, push)
