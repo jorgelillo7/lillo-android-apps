@@ -10,9 +10,8 @@ uniform vec4 edge : source_color = vec4(0.1, 0.05, 0.05, 1.0);
 varying float age;
 varying float luck;
 varying vec3 tint;
-// A streak's kind: 0 whole, 1 double, 2 broken into dabs; and its length, in metres.
+// A streak's kind: 0 whole, 1 double, 2 a ribbon.
 varying float kind;
-varying float reach;
 void vertex() {
 	float passed = clock - INSTANCE_CUSTOM.x;
 	float life = INSTANCE_CUSTOM.y;
@@ -38,7 +37,6 @@ void vertex() {
 		float head = min(passed, landed);
 		float tail = max(0.0, passed - MODEL_MATRIX[1].y);
 		kind = MODEL_MATRIX[2].y;
-		reach = length(speed) * max(0.0, head - min(tail, landed));
 		vec3 ahead = normalize(speed);
 		vec3 side = vec3(ahead.z, 0.0, -ahead.x);
 		world = start + speed * mix(min(tail, landed), head, VERTEX.y + 0.5) + side * VERTEX.x * size;
@@ -60,21 +58,17 @@ void fragment() {
 		float lumps = 0.78 + 0.12 * sin(atan(p.y, p.x) * 5.0 + luck * 30.0);
 		ALPHA = 0.8 * (1.0 - smoothstep(lumps - 0.3, lumps, r)) * (1.0 - age) * (1.0 - age * 0.4);
 	} else if (look == 2) {
-		// Narrow at the tail; white, then the paint, a dark edge that lifts it off the wood and a thin light one
-		// that lifts it off a floor of its own colour.
+		// Narrow at the tail; white, then the paint, and a dark edge that lifts it off the wood and off a
+		// floor of its own colour. A ribbon is all paint and comes to a point.
 		float along = 1.0 - UV.y;
 		float off = abs(p.x);
 		if (kind > 0.5 && kind < 1.5) {
 			off = abs(off - 0.55) / 0.42;
 		}
-		off /= mix(0.25, 1.0, sqrt(along));
-		if (kind > 1.5) {
-			float dash = abs(fract((1.0 - along) * reach / 1.0) - 0.45) / 0.42;
-			off = length(vec2(off, dash));
-		}
+		float ribbon = step(1.5, kind);
+		off /= mix(mix(0.25, 1.0, sqrt(along)), 0.04 + 0.96 * along, ribbon);
 		float blur = max(fwidth(off), 0.02) * 1.5;
-		ALBEDO = mix(mix(mix(tint, vec3(1.0), 0.85), tint, smoothstep(0.2, 0.3, off)), edge.rgb, smoothstep(0.58, 0.66, off));
-		ALBEDO = mix(ALBEDO, vec3(1.0), smoothstep(0.8, 0.86, off));
+		ALBEDO = mix(mix(mix(tint, vec3(1.0), 0.85), tint, max(ribbon, smoothstep(0.26, 0.36, off))), edge.rgb, smoothstep(0.66, 0.74, off));
 		ALPHA = (1.0 - smoothstep(1.0 - blur, 1.0, off)) * smoothstep(0.0, 0.25, along);
 	} else {
 		float turn = atan(p.y, p.x) + luck * 6.28;

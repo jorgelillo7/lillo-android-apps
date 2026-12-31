@@ -9,7 +9,9 @@ const MODELS := "res://assets/desk/toys.glb"
 const HELD := ["crossbow", "stapler", "pen"]
 ## Seconds between two spurts of shavings off a boss being shot, and between two damage numbers.
 const CHIP_EVERY := 0.14
-const NUMBER_EVERY := 0.6
+const NUMBER_EVERY := 1.25
+## What the player must see coming is drawn after every shot, and before the numbers.
+const WARNING_PRIORITY := 5
 ## How high up a boss the shots go, a share of its height.
 const BOSS_AIM := 0.42
 ## Shots go to its flanks: how far from its middle, a share of its height, none lands.
@@ -27,7 +29,6 @@ var chip_wait := 0.0
 var number_wait := 0.0
 ## The boss's health when the last damage number rose.
 var hurt_from := -1.0
-var number_side := 1.0
 ## Whether the squad was shooting when last drawn.
 var firing := false
 ## Where the boss was last seen alive, or Vector3.INF.
@@ -74,10 +75,11 @@ func draw(run: SummandosRun, muzzles: Dictionary, boss: Node3D, boss_height: flo
 	firing = false
 	if run.state != SummandosRun.State.RUNNING or run.soldiers <= 0:
 		return
+	var leader_x := SummandosWorld.world_x(run.x)
 	var mob := blots.front()
 	if not mob.is_empty():
 		firing = true
-		arsenal.shoot(run.damage, run.soldiers, muzzles, mob.at, mob.wide, delta)
+		arsenal.shoot(run.damage, run.soldiers, muzzles, mob.at, mob.wide, delta, leader_x)
 		return
 	var wave := run.target()
 	if not wave.get("boss", false):
@@ -85,7 +87,7 @@ func draw(run: SummandosRun, muzzles: Dictionary, boss: Node3D, boss_height: flo
 	firing = true
 	# At its body: hits at its feet would hide what it stands on.
 	var front := Vector3(SummandosWorld.world_x(wave.x), maxf(1.1, boss_height * BOSS_AIM), wave.z)
-	arsenal.shoot(run.damage, run.soldiers, muzzles, front, boss_height * 0.36, delta, boss_height * BOSS_CLEAR)
+	arsenal.shoot(run.damage, run.soldiers, muzzles, front, boss_height * 0.36, delta, leader_x, boss_height * BOSS_CLEAR)
 	_chip(front, boss_height, delta)
 	_count_damage(wave, boss, boss_height, delta)
 
@@ -135,8 +137,7 @@ func _count_damage(wave: Dictionary, boss: Node3D, height: float, delta: float) 
 	hurt_from = wave.damage_taken
 	if lost <= 0:
 		return
-	number_side = -number_side
-	var label := LilloFx.rising_text(self, boss.position + Vector3(number_side * height * 0.36, height * 0.72, -height * 0.3),
+	var label := LilloFx.rising_text(self, boss.position + Vector3(height * 0.4, height * 0.72, -height * 0.3),
 		str(lost), palette.flash, palette.outline)
 	label.font = SummandosWorld.gate_font()
 	label.font_size = 84
@@ -160,12 +161,20 @@ func dust(at: Vector3, colour: Color) -> void:
 			randf_range(0.1, 0.2), 0.7, palette.chalk, 13.0, 6.0)
 
 
-## A ball of ink for the bosses that throw from afar.
+## The red ground where a ball of ink will land, drawn over everything but the ball.
+func danger() -> StandardMaterial3D:
+	var red := LilloMaterials.flat(palette.landing, true)
+	red.no_depth_test = true
+	red.render_priority = WARNING_PRIORITY
+	return red
+
+
+## A ball of ink for the bosses that throw from afar, drawn over the squad's own shots.
 func ink_ball() -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://view/toy.gdshader")
-	paint.set_shader_parameter("light_tint", palette.ink)
-	paint.set_shader_parameter("shade_tint", palette.ink * Color(0.5, 0.5, 0.6))
+	paint.shader = preload("res://view/ink_ball.gdshader")
+	paint.set_shader_parameter("ink", palette.ink)
+	paint.render_priority = WARNING_PRIORITY + 1
 	return paint
 
 

@@ -1,6 +1,6 @@
 ## What the squad shoots in the desk world, always on a streak of the squad's own colour, by weapon: stubby
 ## pencils like the soldiers from the ruler crossbow, big staples in pairs with a double streak from the
-## stapler (×2) and paper darts folded out of the notebook with a dotted one from the pen (×3). A picture of the fire and no more: how hard the squad
+## stapler (×2) and paper darts folded out of the notebook with a tapered ribbon from the pen (×3). A picture of the fire and no more: how hard the squad
 ## hits is SummandosRun's. The stream leaves the whole front of the crowd and thickens with it. Shots fly
 ## low, under LOW metres, so none crosses the numbers on a gate.
 class_name SummandosArsenal
@@ -12,11 +12,15 @@ const MUZZLE := 0.55
 ## Each weapon: shots a second from a handful of soldiers and from a CROWD, their speed (m/s) and size, and
 ## the width and the seconds of the streak behind each.
 const WEAPONS := [
-	{"few": 22.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.52, "tail": 0.17},
+	{"few": 22.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.52, "tail": 0.1},
 	{"few": 18.0, "many": 66.0, "speed": 34.0, "size": 0.85, "wide": 0.8, "tail": 0.12},
-	{"few": 13.0, "many": 46.0, "speed": 24.0, "size": 1.15, "wide": 0.8, "tail": 0.24},
+	{"few": 11.0, "many": 28.0, "speed": 24.0, "size": 0.75, "wide": 0.5, "tail": 0.26},
 ]
 const CROWD := 420.0
+## The most darts in the air at once.
+const DARTS := 14
+## How far to each side of the leader, in metres, no shot starts: he and the ground at his feet stay in sight.
+const LEADER_ROOM := 0.75
 ## The hop of whoever shot, in seconds, and how wide a stream stays when its target is narrower, a share of
 ## the squad's own front.
 const HOP := 0.16
@@ -39,6 +43,8 @@ var pools: Array[SummandosBits] = []
 ## Shots owed and not yet thrown, and all thrown so far.
 var owed := 0.0
 var shots := 0
+## The seconds each dart in the air has left.
+var flights: Array[float] = []
 ## Soldier (his place in the crowd) -> seconds left of his hop.
 var hops := {}
 
@@ -53,11 +59,11 @@ func _init(meshes: Dictionary, palette: Dictionary) -> void:
 	stars = SummandosBits.soft(SummandosBits.Soft.STAR, 40)
 	stubs = SummandosBits.solid(SummandosDesk.rimmed(SummandosDesk.painted(meshes.stub, palette.squad), 0.05, rim), SummandosBits.Solid.SHOT, 50, palette)
 	staples = SummandosBits.solid(SummandosDesk.rimmed(meshes.staple, 0.055, rim), SummandosBits.Solid.SHOT, 70, palette)
-	darts = SummandosBits.solid(SummandosDesk.rimmed(meshes.dart, 0.05, rim), SummandosBits.Solid.SHOT, 34, palette)
+	darts = SummandosBits.solid(SummandosDesk.rimmed(meshes.dart, 0.05, rim), SummandosBits.Solid.SHOT, DARTS, palette)
 	var scrap := BoxMesh.new()
 	scrap.size = Vector3(0.22, 0.015, 0.14)
 	confetti = SummandosBits.solid(scrap, SummandosBits.Solid.TUMBLE, 120, palette)
-	for each in [strokes, stars]:
+	for each: SummandosBits in [strokes, stars]:
 		each.paint_edge(edge)
 	pools = [strokes, pops, stubs, staples, darts, stars, confetti]
 	for each in pools:
@@ -66,6 +72,7 @@ func _init(meshes: Dictionary, palette: Dictionary) -> void:
 
 func reset() -> void:
 	hops.clear()
+	flights.clear()
 	owed = 0.0
 	for each in pools:
 		each.clear()
@@ -89,6 +96,9 @@ static func rate(kind: int, soldiers: int) -> float:
 func pass_time(delta: float) -> void:
 	for each in pools:
 		each.pass_time(delta)
+	for i in flights.size():
+		flights[i] -= delta
+	flights.assign(flights.filter(func(left: float) -> bool: return left > 0.0))
 	for who in hops.keys():
 		hops[who] -= delta
 		if hops[who] <= 0.0:
@@ -96,9 +106,10 @@ func pass_time(delta: float) -> void:
 
 
 ## Fires at `target` (the front of what is being shot, `wide` metres to each side) from `muzzles`, the
-## places of the soldiers along the crowd's front ({their number: place}), for a squad of `soldiers`.
+## places of the soldiers along the crowd's front ({their number: place}), for a squad of `soldiers` whose leader
+## stands at `leader_x`.
 ## None ends nearer than `clear` metres to its middle, so what stands there stays in sight.
-func shoot(damage: float, soldiers: int, muzzles: Dictionary, target: Vector3, wide: float, delta: float, clear := 0.0) -> void:
+func shoot(damage: float, soldiers: int, muzzles: Dictionary, target: Vector3, wide: float, delta: float, leader_x: float, clear := 0.0) -> void:
 	if muzzles.is_empty():
 		return
 	var kind := weapon_for(damage)
@@ -115,9 +126,13 @@ func shoot(damage: float, soldiers: int, muzzles: Dictionary, target: Vector3, w
 	var half := maxf(0.6, (right - left) * 0.5)
 	while owed >= 1.0:
 		owed -= 1.0
+		if kind == 2 and flights.size() >= DARTS:
+			continue
 		var shooter: int = who[randi() % who.size()]
 		hops[shooter] = HOP
 		var from: Vector3 = muzzles[shooter] + Vector3(randf_range(-0.25, 0.25), MUZZLE, 0.35)
+		if absf(from.x - leader_x) < LEADER_ROOM:
+			from.x = leader_x + LEADER_ROOM * (1.0 if from.x >= leader_x else -1.0)
 		# Side by side as they left, only drawn together as much as the target asks.
 		var across := (from.x - middle) / half * maxf(wide, half * SPREAD) + randf_range(-0.35, 0.35)
 		if absf(across) < clear:
@@ -140,6 +155,7 @@ func _throw(kind: int, from: Vector3, to: Vector3, after: float) -> void:
 			for side in [-0.3, 0.3]:
 				staples.throw(from + Vector3(side, 0.04, 0), speed, weapon.size, life, Color.WHITE, 0.0, 0.0, Vector3.ZERO, after)
 		2:
+			flights.append(life + after)
 			darts.throw(from, speed, weapon.size, life, Color.WHITE, 0.0, 9.0, Vector3(0.0, 0.0, 1.0), after)
 			for c in 4:
 				var out := Vector3(randf_range(-1, 1), randf_range(0.8, 1.5), randf_range(-0.8, 0.4)) * 3.6
