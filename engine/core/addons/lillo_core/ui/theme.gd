@@ -73,11 +73,16 @@ static func title(text: String, font_size: int) -> Label:
 ## The look every card takes instead of the plain dark one, when a game sets it (an illustrated
 ## frame as a StyleBoxTexture, say); null keeps the dark rounded card.
 static var card_frame: StyleBox
+## What a game may change with it: the colour of the plain text on a card (dark, on a pale frame) and a
+## theme for whatever stands on one, over the screen's own; null adds none.
+static var card_ink := Color.WHITE
+static var card_theme: Theme
 
 
 ## A dark rounded card to hold text and buttons over a busy scene, or `card_frame` when set.
 static func card(outline: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.theme = card_theme
 	if card_frame:
 		panel.add_theme_stylebox_override("panel", card_frame)
 		return panel

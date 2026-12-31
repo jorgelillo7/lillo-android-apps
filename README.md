@@ -111,9 +111,8 @@ Every change goes the same way, small enough to review in one sitting:
 5. **Releases**: a PR with the version bump and the notes in every language (the
    `release-android-app` skill), then the **Release** workflow publishes it from `master`: to
    internal testing, on to open testing or production (which waits for an approval), store listing
-   included. A game's bundle is uploaded from the Mac instead (`scripts/engine-release.sh`), since it
-   can carry bought models that are not in the repo; the workflow promotes it and
-   publishes its listing
+   included. A game's bundle is uploaded from the Mac instead (`scripts/engine-release.sh`), where
+   its slim engine is built; the workflow promotes it and publishes its listing
    ([docs/publishing-on-google-play.md](docs/publishing-on-google-play.md#6-release)).
 
 What every Compose app gets from the shared pieces: the same page and components, per-app language,
@@ -137,7 +136,6 @@ source scripts/env.sh                                      # Android Studio's JD
 A game needs only Godot, which the script downloads at the pinned version:
 
 ```bash
-scripts/engine-assets.sh engine/summandos                  # its 3D models (only Summandos has any to fetch)
 scripts/godot.sh --path engine/summandos                   # open it in the editor and press play
 ```
 

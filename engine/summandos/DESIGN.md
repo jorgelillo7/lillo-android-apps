@@ -1,153 +1,108 @@
 # Summandos: design
 
-Cartoon, warm and loud, in the genre's language (big numbers, a crowd you can count, a boss)
-with our own art. Colours live in `game/palette.gd`; change them there, nowhere else.
+The game happens on a child's desk: a squad of pencils runs along a ruler laid across an open
+notebook, against blots of ink, with a boss out of the pencil case at the end. Toys with thick outlines
+and flat colour in the run; paper, crayon and stickers on the screens. Everything is our own, made by
+scripts. Colours live in `game/palette.gd`; change them there, nowhere else.
 
 ## Palettes
 
-| | Sunset (default) | Night (Settings toggle) |
+| | Day (`sunset`, default) | Night (Settings toggle) |
 |---|---|---|
-| Sky | `#FF8F6B` → `#FFD3A8` | `#070A1A` → `#26305E` |
-| Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490`; any squad colour shines a little (`squad_glow`) so the blue night light does not turn orange brown |
-| Enemies | purple `#7B3FD1` | neon pink `#FF3D8B` |
-| Boss | `#9B2FD1`, belly `#F2A6E0` | `#E11D74`, belly `#FFB3D1` |
-| Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
-| Hurt (soldiers a boss's blow eats) | red `#FF3B30` | `#FF5C5C` |
-| Gain (the count after a gate that grows the squad; a loss flashes Hurt) | green `#7CFF6B` | `#9CFF57` |
+| Squad | teal `#13A89E`, dark `#0B5E58` | cyan `#22D3EE`, `#0E7490`; any squad colour shines a little (`squad_glow`) so the blue light does not turn orange brown |
+| Enemies | purple ink `#46208F` | `#A63DF0` |
+| Ruler | wood `#DDB27C`, brown engraving; steel under an orange squad | dark violet `#3B3152`, pale engraving |
+| Pages, one after another | sky blue, yellow, green, pink | the same four, dark |
+| Accent (numbers, stars) | gold `#FFD23F` | `#FFD60A` |
+| Hurt (soldiers a boss's blow eats, a gate that shrinks) | red `#FF3B30` | `#FF5C5C` |
+| Gain (the count after a gate that grows the squad) | green `#7CFF6B` | `#9CFF57` |
 | Outline | `#3A1C0E` | `#000000` |
-| Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
-| Gate signs: grows / shrinks / grown-up | `#0C807A` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
-| River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
-| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#3A4C96`, lip `#24306A`, props tinted `#8490CC` |
-| Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |
-
-Squad against enemies is teal against purple: told apart with red–green colour blindness, and
-unlike the red-and-blue of the games this genre is known for.
+| Gate boards: grows / shrinks / grown-up | `#0C807A` / `#6A2FC0` / `#2A1838` | `#0B6F86` / `#9C1652` / `#0B0E24` |
+| Writing on paper | ink `#27306B` | the same, on paper dimmed by the light |
 
 **Squad colour** (Settings → Squad colour): the palette's own, sky `#38BDF8`, orange `#FF8A1F`, lime
-`#A3E635` or white `#F2F2F7`. Each keeps a colour difference of ΔE ≥ 19 from both palettes'
-enemies, boss and track with normal vision and simulated protanopia, deuteranopia and tritanopia
-(`tests/test_palette.gd`, `LilloColours`). Rejected for failing it: blue, red, pink, yellow, navy,
-black. Models are repainted with `LilloMaterials.team`, which keeps the texture's shading and
-takes the hue from the squad colour; faces and hands keep their skin tone, and what faces up
-(hoods, shoulders) is painted lighter, so a crowd seen from the chase camera splits into soldiers.
-The crowd's soldiers also have heads 15 % bigger (baked into their poses), bodies painted darker
-than their hoods from the neck down, a brighter rim and a thicker outline, so each row of hoods
-stands apart from the next; the leader gets the same head and tones. None of it adds a draw call or a triangle.
+`#A3E635` or white `#F2F2F7`. Each keeps a colour difference of ΔE ≥ 19 from the ink and the ruler of
+both palettes with normal vision and simulated protanopia, deuteranopia and tritanopia (tests,
+`LilloColours`). Blue, red, pink, yellow, navy and black fail it. Shots and their streaks take the
+squad's colour. The crayons that hold the ruler keep to strong blues, greens, reds and yellows: a pale or
+pink one reads as something else (test).
 
 ## Type
 
-Luckiest Guy for titles, buttons and numbers, white with a dark outline; numbers over the squad in
-gold on a badge. Fredoka at a medium weight for text meant to be read (the About card's names and
-licences), since Luckiest Guy is capitals only. Gate signs use Fredoka bold in white with a dark
-outline: its lowercase x never reads as ×, and the signs it lacks (√, most superscripts) come from
-Godot's own font.
+Luckiest Guy for titles, buttons and numbers; Fredoka at a medium weight for text meant to be read.
+Over the scene letters are white or gold with a dark outline; on paper they are ink without one. Gate
+boards use Fredoka bold in white with a dark outline: its lowercase x never reads as ×, and the signs it
+lacks (√, most superscripts) come from Godot's own font. The title is letters cut out of coloured paper
+(`view/letters.gd`).
 
 ## Characters
 
-- In the run: KayKit's CC0 hooded crossbowmen as the squad (in the squad colour, outlined, the
-  leader a size bigger on a glowing gold ring), running between waves
-  and aiming and shooting bolts while a wave is in range; skeletons as the enemies (purple,
-  painted a third brighter and outlined, so a wave reads from afar). A boss every fifth level, climbing to each rank's strongest
-  (Recruit and Soldier: minion, rogue, warrior, mage, Golem, Necromancer; Captain: rogue, warrior,
-  mage, Golem, Necromancer, dragon; Legend: Necromancer, dragon; endless: minion, warrior, mage,
-  Golem, Necromancer, dragon, then round again) in six boss colours, each boss bigger than the
-  last up to the ninth's size (endless level 45) and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
-  come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
-  mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses of a rank, nor of the endless run's first 36, share both
-  model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
-  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The top boss is Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
-  outline costs no more than the plain crowds did;
-  the leader and the boss play the full animation. Without the models the game falls back to its
-  own toon figures (`LilloFigure`) with a horned monster boss.
-- The menu's top-left corner holds the daily level's button, "new today!" under it until that day's
-  level is won, then the day's stars and the days won (or the days in a row), and the Practice button.
-  The skull in the other corner opens the bosses' page: portraits in gold-lettered rows, silhouettes for those to come.
-- The squad's leader can be the crossbowman or, earned with stars, the barbarian (30), the knight (90)
-  or the mage (180) from the same KayKit Adventurers pack, in the squad colour with the same head and
-  tones; the crowd stays crossbowmen. He strikes or casts while the squad shoots.
-- Credits for every third-party piece are on the About card (Settings → About).
-- In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
-  colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`, drawn at the screen's own resolution with multisampling), both outlined
-  and the crossbowman in the leader's two tones; up close they are drawn on both sides (the cape's
-  inside is cloth, not outline), their outline only round their edges, 2 layout pixels thick at any
-  size, and the crossbow in its own wood and metal; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
+- **The squad**: stubby pencils with a face, hands and feet, a sharpened tip in the squad's colour and
+  a rubber at the bottom, designed for the chase camera, which sees their backs and tips. Up to 1,600 are drawn, in
+  a loose round crowd that covers more ground the more they are while each gets smaller; past 180
+  only the front rows carry a weapon and the rest are a simpler mesh. At most 1,400 triangles a soldier
+  up close and 240 in a big crowd, one material and its outline.
+- **The leader** is half as big again, on a glowing gold ring. The stars earn him a
+  rubber band with a feather (30), a hat of folded newspaper (90) or a card cone with stars (180).
+- **The enemies**: ink blots with eyes, at most 350 triangles, that burst into drops and leave a splat
+  that fades. A wave in reach is drawn nearer than it is, so the fight is seen.
+- **The bosses**, one every fifth level: rubber, scissors, sharpener, highlighter, stapler, glue and
+  compasses, on two short legs, each with its own silhouette, face, colour and name. They climb to
+  each rank's strongest and grow up to the ninth's size. The highlighter, the glue and the compasses
+  throw balls of ink. Same rig and three clips for all; at most 2,600 triangles. When a boss falls it goes in a cloud
+  of chalk and its own shavings.
+- In code the bosses and leaders keep their first ids (`Skeleton_*.glb`, `crossbow`…): saves and level
+  data hold them, `view/cast.gd` says who plays each.
 
 ## World
 
+The deck is a ruler with its centimetres engraved, resting on big crayons across the page. The notebook
+lies a drop below: squared, lined and dotted pages one after another, with crayons, pins, clips, paper balls and
+rubbers about, and cut-out drawings that pop up on card stands beside the ruler. Behind, past the
+spiral, a page stands up with a crayon drawing of hills, clouds and a sun, or stars and a moon at
+night. Things repeat in 48 m tiles that follow the camera, each kind one MultiMesh.
+
 The chase camera films a small squad from lower and nearer, so five soldiers fill the frame as
-hundreds do, and glides back to its full height as the squad grows (full from 60 soldiers;
-`SummandosWorld.CLOSE_RIG`), upright only: sideways the full rig already fills the short screen.
-A boss fight's camera is worked out from the full rig. Far gate signs grow to 1.9 times and rise
-1.6 m upright, so the next row reads over the one in front on a small phone; sideways they keep
-1.6 times and 1 m, clear of the HUD.
+hundreds do, and glides back as the squad grows (full from 60 soldiers, further for a big crowd),
+upright only: sideways the full rig already fills the short screen. In a boss fight it moves back and
+tilts just enough to keep the whole boss under the HUD.
 
-The first play of Recruit level 1 shows a hint in the sky under the HUD (sideways, over the left
-bank): a line of text over a fingertip sliding towards the better gate, then towards the first
-wave's lane (`SummandosHint`, `SummandosTutorial`).
+**Gates** are two blackboards in a wooden frame with the operation in chalk, and the equation under it
+when there is one. Under each, a tinted panel and its half of the ruler: teal when the gate keeps or
+grows the squad, purple when it shrinks it; in Captain and Legend every panel is the same gold, so the
+colour gives nothing away. The gate the squad is heading through lights up and grows, the other dims,
+and it bursts in chalk when crossed. Far boards are drawn up to 1.9 times bigger and lifted 1.6 m
+upright, 1.6 times and 1 m sideways, clear of the HUD.
 
-The track is a wooden bridge over a river: a deck with a rail on posts each side and stone
-pillars in the water, grassy banks beyond with KayKit Medieval Hexagon props (trees, rocks, flags,
-tents, barrels, water lilies; CC0, picked and joined by `tools/blender/props.py` into
-`assets/props/props.glb`), wooded hills on the horizon and depth fog in the sky's colour, so props
-appearing far ahead never pop. Props repeat in 48 m tiles that follow the camera, each kind one
-MultiMesh (`SummandosScenery`). At night the same pieces are tinted blue, the rail glows cyan and
-the water glows pink under the bridge.
+**Weapons** lie turning on a pad of sticky notes with their name: a stapler ×2, a ballpoint pen ×3. With
+none the squad shoots small pencils, the stapler staples in pairs, the pen paper darts. Shots fly
+below the numbers on the gates and beside a boss's face, never over it.
 
-## 2D art
-
-Drawn by Gemini through `tools/art/illustrations.py`, one style anchored on the key art (every
-other piece is drawn with it as reference; prompts kept in `tools/art/prompts/`): the key art
-(title screen), its wide version (`store/feature-art.png`, the feature graphic), the cards' wood
-and gold frame (`LilloTheme.card_frame`, a 9-slice), a badge per rank button and an icon per How
-to play section. Original characters only: the crossbowmen and skeletons of the game.
+**A boss** shows from 150 m away, drawn bigger while far, and the camera pushes in on him for a moment. He strikes as he
+reaches the squad and then every second: a lunge, a shockwave over the ruler, a shake, and what he
+ate rises in red over the count, which moves out of his way. A ball of ink flies at where the squad stands,
+over a red ring with a light fill; moving out dodges it, and the leader is seen inside it.
 
 ## Screens
 
-- **Menu**: the key art at the top (beside the menu sideways, tinted at night) fading into the
-  sky, the title breathing over it and the four rank buttons (Recruit, Soldier, Captain, Legend)
-  plus Endless, glossy, each with its badge and its operations in small type underneath. Three quiet round icons
-  top-right: a "?" with the How to play card, a speaker that mutes or unmutes everything, and a gear that
-  opens **Settings** (sound, music, vibration, night mode, squad colour, About). Where the title
-  would meet those icons (a tablet sideways), the menu moves down under them, and the title
-  narrows only if there is no room to move. The performance
-  test is only a command-line option (`--mode=stress`).
-- **About**: the name and version, one block per credit (side by side when sideways) (what, who, licence and a tappable link),
-  and the no-ads line. The bought pack (KayKit Skeletons EXTRA) gets its own line when its models
-  are in the build.
-- **Level map**: rays, clouds and hills; glossy tiles of 3 columns upright and 5 sideways, stars
-  in a tab, padlocks on locked levels, the boss's portrait on every fifth level and the next level
-  to play pulsing; arrows, swipe and page dots; back bottom-left.
-- **Run**: the chase camera over the bridge. Each gate is a glossy gold frame (two posts with a
-  ball on each and a bar) holding a big rounded sign with the operation, and the equation under it
-  when there is one, in white; under the sign a translucent panel and its half of the track
-  painted teal when the gate keeps or grows the squad and purple when it shrinks it. In grown-up
-  and Legend modes every panel is the same gold so the colour gives nothing away, and the sign is a
-  dark plate with a gold rim. The two gates of a row read as two options by their frames and signs
-  even when they share a colour. The gate the squad is heading through lights up and grows as it
-  nears, the other dims. Far signs are drawn bigger (up to 1.9 times from 48 m upright, 1.6 sideways, full size within
-  16 m), pushed apart and lifted, so the next rows can be read before they are close. Waves come down a lane and bolts fly to it, so the squad has to stand in
-  front of a wave to hurt it; each hit flashes white and pops bone bits (at most one every 80 ms,
-  the crunch sound at most one every 60 ms). Numbers rise when a gate is taken. At the top: the mode and level, the counts
-  in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the
-  top-left corner, clear of the gates, beside a ring that empties. A boss shows from 150 m away,
-  walking in at full size with its name over its head; once it is near, the name moves to the
-  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). While it fights, the camera
-  moves back and tilts up just enough to keep the whole boss on screen under the HUD (the dragon,
-  drawn a little smaller than its nominal height, stands back by its reach). It
-  strikes as it reaches the squad and then every second: it lunges (swinging its weapon when the
-  model has the clip; the bought Golem and Necromancer only lunge), a shockwave spreads over the
-  deck, the camera shakes and what it ate rises in red over the squad's count. While a boss is on the squad the count moves out of its way (upright down over the crowd, sideways beside the boss), so neither number is ever drawn on the boss. The mage, the Necromancer and the dragon throw
-  fireballs at where the squad stands, over a red ring on the track; moving out of the ring dodges
-  them. Weapons go by name and model (Kenney Blaster Kit): a pair of pistols ×2, a bazooka ×3,
-  turning on their crate, with thicker bolts; once taken, the weapon turns in a badge top-right
-  with its name.
-- **Result**: the illustrated card: on a win a crossbowman cheers on its top edge (upright), the
-  mode and level, then the stars landing with a bounce and confetti.
-- **Cards** (result, pause, settings, About, squad colour, How to play): the wood and gold frame;
-  How to play has an icon beside each section (the gate, aim, boss and stars icons, then each
-  rank's badge).
+Cards are squared sheets torn out of the notebook and taped down, buttons pieces of card coloured in with
+crayon, icons stickers (`view/stationery.gd`, drawn by `tools/art/stationery.py`). Behind every
+screen but the menu, a notebook page.
+
+- **Menu**: the world itself, the title of cut-out letters, a crayon button per rank with its sticker and
+  its operations in small type, and Endless. Top left, the daily level ("new today!" until it is won, then its
+  stars and the days in a row) and Practice; top right, the bosses' page (a monster sticker), How to play,
+  mute and Settings. The player's leader cheers bottom left; bottom right, the next boss of the chosen rank.
+  On a short screen they shrink or move to the margins, never under a button.
+- **Level map**: tiles of 3 columns upright and 5 sideways with their stars, the boss's portrait on every
+  fifth level, padlocks, the next level pulsing; arrows, swipe and page dots.
+- **Run**: one paper card at the top with the level, the counts, a pencil that fills as the level goes by and, on
+  the same line, the weapon in hand; a boss adds his portrait, his name and a crayon for his health, and the weapon moves up. "Think!" counts down in the top-left corner beside a ring.
+- **Result**: on a win the player's own pencil cheers on the card's edge (upright), with a school mark in
+  red by the stars earned, the gate that cost the most, and confetti.
+- **How to play** has a sticker beside each section; **About** one block per credit.
+- **First play** of Recruit level 1: a hint under the HUD, a line of text over a fingertip sliding to the better gate,
+  then to the first wave's lane.
 
 ## Expert
 
@@ -159,18 +114,16 @@ left 26 soldiers and ×(√100÷2) left 45." Random choices never win one (balan
 
 Every effect is synthesised by `tools/generate_sounds.py` (nothing sampled): a pop on every button,
 a rising arpeggio through a gate that adds (higher for a bigger gain) and a falling one through a
-gate that takes, soft crossbow ticks while shooting, bone crunches on hits (throttled, never more
-than one every 60 ms), a ticking countdown while thinking (sharper in the last three seconds), a
-low boom and a buzz when the boss wakes, a fanfare or a fall at the end, a ding per star. Two
-chiptune loops, calm for the menus and faster for the run, stand in until CC0 music is chosen.
-Sound, music and vibration each have a switch in Settings, saved, and the corner speaker mutes
-both sound and music at once; music pauses with the app.
+gate that takes, soft ticks while shooting, crunches on hits (never more than one every 60 ms), a
+ticking countdown while thinking (sharper in the last three seconds), a low boom and a buzz when the
+boss wakes, a fanfare or a fall at the end, a ding per star. Two chiptune loops, calm for the menus and
+faster for the run. Sound, music and vibration each have a switch in Settings, saved, and the corner
+speaker mutes both sound and music at once; music pauses with the app.
 
 ## Icon
 
-A cheering crossbowman of the squad, teal hood up, beside a big glossy golden plus, on the sunset
-sky with soft rays: the subject is drawn by Gemini in the key art's style
-(`tools/art/illustrations.py icon-art`, kept as `store/icon-art.png`) and laid out by
-`tools/generate_icon.py`; the monochrome layer is its silhouette with the dark lines cut out.
+The pencil leader cheering beside a big yellow plus, both cut out as stickers, on a blue squared page:
+rendered from the game's own model and laid out by `tools/generate_store_assets.py`, which draws the
+feature graphic and the store cards too. The monochrome layer is the figure with its ink cut out.
 Checked at 48–144 px on light and dark wallpapers, round and squircle masks and monochrome
 (`scripts/engine_icon_preview.py`) before every release.

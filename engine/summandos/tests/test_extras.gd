@@ -227,7 +227,7 @@ func test_the_boss_page_tells_where_each_fell_or_waits() -> void:
 	assert_eq([page[0].mode, page[0].number], [SummandosLevel.Mode.NORMAL, 5], "where it fell, not where it first waits")
 	assert_false(page[1].beaten)
 	assert_eq([page[1].mode, page[1].number], [SummandosLevel.Mode.EASY, 10])
-	assert_eq([page[6].mode, page[6].number], [SummandosLevel.Mode.ADULT, 30], "the dragon waits at Captain's end")
+	assert_eq([page[6].mode, page[6].number], [SummandosLevel.Mode.ADULT, 30], "the top boss waits at Captain's end")
 
 
 func test_back_leaves_the_new_cards() -> void:
@@ -282,3 +282,39 @@ func test_every_new_card_fits_both_ways_round() -> void:
 			var card: Control = (ui.get(name) as Control).find_children("*", "PanelContainer", true, false)[0]
 			assert_true(Rect2(Vector2.ZERO, size).encloses(card.get_global_rect()), "%s at %s: %s" % [name, size, card.get_global_rect()])
 			assert_gt(card.get_global_transform().get_scale().y, 0.75, "%s at %s stays readable" % [name, size])
+
+
+## What a released build with leaders left on the phone, as it wrote it.
+const RELEASED := """[player]
+
+stars_0=[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2]
+stars_1=[3, 1, 2]
+leader="knight"
+squad="orange"
+night=true
+difficulty=1
+endless_open=true
+endless_best=14
+daily_day=20450
+daily_stars=2
+daily_wins=9
+daily_won_day=20450
+daily_streak=4
+practice=[1, 2]
+"""
+
+
+func test_a_released_save_loads_whole() -> void:
+	var file := FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(RELEASED)
+	file.close()
+	assert_eq(SummandosProgress.total_stars(SAVE), 95)
+	assert_eq(SummandosProgress.next_to_play(SummandosLevel.Mode.NORMAL, SAVE), 4)
+	assert_eq(SummandosLeaders.worn(SAVE), "knight")
+	assert_true(SummandosProgress.endless_unlocked(SAVE))
+	assert_eq(SummandosProgress.endless_best(SAVE), 14)
+	assert_eq([SummandosProgress.daily_wins(SAVE), SummandosProgress.daily_streak(20451, SAVE)], [9, 4])
+	assert_true(SummandosPalette.SQUADS.has(LilloSettings.read("squad", "", SAVE)))
+	var beaten := SummandosProgress.bosses(SAVE).filter(func(boss: Dictionary) -> bool: return boss.beaten)
+	assert_eq(beaten.map(func(boss: Dictionary) -> String: return SummandosCast.BOSSES[boss.model]),
+		["Eraser.glb", "Scissors.glb", "Sharpener.glb", "Highlighter.glb", "Stapler.glb", "Glue.glb"])

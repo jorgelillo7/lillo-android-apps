@@ -28,39 +28,26 @@ func test_a_run_that_is_over_fires_no_more() -> void:
 	var run: SummandosRun = game.run
 	run.waves[0].z = run.z + 5.0
 	assert_true(run.shooting(), "a wave in range")
-	game.world.draw_run(run, 0.0)
-	assert_gt(game.world.bullets.size(), 0)
-	game.world.bullets.clear()
-	game.world.bullet_ends.clear()
-	game.world.bullet_drift.clear()
+	for i in 5:
+		game.world.draw_run(run, 0.1)
+	var shots: int = game.world.toys.arsenal.shots
+	assert_gt(shots, 0)
 	# Legend's wrong gate: lost with the squad whole and the wave still there.
 	run.state = SummandosRun.State.LOST
 	assert_false(run.target().is_empty())
 	assert_gt(run.soldiers, 0)
 	assert_false(run.shooting())
-	game.world.draw_run(run, 0.0)
-	assert_eq(game.world.bullets.size(), 0)
+	for i in 5:
+		game.world.draw_run(run, 0.1)
+	assert_eq(game.world.toys.arsenal.shots, shots)
 
 
 func test_a_squad_of_thousands_places_only_the_soldiers_it_draws() -> void:
 	game._start("play", 1)
 	game.run.soldiers = 56560
 	game.world.draw_run(game.run, 1.0)
-	var drawn := 0
-	for view in game.world.soldiers_view.poses():
-		drawn += view.multimesh.visible_instance_count
-	assert_eq(drawn, SummandosWorld.SOLDIER_CAPACITY)
+	assert_between(game.world.platoon.crowd.points.size(), 1000, SummandosPlatoon.CAPACITY)
 	assert_eq(game.world.count_label.text, "56560", "the count is the real one")
-	for count in game.world.formation_cache:
-		assert_lte(count, SummandosWorld.SOLDIER_CAPACITY)
-	# The block is the one drawn before: every full row stands where it stood.
-	var width := SummandosWorld.TRACK_WIDTH - 1.0
-	var few := LilloFormation.offsets(SummandosWorld.SOLDIER_CAPACITY, SummandosWorld.SPACING, width)
-	var many := LilloFormation.offsets(56560, SummandosWorld.SPACING, width)
-	var columns := int(width / SummandosWorld.SPACING)
-	@warning_ignore("integer_division")
-	var full := few.size() / columns * columns
-	assert_eq(few.slice(0, full), many.slice(0, full))
 
 
 func _touch(pressed: bool, canceled := false) -> void:
@@ -153,3 +140,17 @@ func test_the_settings_card_fits_with_room_both_ways_round() -> void:
 		var need := card.get_combined_minimum_size()
 		assert_lte(need.y, size.y - 160.0, "%s: %d tall" % [size, need.y])
 		assert_lte(need.x, size.x - 32.0, "%s: %d wide" % [size, need.x])
+
+
+func test_a_paused_run_stands_still_to_its_drawings() -> void:
+	game._start("play", 1)
+	await wait_process_frames(2)
+	var before: float = game.world.desk.clock
+	await wait_process_frames(3)
+	assert_gt(game.world.desk.clock, before)
+	get_tree().paused = true
+	before = game.world.desk.clock
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(game.world.desk.clock, before, "the clock its shaders move by")
+	get_tree().paused = false

@@ -122,16 +122,16 @@ func test_a_weapon_brings_a_boss_down_sooner() -> void:
 	assert_eq(plain.state, SummandosRun.State.RUNNING, "still fighting without the weapon")
 
 
-func test_a_mage_fireball_burns_the_squad_where_it_stood_unless_it_moves() -> void:
+func test_a_ball_of_ink_burns_the_squad_where_it_stood_unless_it_moves() -> void:
 	var waves: Array[Dictionary] = [{"z": 30.0, "count": 1, "hp": 100000.0, "boss": true, "bite": 0.0, "burn": 4}]
 	var stays := SummandosRun.new(_level([], waves, 40))
 	stays.steer(0.0)
 	_run_for(stays, SummandosRun.FIREBALL_EVERY + SummandosRun.FIREBALL_FLIGHT + 0.05)
-	assert_eq(stays.soldiers, 36, "one fireball landed on the squad")
+	assert_eq(stays.soldiers, 36, "one ball landed on the squad")
 	var dodges := SummandosRun.new(_level([], waves, 40))
 	dodges.steer(0.0)
 	_run_for(dodges, SummandosRun.FIREBALL_EVERY + 0.1)
-	assert_eq(dodges.fireballs.size(), 1, "a fireball is in the air")
+	assert_eq(dodges.fireballs.size(), 1, "a ball is in the air")
 	dodges.steer(3.0)
 	_run_for(dodges, SummandosRun.FIREBALL_FLIGHT)
 	assert_eq(dodges.soldiers, 40, "moving out of the ring dodged it")

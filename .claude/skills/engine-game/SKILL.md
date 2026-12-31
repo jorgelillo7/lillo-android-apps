@@ -142,7 +142,7 @@ master on the Mac with `scripts/engine-release.sh engine/<game>` (`--listing`, `
 promote, which waits for the owner's approval as for every app, even when the owner asked for
 production: League Cards 2.0 once went straight to production from the Mac and skipped that gate.
 Promote and listing-only runs go through the Release workflow (`-f app=<game> -f action=promote|listing`); its `upload` refuses an engine game, whose
-bundle carries bought models that never leave the Mac. Steps: the game's `OPERATIONS.md` → Release.
+slim engine is built on the Mac. Steps: the game's `OPERATIONS.md` → Release.
 
 ## A build for the owner's phone
 

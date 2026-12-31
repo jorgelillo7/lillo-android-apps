@@ -59,17 +59,16 @@ var reference := 0
 var strict := false
 ## How long a "think" row stops the run, in seconds.
 var think_seconds := 5.0
-## The boss at the end, or empty: {"model": file, "colour": index into BOSS_COLOURS, "height": m}.
+## The boss at the end, or empty: {"model": one of BOSS_MODELS, "height": m}.
 var boss := {}
 
-## The bosses that throw fireballs (the dragon breathes them).
+## The bosses that throw balls of ink.
 const RANGED_BOSSES := ["Skeleton_Mage.glb", "Necromancer.glb", "Dragon.glb"]
-## The models a boss can be, weakest to strongest. The Golem and the Necromancer come from a
-## bought pack; without it SummandosModels draws a free stand-in, so a level is the same either way.
+## The bosses, weakest to strongest, by the ids levels are made with; SummandosCast says which piece of
+## stationery each one is.
 const BOSS_MODELS := ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
 	"Skeleton_Golem.glb", "Necromancer.glb", "Dragon.glb"]
-## Each rank's bosses, one every fifth level, climbing to its strongest: Recruit and Soldier end on
-## the Necromancer, Captain on the dragon, Legend's two are the strongest pair.
+## Each rank's bosses, one every fifth level, climbing to its strongest; Legend's two are the strongest pair.
 const BOSS_CLIMBS := {
 	Mode.EASY: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
 		"Skeleton_Golem.glb", "Necromancer.glb"],
@@ -79,7 +78,7 @@ const BOSS_CLIMBS := {
 		"Necromancer.glb", "Dragon.glb"],
 	Mode.EXPERT: ["Necromancer.glb", "Dragon.glb"],
 }
-## The endless run's climb, from the minion to the dragon at level 30, then round again bigger.
+## The endless run's climb, from the weakest to the strongest at level 30, then round again bigger.
 const ENDLESS_CLIMB := ["Skeleton_Minion.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
 	"Necromancer.glb", "Dragon.glb"]
 ## [{z, left, right, think?}] where left/right are {"gate": LilloGate} or {"weapon": damage multiplier}.
@@ -271,14 +270,12 @@ static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_ru
 
 
 ## How the boss of level `number` looks: its mode's climb (BOSS_CLIMBS, ENDLESS_CLIMB) from the
-## weakest boss to the strongest, colours rotating so no two bosses in a mode share both model and
-## colour, and each bigger than the last, up to the size of the ninth.
+## weakest boss to the strongest, each bigger than the last, up to the size of the ninth.
 static func boss_look(mode: Mode, number: int, endless_run := false) -> Dictionary:
 	var turn := maxi(0, number / 5 - 1)
 	var climb: Array = ENDLESS_CLIMB if endless_run else BOSS_CLIMBS[mode]
 	return {
 		"model": climb[turn % climb.size()],
-		"colour": (turn + turn / climb.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
 		"height": 5.0 + mini(turn, 8) * 0.5,
 	}
 

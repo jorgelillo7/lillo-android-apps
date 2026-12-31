@@ -1,26 +1,17 @@
-## Who runs at the head of the squad: the crossbowman from the first day, and three more earned with
+## Who runs at the head of the squad: the plain pencil from the first day, and three more earned with
 ## stars from any rank. Only the leader's looks change, never the run. What is earned is worked out
 ## from the stars kept, so a player who already has them has the leaders too.
 class_name SummandosLeaders
 extends RefCounted
 
+## Saves name them by these keys.
 const FIRST := "crossbow"
-## By name, in the order they are earned: the stars asked for, the model, its clip while the squad
-## shoots, and the spare kit it leaves out.
-const ALL := {
-	"crossbow": {"stars": 0, "model": "Rogue_Hooded.glb", "shoot": "2H_Ranged_Shooting",
-		"spares": ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]},
-	"barbarian": {"stars": 30, "model": "Barbarian.glb", "shoot": "1H_Melee_Attack_Chop",
-		"spares": ["1H_Axe_Offhand", "2H_Axe", "Mug"]},
-	"knight": {"stars": 90, "model": "Knight.glb", "shoot": "1H_Melee_Attack_Slice_Diagonal",
-		"spares": ["1H_Sword_Offhand", "Rectangle_Shield", "Round_Shield", "Spike_Shield", "2H_Sword"]},
-	"mage": {"stars": 180, "model": "Mage.glb", "shoot": "Spellcast_Shoot",
-		"spares": ["Spellbook", "Spellbook_open", "1H_Wand"]},
-}
+## The stars each asks for, in the order they are earned.
+const ALL := {"crossbow": 0, "barbarian": 30, "knight": 90, "mage": 180}
 
 
 static func earned(name: String, stars: int) -> bool:
-	return ALL.has(name) and stars >= int(ALL[name].stars)
+	return ALL.has(name) and stars >= int(ALL[name])
 
 
 ## The leader to draw: the one picked while it is earned, else the first.

@@ -1,7 +1,7 @@
 # Summandos
 
-**Sumandos** in Spanish: a soldier and his platoon run up a track shooting the enemies coming the
-other way; maths gates grow or shrink the platoon, weapon crates make it deadlier but cost a gate.
+**Sumandos** in Spanish: a squad of pencils runs along a ruler shooting the ink blots coming the other
+way; maths gates grow or shrink the squad, weapon crates make it deadlier but cost a gate.
 Package `com.jorgelillo.summandos`. Plan and scope: [docs/plans/fake-ad-games.md](../../docs/plans/fake-ad-games.md).
 Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 
@@ -18,7 +18,6 @@ into soldiers (Spanish "Sumandos": *sumandos* and *comandos*); the About card sa
 Status: [on Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos).
 
 ```bash
-scripts/engine-assets.sh engine/summandos    # fetch the 3D models, once
 scripts/godot.sh --path engine/summandos     # open in the Godot editor and press play
 scripts/engine-test.sh engine/summandos      # tests
 ```
@@ -32,15 +31,15 @@ scripts/engine-test.sh engine/summandos      # tests
   at every gate, where the worse gate loses the level at once.
 - 30 generated levels per rank (10 in Legend), the same every time, each winnable by the best choices; 1–3 stars
   by soldiers left, the next level opening on a win; a boss every fifth level with a health bar, which eats soldiers until shot down; enemies take several shots, so a weapon shows.
-- **Endless**, once every rank's last level is won (or after seven quick taps on the menu's crossbowman): levels one after another, harder each time up to the 30th,
+- **Endless**, once every rank's last level is won (or after seven quick taps on the menu's pencil): levels one after another, harder each time up to the 30th,
   until one is lost; the levels cleared are the record, shown on every level's card (`SummandosLevel.endless`, `SummandosProgress`).
 - A **daily level** from the date, the same for everybody that day, with its stars and the days won
   (`SummandosLevel.daily`). The days in a row show from two on, and a won
   one can be sent to the group as text.
 - **Practice**: pick the operations and how they are written; one level after
   another, with no stars and no record.
-- **Leaders** for the squad, earned with stars (barbarian 30, knight 90, mage 180), and a **page of
-  bosses** (the menu's skull) with the ones beaten. They change nothing in a run.
+- **Leaders** for the squad, earned with stars (a feather 30, a sailor's hat 90, a wizard's 180), and a **page of
+  bosses** (the menu's monster sticker) with the ones beaten. They change nothing in a run.
 - After a level with a wrong gate, the result names the one that cost the most.
 - Recruit level 1 teaches on its first play: steer to the better gate, then stand in front of the
   first wave (`game/tutorial.gd`, `view/hint.gd`).
@@ -62,39 +61,38 @@ game/cards.gd        the menu's Endless and daily lines, the endless result line
 game/leaders.gd      the squad's leaders and the stars each one asks for
 game/steer.gd        how far a finger's drag moves the squad
 game/tutorial.gd     which hint Recruit level 1's first play shows, and that it was shown
-game/palette.gd      the colour themes (sunset, night): every colour the game uses
+game/palette.gd      the colour themes (sunset, the day; night): every colour the game uses
 game/texts.gd        every word on screen, English and Spanish
-view/world.gd        the 3D world: track, gates, squad, enemies, boss, bullets, chase camera
+view/world.gd        the 3D side: ruler, gates, squad, boss, chase camera
+view/desk*.gd        the notebook round the ruler: pages, crayons, things lying about
+view/notebook.gd     the page that stands behind and the cut-out drawings
+view/platoon.gd      the squad's crowd, on soldiers.gd (their look and where each stands)
+view/toys.gd         the rest that moves: blots.gd (the enemies), arsenal.gd (shots, weapons), chalk
+view/cast.gd         who plays each boss and leader, by the ids the rules and the saves use
 view/ui.gd           the screens: menu, level map, HUD, pause card, result card
+view/stationery.gd   their look: sheets, crayon buttons, stickers; letters.gd is the cut-out title
 view/hint.gd         the first level's hint: a line of text over a sliding fingertip
-view/models.gd       loads the third-party models and builds the team-coloured characters
-view/portraits.gd    the bosses' head-and-shoulders pictures, rendered once from their models
+view/models.gd       builds the bosses from their models
+view/portraits.gd    pictures of bosses and leaders, rendered once from their models
 view/ring.gd         the countdown ring
-view/scenery.gd      the bridge, river, banks and hills around the track
-view/*.gdshader      fade (key art), sign (gate signs), water
-assets/icons/        launcher icons, written by tools/generate_icon.py
-assets/models/       KayKit adventurers and skeletons (CC0), listed in models.txt, fetched by
-                     scripts/engine-assets.sh; without them the game draws its own figures. The
-                     Golem and Necromancer bosses come from a bought pack copied in from this Mac
-                     (OPERATIONS.md); without it a free skeleton stands in
-assets/props/        scenery props (KayKit, CC0)
-assets/bosses/       the dragon boss model
-assets/art/          key art, badges and icons drawn for the screens
-assets/weapons/      Kenney Blaster Kit pistol and launcher (CC0), on weapon crates and in the HUD
+view/*.gdshader      paint, outline, ruler, paper, ink, shots, danger ring
+assets/icons/        launcher icons, written by tools/generate_store_assets.py
+assets/soldiers/     the pencil and the leaders' hats
+assets/bosses/       the seven bosses
+assets/desk/         the desk's models and the paper, crayon and sticker pictures
 assets/sounds/       effects and the two music loops, synthesised by tools/generate_sounds.py
-store/               play-icon-512.png, feature-art.png, icon-art.png
-tools/               generate_icon.py, generate_sounds.py, balance.gd (difficulty report),
-                     capture_store_screenshots.sh + generate_store_assets.py (Play listing
-                     graphics), smoke_test.sh (the release APK played on the emulator),
-                     samples/ (progress files), art/illustrations.py (2D art with Gemini,
-                     prompts in art/prompts/), blender/props.py and blender/boss.py (scenery
-                     props, the dragon boss)
+store/               play-icon-512.png, raw screenshots, the foldable cards
+tools/               blender/ (every model), art/ and generate_deck.py (every picture),
+                     generate_sounds.py, balance.gd (difficulty report), pose.gd (a picture of one
+                     character), capture_store_screenshots.sh + generate_store_assets.py (icons and
+                     Play graphics), smoke_test.sh (the release APK played on the emulator),
+                     samples/ (progress files)
 engine-profile.py    the Godot modules the slim engine leaves out (slim-engine skill)
 store/raw/<locale>/  raw store screenshots, phone 1080x2424 (raw-tablet/: 2560x1600), off-screen
 play/                Gradle module :engine:summandos:play, Gradle Play Publisher only (publishes the
                      listing); src/main/play/ holds the listing texts, graphics and release notes
 release-notes.md     version history
 tests/               GUT tests: runs, levels (and those ahead), progress, daily, endless, boss camera,
-                     gate feel, signs and text, models, palette, tutorial, cards, the two
+                     gate feel, signs and text, bosses, crowd, blots and shots, screens' look, palette, tutorial, cards, the two
                      languages' texts, the addon link
 ```

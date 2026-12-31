@@ -66,18 +66,18 @@ The squad of the first levels read as a cluster of hoods with the bottom third o
 
 ### Requirement: A squad of thousands costs no more than what is drawn
 
-The squad SHALL be drawn as at most 600 soldiers, and only those SHALL be worked out each frame; its
+The squad SHALL be drawn as at most 1,600 soldiers, and as many as the screen shows, and only those SHALL be worked out each frame; its
 count SHALL show the real number.
 
 #### Scenario: a huge squad
-- **WHEN** a squad of 56,560 is drawn **THEN** 600 soldiers are placed, in the same rows as before, and the count reads 56560
+- **WHEN** a squad of 56,560 is drawn **THEN** no more than 1,600 soldiers are placed and the count reads 56560
 - *Verifies:* `test_a_squad_of_thousands_places_only_the_soldiers_it_draws`
 
 ### Requirement: Taking a gate is felt
 
 When the squad passes a gate its count SHALL run from the old number to the new one in under half
-a second, fast first and never past it, and flash a gain colour or a loss colour (with a burst
-round the leader and the gate's operation rising over it); the phone SHALL give a short tick for a
+a second, fast first and never past it, and flash a gain colour or a loss colour (with a puff
+of chalk and the gate's operation rising over it); the phone SHALL give a short tick for a
 gain and a longer one for a loss, unless Vibration is off in the settings.
 
 #### Scenario: count-up and flash
@@ -148,10 +148,13 @@ menu after an endless or daily level, and say so ("Levels" or "Menu").
 #### Scenario: pausing on the phone
 - **WHEN** the pause button is tapped during level 1 on the emulator **THEN** two screens taken 3 s apart are the same, and back carries on to the result card
 
-> **GAP — no GUT test that a paused run stands still.** Pausing stops the whole scene tree, GUT's
-> runner with it, so GUT checks only that back pauses the tree and carries on (below); the emulator
-> smoke test (`engine/summandos/tools/smoke_test.sh`) checks the frozen frames. Where the buttons
-> lead is decided by `SummandosCards`, which is tested.
+- **WHEN** a run is paused **THEN** the clock its drawings sway and hop by stops too
+- *Verifies:* `test_a_paused_run_stands_still_to_its_drawings`
+
+> **GAP — no GUT test that the screen of a paused run stands still.** Pausing stops the whole scene
+> tree, GUT's runner with it, so GUT checks the drawings' clock and that back pauses the tree and
+> carries on (below); the emulator smoke test (`engine/summandos/tools/smoke_test.sh`) checks the
+> frozen frames. Where the buttons lead is decided by `SummandosCards`, which is tested.
 
 #### Scenario: where the cards' buttons lead
 - **WHEN** an endless level is paused **THEN** its card has no Again; a paused rank or daily level's card has it

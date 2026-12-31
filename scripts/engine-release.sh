@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Builds an engine game's signed Play bundle on this Mac and uploads it with its `play/` module:
 #   scripts/engine-release.sh engine/<game> [--track internal|beta] [--draft] [--listing] [--dry-run]
-# A game's bundle is built here, not in the Release workflow: it carries models from bought packs,
-# which never leave this machine, and the slim engine template built from Godot's source. It
+# A game's bundle is built here, not in the Release workflow: it needs
+# the slim engine template built from Godot's source, and may carry models from bought packs, which
+# never leave this machine. It
 # uploads to internal testing (the default) or open testing (--track beta), never to production:
 # production goes through the Release workflow's promote, which waits for the owner's approval like
 # every other app's (gh workflow run release.yml -f app=<game> -f action=promote -f track=production).
 #
-# Needs the game's keystore.properties (scripts/new-upload-key.sh), the models
-# (scripts/engine-assets.sh) and the Play service account (~/.config/lillo-android-apps/). Run the
+# Needs the game's keystore.properties (scripts/new-upload-key.sh), any models it
+# fetches (scripts/engine-assets.sh) and the Play service account (~/.config/lillo-android-apps/). Run the
 # game's tools/smoke_test.sh first. Refuses uncommitted changes in the game or engine/core, an
 # upload from anything but origin/master (--dry-run builds from any clean branch) and, for a game
 # with an engine profile, a build without its slim engine. Tags the commit as

@@ -7,7 +7,7 @@ extends CanvasLayer
 signal mode_picked(mode: int)
 signal endless_picked
 signal daily_picked
-## The menu's crossbowman was tapped (the secret way into endless mode).
+## The menu's pencil was tapped (the secret way into endless mode).
 signal hero_tapped
 signal level_picked(number: int)
 signal night_toggled
@@ -28,13 +28,9 @@ signal resume_picked
 const FONT := LilloTheme.TITLE_FONT
 const READING_FONT := LilloTheme.BODY_FONT
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/summandos/"
-## The Gemini-drawn pieces (tools/art/illustrations.py).
-const ART := "res://assets/art/"
-const FADE := preload("res://view/fade.gdshader")
-## How big the crossbowman and the next boss stand in the menu's corners.
+## How big the pencil and the next boss stand in the menu's corners.
 const MASCOT := Vector2i(256, 296)
-## The share of a mascot's picture its figure fills from the bottom (the cheering crossbow reaches
-## the top), the space it keeps under the menu's last button, and the smallest it is drawn to keep it.
+## The share of a mascot's picture its figure fills from the bottom (his arms go up), the space it keeps under the menu's last button, and the smallest it is drawn to keep it.
 const MASCOT_FIGURE := 0.97
 const MASCOT_GAP := 36.0
 const MASCOT_MIN_SCALE := 0.6
@@ -44,23 +40,18 @@ const MASCOT_FIGURE_WIDTH := 0.55
 const MASCOT_BESIDE_MIN := 0.45
 ## The least room kept between a mascot's figure and the screen's edge.
 const MASCOT_EDGE := 8.0
-## Bosses whose figure spreads wider across their stage (wings), and how much of it they fill.
-const WIDE_MASCOTS := ["Dragon.glb"]
-const MASCOT_WIDE_FIGURE := 0.95
-## How far back a mascot's outline is pushed (LilloMaterials.two_sided).
-const MENU_OUTLINE_PUSH := 0.002
 ## A mascot's outline, in layout pixels.
 const MENU_OUTLINE := 2.0
 ## The least room between the menu's title (at the top of its breath) and the corner buttons.
 const TITLE_GAP := 12.0
-## The art for each rank button, Recruit to Legend, and Endless's.
-const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
-## The icon of each How to play section, in the order of texts.help_sections.
-const HELP_ICONS := ["icon-gate", "icon-aim", "icon-boss", "icon-stars", "badge-recruit", "badge-soldier",
-	"badge-captain", "badge-legend", "badge-endless", "icon-stars"]
+## The sticker (SummandosStationery.STICKERS) of each rank button, Recruit to Legend, and Endless's.
+const BADGES := ["pencil", "ruler", "compass", "crown", "infinity"]
+## The sticker of each How to play section, in the order of texts.help_sections.
+const HELP_ICONS := ["board", "target", "monster", "star", "pencil", "ruler", "compass", "crown", "infinity", "star"]
 
 var palette: Dictionary
 var texts: Dictionary
+var desk: SummandosStationery
 var level_map: LilloLevelMap
 var about: LilloAbout
 var swatches: LilloSwatchPicker
@@ -81,6 +72,8 @@ var squad_choices := {}
 var squad_choice := "default"
 var audio: LilloAudio
 var decor: Control
+## The notebook page behind every screen but the menu (SummandosStationery.page).
+var _page: Control
 var boss_corner: Control
 var menu: Control
 var hud: Control
@@ -91,30 +84,37 @@ var paused_card: Control
 var pause_button: LilloIconButton
 var hud_heading: Label
 var hud_top: Label
-var boss_bar: ProgressBar
+var boss_bar: SummandosCrayonBar
 ## The boss bar's row (portrait, name, bar), its portrait's holder and its name.
 var boss_box: Control
 var boss_face: Control
 var boss_name: Label
 ## How far into the level the squad is, under the counts.
-var progress_bar: ProgressBar
+var progress_bar: SummandosCrayonBar
 ## The thinking countdown's ring, and the seconds it started from.
 var think_ring: SummandosRing
 var think_total := 0.0
 var fps_label: Label
 var think_box: Control
-## Top right of the run: the weapon the squad carries, turning, with its name.
-var weapon_badge: VBoxContainer
+## On the HUD's card, beside its bars: the weapon the squad carries, rocking, with its name.
+var weapon_badge: BoxContainer
+var weapon_stage: LilloModelStage
 var weapon_label: Label
 var weapon_shown := 1.0
-const WEAPON_BADGE_TOP := 120.0
-const WEAPON_BADGE_SIZE := Vector2i(150, 110)
+## The weapon's picture beside a boss's bar and the level's, one over the other, and beside the level's alone.
+const WEAPON_TALL := Vector2(144, 100)
+const WEAPON_SHORT := Vector2(74, 48)
+## How long the level's bar is, and what the weapon leaves of it when they share a line.
+const PROGRESS_WIDTH := 300.0
+const PROGRESS_SHORT := 170.0
 var think_label: Label
 ## The first level's teaching hint over the run (SummandosTutorial).
 var teach_hint: SummandosHint
 var result_heading: Label
 var result_title: Label
 var result_detail: Label
+## The teacher's mark on the result card.
+var result_mark: SummandosMark
 var result_stars: CenterContainer
 ## The gate that cost most, under the count; and Send to the group, on a won daily level.
 var result_gate: Label
@@ -134,11 +134,9 @@ var daily_hint: Label
 var leave_buttons: Array[Button] = []
 var menu_box: VBoxContainer
 var menu_buttons: Array[Button] = []
-## The crossbowman in the menu's corner, and the invisible area over it that takes taps.
+## The leader in the menu's corner, and the invisible area over it that takes taps.
 var hero: Control
 var hero_zone: Control
-## The key art over the menu's sky.
-var key_art: TextureRect
 var menu_title: Label
 var corner_row: HBoxContainer
 ## (number) -> Dictionary: the boss look of a level of the mode on the map (SummandosLevel.boss_look).
@@ -147,7 +145,7 @@ var boss_of: Callable
 var _tiles := {}
 ## The tile show_waiting set beating, 0 when none.
 var _waiting := 0
-## Where a won level's cheering crossbowman stands on the result card.
+## Where a won level's cheering leader stands on the result card.
 var result_cheer: Control
 
 
@@ -163,12 +161,16 @@ func _init(colours: Dictionary, words: Dictionary, map: LilloLevelMap, squads: D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	LilloTheme.card_frame = _frame_style()
+	desk = SummandosStationery.new(palette)
+	palette = palette.duplicate()
+	palette.outline = SummandosStationery.INK
+	desk.dress_cards(FONT)
 	level_map.tile_dressing = _dress_tile
 	_build_decor()
 	var root := MarginContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = LilloTheme.build(FONT, palette.weapon, palette.outline)
+	desk.dress(root.theme)
 	add_child(root)
 	LilloSafeArea.attach(root)
 	hud = _build_hud()
@@ -176,6 +178,9 @@ func _ready() -> void:
 	menu = _build_menu()
 	root.add_child(menu)
 	root.add_child(level_map)
+	# The arrows are buttons like any other.
+	for arrow: Button in level_map.find_children("*", "Button", true, false):
+		arrow.remove_theme_stylebox_override("normal")
 	level_map.picked.connect(func(number: int) -> void: level_picked.emit(number))
 	level_map.back_pressed.connect(func() -> void: menu_picked.emit())
 	result = _build_result()
@@ -183,11 +188,8 @@ func _ready() -> void:
 	paused_card = _build_paused()
 	root.add_child(paused_card)
 	var version := str(ProjectSettings.get_setting("application/config/version", ""))
-	var credits: Array = texts.credits.duplicate()
-	if SummandosModels.scene("Skeleton_Golem.glb"):
-		credits.insert(1, texts.golem_credit)
-	about = LilloAbout.new(texts.title, texts.version % version, credits, texts.about_note, texts.close,
-		palette.outline, palette.weapon, _reading(), texts.name_story, [texts.privacy, PRIVACY_POLICY])
+	about = LilloAbout.new(texts.title, texts.version % version, texts.credits, texts.about_note, texts.close,
+		palette.outline, SummandosStationery.BLUE, _reading(), texts.name_story, [texts.privacy, PRIVACY_POLICY])
 	about.closed.connect(show_screen.bind("settings"))
 	root.add_child(about)
 	swatches = LilloSwatchPicker.new(texts.colour_title, squad_choices, squad_choice, texts.close, palette.outline)
@@ -206,31 +208,13 @@ func _ready() -> void:
 	var sections: Array = []
 	for i in texts.help_sections.size():
 		var section: Dictionary = texts.help_sections[i].duplicate()
-		if i < HELP_ICONS.size():
-			section.icon = art(HELP_ICONS[i])
+		section.icon = SummandosStationery.sticker(HELP_ICONS[i])
 		sections.append(section)
-	help = LilloInfoCard.new(texts.help, sections, texts.close, palette.outline, palette.weapon, _reading())
+	help = LilloInfoCard.new(texts.help, sections, texts.close, palette.outline, SummandosStationery.BLUE, _reading())
 	help.closed.connect(show_screen.bind("menu"))
 	root.add_child(help)
 	corner = _build_corner()
 	root.add_child(corner)
-
-
-## One of the Gemini-drawn pieces in assets/art, by name.
-static func art(name: String) -> Texture2D:
-	return load(ART + name + ".png")
-
-
-## The illustrated wood-and-gold frame every card takes.
-static func _frame_style() -> StyleBoxTexture:
-	var style := StyleBoxTexture.new()
-	style.texture = art("frame")
-	style.set_texture_margin_all(64)
-	style.set_content_margin_all(40)
-	# The wood is wider than the plain card's edge: text stays off it.
-	style.content_margin_left = 58
-	style.content_margin_right = 58
-	return style
 
 
 ## Fredoka at a medium weight, for text meant to be read rather than shouted.
@@ -258,8 +242,10 @@ func show_screen(screen: String) -> void:
 	pause_button.visible = screen == "run"
 	paused_card.visible = screen == "paused"
 	result.visible = screen == "result"
-	decor.visible = screen in ["menu", "levels", "about", "colours", "settings", "help", "cast", "leaders", "bosses", "practice"]
-	key_art.visible = screen == "menu"
+	decor.visible = screen in ["menu", "levels", "about", "colours", "settings", "help", "leaders", "bosses", "practice"]
+	_page.visible = screen != "menu"
+	# The way back stands where he does.
+	hero.visible = screen != "levels"
 	if screen == "menu":
 		_clear_corner.call_deferred()
 
@@ -280,6 +266,8 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 	show_screen("result")
 	result_heading.text = heading
 	result_title.text = texts.won if won else texts.lost
+	result_title.add_theme_color_override("font_color", SummandosStationery.INK if won else SummandosStationery.RED)
+	result_mark.text = texts.marks[stars if won else 0]
 	result_detail.text = texts.detail % [soldiers, kills]
 	if not failed_gate.is_empty():
 		result_detail.text = texts.wrong_gate % [SummandosCards.gate_text(failed_gate.taken), failed_gate.taken_result,
@@ -295,18 +283,17 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 		child.queue_free()
 	# A short screen (a phone on its side) has no room for him above the card.
 	if won and get_viewport().get_visible_rect().size.y >= 800.0:
-		var archer := SummandosModels.leader(leader_name, "Cheer", 1.0, palette.squad, palette.outline)
-		if archer:
-			# Standing on the card's top edge, so the card keeps its size and its buttons their place.
-			var stage := LilloModelStage.new(archer, 1.0, Vector2i(180, 170), 0.3)
-			stage.set_anchors_preset(Control.PRESET_CENTER_TOP)
-			stage.offset_left = -90
-			stage.offset_right = 90
-			stage.offset_top = -200
-			stage.offset_bottom = -30
-			result_cheer.add_child(stage)
+		# Standing on the card's top edge, so the card keeps its size and its buttons their place.
+		var stage := LilloModelStage.new(SummandosCast.leader(leader_name, "Cheer", 1.0, palette), 1.0, Vector2i(180, 170), 0.3)
+		stage.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		stage.offset_left = -90
+		stage.offset_right = 90
+		stage.offset_top = -200
+		stage.offset_bottom = -30
+		result_cheer.add_child(stage)
 	if won and stars > 0:
 		var row := LilloStars.new(stars, 30.0, palette.weapon)
+		row.empty = Color(SummandosStationery.INK, 0.16)
 		result_stars.add_child(row)
 		row.resized.connect(func() -> void: row.pivot_offset = row.size * 0.5)
 		row.scale = Vector2.ONE * 2.2
@@ -330,7 +317,9 @@ func update_hud(heading: String, top: String, thinking: float, boss := -1.0, sho
 	hud_top.text = top
 	progress_bar.visible = progress >= 0.0
 	progress_bar.value = clampf(progress, 0.0, 1.0)
-	boss_box.visible = boss >= 0.0
+	if boss_box.visible != (boss >= 0.0):
+		boss_box.visible = boss >= 0.0
+		_lay_weapon()
 	boss_bar.value = maxf(boss, 0.0)
 	fps_label.visible = show_fps
 	think_box.visible = thinking > 0.0
@@ -344,13 +333,12 @@ func update_hud(heading: String, top: String, thinking: float, boss := -1.0, sho
 ## The boss of the level about to be played in the boss bar: its portrait and name.
 func show_boss_bar(look: Dictionary, name: String) -> void:
 	boss_name.text = name
-	if not look.is_empty():
-		(boss_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = SummandosPalette.BOSS_COLOURS[look.colour]
 	for child in boss_face.get_children():
 		child.queue_free()
 	if look.is_empty():
 		return
-	var face := SummandosPortraits.portrait(look, self)
+	boss_bar.colour = SummandosCast.colour(look)
+	var face := SummandosPortraits.boss(look, self, palette)
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	boss_face.add_child(face)
 
@@ -360,25 +348,9 @@ func _build_decor() -> void:
 	decor.set_anchors_preset(Control.PRESET_FULL_RECT)
 	decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(decor)
-	decor.add_child(LilloBackdrop.new(palette))
-	key_art = TextureRect.new()
-	key_art.texture = art("keyart")
-	key_art.modulate = palette.art_tint
-	key_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	key_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	key_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	key_art.material = ShaderMaterial.new()
-	(key_art.material as ShaderMaterial).shader = FADE
-	decor.add_child(key_art)
-	var archer := SummandosModels.leader(leader_name, "Cheer", 1.0, palette.squad, palette.outline)
-	if archer:
-		SummandosWorld.dress_like_the_crowd(archer)
-		_dress_for_menu(archer)
-		hero = LilloModelStage.new(archer, 1.0, MASCOT, 0.35)
-		(hero as LilloModelStage).outline_width = MENU_OUTLINE
-	else:
-		hero = LilloSticker.new("soldier", palette.squad, palette.skin, palette.squad_dark, palette.outline)
-		hero.size = Vector2(230, 230)
+	_page = desk.page()
+	decor.add_child(_page)
+	hero = LilloModelStage.new(SummandosCast.leader(leader_name, "Cheer", 1.0, palette), 1.0, MASCOT, 0.35)
 	decor.add_child(hero)
 	boss_corner = Control.new()
 	boss_corner.size = Vector2(MASCOT)
@@ -387,76 +359,23 @@ func _build_decor() -> void:
 	show_boss({})
 	var place := func() -> void:
 		var area := decor.get_viewport().get_visible_rect().size
-		var upright := area.y > area.x
-		key_art.position = Vector2.ZERO
-		key_art.size = Vector2(area.x, minf(area.x, area.y * 0.55)) if upright else Vector2(area.y * 1.1, area.y)
-		(key_art.material as ShaderMaterial).set_shader_parameter("vertical", 1.0 if upright else 0.0)
 		hero.position = Vector2(-10, area.y - hero.size.y)
 		boss_corner.position = Vector2(area.x - boss_corner.size.x + 10, area.y - boss_corner.size.y)
 	decor.get_viewport().size_changed.connect(place)
 	place.call()
 
 
-## The cast, for the store: crossbowmen in three squad colours cheering, and the four bosses in
-## their combat stance below. Shown over the backdrop with nothing else; empty without models.
-func show_cast(squads: Array, looks: Array) -> void:
-	show_screen("cast")
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 0)
-	decor.add_child(column)
-	for row in [[squads, "Rogue_Hooded.glb", "Cheer", 1.0, Vector2i(230, 330)], [looks, "", "Idle_Combat", 1.6, Vector2i(175, 300)]]:
-		var line := HBoxContainer.new()
-		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		line.add_theme_constant_override("separation", -10)
-		column.add_child(line)
-		for entry in row[0]:
-			var file: String = row[1] if row[1] != "" else entry.model
-			var colour: Color = entry if entry is Color else SummandosPalette.BOSS_COLOURS[entry.colour]
-			var body := SummandosModels.character(file, row[2], SummandosModels.stage_height(file, row[3]), colour, false,
-				SummandosModels.ARCHER_SPARES if row[1] != "" else [])
-			if body:
-				line.add_child(LilloModelStage.new(body, row[3], row[4], 0.25))
-	for child in decor.get_children():
-		if child != column and not child is LilloBackdrop:
-			child.visible = false
-
-
-## Puts `look` (SummandosLevel.boss_look) in the bottom-right corner: the next boss to beat. An
-## empty look, or no models, shows the drawn monster.
+## Puts `look` (SummandosLevel.boss_look) in the bottom-right corner: the next boss to beat; an empty
+## look leaves it empty.
 func show_boss(look: Dictionary) -> void:
 	for child in boss_corner.get_children():
 		child.queue_free()
-	var boss: Node3D = null
-	if not look.is_empty():
-		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
-			SummandosPalette.BOSS_COLOURS[look.colour], false, [], palette.outline)
-	boss_corner.set_meta("figure_width", MASCOT_WIDE_FIGURE if not look.is_empty() and look.model in WIDE_MASCOTS
-		else MASCOT_FIGURE_WIDTH)
 	_fit_mascots.call_deferred()
-	if boss:
-		_dress_for_menu(boss)
-		var stage := LilloModelStage.new(boss, 1.6, MASCOT, -0.35)
-		stage.outline_width = MENU_OUTLINE
-		boss_corner.add_child(stage)
-	else:
-		var monster := LilloSticker.new("monster", palette.boss, palette.boss_belly, palette.boss_horns, palette.outline)
-		monster.size = Vector2(230, 230)
-		monster.position = Vector2(10, 50)
-		boss_corner.add_child(monster)
-
-
-## A mascot seen up close: drawn on both sides (the inside of a cape), its outline only round its
-## edges, and the crossbow in its own wood and metal so it reads as one.
-static func _dress_for_menu(model: Node3D) -> void:
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var material := part.material_override as ShaderMaterial
-		if material == null:
-			continue
-		LilloMaterials.two_sided(material, MENU_OUTLINE_PUSH)
-		if part.name == "2H_Crossbow":
-			material.set_shader_parameter("keep", 1.0)
+	if look.is_empty():
+		return
+	var stage := LilloModelStage.new(SummandosCast.boss(look, "Idle_Combat", 1.6 * SummandosCast.STAGE, palette), 1.6, MASCOT, -0.35)
+	stage.outline_width = MENU_OUTLINE
+	boss_corner.add_child(stage)
 
 
 func _column(parent: Control, card := false) -> VBoxContainer:
@@ -487,6 +406,7 @@ func _build_menu() -> Control:
 	var title := LilloTheme.title(texts.title, 96)
 	menu_title = title
 	title.add_theme_color_override("font_color", palette.weapon)
+	SummandosLetters.over(title, palette.crayons, palette.outline)
 	box.add_child(title)
 	title.ready.connect(func() -> void:
 		title.pivot_offset = title.size * 0.5
@@ -531,6 +451,29 @@ func _switch(key: String, on: bool, apply: Callable) -> Button:
 	return button
 
 
+## A quiet round button: ink on paper, or the monster's sticker for "bosses".
+func _icon_button(kind: String) -> LilloIconButton:
+	var button := LilloIconButton.new("" if kind == "bosses" else kind, Color("#FFFEF9") * desk.paper, palette.outline)
+	var disc := button.get_theme_stylebox("normal") as StyleBoxFlat
+	disc.set_border_width_all(3)
+	disc.border_width_bottom = 7
+	disc.border_color = palette.outline
+	if kind == "bosses":
+		button.add_child(_filling(SummandosStationery.sticker("monster"), 9))
+	return button
+
+
+## `texture` filling its parent but for `room` on every side.
+static func _filling(texture: Texture2D, room: float) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(room))
+	return picture
+
+
 ## The two quiet buttons in the top-right corner: mute everything, and the settings card.
 func _build_corner() -> Control:
 	var layer := Control.new()
@@ -542,22 +485,21 @@ func _build_corner() -> Control:
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.add_theme_constant_override("separation", 10)
 	layer.add_child(row)
-	var quiet := Color(palette.outline, 0.55)
-	mute_button = LilloIconButton.new("sound" if audio.sound_on or audio.music_on else "muted", quiet)
+	mute_button = _icon_button("sound" if audio.sound_on or audio.music_on else "muted")
 	mute_button.pressed.connect(func() -> void:
 		var on := not (audio.sound_on or audio.music_on)
 		audio.set_sound(on)
 		audio.set_music(on)
 		mute_button.set_kind("sound" if on else "muted")
 		_refresh_settings())
-	var skull := LilloIconButton.new("skull", quiet)
-	skull.pressed.connect(show_bosses)
-	row.add_child(skull)
-	var question := LilloIconButton.new("help", quiet)
+	var gallery := _icon_button("bosses")
+	gallery.pressed.connect(show_bosses)
+	row.add_child(gallery)
+	var question := _icon_button("help")
 	question.pressed.connect(show_screen.bind("help"))
 	row.add_child(question)
 	row.add_child(mute_button)
-	var gear := LilloIconButton.new("gear", quiet)
+	var gear := _icon_button("gear")
 	gear.pressed.connect(show_screen.bind("settings"))
 	row.add_child(gear)
 	var daily_box := VBoxContainer.new()
@@ -565,7 +507,6 @@ func _build_corner() -> Control:
 	daily_box.add_theme_constant_override("separation", 0)
 	layer.add_child(daily_box)
 	daily_button = LilloTheme.button(texts.daily, func() -> void: daily_picked.emit(), 26, 64.0)
-	_gloss(daily_button)
 	daily_box.add_child(daily_button)
 	daily_hint = LilloTheme.title("", 22)
 	daily_box.add_child(daily_hint)
@@ -573,7 +514,7 @@ func _build_corner() -> Control:
 	gap.custom_minimum_size.y = 8
 	daily_box.add_child(gap)
 	var practise := LilloTheme.button(texts.practice, func() -> void: show_practice(), 26, 64.0)
-	_gloss(practise)
+	desk.paint(practise, "blue")
 	daily_box.add_child(practise)
 	return layer
 
@@ -587,9 +528,9 @@ func _mode_button(i: int) -> Button:
 		else:
 			mode_picked.emit(i)
 	var button := LilloTheme.button("", pick, 40, 100.0)
-	_gloss(button)
+	desk.paint(button, SummandosStationery.RANKS[i])
 	var badge := TextureRect.new()
-	badge.texture = art("badge-endless" if i < 0 else BADGES[i])
+	badge.texture = SummandosStationery.sticker(BADGES[i])
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -617,39 +558,19 @@ func _mode_button(i: int) -> Button:
 	return button
 
 
-## A glossy highlight over the top of `button`, like light on a toy.
-func _gloss(button: Control, radius := 14) -> void:
-	var shine := Panel.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(1, 1, 1, 0.22)
-	style.set_corner_radius_all(radius)
-	shine.add_theme_stylebox_override("panel", style)
-	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shine.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	shine.anchor_bottom = 0.42
-	shine.offset_left = 8
-	shine.offset_right = -8
-	shine.offset_top = 5
-	button.add_child(shine)
-
-
-## A level map tile's dressing: a gloss on every tile, the boss's portrait on a boss level, and the
+## A level map tile's dressing: its crayon, the boss's portrait on a boss level, and the
 ## next level to play pulsing.
 func _dress_tile(number: int, button: Button, side: float) -> void:
 	_tiles[number] = button
-	_gloss(button)
+	if not button.disabled:
+		desk.paint(button, "yellow" if number == level_map.next_to_play() else "red" if number % 5 == 0 else "blue")
 	if number % 5 == 0 and boss_of.is_valid():
 		var frame := PanelContainer.new()
-		var round := StyleBoxFlat.new()
-		round.bg_color = Color(palette.outline, 0.8)
-		round.set_corner_radius_all(int(side * 0.24))
-		round.set_border_width_all(3)
-		round.border_color = palette.weapon
-		frame.add_theme_stylebox_override("panel", round)
+		frame.add_theme_stylebox_override("panel", desk.frame(side * 0.48))
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.size = Vector2.ONE * side * 0.48
 		frame.position = Vector2(side * 0.58, -side * 0.12)
-		var face := SummandosPortraits.portrait(boss_of.call(number), self)
+		var face := SummandosPortraits.boss(boss_of.call(number), self, palette)
 		face.custom_minimum_size = frame.size - Vector2(6, 6)
 		frame.add_child(face)
 		button.add_child(frame)
@@ -688,7 +609,7 @@ func show_waiting(number: int) -> void:
 	_beat(button, 0.92, 0.2)
 
 
-## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
+## Keeps the tap area over the leader, which the decor layer places in the corner.
 func _place_hero_zone() -> void:
 	var box := hero.get_global_rect()
 	hero_zone.size = box.size
@@ -721,7 +642,7 @@ func _fit_mascots() -> void:
 		var under_menu := corner_x < menu_rect.end.x and corner_x + mascot.size.x > menu_rect.position.x
 		var scale := 1.0
 		var centre: float = corner_x + mascot.size.x * 0.5
-		var width: float = mascot.get_meta("figure_width", MASCOT_FIGURE_WIDTH)
+		var width: float = MASCOT_FIGURE_WIDTH
 		if under_menu and fit >= MASCOT_MIN_SCALE:
 			scale = minf(fit, 1.0)
 			var half_under: float = mascot.size.x * width * scale * 0.5
@@ -762,7 +683,6 @@ func _fit_menu() -> void:
 	var area := get_viewport().get_visible_rect().size
 	var short := area.y < 900.0
 	menu_box.add_theme_constant_override("separation", 8 if short else 18)
-	# Clear of the key art: under it upright, beside it sideways.
 	var centre := menu_box.get_parent() as Control
 	centre.anchor_left = 0.0 if area.y > area.x else 0.4
 	centre.anchor_top = 0.16 if area.y > area.x else 0.0
@@ -859,15 +779,10 @@ func _refresh_settings() -> void:
 func _build_hud() -> Control:
 	var screen := _screen()
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The counts sit on a soft dark plate, so they read over gates and bosses passing behind.
+	# The counts sit on a slip of paper, so they read over gates and bosses passing behind.
 	var plate := PanelContainer.new()
-	var shade := StyleBoxFlat.new()
-	shade.bg_color = Color(palette.outline, 0.35)
-	shade.set_corner_radius_all(20)
-	shade.content_margin_left = 18
-	shade.content_margin_right = 18
-	shade.content_margin_bottom = 8
-	plate.add_theme_stylebox_override("panel", shade)
+	plate.add_theme_stylebox_override("panel", desk.slip())
+	plate.theme = SummandosStationery.on_paper(FONT)
 	hud_plate = plate
 	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -878,14 +793,24 @@ func _build_hud() -> Control:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(top)
 	hud_heading = LilloTheme.title("", 30)
-	hud_heading.add_theme_color_override("font_color", palette.weapon)
+	hud_heading.add_theme_color_override("font_color", SummandosStationery.BLUE)
 	top.add_child(hud_heading)
 	hud_top = LilloTheme.title("", 38)
 	top.add_child(hud_top)
-	progress_bar = _bar(Vector2(300, 16), palette.weapon)
-	top.add_child(progress_bar)
+	progress_bar = SummandosCrayonBar.new(Vector2(PROGRESS_WIDTH, 16), palette.weapon)
+	progress_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	boss_box = _build_boss_box()
-	top.add_child(boss_box)
+	var beside := HBoxContainer.new()
+	beside.alignment = BoxContainer.ALIGNMENT_CENTER
+	beside.add_theme_constant_override("separation", 4)
+	beside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(beside)
+	var bars := VBoxContainer.new()
+	bars.alignment = BoxContainer.ALIGNMENT_CENTER
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars.add_child(progress_bar)
+	bars.add_child(boss_box)
+	beside.add_child(bars)
 	fps_label = Label.new()
 	fps_label.add_theme_font_size_override("font_size", 22)
 	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -893,7 +818,7 @@ func _build_hud() -> Control:
 	screen.add_child(fps_label)
 	# In the top-left corner, clear of the gates in the middle of the track.
 	think_box = VBoxContainer.new()
-	think_box.position = Vector2(20, 96)
+	think_box.position = Vector2(20, 112)
 	think_box.custom_minimum_size.x = 320
 	think_box.add_theme_constant_override("separation", 0)
 	think_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -915,22 +840,22 @@ func _build_hud() -> Control:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	think_box.add_child(hint)
 	think_box.visible = false
-	weapon_badge = VBoxContainer.new()
-	weapon_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	weapon_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	weapon_badge.position.y = WEAPON_BADGE_TOP
+	weapon_badge = BoxContainer.new()
+	weapon_badge.alignment = BoxContainer.ALIGNMENT_CENTER
 	weapon_badge.add_theme_constant_override("separation", 0)
 	weapon_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	weapon_badge.visible = false
-	screen.add_child(weapon_badge)
-	weapon_label = LilloTheme.title("", 26)
-	weapon_label.add_theme_color_override("font_color", palette.weapon)
+	beside.add_child(weapon_badge)
+	weapon_label = LilloTheme.title("", 25)
+	weapon_label.add_theme_color_override("font_color", Color.WHITE)
+	weapon_label.add_theme_color_override("font_outline_color", SummandosStationery.INK)
+	weapon_label.add_theme_constant_override("outline_size", 12)
 	weapon_badge.add_child(weapon_label)
 	teach_hint = SummandosHint.new(palette.flash, palette.outline, palette.weapon)
 	screen.add_child(teach_hint)
 	get_viewport().size_changed.connect(_place_hint)
 	_place_hint()
-	pause_button = LilloIconButton.new("pause", Color(palette.outline, 0.55))
+	pause_button = _icon_button("pause")
 	pause_button.position = Vector2(16, 16)
 	pause_button.pressed.connect(func() -> void: pause_picked.emit())
 	screen.add_child(pause_button)
@@ -954,22 +879,31 @@ func show_hint(text: String, towards := 0.0) -> void:
 	teach_hint.say(text, towards)
 
 
-## Shows the weapon for damage `multiplier` in the badge, or hides it at 1 (bare crossbows).
+## Shows the weapon for damage `multiplier` on the HUD's card, or hides it at 1 (bare pencils).
 func show_weapon(multiplier: float, name: String) -> void:
 	if multiplier == weapon_shown:
 		return
 	weapon_shown = multiplier
-	for child in weapon_badge.get_children():
-		if child is LilloModelStage:
-			child.queue_free()
+	if weapon_stage:
+		weapon_stage.queue_free()
+		weapon_stage = null
 	weapon_badge.visible = multiplier > 1.0
 	weapon_label.text = name
-	var model := SummandosModels.weapon(multiplier, 1.0) if multiplier > 1.0 else null
-	if model:
-		var stage := LilloModelStage.new(model, 0.8, WEAPON_BADGE_SIZE, -0.5)
-		stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		weapon_badge.add_child(stage)
-		weapon_badge.move_child(stage, 0)
+	if multiplier > 1.0:
+		weapon_stage = LilloModelStage.new(SummandosStationery.toy(multiplier, palette), 0.8, Vector2i(WEAPON_TALL), 0.0)
+		weapon_stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		weapon_badge.add_child(weapon_stage)
+		weapon_badge.move_child(weapon_stage, 0)
+	_lay_weapon()
+
+
+## The weapon over its name beside a boss's bar; on one short line with the level's bar when there is none.
+func _lay_weapon() -> void:
+	var tall := boss_box.visible
+	weapon_badge.vertical = tall
+	if weapon_stage:
+		weapon_stage.custom_minimum_size = WEAPON_TALL if tall else WEAPON_SHORT
+	progress_bar.custom_minimum_size.x = PROGRESS_WIDTH if tall or not weapon_badge.visible else PROGRESS_SHORT
 
 
 ## The boss's portrait in a round frame beside its name and a fat health bar in the boss's colour.
@@ -979,12 +913,7 @@ func _build_boss_box() -> Control:
 	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var frame := PanelContainer.new()
-	var round := StyleBoxFlat.new()
-	round.bg_color = Color(palette.outline, 0.75)
-	round.set_corner_radius_all(44)
-	round.set_border_width_all(4)
-	round.border_color = palette.weapon
-	frame.add_theme_stylebox_override("panel", round)
+	frame.add_theme_stylebox_override("panel", desk.frame(88))
 	frame.custom_minimum_size = Vector2(88, 88)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(frame)
@@ -1000,39 +929,12 @@ func _build_boss_box() -> Control:
 	row.add_child(column)
 	boss_name = LilloTheme.title("", 28)
 	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	boss_name.add_theme_color_override("font_color", palette.weapon)
+	boss_name.add_theme_color_override("font_color", SummandosStationery.BLUE)
 	column.add_child(boss_name)
-	boss_bar = _bar(Vector2(280, 32), palette.boss)
+	boss_bar = SummandosCrayonBar.new(Vector2(280, 32), SummandosStationery.RED)
 	column.add_child(boss_bar)
 	row.visible = false
 	return row
-
-
-## A rounded bar `size` big filling with `colour` on a dark track, for the boss's health and the
-## level's progress.
-func _bar(size: Vector2, colour: Color) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.max_value = 1.0
-	bar.show_percentage = false
-	bar.custom_minimum_size = size
-	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var radius := int(size.y * 0.5)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(palette.outline, 0.6)
-	back.set_corner_radius_all(radius)
-	back.set_border_width_all(3)
-	back.border_color = palette.outline
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour
-	fill.set_corner_radius_all(radius)
-	fill.set_border_width_all(3)
-	fill.border_color = palette.outline
-	fill.border_width_bottom = 6
-	fill.border_color = palette.outline
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
-	return bar
 
 
 ## What happened and the buttons, side by side on a phone held sideways.
@@ -1044,14 +946,16 @@ func _build_result() -> Control:
 	box.add_child(result_cheer)
 	var sides := _two_sides(box, Vector2(380, 240))
 	result_heading = LilloTheme.title("", 24)
-	result_heading.add_theme_color_override("font_color", palette.weapon)
+	result_heading.add_theme_color_override("font_color", SummandosStationery.BLUE)
 	sides[0].add_child(result_heading)
 	result_title = LilloTheme.title("", 72)
 	sides[0].add_child(result_title)
+	result_mark = SummandosMark.new(SummandosStationery.RED)
+	sides[0].add_child(result_mark)
 	result_detail = LilloTheme.title("", 28)
 	result_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sides[0].add_child(result_detail)
-	result_gate = LilloAbout._text("", _reading(), 24, Color.WHITE)
+	result_gate = LilloAbout._text("", _reading(), 24, LilloTheme.card_ink)
 	result_gate.custom_minimum_size.y = 64
 	result_gate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sides[0].add_child(result_gate)
@@ -1061,6 +965,7 @@ func _build_result() -> Control:
 	share_button = LilloTheme.button(texts.share, func() -> void: share_picked.emit())
 	sides[1].add_child(share_button)
 	next_button = LilloTheme.button(texts.next, func() -> void: next_picked.emit())
+	desk.paint(next_button, "green")
 	sides[1].add_child(next_button)
 	again_button = LilloTheme.button(texts.again, func() -> void: again_picked.emit())
 	sides[1].add_child(again_button)
@@ -1081,7 +986,9 @@ func _build_paused() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
 	box.add_child(LilloTheme.title(texts.paused, 72))
-	box.add_child(LilloTheme.button(texts.resume, func() -> void: resume_picked.emit()))
+	var resume := LilloTheme.button(texts.resume, func() -> void: resume_picked.emit())
+	desk.paint(resume, "green")
+	box.add_child(resume)
 	pause_again_button = LilloTheme.button(texts.again, func() -> void: again_picked.emit())
 	box.add_child(pause_again_button)
 	leave_buttons.append(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
@@ -1116,19 +1023,13 @@ func _sideways() -> bool:
 
 
 func _reading_line(text: String, size := 24) -> Label:
-	return LilloAbout._text(text, _reading(), size, Color.WHITE)
+	return LilloAbout._text(text, _reading(), size, LilloTheme.card_ink)
 
 
-## A round-cornered dark frame `side` across round `picture`.
+## A paper frame `side` across round `picture`, `edge` its colour.
 func _framed(picture: Control, side: float, edge: Color) -> PanelContainer:
 	var frame := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(palette.outline, 0.8)
-	style.set_corner_radius_all(int(side * 0.2))
-	style.set_border_width_all(4)
-	style.border_color = edge
-	style.set_content_margin_all(5)
-	frame.add_theme_stylebox_override("panel", style)
+	frame.add_theme_stylebox_override("panel", desk.frame(side, edge))
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.custom_minimum_size = Vector2(side, side)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1136,7 +1037,7 @@ func _framed(picture: Control, side: float, edge: Color) -> PanelContainer:
 	return frame
 
 
-## Who may lead the squad: the picked one framed in gold, those still to earn under a padlock, which
+## Who may lead the squad: the picked one framed in red, those still to earn under a padlock, which
 ## says how many stars they ask for.
 func show_leaders() -> void:
 	var box := _redraw(leaders)
@@ -1151,7 +1052,7 @@ func show_leaders() -> void:
 	grid.add_theme_constant_override("v_separation", 14)
 	box.add_child(grid)
 	for name: String in SummandosLeaders.ALL:
-		var look: Dictionary = SummandosLeaders.ALL[name]
+		var asked: int = SummandosLeaders.ALL[name]
 		var open := SummandosLeaders.earned(name, total)
 		var tile := VBoxContainer.new()
 		tile.add_theme_constant_override("separation", 2)
@@ -1162,22 +1063,21 @@ func show_leaders() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(150, 150)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var face := SummandosPortraits.portrait({"model": look.model, "tint": palette.squad, "clip": "Cheer",
-			"spares": look.spares}, self)
+		var face := SummandosPortraits.leader(name, self, palette)
 		face.modulate = Color.WHITE if open else Color(1, 1, 1, 0.35)
-		var frame := _framed(face, 150, palette.weapon if name == leader_name else Color(1, 1, 1, 0.35))
+		var frame := _framed(face, 150, SummandosStationery.RED if name == leader_name else SummandosStationery.INK)
 		button.add_child(frame)
 		if not open:
-			button.add_child(LilloUnlockRow.padlock())
+			button.add_child(LilloUnlockRow.padlock(Color(palette.outline, 0.85)))
 		button.pressed.connect(func() -> void:
 			if open:
 				leader_picked.emit(name)
 			else:
-				note.text = texts.leader_locked % [texts.leaders[name], look.stars, total])
+				note.text = texts.leader_locked % [texts.leaders[name], asked, total])
 		tile.add_child(button)
 		tile.add_child(LilloTheme.title(texts.leaders[name], 22))
-		var price := _reading_line("★ %d" % look.stars if look.stars > 0 else "", 22)
-		price.add_theme_color_override("font_color", palette.weapon)
+		var price := _reading_line("★ %d" % asked if asked > 0 else "", 22)
+		price.add_theme_color_override("font_color", SummandosStationery.BLUE)
 		tile.add_child(price)
 	box.add_child(note)
 	box.add_child(LilloTheme.button(texts.close, show_screen.bind("settings"), 26, 64.0))
@@ -1199,17 +1099,17 @@ func show_bosses() -> void:
 		row.name = String(boss.model).get_basename()
 		row.add_theme_constant_override("separation", 14)
 		grid.add_child(row)
-		var face := SummandosPortraits.portrait(boss.look, self)
+		var face := SummandosPortraits.boss(boss.look, self, palette)
 		face.modulate = Color.WHITE if boss.beaten else Color(0, 0, 0, 0.75)
-		row.add_child(_framed(face, 92, SummandosPalette.BOSS_COLOURS[boss.look.colour] if boss.beaten else Color(1, 1, 1, 0.35)))
+		row.add_child(_framed(face, 92, SummandosCast.colour(boss.look) if boss.beaten else SummandosStationery.INK))
 		var lines := VBoxContainer.new()
 		lines.alignment = BoxContainer.ALIGNMENT_CENTER
 		lines.add_theme_constant_override("separation", 0)
 		lines.custom_minimum_size.x = 220 if _sideways() and get_viewport().get_visible_rect().size.x < 1000.0 else 330
 		row.add_child(lines)
-		var name := LilloTheme.title(SummandosModels.boss_name(boss.look, texts) if boss.beaten else texts.boss_unknown, 26)
+		var name := LilloTheme.title(texts.boss_names[boss.model] if boss.beaten else texts.boss_unknown, 26)
 		var where := _reading_line((texts.boss_beaten if boss.beaten else texts.boss_waits) % [texts.modes[boss.mode], boss.number], 22)
-		name.add_theme_color_override("font_color", palette.weapon if boss.beaten else Color(1, 1, 1, 0.7))
+		name.add_theme_color_override("font_color", SummandosStationery.BLUE if boss.beaten else Color(LilloTheme.card_ink, 0.7))
 		for line: Label in [name, where]:
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			lines.add_child(line)
@@ -1240,11 +1140,11 @@ func show_practice() -> void:
 				button.add_theme_font_override("font", SummandosWorld.gate_font())
 				button.add_theme_font_size_override("font_size", 44)
 			button.custom_minimum_size.x = 160
-			button.modulate.a = 1.0 if i == choice[key] else 0.5
+			desk.paint(button, "yellow" if i == choice[key] else "grey")
 			button.pressed.connect(func() -> void:
 				choice[key] = i
 				for k in 3:
-					(row.get_child(k) as Button).modulate.a = 1.0 if k == i else 0.5
+					desk.paint(row.get_child(k), "yellow" if k == i else "grey")
 				LilloSettings.write("practice", [choice.ops, choice.written])
 				practice_changed.emit(choice.ops, choice.written))
 			row.add_child(button)
@@ -1256,6 +1156,8 @@ func show_practice() -> void:
 	for button in [LilloTheme.button(texts.practice_go, func() -> void: practice_picked.emit(choice.ops, choice.written), 32, 80.0),
 			LilloTheme.button(texts.close, func() -> void: menu_picked.emit(), 26, 64.0)]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if buttons.get_child_count() == 0:
+			desk.paint(button, "green")
 		buttons.add_child(button)
 	show_screen("practice")
 	practice_changed.emit(choice.ops, choice.written)

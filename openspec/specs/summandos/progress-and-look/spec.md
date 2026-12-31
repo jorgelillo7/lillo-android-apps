@@ -5,7 +5,7 @@ everybody must be able to tell apart: their squad against the enemies, bosses an
 
 - **Source:** `engine/summandos/game/progress.gd` (`SummandosProgress`),
   `engine/summandos/game/run.gd` (`stars`), `engine/summandos/game/palette.gd` (`SummandosPalette`)
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`, `test_play`, `test_extras`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_soldiers`, `test_toys`, `test_texts`, `test_cards`, `test_play`, `test_extras`)
 
 ---
 
@@ -24,13 +24,14 @@ next one, and only that one.
 #### Scenario: best stars, next level
 - **WHEN** Captain level 1 is won with 2 stars and then with 1 **THEN** it keeps 2, level 2 is open and level 3 is not
 - **WHEN** Recruit level 1 is lost **THEN** it has no stars and level 2 stays shut until a win
+- **WHEN** a save written by a released build is read **THEN** its stars, leader, squad colour, daily streak and endless record are all there
 - *Verifies:* `test_progress_keeps_the_best_stars_and_opens_the_next_level`,
-  `test_a_lost_level_does_not_open_the_next`
+  `test_a_lost_level_does_not_open_the_next`, `test_a_released_save_loads_whole`
 
 ### Requirement: The squad is told apart by everyone
 
 Every squad colour the player can pick SHALL stay at least `MIN_DIFFERENCE` (ΔE) from the
-enemies, every boss colour and the track, in both themes and under simulated protanopia,
+enemies' ink and the ruler, in both themes and under simulated protanopia,
 deuteranopia and tritanopia. Picking a squad colour SHALL change only the squad, and an
 unknown choice SHALL fall back to the default.
 
@@ -38,13 +39,11 @@ A shooter where you cannot see your own squad against the horde is unplayable; c
 blindness is common enough to design for.
 
 #### Scenario: colours apart
-- **WHEN** every squad colour is compared in every theme with enemies, boss and track **THEN** the worst ΔE over every kind of vision is above the minimum
-- **WHEN** every boss colour is compared with every squad and track **THEN** the worst ΔE is above the minimum
+- **WHEN** every squad colour is compared in every theme with the ink and the ruler **THEN** the worst ΔE over every kind of vision is above the minimum
+- **WHEN** a pencil's lead and painted band are compared with its bare wood, in every squad colour **THEN** they stand apart too
 - **WHEN** orange is picked, or a colour that does not exist **THEN** only the squad changes, or nothing does
-- **WHEN** the squad colours as painted (plain with the night glow, with the hoods' top light, and the bodies painted darker than the hoods) meet the skeletons as painted (a third brighter) **THEN** the worst ΔE is above the minimum
-- *Verifies:* `test_every_squad_colour_stays_apart_from_enemies_and_track_for_everyone`,
-  `test_painted_squad_and_enemies_stay_apart_for_everyone`,
-  `test_boss_colours_stay_apart_from_every_squad_and_track`,
+- *Verifies:* `test_ink_stays_apart_from_every_squad_and_the_ruler_for_everyone`,
+  `test_the_ruler_stays_apart_from_every_squad_for_everyone`, `test_lead_band_and_wood_stand_apart_beside_every_squad`,
   `test_picking_a_squad_colour_changes_only_the_squad`
 
 ### Requirement: Every word is in English and Spanish
@@ -78,24 +77,24 @@ room to spare on a phone held sideways, whatever the cutouts; upright it is one 
 
 ### Requirement: Stars earn leaders for the squad
 
-The stars of every rank SHALL add up to earn who runs in front: the crossbowman always, the barbarian
-with 30, the knight with 90 and the mage with 180. Only looks change. What is earned SHALL follow from
-the stars already kept, a choice not earned SHALL draw the crossbowman, and one still locked SHALL say
+The stars of every rank SHALL add up to earn who runs in front: the plain pencil always, the one with a
+feather with 30, the sailor with 90 and the wizard with 180. Only looks change. What is earned SHALL follow from
+the stars already kept, a choice not earned SHALL draw the plain pencil, and one still locked SHALL say
 its price. A level that earns one SHALL say so.
 
 #### Scenario: earning a leader
-- **WHEN** a player has 90 stars **THEN** the barbarian and the knight are theirs, whenever they were won
-- **WHEN** the leader kept is not earned or does not exist **THEN** the crossbowman leads
-- **WHEN** the mage is tapped with no stars **THEN** nothing is picked and the card says 180
+- **WHEN** a player has 90 stars **THEN** the feather and the sailor's cap are theirs, whenever they were won
+- **WHEN** the leader kept is not earned or does not exist **THEN** the plain pencil leads
+- **WHEN** the wizard is tapped with no stars **THEN** nothing is picked and the card says 180
 - *Verifies:* `test_leaders_come_with_stars_and_the_first_is_always_there`, `test_a_locked_leader_says_its_price`
 
 ### Requirement: The bosses have a page
 
-The menu's skull SHALL open a page with the seven bosses, weakest first: a beaten one with its
+The menu's monster sticker SHALL open a page with the seven bosses, weakest first: a beaten one with its
 portrait, its name and the rank and level where it fell; one not beaten as a silhouette, with where it
 first waits. It SHALL be worked out from the stars.
 
 #### Scenario: the page
-- **WHEN** only Soldier level 5 is won **THEN** the minion is beaten there, the rogue waits at Recruit level 10 and the dragon at Captain level 30
+- **WHEN** only Soldier level 5 is won **THEN** the rubber is beaten there, the scissors wait at Recruit level 10 and the compasses at Captain level 30
 - **WHEN** the leaders, the bosses, practice and the fullest result card are shown upright, sideways and on short upright screens (720x864, 720x800) **THEN** each fits the screen, shrunk by a quarter at most, and the cards follow a turn of the phone
 - *Verifies:* `test_a_card_follows_a_turn_of_the_phone`, `test_the_boss_page_tells_where_each_fell_or_waits`, `test_every_new_card_fits_both_ways_round`

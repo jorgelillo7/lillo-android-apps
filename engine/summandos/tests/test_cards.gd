@@ -17,7 +17,7 @@ func test_the_menu_shows_the_next_boss_of_the_saved_rank() -> void:
 	for number in range(1, SummandosLevel.level_count(legend) + 1):
 		SummandosProgress.record(legend, number, 2, PATH)
 	assert_eq(SummandosProgress.next_to_play(legend, PATH), 10, "Legend's map stops at its 10 levels")
-	assert_eq(SummandosProgress.next_boss(legend, PATH), 10, "every Legend level won: level 10's dragon")
+	assert_eq(SummandosProgress.next_boss(legend, PATH), 10, "every Legend level won: level 10's boss")
 	for number in range(1, 23):
 		SummandosProgress.record(captain, number, 1, PATH)
 	assert_eq(SummandosProgress.next_to_play(captain, PATH), 23)
@@ -29,7 +29,7 @@ func test_every_how_to_play_section_has_an_icon() -> void:
 	for language in ["es", "en"]:
 		assert_eq(SummandosUi.HELP_ICONS.size(), SummandosTexts.for_language(language).help_sections.size(), language)
 	for name in SummandosUi.HELP_ICONS:
-		assert_true(ResourceLoader.exists("res://assets/art/%s.png" % name), name)
+		assert_has(SummandosStationery.STICKERS, name)
 
 
 ## The endless line on the result card: levels cleared and the record, or "New record" once the run

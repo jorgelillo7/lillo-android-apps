@@ -22,7 +22,7 @@
 # which accepts this repository's runs from master only.
 #
 # An engine game (engine/<game>, Godot) is uploaded from the Mac with scripts/engine-release.sh: its
-# bundle carries models from bought packs, which never leave that machine. Here it only promotes the
+# slim engine is built on that machine. Here it only promotes the
 # uploaded release and publishes the listing, through its play/ module.
 name: Release
 # What each run ships, in the list of runs and in the approval: "tournaments · upload → production (draft)".
