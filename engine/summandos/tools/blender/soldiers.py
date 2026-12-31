@@ -417,47 +417,65 @@ def pen(s: Soldier, bone: str, place: Matrix) -> None:
     s.box((-0.3, 0.2, 0), (0.56, 0.05, 0.09), 0.015, GOLD, bone, place)
 
 
+# The pencil's build: half its width, where its barrel ends and the height of its tip, whose angle is 55 degrees; how
+# far up its cone the paint ends (at a scallop's dip and at its crest) and the lead begins, as shares.
+BARREL, NECK = 0.67, 2.2
+TIP = NECK + BARREL * 0.93 / math.tan(math.radians(27.5))
+DIP, CREST, LEAD = 0.13, 0.3, 0.71
+# The rubber and the ferrule, which the game paints over in a big crowd (toy.gdshader).
+RUBBER_BAND, METAL_BAND = 0.35, 0.9
+
+
 def pencil() -> Soldier:
-    """A fat pencil on legs: lacquered barrel, a painted band where the sharpener stopped and a big
-    rounded lead, a collar of pale wood between them, a gold ferrule for a belt and a pink rubber below
-    it. Its face and its three weapons are parts of their own: a crowd seen from behind leaves the
-    face out, and each soldier carries one weapon."""
+    """A pencil on short legs: a long lacquered barrel with a light facet down its back, scallops where the
+    sharpener stopped, a cone of pale wood and a sharp lead; a gold ferrule for a belt and a pink rubber below it. Its
+    face and its three weapons are parts of their own: a crowd seen from behind leaves the face out, and each
+    soldier carries one weapon. `far` is the whole of it in few triangles, for the ranks of a big crowd."""
     s = Soldier()
     # White here: the game paints them, whatever stands out beside the squad (SummandosSoldiers).
     wood, trim = paint("FFFFFF", BARE), paint("FFFFFF", TRIM)
-    rubber = paint("FF7F9C", SILK)
-    old_gold = paint("C97F16", METAL)
-    # Body: rubber, ferrule, paint.
-    prism(s, [hexagon(0.42, 0.31), hexagon(0.57, 0.36), hexagon(0.6, 0.47), hexagon(0.59, 0.6), hexagon(0.65, 0.61), hexagon(0.65, 0.69),
-              hexagon(0.61, 0.71), hexagon(0.65, 0.73), hexagon(0.65, 0.83), hexagon(0.55, 0.86), hexagon(0.48, 1.14), hexagon(0.2, 1.24)],
-          [rubber, rubber, rubber, GOLD, GOLD, old_gold, old_gold, GOLD, GOLD, squad(0.8), squad(0.8)], torso, bottom=rubber)
+    rubber, gold, old_gold = paint("FF7F9C", RUBBER_BAND), paint("FFB92E", METAL_BAND), paint("C97F16", METAL_BAND)
+    lacquer, light = squad(1.0, LACQUER), squad(1.25, LACQUER)
+    prism(s, [hexagon(0.42, 0.2), hexagon(0.55, 0.25), hexagon(0.59, 0.36), hexagon(0.585, 0.44), hexagon(0.64, 0.45), hexagon(0.64, 0.53),
+              hexagon(0.6, 0.55), hexagon(0.64, 0.57), hexagon(0.64, 0.66), hexagon(0.6, 0.69), hexagon(0.655, 0.74), hexagon(0.655, 1.16)],
+          [rubber, rubber, rubber, gold, gold, old_gold, old_gold, gold, gold, lacquer, lacquer], torso, bottom=rubber)
     s.limbs(squad(0.7), paint("FFFFFF", PLASTIC), DARK, LEATHER, arm=0.12, leg=0.13, hand=0.18)
-    # Head: lacquer up to the band and its scallops, wood, lead.
-    radius = 0.745
-    prism(s, [hexagon(0.5, 1.18), hexagon(0.69, 1.22), hexagon(radius, 1.33), hexagon(radius, 1.79), hexagon(radius, 1.95)],
-          [DARK, squad(1.0, LACQUER), squad(1.0, LACQUER), trim], "head")
-    # Twenty-four points where paint meets wood, dipping at each corner and rising on each flat.
-    low = hexagon(radius, 0.0)
-    edge, base = [], []
-    for i in range(12):
-        a, b = Vector(low[i]), Vector(low[(i + 1) % 12])
-        flat = i % 2 == 1
-        for k in range(2):
-            p = a.lerp(b, k / 2)
-            # Tucked just inside the paint, so no gap opens in the outline between them.
-            edge.append((p.x * 0.985, p.y * 0.985, 1.86))
-            rise = (0.11 if k else 0.02) if flat else (0.0 if k else 0.02)
-            shrink = 1.004 - rise * 1.43
-            base.append((p.x * shrink, p.y * shrink, 1.94 + rise))
-    rings = [edge, base]
-    for share, z in ((0.42, 2.31), (0.31, 2.45), (0.17, 2.55), (0.06, 2.575)):
-        rings.append([(p[0] * share, p[1] * share, z) for p in edge])
-    prism(s, rings, [trim, wood, trim, trim, trim], "head", top=trim)
+    barrel = [hexagon(0.65, 1.0), hexagon(BARREL, 1.04), hexagon(BARREL, NECK)]
+    sides = len(barrel[0])
+    # Facet by facet: the one at the back, with y at its greatest, catches the light.
+    back = max(range(sides), key=lambda i: barrel[0][i][1] + barrel[0][(i + 1) % sides][1])
+    s.add([p for ring in barrel for p in ring],
+          [(n * sides + i, n * sides + (i + 1) % sides, (n + 1) * sides + (i + 1) % sides, (n + 1) * sides + i) for n in range(2) for i in range(sides)],
+          [light if i == back else lacquer for n in range(2) for i in range(sides)], "head")
+
+    def around(share: float) -> list:
+        """The cone's section `share` of the way up, with a point more in the middle of each facet."""
+        low = [Vector(p) for p in hexagon(BARREL * (1 - share) + 0.012, NECK + (TIP - NECK) * share)]
+        return [tuple(low[i].lerp(low[(i + 1) % 12], k / 2)) for i in range(12) for k in range(2)]
+
+    # Shallow scallops, a crest on each flat and a dip at each corner, cut in the cone itself.
+    crest, dip = around(CREST), around(DIP)
+    edge = []
+    for i in range(24):
+        flat = i // 2 % 2 == 1
+        high = (1.0 if i % 2 else 0.55) if flat else 0.0
+        edge.append(tuple(Vector(dip[i]).lerp(Vector(crest[i]), high)))
+    prism(s, [around(0.0), edge, around(LEAD), [(p[0] * 0.12, p[1] * 0.12, TIP - 0.02) for p in around(0.0)]], [lacquer, wood, trim], "head", top=trim)
+    s.part = "far"
+    six = lambda radius, z: [(radius * math.cos(math.radians(60 * k)), radius * math.sin(math.radians(60 * k)), z) for k in range(6)]  # noqa: E731
+    prism(s, [six(0.5, 0.2), six(0.6, 0.3), six(0.62, 0.45)], [rubber, rubber], torso, bottom=rubber)
+    prism(s, [six(0.64, 0.45), six(0.64, 0.68)], [gold], torso)
+    ring = [six(BARREL, 0.68), six(BARREL, NECK)]
+    s.add([p for r in ring for p in r], [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], [light if i == 1 else lacquer for i in range(6)], "head")
+    cone = lambda share, wide=1.0: six(BARREL * (1 - share) * wide, NECK + (TIP - NECK) * share)  # noqa: E731
+    prism(s, [cone(0.0), cone(0.22), cone(LEAD), cone(0.985)], [lacquer, wood, trim], "head", top=trim)
+    for side, bone in ((1, "l"), (-1, "r")):
+        s.box((side * 0.2, -0.05, 0.14), (0.28, 0.42, 0.28), 0.06, LEATHER, f"foot.{bone}")
     s.part = "face"
-    s.eyes(-0.655, 1.58, 0.19, 0.085)
+    s.eyes(-0.6, 1.72, 0.18, 0.085)
     for side in (-1, 1):
-        s.ball((side * 0.38, -0.625, 1.43), (0.085, 0.03, 0.055), rubber, "head", 6, 3)
-    s.tube([(-0.13, -0.655, 1.42), (-0.05, -0.665, 1.37), (0.05, -0.665, 1.37), (0.13, -0.655, 1.42)], [(0.02, 0.02), (0.03, 0.03), (0.03, 0.03), (0.02, 0.02)], 5, EYE, "head")
+        s.ball((side * 0.35, -0.565, 1.56), (0.08, 0.03, 0.055), paint("FF7F9C", SILK), "head", 6, 3)
+    s.tube([(-0.12, -0.59, 1.55), (-0.05, -0.6, 1.5), (0.05, -0.6, 1.5), (0.12, -0.59, 1.55)], [(0.02, 0.02), (0.03, 0.03), (0.03, 0.03), (0.02, 0.02)], 5, EYE, "head")
     hand = in_hand()
     s.part = "crossbow"
     crossbow(s, "handslot.r", hand)

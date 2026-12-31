@@ -8,14 +8,16 @@ const DIR := "res://assets/soldiers/"
 const SHADER := preload("res://view/toy.gdshader")
 const SHADOW := preload("res://view/ground_shadow.gdshader")
 ## Each soldier's height drawn, in metres: a crest or a point rises over the same body.
-const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 0.78}
+const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 1.03}
 ## How much bigger the leader is than his soldiers.
 const LEADER_SCALE := 1.5
+## The part of a soldier that is the whole of him in few triangles, for the ranks of a big crowd.
+const FAR_PART := "far"
 const OUTLINE_WIDTH := 2.6
 ## The outline yields to the faces it touches where two parts meet (outline.gdshader's depth_push).
 const OUTLINE_PUSH := 0.003
 ## How far apart the crowd stands, in metres, and the most it covers across.
-const SPREAD := 0.53
+const SPREAD := 0.57
 const WIDEST := 9.3
 ## A bigger squad always covers more ground, with everyone drawn: each soldier is drawn at his full size
 ## in a crowd of HUDDLE[0] and shrinks, with the space he takes, towards the last of SIZES at HUDDLE's last.
@@ -45,7 +47,7 @@ const SIZE := 0.06
 const SHADOW_SIZE := 0.68
 ## How much of the squad's colour the bare wood takes in a crowd of WHOLE, where each soldier is a few
 ## pixels and the wood would wash the squad's colour out.
-const STAIN := 0.42
+const STAIN := 0.12
 ## In a crowd of MANY's first everyone carries his weapon, and past its last only the front row does.
 const MANY := [120, 180]
 ## Between these numbers a crowd loses the bands round its pencils' feet and gets its outline FINE_OUTLINE as thick.
@@ -55,6 +57,13 @@ const FINE_OUTLINE := 0.6
 
 static func exists(name: String) -> bool:
 	return HEIGHTS.has(name) and ResourceLoader.exists(DIR + name + ".glb")
+
+
+static func has_far_part(name: String) -> bool:
+	var body := scene(name).instantiate()
+	var has := body.find_child(FAR_PART, true, false) != null
+	body.free()
+	return has
 
 
 static func scene(name: String) -> PackedScene:
@@ -85,6 +94,7 @@ static func character(name: String, clip: String, height: float, palette: Dictio
 	holder.add_child(body)
 	for part: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = material(palette)
+		part.visible = part.name != FAR_PART
 	var player: AnimationPlayer = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for each in player.get_animation_list():
 		player.get_animation(each).loop_mode = Animation.LOOP_LINEAR
@@ -113,7 +123,7 @@ static func trim(palette: Dictionary) -> Color:
 	var shine: float = Color(palette.squad).get_luminance()
 	if shine > SummandosPalette.PALE_SQUAD:
 		return SummandosPalette.PENCIL_SLATE
-	return palette.squad_dark if shine > SummandosPalette.BRIGHT_SQUAD else Color(palette.squad).darkened(0.12)
+	return palette.squad_dark if shine > SummandosPalette.BRIGHT_SQUAD else Color(palette.squad).darkened(0.25)
 
 
 ## How the palette's light tints the toys: only partly when it is dark, or warm colours turn brown.

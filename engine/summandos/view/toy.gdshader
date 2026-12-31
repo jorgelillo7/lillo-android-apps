@@ -2,7 +2,7 @@
 // with the light worked out here instead of by the scene's sun, so a crowd of hundreds costs one
 // cheap pass and its backs, all the chase camera sees, are never in shadow.
 // COLOR is the part's colour (or a grey where the squad's goes); UV.x is 1 where the squad's colour
-// goes; UV.y is how it shines: 0 cloth, 0.08 bare wood, 0.2 a pencil's lead and band, 0.3 silk, 0.5 enamel, 0.6 lacquer with one
+// goes; UV.y is how it shines: 0 cloth, 0.08 bare wood, 0.2 a pencil's lead, 0.3 silk, 0.5 enamel, 0.6 lacquer with one
 // long streak down the side facing the light, 1 metal.
 shader_type spatial;
 render_mode unshaded;
@@ -15,6 +15,8 @@ uniform float shine = 1.0;
 // The colour of a pencil's bare wood.
 uniform vec4 wood : source_color = vec4(1.0);
 uniform vec4 trim : source_color = vec4(1.0);
+// How far a pencil's rubber and ferrule (UV.y 0.35 and 0.9) are painted over in its own colour, 0 to 1.
+uniform float plain = 0.0;
 void fragment() {
 	vec3 n = normalize(NORMAL);
 	vec3 world = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
@@ -22,8 +24,10 @@ void fragment() {
 	base *= mix(vec3(1.0), wood.rgb, step(0.04, UV.y) * step(UV.y, 0.12));
 	float banded = step(0.16, UV.y) * step(UV.y, 0.24);
 	base *= mix(vec3(1.0), trim.rgb, banded);
-	float polish = mix(UV.y, 0.5, banded);
-	float metal = smoothstep(0.65, 0.9, UV.y);
+	float belt = plain * (step(0.33, UV.y) * step(UV.y, 0.37) + step(0.87, UV.y) * step(UV.y, 0.93));
+	base = mix(base, team.rgb * 0.55, belt);
+	float polish = mix(UV.y, 0.5, max(banded, belt));
+	float metal = smoothstep(0.65, 0.88, UV.y) * (1.0 - belt);
 	float lacquer = smoothstep(0.54, 0.58, UV.y) * (1.0 - metal);
 	float gloss = smoothstep(0.1, 0.45, polish);
 	float lit = smoothstep(-0.25, 0.65, dot(world, normalize(key)));

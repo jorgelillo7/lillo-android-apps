@@ -44,16 +44,20 @@ def newspaper() -> kit.Soldier:
     paper, shade, print_ = kit.paint("FFF9EC"), kit.paint("E2DCCB"), kit.paint("59607A")
     for side in (-1, 1):
         y = side * 0.5
-        crown = [Vector((-0.8, y * 1.1, 1.8)), Vector((0.8, y * 1.1, 1.8)), Vector((0, 0.0, 2.95))]
+        crown = [Vector((-0.95, y * 1.55, 1.8)), Vector((0.95, y * 1.55, 1.8)), Vector((0, 0.0, 3.1))]
         flat(s, crown, paper if side > 0 else shade)
-        brim = [Vector((-1.16, 0, 1.98)), Vector((-0.86, y * 1.5, 1.72)), Vector((0.86, y * 1.5, 1.72)), Vector((1.16, 0, 1.98)),
-                Vector((0.82, y * 1.62, 2.16)), Vector((-0.82, y * 1.62, 2.16))]
+        brim = [Vector((-1.16, 0, 1.98)), Vector((-0.86, y * 1.6, 1.72)), Vector((0.86, y * 1.6, 1.72)), Vector((1.16, 0, 1.98)),
+                Vector((0.82, y * 1.75, 2.16)), Vector((-0.82, y * 1.75, 2.16))]
         flat(s, brim, paper)
+        # The brim's own ends, which close it.
+        for z, back in ((1.72, 0.86), (2.16, 0.82)):
+            wide = 0.8 if back == 0.86 else 0.875
+            flat(s, [Vector((side * 1.16, 0, 1.98)), Vector((side * back, -wide, z)), Vector((side * back, wide, z))], shade)
         for row in range(3):
             z = 1.84 + row * 0.1
             wide = 0.62 - 0.12 * (row % 2)
-            flat(s, [Vector((-wide, y * (1.55 + 0.03 * row) + side * 0.03, z - 0.02)), Vector((wide, y * (1.55 + 0.03 * row) + side * 0.03, z - 0.02)),
-                     Vector((wide, y * (1.55 + 0.03 * row) + side * 0.03, z + 0.025)), Vector((-wide, y * (1.55 + 0.03 * row) + side * 0.03, z + 0.025))], print_)
+            flat(s, [Vector((-wide, y * (1.66 + 0.035 * row) + side * 0.03, z - 0.02)), Vector((wide, y * (1.66 + 0.035 * row) + side * 0.03, z - 0.02)),
+                     Vector((wide, y * (1.66 + 0.035 * row) + side * 0.03, z + 0.025)), Vector((-wide, y * (1.66 + 0.035 * row) + side * 0.03, z + 0.025))], print_)
     return s
 
 
@@ -79,7 +83,11 @@ HATS = {"band": band, "newspaper": newspaper, "cone": cone}
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for name, make in HATS.items():
-        for body in kit.mesh_of(name, make()):
+        hat = make()
+        # Drawn round a head as wide as 0.745 that ended at 1.72: put on the pencil's own.
+        for point in hat.points:
+            point.x, point.y, point.z = point.x * 0.92, point.y * 0.92, kit.NECK - 0.16 + (point.z - 1.72) * (1.22 if point.z > 1.72 else 1.0)
+        for body in kit.mesh_of(name, hat):
             body.vertex_groups.clear()
     bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_animations=False, export_yup=True,
                               export_vertex_color="ACTIVE", export_all_vertex_colors=False)

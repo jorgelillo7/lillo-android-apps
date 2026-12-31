@@ -47,12 +47,15 @@ func enlist(host: Node, name: String) -> void:
 	for clip: String in [SummandosWorld.RUN, SummandosWorld.SHOOT]:
 		for weapon in SummandosToys.HELD.size():
 			# A crowd is only seen from behind, so it leaves its face out.
-			var spares := PackedStringArray(["face"])
+			var spares := PackedStringArray(["face", SummandosSoldiers.FAR_PART])
 			for other in SummandosToys.HELD.size():
 				if other != weapon:
 					spares.append(SummandosToys.HELD[other])
 			_armed_meshes["%s/%d" % [clip, weapon]] = LilloPoseBaker.bake(host, packed, clip, POSES, height, spares, SummandosWorld.SQUAD_TRIANGLES)
-		_plain_meshes[clip] = LilloPoseBaker.bake(host, packed, clip, POSES, height, PackedStringArray(["face"] + SummandosToys.HELD), PLAIN_TRIANGLES)
+		var spares := PackedStringArray(["face"] + SummandosToys.HELD)
+		if SummandosSoldiers.has_far_part(name):
+			spares.append(name)
+		_plain_meshes[clip] = LilloPoseBaker.bake(host, packed, clip, POSES, height, spares, PLAIN_TRIANGLES)
 	for i in POSES:
 		_armed.append(_view(_armed_meshes[SummandosWorld.RUN + "/0"][i], ARMED / POSES))
 		_plain.append(_view(_plain_meshes[SummandosWorld.RUN][i], CAPACITY / POSES))
