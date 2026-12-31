@@ -9,6 +9,15 @@ const BOSSES := {
 	"Skeleton_Minion.glb": "Eraser.glb", "Skeleton_Rogue.glb": "Scissors.glb", "Skeleton_Warrior.glb": "Sharpener.glb",
 	"Skeleton_Mage.glb": "Highlighter.glb", "Skeleton_Golem.glb": "Stapler.glb", "Necromancer.glb": "Glue.glb", "Dragon.glb": "Compass.glb",
 }
+## The colour of each boss: its paint, its bar and its frame. One hue each, none of them the purple of the
+## blots and of the gates that take away.
+const COLOURS := {
+	"Skeleton_Minion.glb": Color("#1F6399"), "Skeleton_Rogue.glb": Color("#E32D4E"), "Skeleton_Warrior.glb": Color("#0A5512"),
+	"Skeleton_Mage.glb": Color("#FFF500"), "Skeleton_Golem.glb": Color("#6A0614"), "Necromancer.glb": Color("#E2430C"), "Dragon.glb": Color("#6E3C12"),
+}
+## The boss in fluorescent yellow, which a blue shade would turn olive, and the shade it takes instead.
+const HIGHLIGHTER := "Skeleton_Mage.glb"
+const AMBER := Color(1.0, 0.8, 0.5)
 ## The hat (assets/soldiers/hats.glb) of each leader but the first, who shows his lead.
 const HATS := {"barbarian": "band", "knight": "newspaper", "mage": "cone"}
 const HATS_FILE := "res://assets/soldiers/hats.glb"
@@ -23,6 +32,11 @@ static func boss_file(boss: String) -> String:
 	return BOSSES.get(boss, "Sharpener.glb")
 
 
+## The colour of the boss of `look` (SummandosLevel.boss_look); the game's own when not `desk`.
+static func colour(look: Dictionary, desk := true) -> Color:
+	return COLOURS.get(look.model, COLOURS["Skeleton_Warrior.glb"]) if desk else SummandosPalette.BOSS_COLOURS[look.colour]
+
+
 ## The boss of `look` (SummandosLevel.boss_look) playing `clip`, `height` tall, in its colour; `facing_us`
 ## turns it to look down -z.
 static func boss(look: Dictionary, clip: String, height: float, palette: Dictionary, facing_us := false) -> Node3D:
@@ -30,9 +44,11 @@ static func boss(look: Dictionary, clip: String, height: float, palette: Diction
 	if model == null:
 		return null
 	var colours := palette.duplicate()
-	colours.squad = SummandosPalette.BOSS_COLOURS[look.colour]
+	colours.squad = colour(look)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = SummandosSoldiers.material(colours, 1.1)
+		if look.model == HIGHLIGHTER:
+			part.material_override.set_shader_parameter("shade_tint", SummandosSoldiers.light(palette) * AMBER)
 	if not facing_us:
 		_light_front(model)
 	return model

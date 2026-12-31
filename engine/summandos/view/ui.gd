@@ -384,7 +384,7 @@ func update_hud(heading: String, top: String, thinking: float, boss := -1.0, sho
 func show_boss_bar(look: Dictionary, name: String) -> void:
 	boss_name.text = name
 	if not look.is_empty() and boss_bar is SummandosCrayonBar:
-		(boss_bar as SummandosCrayonBar).colour = SummandosPalette.BOSS_COLOURS[look.colour]
+		(boss_bar as SummandosCrayonBar).colour = SummandosCast.colour(look)
 	elif not look.is_empty():
 		(boss_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = SummandosPalette.BOSS_COLOURS[look.colour]
 	for child in boss_face.get_children():
@@ -1324,7 +1324,7 @@ func show_bosses() -> void:
 		grid.add_child(row)
 		var face := _portrait(boss.look)
 		face.modulate = Color.WHITE if boss.beaten else Color(0, 0, 0, 0.75)
-		row.add_child(_framed(face, 92, _edge(boss.beaten, SummandosPalette.BOSS_COLOURS[boss.look.colour])))
+		row.add_child(_framed(face, 92, _edge(boss.beaten, SummandosCast.colour(boss.look, desk != null))))
 		var lines := VBoxContainer.new()
 		lines.alignment = BoxContainer.ALIGNMENT_CENTER
 		lines.add_theme_constant_override("separation", 0)

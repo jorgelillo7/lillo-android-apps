@@ -75,29 +75,39 @@ def paper_ball(sides: int, rings: int) -> kit.Soldier:
     return s
 
 
-def wad() -> kit.Soldier:
-    """What the pen blows: a sheet of the notebook crumpled into a ball. Every facet is flat and has a
-    white of its own, and the page's blue lines and red margin run across some of them."""
+def dart() -> kit.Soldier:
+    """What the pen blows: a sheet of the notebook folded into a paper dart, its nose towards -y. Each
+    fold is a thin wedge of its own, so it has an outline from every side; the page's blue lines and red margin run
+    along the wings."""
     s = kit.Soldier()
     s.grounded = False
-    chance = random.Random(12)
-    whites = ("FFFFFF", "FFFFFF", "F4F8FF", "D5E0F5", "B4C4E8")
-    ball = kit.Soldier()
-    ball.ball((0, 0, 0), (0.5, 0.5, 0.5), kit.paint("FFFFFF"), "root", 7, 5)
-    ball.points = [p * chance.choice((0.74, 0.9, 1.04, 1.2)) for p in ball.points]
-    for n, face in enumerate(ball.faces):
-        corners = [ball.points[i] for i in face]
-        halves = [corners] if len(corners) == 3 else [[corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]]
-        for half in halves:
-            s.add(half, [(0, 1, 2)], kit.paint(chance.choice(whites)), "root")
-        if n % 2 == 0:
-            half = halves[0]
-            up = (half[1] - half[0]).cross(half[2] - half[0]).normalized() * 0.012
-            ink = kit.paint("F2606E" if n % 8 == 0 else "3E8FE8")
-            for share in (0.34, 0.62):
-                line = [half[0].lerp(half[1], share) + up, half[0].lerp(half[1], share + 0.13) + up,
-                        half[0].lerp(half[2], share + 0.13) + up, half[0].lerp(half[2], share) + up]
-                s.add(line, [(0, 1, 2, 3)], ink, "root")
+    white, shade, fold = kit.paint("FFFFFF"), kit.paint("E9EDF8"), kit.paint("B9C6E6")
+    nose, thick = Vector((0, -0.78, 0.06)), 0.045
+
+    def wedge(corners: list, down: Vector, top, rest) -> None:
+        low = [p + down for p in corners]
+        s.add(corners + low, [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], [top, rest, rest, rest, rest], "root")
+
+    for side in (-1, 1):
+        inner, tip = Vector((side * 0.05, 0.6, 0.04)), Vector((side * 0.66, 0.66, 0.24))
+        root = Vector((side * 0.02, -0.74, 0.05))
+        wing = [root, tip, inner] if side > 0 else [root, inner, tip]
+        wedge(wing, Vector((0, 0, -thick)), white, shade)
+        # The flap folded over the leading edge: the one crease every dart shows.
+        up = Vector((0, 0, 0.012))
+        flap = [root + up, root.lerp(tip, 0.96) + up, root.lerp(inner, 0.72).lerp(root.lerp(tip, 0.72), 0.45) + up]
+        s.add(flap if side > 0 else flap[::-1], [(0, 1, 2)], shade, "root")
+        for share, ink, wide in ((0.26, "3E8FE8", 0.045), (0.5, "3E8FE8", 0.045), (0.74, "F2606E" if side > 0 else "3E8FE8", 0.06)):
+            a, b = 0.42 + 0.4 * share, 0.985
+            line = []
+            for along, off in ((a, -wide), (b, -wide), (b, wide), (a, wide)):
+                back = inner.lerp(tip, share + off * 0.6 / along)
+                line.append(root.lerp(back, along) + up * 1.8)
+            turned = (line[1] - line[0]).cross(line[2] - line[0]).z > 0
+            s.add(line if turned else line[::-1], [(0, 1, 2, 3)], kit.paint(ink), "root")
+    # The keel it is held by.
+    keel = [Vector((0.05, -0.7, 0.03)), Vector((0.05, 0.6, 0.04)), Vector((0.05, 0.5, -0.26))]
+    wedge(keel, Vector((-0.1, 0, 0)), fold, fold)
     return s
 
 
@@ -208,7 +218,7 @@ def lying(weapon, lift: float) -> kit.Soldier:
 
 PACKS = {
     "desk": {"rubber": rubber, "crayon": crayon, "pin": pin, "clip": clip, "paper": lambda: paper_ball(9, 6), "notes": notes},
-    "toys": {"blot": blot, "stub": stub, "staple": staple, "ball": wad, "drop": drop, "curl": curl,
+    "toys": {"blot": blot, "stub": stub, "staple": staple, "dart": dart, "drop": drop, "curl": curl,
              "stapler": lambda: lying(kit.stapler, 0.17), "pen": lambda: lying(kit.pen, 0.2)},
 }
 

@@ -60,7 +60,8 @@ void fragment() {
 		float lumps = 0.78 + 0.12 * sin(atan(p.y, p.x) * 5.0 + luck * 30.0);
 		ALPHA = 0.8 * (1.0 - smoothstep(lumps - 0.3, lumps, r)) * (1.0 - age) * (1.0 - age * 0.4);
 	} else if (look == 2) {
-		// Narrow at the tail; white, then the paint, then a dark edge that lifts it off the wood.
+		// Narrow at the tail; white, then the paint, a dark edge that lifts it off the wood and a thin light one
+		// that lifts it off a floor of its own colour.
 		float along = 1.0 - UV.y;
 		float off = abs(p.x);
 		if (kind > 0.5 && kind < 1.5) {
@@ -72,7 +73,8 @@ void fragment() {
 			off = length(vec2(off, dash));
 		}
 		float blur = max(fwidth(off), 0.02) * 1.5;
-		ALBEDO = mix(mix(mix(tint, vec3(1.0), 0.85), tint, smoothstep(0.22, 0.34, off)), edge.rgb, smoothstep(0.68, 0.78, off));
+		ALBEDO = mix(mix(mix(tint, vec3(1.0), 0.85), tint, smoothstep(0.2, 0.3, off)), edge.rgb, smoothstep(0.58, 0.66, off));
+		ALBEDO = mix(ALBEDO, vec3(1.0), smoothstep(0.8, 0.86, off));
 		ALPHA = (1.0 - smoothstep(1.0 - blur, 1.0, off)) * smoothstep(0.0, 0.25, along);
 	} else {
 		float turn = atan(p.y, p.x) + luck * 6.28;

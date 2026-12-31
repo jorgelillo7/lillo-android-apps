@@ -10,6 +10,10 @@ const HELD := ["crossbow", "stapler", "pen"]
 ## Seconds between two spurts of shavings off a boss being shot, and between two damage numbers.
 const CHIP_EVERY := 0.14
 const NUMBER_EVERY := 0.6
+## How high up a boss the shots go, a share of its height.
+const BOSS_AIM := 0.42
+## Shots go to its flanks: how far from its middle, a share of its height, none lands.
+const BOSS_CLEAR := 0.27
 
 var palette: Dictionary
 var meshes: Dictionary
@@ -79,8 +83,9 @@ func draw(run: SummandosRun, muzzles: Dictionary, boss: Node3D, boss_height: flo
 	if not wave.get("boss", false):
 		return
 	firing = true
-	var front := Vector3(SummandosWorld.world_x(wave.x), 1.1, wave.z)
-	arsenal.shoot(run.damage, run.soldiers, muzzles, front, boss_height * 0.2, delta)
+	# At its body: hits at its feet would hide what it stands on.
+	var front := Vector3(SummandosWorld.world_x(wave.x), maxf(1.1, boss_height * BOSS_AIM), wave.z)
+	arsenal.shoot(run.damage, run.soldiers, muzzles, front, boss_height * 0.36, delta, boss_height * BOSS_CLEAR)
 	_chip(front, boss_height, delta)
 	_count_damage(wave, boss, boss_height, delta)
 
@@ -109,7 +114,7 @@ func _chip(front: Vector3, height: float, delta: float) -> void:
 	if chip_wait > 0.0:
 		return
 	chip_wait = CHIP_EVERY
-	var from := front + Vector3(randf_range(-0.25, 0.25) * height, randf_range(0.1, 0.5) * height, 0.2)
+	var from := front + Vector3(randf_range(-0.25, 0.25) * height, randf_range(-0.05, 0.3) * height, 0.2)
 	for i in 2:
 		_curl(from, Vector3(randf_range(-1, 1), randf_range(0.6, 1.3), randf_range(-0.9, -0.2)) * 4.0, randf_range(0.5, 0.9))
 

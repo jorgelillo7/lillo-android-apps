@@ -1,6 +1,6 @@
 // Things that fly for a moment (SummandosBits): one instance each, thrown once by the game and moved here
 // from then on. The instance's transform is not a place but its flight: column 0 its speed, column
-// 1 (size, gravity, spin), column 2 (floor, bounce height, 0), column 3 its start; INSTANCE_CUSTOM is
+// 1 (size, gravity, spin), column 2 (floor, bounce height, 1 to rock from wing to wing instead of spinning), column 3 its start; INSTANCE_CUSTOM is
 // (when it was thrown, how long it lasts, a random number, 1 in the squad's or its own colour).
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform;
@@ -38,7 +38,7 @@ void vertex() {
 		at.y += MODEL_MATRIX[2].y * abs(sin(t / life * 9.42 + 0.5));
 		vec3 ahead = normalize(vec3(speed.x, 0.0, speed.z) + vec3(0.0, 0.0, 0.0001));
 		mat3 aim = mat3(vec3(ahead.z, 0.0, -ahead.x), vec3(0.0, 1.0, 0.0), ahead);
-		pose = aim * (MODEL_MATRIX[2].z > 0.5 ? turned(vec3(1.0, 0.0, 0.2), MODEL_MATRIX[1].z * t) : turned(vec3(0.0, 0.0, 1.0), MODEL_MATRIX[1].z * t));
+		pose = aim * (MODEL_MATRIX[2].z > 0.5 ? turned(vec3(0.0, 0.0, 1.0), 0.4 * sin(MODEL_MATRIX[1].z * t + luck * 6.28)) : turned(vec3(0.0, 0.0, 1.0), MODEL_MATRIX[1].z * t));
 	} else {
 		float flat_now = smoothstep(0.0, life, t);
 		pose = mat3(vec3(1.0 + 0.8 * flat_now, 0.0, 0.0), vec3(0.0, mix(1.15, 0.12, flat_now), 0.0), vec3(0.0, 0.0, 1.0 + 0.8 * flat_now));

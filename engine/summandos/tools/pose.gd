@@ -1,6 +1,6 @@
 ## Takes a picture, on nothing, of someone of the notebook look, for the icon and the store:
 ##   scripts/godot.sh --path engine/summandos --script res://tools/pose.gd -- --who=<leader or boss model> \
-##     --out=<png> [--clip=Cheer --at=0.4 --turn=0.3 --tilt=0 --squad=default --colour=0 --size=1024]
+##     --out=<png> [--clip=Cheer --at=0.4 --turn=0.3 --tilt=0 --squad=default --size=1024]
 extends SceneTree
 
 
@@ -23,7 +23,7 @@ func _take() -> void:
 	var clip := LilloArgs.value("--clip", "Idle_Combat" if is_boss else "Cheer")
 	var figure: Node3D
 	if is_boss:
-		figure = SummandosCast.boss({"model": who, "colour": int(LilloArgs.value("--colour", "0"))}, clip, 2.0, palette)
+		figure = SummandosCast.boss({"model": who}, clip, 2.0, palette)
 	else:
 		figure = SummandosCast.leader("pencil", who, clip, 2.0, palette)
 	var tilt := Node3D.new()

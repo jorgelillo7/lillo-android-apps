@@ -79,6 +79,8 @@ const SQUADS := {
 	"lime": [Color("#A3E635"), Color("#4D7C0F")],
 	"white": [Color("#F2F2F7"), Color("#8A8AA0")],
 }
+## The steel ruler [face, grain] under a squad that the wooden one would swallow, by theme and squad.
+const STEEL_RULERS := {"sunset": {"orange": [Color("#93A9C6"), Color("#8299B8")]}}
 ## A pencil soldier's bare wood, and the slate blue of a pale squad's lead and painted band (paler than
 ## PALE_SQUAD, its luminance), which would melt into the wood in its own colour; a BRIGHT_SQUAD's are in
 ## its darker tone for the same reason.
@@ -101,6 +103,10 @@ static func named(name: String, squad := "default") -> Dictionary:
 	if not pick.is_empty():
 		theme.squad = pick[0]
 		theme.squad_dark = pick[1]
+	var steel: Array = STEEL_RULERS.get(name, {}).get(squad, [])
+	if not steel.is_empty():
+		theme.ruler = steel[0]
+		theme.ruler_grain = steel[1]
 	return theme
 
 

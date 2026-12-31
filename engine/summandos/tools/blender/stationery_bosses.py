@@ -103,25 +103,27 @@ def scissors() -> kit.Soldier:
 
 
 def highlighter() -> kit.Soldier:
-    """A fat highlighter whose wet tip is a glowing topknot that drips down its shoulders."""
+    """A tall flat highlighter, felt chisel up, standing in its own cap with the clip up its side."""
     s = kit.Soldier()
-    glow, wet = kit.paint("E4FF2E", kit.PLASTIC), kit.paint("C8F000", kit.LACQUER)
-    s.lathe([(0.0, 0.42), (0.6, 0.42), (0.7, 0.5), (0.72, 1.55), (0.66, 1.66), (0.5, 1.76), (0.44, 1.94), (0.4, 1.96), (0.0, 1.98)], 18,
-            [DEEP, DEEP, MAIN, MAIN, kit.DARK, kit.DARK, kit.DARK, kit.DARK], "body", squash=(1.05, 0.8))
-    frame.slab(s, [(-0.33, 1.9), (0.33, 1.9), (0.33, 2.16), (-0.14, 2.52), (-0.33, 2.5)], -0.22, 0.22, glow, glow, glow, "body", 0.08)
-    for x, y, low in ((-0.3, -0.5, 1.66), (0.12, -0.57, 1.72), (0.46, -0.36, 1.5), (-0.62, -0.1, 1.44)):
-        s.tube([(x * 0.7, y * 0.62, 1.95), (x, y, 1.78), (x * 1.04, y * 1.06, low)], [(0.1, 0.07), (0.1, 0.07), (0.1, 0.08)], 7, wet, "body")
-        s.ball((x * 1.04, y * 1.08, low), (0.12, 0.09, 0.13), wet, "body", 8, 5)
-    # The clip, and a paper band with its name's scribble.
-    s.box((0.76, -0.1, 1.2), (0.1, 0.24, 0.9), 0.04, kit.DARK, "body")
-    s.lathe([(0.735, 0.52), (0.735, 0.7)], 18, wet, "body", squash=(1.05, 0.8))
-    eyes(s, -0.55, 1.4, 0.28, 1.0, kit.DARK, cross=10)
-    for side in (-1, 1):
-        for i, lean in enumerate((20, 45)):
-            s.box((0, 0, 0.1), (0.04, 0.05, 0.2), 0.01, kit.DARK, "brow", Matrix.Translation((side * (0.42 + 0.06 * i), -0.62, 1.55 - 0.06 * i)) @ Matrix.Rotation(math.radians(side * lean), 4, "Y"))
-    mouth(s, -0.58, 0.94, 0.34, 0.19)
-    fists(s, 0.74, 1.05, DEEP, wet, 0.2)
-    legs(s, kit.DARK, DEEP, 0.36)
+    wet = kit.squad(1.0, kit.LACQUER)
+    body = [(-0.45, 0.6), (0.45, 0.6), (0.45, 1.8), (0.34, 1.94), (-0.34, 1.94), (-0.45, 1.8)]
+    frame.slab(s, body, -0.29, 0.29, MAIN, MAIN, MAIN, "body", 0.09)
+    # Its face is a panel of its own: corners inside the cap would shade the whole of it.
+    frame.slab(s, [(-0.41, 0.84), (0.41, 0.84), (0.41, 1.78), (0.32, 1.86), (-0.32, 1.86), (-0.41, 1.78)], -0.34, -0.24, MAIN, MAIN, MAIN, "body", 0.03)
+    frame.slab(s, [(-0.3, 1.9), (0.3, 1.9), (0.25, 2.12), (-0.25, 2.12)], -0.2, 0.2, kit.DARK, kit.DARK, kit.DARK, "body", 0.04)
+    # The felt, cut on a slant, and the ink that ran from it.
+    frame.slab(s, [(-0.21, 2.14), (0.21, 2.14), (0.21, 2.34), (-0.21, 2.67)], -0.13, 0.13, wet, wet, wet, "body", 0.04)
+    s.tube([(0.17, -0.16, 2.14), (0.25, -0.26, 2.0), (0.3, -0.32, 1.84)], [(0.08, 0.05), (0.08, 0.06), (0.09, 0.07)], 7, wet, "body")
+    s.ball((0.3, -0.32, 1.82), (0.11, 0.08, 0.13), wet, "body", 8, 5)
+    # The cap it stands in.
+    cap = [(-0.44, 0.34), (0.44, 0.34), (0.53, 0.42), (0.53, 0.72), (-0.53, 0.72), (-0.53, 0.42)]
+    frame.slab(s, cap, -0.38, 0.38, kit.DARK, kit.DARK, kit.DARK, "body", 0.07)
+    s.box((0.6, 0.0, 0.98), (0.09, 0.24, 1.0), 0.04, kit.DARK, "body")
+    s.box((0.53, 0.0, 0.56), (0.18, 0.24, 0.18), 0.03, kit.DARK, "body")
+    eyes(s, -0.35, 1.54, 0.23, 0.95, kit.DARK, cross=12)
+    mouth(s, -0.35, 1.1, 0.26, 0.16)
+    fists(s, 0.55, 1.02, kit.DARK, MAIN, 0.2)
+    legs(s, kit.DARK, kit.DARK, 0.3, 0.45)
     return s
 
 
@@ -153,26 +155,27 @@ def stapler() -> kit.Soldier:
 
 
 def glue() -> kit.Soldier:
-    """A squeezy bottle of white glue with an orange spout, overflowing."""
+    """A squeezy bottle of white glue, flat and round-shouldered, with a long nozzle that dribbles and its
+    face on the label."""
     s = kit.Soldier()
-    goo, cap = kit.paint("FFFFFF", kit.LACQUER), kit.paint("FF9A2E", kit.PLASTIC)
-    s.lathe([(0.0, 0.4), (0.72, 0.4), (0.84, 0.52), (0.86, 1.1), (0.78, 1.45), (0.52, 1.74), (0.36, 1.82), (0.0, 1.84)], 18,
-            [DEEP, DEEP, MAIN, MAIN, MAIN, MAIN, MAIN], "body", squash=(1.0, 0.76))
-    s.lathe([(0.4, 1.8), (0.42, 1.98), (0.34, 2.02), (0.2, 2.36), (0.13, 2.4), (0.0, 2.4)], 12, cap, "body")
-    # What runs over: a collar of goo, fat drips and a blob on the spout.
-    s.lathe([(0.45, 1.72), (0.56, 1.7), (0.55, 1.82), (0.42, 1.88)], 14, goo, "body", squash=(1.0, 0.8))
-    for x, y, low in ((-0.42, -0.36, 1.5), (0.3, -0.45, 1.54), (0.62, -0.12, 1.12), (-0.64, 0.05, 1.3), (0.2, 0.44, 1.2)):
-        s.tube([(x * 0.86, y * 0.86, 1.76), (x * 1.1, y * 1.08, 1.6), (x * 1.24, y * 1.24, low)], [(0.12, 0.08), (0.11, 0.08), (0.1, 0.09)], 7, goo, "body")
-        s.ball((x * 1.24, y * 1.24, low), (0.13, 0.1, 0.16), goo, "body", 8, 5)
-    s.ball((0.05, -0.03, 2.42), (0.19, 0.18, 0.13), goo, "body", 9, 6)
-    s.tube([(0.16, -0.1, 2.42), (0.25, -0.18, 2.3), (0.27, -0.2, 2.16)], [(0.07, 0.07), (0.07, 0.07), (0.08, 0.08)], 6, goo, "body")
-    s.lathe([(0.872, 0.6), (0.872, 0.76)], 18, PAPER, "body", squash=(1.0, 0.77))
-    eyes(s, -0.58, 1.34, 0.31, 1.05, DEEP, cross=-12)
-    mouth(s, -0.67, 0.93, 0.42, 0.2, teeth=(-0.3, 0.3))
-    # A string of goo between its lips.
-    s.tube([(0.02, -0.75, 1.06), (0.03, -0.77, 0.93), (0.02, -0.75, 0.8)], [(0.05, 0.03), (0.025, 0.02), (0.05, 0.03)], 6, goo, "body")
-    fists(s, 0.86, 1.02, DEEP, goo, 0.23)
-    legs(s, DEEP, cap, 0.4)
+    goo, cap, flat = kit.paint("FFFFFF", kit.LACQUER), kit.paint("FF8416", kit.LACQUER), (1.0, 0.6)
+    s.lathe([(0.0, 0.38), (0.76, 0.38), (0.86, 0.48), (0.86, 0.66), (0.8, 0.72), (0.8, 1.56), (0.86, 1.62), (0.8, 1.78), (0.56, 1.9), (0.3, 1.95), (0.0, 1.95)], 20,
+            [WHITE] * 10, "body", squash=flat)
+    s.lathe([(0.81, 0.74), (0.83, 0.76), (0.83, 1.52), (0.81, 1.54)], 20, MAIN, "body", squash=flat)
+    # The ribbed collar and the nozzle.
+    s.lathe([(0.34, 1.9), (0.38, 1.94), (0.38, 2.1), (0.32, 2.14), (0.2, 2.17), (0.09, 2.62), (0.0, 2.63)], 12, cap, "body")
+    for i in range(8):
+        a = math.tau * i / 8
+        s.box((0.38 * math.cos(a), 0.38 * math.sin(a), 2.02), (0.07, 0.07, 0.15), 0.015, cap, "body")
+    s.ball((0.0, 0.0, 2.64), (0.13, 0.13, 0.1), goo, "body", 8, 5)
+    s.tube([(0.06, -0.06, 2.62), (0.17, -0.14, 2.46), (0.21, -0.17, 2.3)], [(0.06, 0.06), (0.06, 0.06), (0.08, 0.08)], 6, goo, "body")
+    s.ball((0.21, -0.17, 2.27), (0.1, 0.1, 0.13), goo, "body", 8, 5)
+    eyes(s, -0.47, 1.34, 0.31, 1.0, DEEP, cross=-12)
+    mouth(s, -0.52, 0.95, 0.38, 0.16, teeth=(-0.3, 0.3))
+    # A string of glue between its lips.
+    s.tube([(0.02, -0.6, 1.06), (0.03, -0.62, 0.95), (0.02, -0.6, 0.85)], [(0.05, 0.03), (0.025, 0.02), (0.05, 0.03)], 6, goo, "body")
+    fists(s, 0.88, 1.08, WHITE, MAIN, 0.22)
+    legs(s, WHITE, MAIN, 0.4)
     return s
 
 

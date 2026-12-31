@@ -140,7 +140,7 @@ func test_each_weapon_has_its_shots_and_its_name_fits() -> void:
 
 ## No shot is ever drawn over the number of the gate in front, near or far, whatever the squad's size.
 func test_shots_fly_below_the_numbers_on_the_gates() -> void:
-	assert_lt(SummandosArsenal.MUZZLE + SummandosArsenal.BOUNCE + 0.36, SummandosArsenal.LOW + 0.02)
+	assert_lt(SummandosArsenal.MUZZLE + 0.8, SummandosArsenal.LOW + 0.02)
 	for soldiers in [5, 60, 200, 600]:
 		var rig := SummandosWorld.run_rig(SummandosWorld.RIG_UPRIGHT, SummandosWorld.pull_back(soldiers)) * SummandosSoldiers.stand_off(soldiers)
 		var view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
@@ -216,7 +216,7 @@ func test_a_boss_keeps_its_id_and_takes_its_name_on_paper() -> void:
 func test_a_phone_can_carry_what_repeats() -> void:
 	var toys := SummandosDesk.meshes_of(SummandosToys.MODELS)
 	assert_lte(_triangles(toys.blot), SummandosWorld.ENEMY_TRIANGLES)
-	for name in ["stub", "staple", "ball", "drop", "curl"]:
+	for name in ["stub", "staple", "dart", "drop", "curl"]:
 		assert_lte(_triangles(toys[name]), 130, name)
 	var pencil := SummandosDesk.meshes_of("res://assets/soldiers/pencil.glb")
 	for held in SummandosToys.HELD:
@@ -238,3 +238,30 @@ func test_the_pop_up_drawings_stay_off_the_ruler() -> void:
 func test_day_and_night_name_a_drawing_for_the_sky() -> void:
 	for theme in SummandosPalette.NAMES:
 		assert_has(SummandosNotebook.CARDS, SummandosPalette.named(theme).sky_card)
+
+
+## The bosses' colours: none near the purple of the blots and of the gates that take away, each apart from
+## the next ones in the gallery, and all but two apart from every squad. The highlighter's yellow and the
+## glue's orange are near a squad's own; the black cap and the white bottle set those two apart.
+func test_each_boss_has_a_colour_of_its_own() -> void:
+	var names := SummandosCast.COLOURS.keys()
+	assert_eq(names, SummandosCast.BOSSES.keys())
+	for i in names.size():
+		var colour: Color = SummandosCast.COLOURS[names[i]]
+		for theme in SummandosPalette.NAMES:
+			for squad in SummandosPalette.SQUADS:
+				var palette := SummandosPalette.named(theme, squad)
+				for key in ["ink", "sign_bad", "bad_floor"]:
+					assert_gt(LilloColours.worst_difference(colour, palette[key]), SummandosPalette.MIN_DIFFERENCE, "%s, %s of %s" % [names[i], key, theme])
+				if names[i] not in ["Skeleton_Mage.glb", "Necromancer.glb"]:
+					assert_gt(LilloColours.worst_difference(colour, palette.squad), SummandosPalette.MIN_DIFFERENCE, "%s, squad %s of %s" % [names[i], squad, theme])
+				assert_gt(LilloColours.worst_difference(colour, palette.ruler), 15.0, "%s, ruler %s of %s" % [names[i], squad, theme])
+		if i > 0:
+			assert_gt(LilloColours.worst_difference(colour, SummandosCast.COLOURS[names[i - 1]]), SummandosPalette.MIN_DIFFERENCE, "%s after its neighbour" % names[i])
+
+
+## The orange squad runs on steel: the wooden ruler is nearly its colour.
+func test_the_ruler_stands_apart_from_the_squad() -> void:
+	for squad in SummandosPalette.SQUADS:
+		var palette := SummandosPalette.named("sunset", squad)
+		assert_gt(LilloColours.worst_difference(palette.squad, palette.ruler), 25.0, squad)
