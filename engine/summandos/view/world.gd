@@ -52,6 +52,8 @@ const NAME_FONT := LilloTheme.TITLE_FONT
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
 const FIGURE_HEIGHT := 0.85
+## How much of a gate's tint the desk world's boards keep under them.
+const GLASS := 0.38
 ## The room the loose crowd leaves to the deck's and the screen's edge, in metres.
 const EDGE := 0.45
 ## The squad seen from behind is a field of hoods: bigger heads, a body painted darker than the
@@ -574,6 +576,9 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		panel.position.y = quad.size.y * 0.5
 		var gate_colour: Color = palette.neutral_gate if neutral_gates else (palette.good_gate if good else palette.bad_gate)
 		var floor_colour: Color = palette.neutral_floor if neutral_gates else (palette.good_floor if good else palette.bad_floor)
+		if toys:
+			# Clear glass: the fight goes on right behind it.
+			gate_colour.a *= GLASS
 		panel.material_override = LilloMaterials.flat(gate_colour, true)
 		node.set_meta("panel", panel)
 		node.add_child(panel)
@@ -1136,7 +1141,7 @@ func _highlight(run: SummandosRun) -> void:
 		side.scale = Vector3.ONE * (1.0 + (0.12 * near if chosen else 0.0))
 		if side.has_meta("panel"):
 			var material: StandardMaterial3D = (side.get_meta("panel") as MeshInstance3D).material_override
-			material.albedo_color.a = lerpf(0.45, 0.8 if chosen else 0.2, near)
+			material.albedo_color.a = lerpf(0.45, 0.8 if chosen else 0.2, near) * (GLASS if toys else 1.0)
 
 
 ## Each fireball arcs from the boss to where the squad stood when it was thrown, over a red ring

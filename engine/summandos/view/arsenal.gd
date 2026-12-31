@@ -13,9 +13,9 @@ const BOUNCE := 0.45
 ## Each weapon: shots a second from a handful of soldiers and from a CROWD, their speed (m/s) and size, and
 ## the width and the seconds of the streak behind each.
 const WEAPONS := [
-	{"few": 14.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.4, "tail": 0.17},
-	{"few": 12.0, "many": 66.0, "speed": 34.0, "size": 0.85, "wide": 0.55, "tail": 0.12},
-	{"few": 9.0, "many": 46.0, "speed": 24.0, "size": 0.95, "wide": 0.62, "tail": 0.2},
+	{"few": 22.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.4, "tail": 0.17},
+	{"few": 18.0, "many": 66.0, "speed": 34.0, "size": 0.85, "wide": 0.55, "tail": 0.12},
+	{"few": 13.0, "many": 46.0, "speed": 24.0, "size": 0.95, "wide": 0.62, "tail": 0.2},
 ]
 const CROWD := 420.0
 ## The hop of whoever shot, in seconds, and how wide a stream stays when its target is narrower, a share of
