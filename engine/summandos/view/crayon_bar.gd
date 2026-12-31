@@ -31,7 +31,7 @@ func _draw() -> void:
 	if value <= 0.0:
 		return
 	var tip := tall * 0.8
-	var end := maxf(tip + 4.0, size.x * value)
+	var end := maxf(tip + tall * 0.5, size.x * value)
 	var neck := end - tip
 	var outline := PackedVector2Array([Vector2(0, 0), Vector2(neck, 0), Vector2(neck, tall * 0.16), Vector2(end, tall * 0.4),
 		Vector2(end, tall * 0.6), Vector2(neck, tall * 0.84), Vector2(neck, tall), Vector2(0, tall)])

@@ -992,7 +992,7 @@ func _build_hud() -> Control:
 	screen.add_child(fps_label)
 	# In the top-left corner, clear of the gates in the middle of the track.
 	think_box = VBoxContainer.new()
-	think_box.position = Vector2(20, 96)
+	think_box.position = Vector2(20, 96 if desk == null else 112)
 	think_box.custom_minimum_size.x = 320
 	think_box.add_theme_constant_override("separation", 0)
 	think_box.mouse_filter = Control.MOUSE_FILTER_IGNORE

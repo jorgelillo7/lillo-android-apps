@@ -32,7 +32,7 @@ static func boss(look: Dictionary, clip: String, height: float, palette: Diction
 	var colours := palette.duplicate()
 	colours.squad = SummandosPalette.BOSS_COLOURS[look.colour]
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = SummandosSoldiers.material(colours, 1.35)
+		part.material_override = SummandosSoldiers.material(colours, 1.1)
 	if not facing_us:
 		_light_front(model)
 	return model

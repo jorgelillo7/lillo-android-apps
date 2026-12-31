@@ -74,7 +74,7 @@ func face(crayon: String, pressed := false) -> StyleBoxTexture:
 
 
 ## A strip of plain paper to write a few words on.
-func slip(room := Vector4(22, 12, 22, 20)) -> StyleBoxTexture:
+func slip(room := Vector4(16, 12, 16, 20)) -> StyleBoxTexture:
 	return _nine("slip", Vector4(20, 20, 20, 26), room)
 
 

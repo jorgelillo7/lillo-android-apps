@@ -11,7 +11,7 @@ const COLUMNS := 4
 const ROWS := 3
 const DISTANCE := 172.0
 ## The standing page, in metres; its drawing repeats every DRAWING_WIDE of them.
-const PAGE := Vector2(560, 150)
+const PAGE := Vector2(560, 240)
 const DRAWING_WIDE := 250.0
 ## What hangs before the page: its card (sky means sun or moon), x to the screen's left, height and size.
 const HUNG := [["sky", -29, 42, 27.0], ["cloud_a", 34, 45, 25.0], ["cloud_b", 1, 60, 17.0], ["cloud_b", 58, 64, 26.0], ["cloud_a", -57, 62, 25.0],
@@ -100,7 +100,7 @@ func _paint(palette: Dictionary) -> ShaderMaterial:
 	paint.set_shader_parameter("cells", Vector2(COLUMNS, ROWS))
 	paint.set_shader_parameter("card", palette.card)
 	paint.set_shader_parameter("paper", palette.paper)
-	paint.set_shader_parameter("shadow", Color(palette.paper).darkened(0.16))
+	paint.set_shader_parameter("shadow", Color("#2F86D8") * Color(palette.wax))
 	return paint
 
 
