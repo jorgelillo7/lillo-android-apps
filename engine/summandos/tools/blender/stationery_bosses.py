@@ -147,6 +147,12 @@ def stapler() -> kit.Soldier:
         for y in (0.95,):
             s.ball((side * 0.77, y, 1.2), (0.09, 0.16, 0.16), kit.GOLD, "body", 8, 5)
         s.ball((side * 0.38, -0.66, 2.2), (0.31, 0.24, 0.34), MAIN, "jaw", 12, 7)
+    # The stripe down its back and over its lip, which its near-black paint needs to be told from ink.
+    yellow = kit.paint("FFC928", kit.LACQUER)
+    s.box((0, -0.92, 0.545), (0.36, 1.86, 0.05), 0.02, yellow, "jaw", lift)
+    s.box((0, -1.985, 0.3), (0.36, 0.1, 0.4), 0.03, yellow, "jaw", lift)
+    for side in (-1, 1):
+        s.box((side * 0.765, -0.92, 0.26), (0.04, 1.7, 0.12), 0.015, yellow, "jaw", lift)
     eyes(s, -0.84, 2.22, 0.38, 1.1, DEEP, "jaw", "jaw", 15)
     for side in (-1, 1):
         s.ball((side * 0.2, -1.0, 1.98), (0.07, 0.05, 0.06), kit.DARK, "jaw", 6, 4)
@@ -180,37 +186,58 @@ def glue() -> kit.Soldier:
 
 
 def compass() -> kit.Soldier:
-    """A pair of compasses with a protractor for each wing: a needle for one foot, a pencil for the other."""
+    """A pair of compasses striding on long legs, a needle for one foot and a pencil for the other: a small face on the
+    hinge, and a see-through protractor (part `glass`) held on one leg for a shield."""
     s = kit.Soldier()
-    s.lathe([(0.0, -0.32), (0.5, -0.32), (0.58, -0.22), (0.58, 0.22), (0.5, 0.32), (0.0, 0.34)], 18, [MAIN] * 5, "body", facing(0, 0, 1.75))
-    s.lathe([(0.44, 0.32), (0.42, 0.37), (0.0, 0.38)], 18, SOFT, "body", facing(0, 0, 1.75))
-    s.lathe([(0.17, 2.26), (0.2, 2.34), (0.13, 2.42), (0.13, 2.56), (0.19, 2.6), (0.15, 2.72), (0.0, 2.74)], 10, kit.GOLD, "body")
+    hinge, spread = 2.3, math.tan(math.radians(25))
+    s.lathe([(0.0, -0.34), (0.54, -0.34), (0.62, -0.24), (0.62, 0.24), (0.54, 0.34), (0.0, 0.36)], 18, [MAIN] * 5, "body", facing(0, 0, hinge))
+    s.lathe([(0.48, 0.34), (0.46, 0.39), (0.0, 0.4)], 18, SOFT, "body", facing(0, 0, hinge))
+    s.lathe([(0.17, 2.86), (0.2, 2.94), (0.13, 3.02), (0.13, 3.16), (0.19, 3.2), (0.15, 3.32), (0.0, 3.34)], 10, kit.GOLD, "body")
+
+    def down(side: int, share: float) -> Matrix:
+        """A place on a leg, `share` of the way from the floor to the hinge, its z axis up the leg."""
+        z = hinge * share
+        return Matrix.Translation((side * (0.12 + (hinge - z) * spread), 0, z)) @ Matrix.Rotation(math.radians(-side * 25), 4, "Y")
+
     for side, bone in ((1, "leg.l"), (-1, "leg.r")):
-        s.tube([(side * 0.26, 0, 1.42), (side * 0.5, 0, 0.92), (side * 0.66, 0, 0.42)], [(0.17, 0.14), (0.15, 0.13), (0.12, 0.11)], 8, STEEL, bone)
-        s.lathe([(0.17, 0.0), (0.19, 0.05), (0.19, 0.16), (0.17, 0.2)], 10, kit.GOLD, bone, Matrix.Translation((side * 0.63, 0, 0.42)))
-    s.lathe([(0.0, 0.0), (0.07, 0.03), (0.09, 0.2), (0.11, 0.44)], 8, DARK_STEEL, "leg.l", Matrix.Translation((0.68, 0, 0.0)))
-    s.lathe([(0.0, 0.0), (0.05, 0.08), (0.15, 0.24), (0.15, 0.48)], 6, [DEEP, kit.paint("FFE3B4"), MAIN], "leg.r", Matrix.Translation((-0.68, 0, 0.0)))
-    # Wings: half a protractor each, toothed where its degrees are.
-    for side in (-1, 1):
-        arc = [(side * (0.42 + 0.98 * math.sin(a)), 1.42 + 0.98 * math.cos(a) * 0.92) for a in (math.radians(d) for d in range(4, 119, 14))]
-        wing = arc + [(side * 0.42, 1.12)]
-        frame.slab(s, wing if side < 0 else wing[::-1], 0.2, 0.32, DEEP, SOFT, SOFT, "body", 0.05)
-        for k, a in enumerate(math.radians(d) for d in range(12, 112, 16)):
-            out = Vector((side * math.sin(a), 0, math.cos(a) * 0.92))
-            deep = 0.24 if k % 2 == 0 else 0.15
-            s.tube([Vector((side * 0.42, 0.18, 1.42)) + out * (0.9 - deep), Vector((side * 0.42, 0.18, 1.42)) + out * 0.9], [(0.028, 0.02)] * 2, 4, PAPER, "body")
-    eyes(s, -0.38, 1.86, 0.23, 0.86, DEEP, cross=18)
-    mouth(s, -0.38, 1.5, 0.27, 0.13)
+        points = [tuple(down(side, share).translation) for share in (0.9, 0.55, 0.2)]
+        s.tube(points, [(0.2, 0.17), (0.18, 0.15), (0.14, 0.12)], 8, STEEL, bone)
+        s.lathe([(0.24, -0.09), (0.26, -0.05), (0.26, 0.05), (0.24, 0.09)], 10, MAIN, bone, down(side, 0.62))
+        s.lathe([(0.17, -0.1), (0.21, -0.06), (0.21, 0.08), (0.17, 0.12)], 10, kit.GOLD, bone, down(side, 0.22))
+    s.lathe([(0.0, 0.0), (0.07, 0.03), (0.09, 0.2), (0.12, 0.44)], 8, DARK_STEEL, "leg.l", down(1, 0.0))
+    s.lathe([(0.0, 0.0), (0.06, 0.09), (0.18, 0.28), (0.18, 0.5)], 6, [DEEP, kit.paint("FFE3B4"), MAIN], "leg.r", down(-1, 0.0))
+    # The shield: a half disc whose flat edge hangs level, with a rim, white degrees and a boss of gold.
+    x, y, z, wide = 0.86, -0.36, 0.72, 0.74
+    arc = [(x + wide * math.cos(a), z + wide * math.sin(a)) for a in (math.pi * k / 14 for k in range(15))]
+    s.tube([(px, y, pz) for px, pz in arc], [(0.045, 0.06)] * 15, 6, MAIN, "leg.l")
+    s.tube([(x - wide, y, z), (x + wide, y, z)], [(0.06, 0.06)] * 2, 6, MAIN, "leg.l")
+    for k in range(1, 12):
+        a = math.pi * k / 12
+        out = Vector((math.cos(a), 0, math.sin(a)))
+        deep = 0.26 if k % 3 == 0 else 0.16
+        s.tube([Vector((x, y - 0.05, z)) + out * (wide - 0.05 - deep), Vector((x, y - 0.05, z)) + out * (wide - 0.05)], [(0.026, 0.02)] * 2, 4, WHITE, "leg.l")
+    s.ball((x, y - 0.02, z + 0.1), (0.13, 0.1, 0.13), kit.GOLD, "leg.l", 9, 5)
+    s.part = "glass"
+    frame.slab(s, arc[::-1], y - 0.02, y + 0.03, SOFT, SOFT, SOFT, "leg.l", 0.02)
+    s.part = ""
+    eyes(s, -0.4, hinge + 0.1, 0.2, 0.8, DEEP, cross=18)
+    mouth(s, -0.4, hinge - 0.25, 0.23, 0.11)
     return s
 
 
 CAST = {"Eraser": eraser, "Scissors": scissors, "Highlighter": highlighter, "Stapler": stapler, "Glue": glue, "Compass": compass}
 
 
+# The joints of a figure not built like the sharpener, whose rig they share: the compass turns at its hinge.
+JOINTS = {"Compass": {"body": (0, 0, 2.3), "jaw": (0, -0.4, 2.05), "brow": (0, -0.5, 2.6), "leg.l": (0.12, 0, 2.3), "leg.r": (-0.12, 0, 2.3)}}
+
+
 def main() -> None:
+    shared = dict(frame.JOINTS)
     asked = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for name in asked or CAST:
         bpy.ops.wm.read_factory_settings(use_empty=True)
+        frame.JOINTS = shared | JOINTS.get(name, {})
         bones = frame.rig()
         for body in kit.mesh_of(name.lower(), CAST[name]()):
             body.parent = bones

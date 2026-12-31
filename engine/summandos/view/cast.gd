@@ -13,7 +13,7 @@ const BOSSES := {
 ## blots and of the gates that take away.
 const COLOURS := {
 	"Skeleton_Minion.glb": Color("#1F6399"), "Skeleton_Rogue.glb": Color("#E32D4E"), "Skeleton_Warrior.glb": Color("#0A5512"),
-	"Skeleton_Mage.glb": Color("#FFF500"), "Skeleton_Golem.glb": Color("#6A0614"), "Necromancer.glb": Color("#E2430C"), "Dragon.glb": Color("#6E3C12"),
+	"Skeleton_Mage.glb": Color("#FFF500"), "Skeleton_Golem.glb": Color("#331F1F"), "Necromancer.glb": Color("#E2430C"), "Dragon.glb": Color("#B3369E"),
 }
 ## The boss in fluorescent yellow, which a blue shade would turn olive, and the shade it takes instead.
 const HIGHLIGHTER := "Skeleton_Mage.glb"
@@ -21,6 +21,8 @@ const AMBER := Color(1.0, 0.8, 0.5)
 ## The hat (assets/soldiers/hats.glb) of each leader but the first, who shows his lead.
 const HATS := {"barbarian": "band", "knight": "newspaper", "mage": "cone"}
 const HATS_FILE := "res://assets/soldiers/hats.glb"
+## The part of a boss one can see through.
+const GLASS_PART := "glass"
 ## How tall a boss is drawn on a stage framed for a humanoid, a share of it.
 const STAGE := 0.82
 ## The portraits' framing (SummandosPortraits.FRAMING): the whole figure, for its shape is its name.
@@ -46,6 +48,10 @@ static func boss(look: Dictionary, clip: String, height: float, palette: Diction
 	var colours := palette.duplicate()
 	colours.squad = colour(look)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.name == GLASS_PART:
+			part.material_override = ShaderMaterial.new()
+			part.material_override.shader = preload("res://view/glass.gdshader")
+			continue
 		part.material_override = SummandosSoldiers.material(colours, 1.1)
 		if look.model == HIGHLIGHTER:
 			part.material_override.set_shader_parameter("shade_tint", SummandosSoldiers.light(palette) * AMBER)
