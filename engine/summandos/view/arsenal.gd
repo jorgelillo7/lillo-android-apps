@@ -20,7 +20,7 @@ const CROWD := 420.0
 ## The most darts in the air at once.
 const DARTS := 14
 ## How far to each side of the leader, in metres, no shot starts: he and the ground at his feet stay in sight.
-const LEADER_ROOM := 0.75
+const LEADER_ROOM := 1.1
 ## The hop of whoever shot, in seconds, and how wide a stream stays when its target is narrower, a share of
 ## the squad's own front.
 const HOP := 0.16

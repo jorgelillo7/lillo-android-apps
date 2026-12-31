@@ -90,11 +90,11 @@ const LUNGE_REACH := 1.2
 const SHAKE_SECONDS := 0.3
 ## A designed boss far ahead is drawn up to FAR_BOSS times his size, from his own at BOSS_GROWN_FROM's first metres
 ## to that at its last. The camera pushes in on him for PUSH_SECONDS when no gate is left before him: PUSH is the share
-## of its field of view it closes to and how far up him it turns.
+## of its field of view it closes to and how far up him it turns. Sideways the card would cover him, so neither happens.
 const FAR_BOSS := 2.1
 const BOSS_GROWN_FROM := Vector2(6.0, 26.0)
 const PUSH_SECONDS := 0.8
-const PUSH := Vector2(0.74, 0.5)
+const PUSH := Vector2(0.78, 0.12)
 ## When the camera is back from it, in times PUSH_SECONDS: slowly enough for the boss never to shrink as he comes.
 const PUSH_LETS_GO := 3.0
 ## The chase camera upright (field of view across the width) and sideways (up the height): its
@@ -128,6 +128,8 @@ const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The size and opacity of a designed squad's count while there is something to shoot, and the seconds it takes to move.
 const COUNT_NEAR := Vector2(0.8, 0.7)
 const BUSY_SECONDS := 0.3
+## Where it stands then: its height over the ground and how far behind the leader, in metres.
+const COUNT_ON_ROWS := Vector2(0.7, -2.1)
 const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 ## After a gate the count runs up (or down) to the new number over this many seconds, flashing
 ## the gain or loss colour.
@@ -854,7 +856,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	var aside := count_in_fight * Vector3(fight_side, 1.0, 1.0)
 	if platoon:
 		busy = move_toward(busy, 1.0 if shooting or fight > 0.0 else 0.0, delta / BUSY_SECONDS)
-		_place_count(squad, aside, smoothstep(0.0, 1.0, busy))
+		_place_count(squad, smoothstep(0.0, 1.0, busy))
 	else:
 		count_label.position = squad + COUNT_ABOVE.lerp(aside, fight)
 	count_badge.position = count_label.position
@@ -947,10 +949,10 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 
 ## The designed squad's count: over its leader and, `near` 1, when there is something to shoot, over the first rows
 ## behind him, smaller and see-through. It keeps its size on the screen as the camera backs off.
-func _place_count(squad: Vector3, aside: Vector3, near: float) -> void:
+func _place_count(squad: Vector3, near: float) -> void:
 	var away := maxf(1.0, _reach())
 	var tall: float = SummandosSoldiers.HEIGHTS[soldier_name] * SummandosSoldiers.LEADER_SCALE * leader.scale.y
-	count_label.position = squad + Vector3(0, tall + 0.35 * away, 0).lerp(aside * away, near)
+	count_label.position = squad + Vector3(0, tall + 0.35 * away, 0).lerp(Vector3(0, COUNT_ON_ROWS.x, COUNT_ON_ROWS.y * away), near)
 	var size := lerpf(1.0, COUNT_NEAR.x, near) * lerpf(1.0, away, 0.8)
 	count_label.pixel_size = 0.01 * size
 	(count_badge.mesh as QuadMesh).size = Vector2(0.5 + 0.55 * maxi(2, count_label.text.length()), 0.95) * size
@@ -1048,14 +1050,14 @@ func _view_for(near: float) -> Dictionary:
 func _reveal(run: SummandosRun, ahead: float, delta: float) -> float:
 	if run.next_row >= row_nodes.size() and run.target().get("boss", false):
 		revealed = delta if revealed < 0.0 else revealed + delta
-	if revealed < 0.0:
+	if revealed < 0.0 or count_in_fight != COUNT_IN_FIGHT_UPRIGHT:
 		return 1.0
 	return lerpf(1.0, FAR_BOSS, smoothstep(0.0, PUSH_SECONDS * 0.5, revealed) * smoothstep(BOSS_GROWN_FROM.x, BOSS_GROWN_FROM.y, ahead))
 
 
 ## How far the camera has pushed in on the boss just revealed, 0 to 1: in, held a moment and out again.
 func _push_in() -> float:
-	if revealed < 0.0:
+	if revealed < 0.0 or count_in_fight != COUNT_IN_FIGHT_UPRIGHT:
 		return 0.0
 	return smoothstep(0.0, PUSH_SECONDS, revealed) * (1.0 - smoothstep(PUSH_SECONDS, PUSH_SECONDS * PUSH_LETS_GO, revealed))
 

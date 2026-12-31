@@ -5,6 +5,8 @@ shader_type spatial;
 render_mode diffuse_toon, specular_disabled;
 uniform vec4 wood : source_color;
 uniform vec4 grain_dark : source_color;
+// 1 for steel: no grain, and grain_dark is the colour of two highlights along it.
+uniform float steel = 0.0;
 uniform vec4 ink : source_color;
 uniform vec4 rim : source_color;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
@@ -24,6 +26,8 @@ void fragment() {
 	float edge = half_width - abs(world.x);
 	float fibre = texture(grain, vec2(world.x / 3.2, world.z / 26.0)).r;
 	vec3 colour = mix(grain_dark.rgb, wood.rgb, smoothstep(0.2, 0.62, fibre));
+	float gleam = 1.0 - smoothstep(0.0, 0.12, abs(abs(world.x + 0.35) - 1.75) - mix(0.5, 0.16, step(0.0, world.x + 0.35)));
+	colour = mix(colour, mix(wood.rgb, grain_dark.rgb, gleam), steel);
 	float blur = fwidth(world.z);
 	float at = world.z / millimetre;
 	float tick = floor(at + 0.5);
@@ -51,6 +55,7 @@ void fragment() {
 	}
 	colour = mix(colour, ink.rgb, mark * ink.a);
 	colour = mix(rim.rgb, colour, smoothstep(0.08, 0.1, edge));
-	ALBEDO = colour;
+	// The day's light is warm; steel keeps its own cold colour under it.
+	ALBEDO = colour * mix(vec3(1.0), vec3(0.72, 0.89, 1.12), steel);
 	ROUGHNESS = 0.9;
 }

@@ -1,5 +1,5 @@
 ## The ground of the desk world, instead of the river and its banks: the notebook's pages a drop below
-## the ruler, big rubbers holding the ruler up, and what a school desk has lying about. The things repeat
+## the ruler, big crayons it rests on, and what a school desk has lying about. The things repeat
 ## in tiles that follow the camera, each kind one MultiMesh, so it all costs a fixed handful of draw
 ## calls.
 class_name SummandosDeskPlain
@@ -16,8 +16,10 @@ const THINGS := {
 	"rubber": [1.5, 10.0, 24.0, 1], "crayon": [1.9, 9.5, 27.0, 2], "pin": [1.4, 9.0, 16.0, 1], "clip": [1.7, 9.0, 18.0, 1],
 	"paper": [1.9, 10.0, 26.0, 1],
 }
-## One rubber under the ruler every PROP metres.
+## A big crayon across under the ruler every PROP metres, its tip and its end out on each side; as long and as thick as
+## HOLDER times its model, 2 metres by 0.36.
 const PROP := 24.0
+const HOLDER := Vector2(8.6, 8.9)
 
 var palette: Dictionary
 var tiles := Node3D.new()
@@ -64,8 +66,9 @@ func _init(colours: Dictionary, meshes: Dictionary) -> void:
 		tiles.add_child(_spread(meshes[kind], spots, paint(), random))
 	var holders: Array[Transform3D] = []
 	for i in int(TILE / PROP):
-		holders.append(Transform3D(Basis.from_scale(Vector3(7.4, 4.6, 3.2)), Vector3(0.4, -DROP, 6.0 + i * PROP)))
-	tiles.add_child(_spread(meshes.rubber, holders, paint(), random))
+		var turned := Basis(Vector3.UP, PI * (i % 2) + 0.06)
+		holders.append(Transform3D(turned * Basis.from_scale(Vector3(HOLDER.x, HOLDER.y, HOLDER.y)), Vector3(0, -DROP - 0.05, 6.0 + i * PROP)))
+	tiles.add_child(_spread(meshes.crayon, holders, paint(), random))
 	var disc := PlaneMesh.new()
 	disc.size = Vector2.ONE
 	var soft := ShaderMaterial.new()

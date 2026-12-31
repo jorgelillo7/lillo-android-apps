@@ -117,6 +117,7 @@ var weapon_label: Label
 var weapon_shown := 1.0
 const WEAPON_BADGE_TOP := 120.0
 const WEAPON_BADGE_SIZE := Vector2i(150, 110)
+const WEAPON_BADGE_ON_CARD := Vector2i(144, 100)
 var think_label: Label
 ## The first level's teaching hint over the run (SummandosTutorial).
 var teach_hint: SummandosHint
@@ -982,9 +983,25 @@ func _build_hud() -> Control:
 	hud_top = LilloTheme.title("", 38)
 	top.add_child(hud_top)
 	progress_bar = _bar(Vector2(300, 16), palette.weapon)
-	top.add_child(progress_bar)
 	boss_box = _build_boss_box()
-	top.add_child(boss_box)
+	# On the notebook's card the weapon stands beside the bars.
+	var beside := HBoxContainer.new()
+	if desk:
+		beside.alignment = BoxContainer.ALIGNMENT_CENTER
+		beside.add_theme_constant_override("separation", 4)
+		beside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_child(beside)
+		var bars := VBoxContainer.new()
+		bars.alignment = BoxContainer.ALIGNMENT_CENTER
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		progress_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		bars.add_child(progress_bar)
+		bars.add_child(boss_box)
+		beside.add_child(bars)
+	else:
+		beside.free()
+		top.add_child(progress_bar)
+		top.add_child(boss_box)
 	fps_label = Label.new()
 	fps_label.add_theme_font_size_override("font_size", 22)
 	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -1015,19 +1032,22 @@ func _build_hud() -> Control:
 	think_box.add_child(hint)
 	think_box.visible = false
 	weapon_badge = VBoxContainer.new()
-	weapon_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	weapon_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	weapon_badge.position.y = WEAPON_BADGE_TOP + (0 if desk == null else 44)
+	if desk == null:
+		weapon_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		weapon_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		weapon_badge.position.y = WEAPON_BADGE_TOP
 	weapon_badge.add_theme_constant_override("separation", 0)
 	weapon_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	weapon_badge.visible = false
-	screen.add_child(weapon_badge)
+	(beside if desk else screen).add_child(weapon_badge)
 	weapon_label = LilloTheme.title("", 26)
 	weapon_label.add_theme_color_override("font_color", palette.weapon)
 	if desk:
 		weapon_label.theme = SummandosStationery.on_paper(FONT)
-		weapon_label.add_theme_color_override("font_color", palette.outline)
-		weapon_label.add_theme_stylebox_override("normal", desk.slip(Vector4(16, 8, 16, 14)))
+		weapon_label.add_theme_font_size_override("font_size", 25)
+		weapon_label.add_theme_color_override("font_color", Color.WHITE)
+		weapon_label.add_theme_color_override("font_outline_color", SummandosStationery.INK)
+		weapon_label.add_theme_constant_override("outline_size", 12)
 	weapon_badge.add_child(weapon_label)
 	teach_hint = SummandosHint.new(palette.flash, palette.outline, palette.weapon)
 	screen.add_child(teach_hint)
@@ -1071,7 +1091,7 @@ func show_weapon(multiplier: float, name: String) -> void:
 	if multiplier > 1.0:
 		model = SummandosStationery.toy(multiplier, palette) if desk else SummandosModels.weapon(multiplier, 1.0)
 	if model:
-		var stage := LilloModelStage.new(model, 0.8, WEAPON_BADGE_SIZE, 0.0 if desk else -0.5)
+		var stage := LilloModelStage.new(model, 0.8, WEAPON_BADGE_ON_CARD if desk else WEAPON_BADGE_SIZE, 0.0 if desk else -0.5)
 		stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		weapon_badge.add_child(stage)
 		weapon_badge.move_child(stage, 0)

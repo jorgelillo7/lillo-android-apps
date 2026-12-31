@@ -96,12 +96,13 @@ static func rimmed(mesh: Mesh, width: float, colour: Color) -> ArrayMesh:
 	return result
 
 
-## The deck's material: the ruler in the palette's wood.
+## The deck's material: the ruler in the palette's wood, or its steel.
 static func ruler(palette: Dictionary) -> ShaderMaterial:
 	var deck := ShaderMaterial.new()
 	deck.shader = preload("res://view/ruler.gdshader")
 	deck.set_shader_parameter("wood", palette.ruler)
 	deck.set_shader_parameter("grain_dark", palette.ruler_grain)
+	deck.set_shader_parameter("steel", 1.0 if palette.get("steel", false) else 0.0)
 	deck.set_shader_parameter("ink", palette.ruler_ink)
 	deck.set_shader_parameter("rim", palette.ruler_rim)
 	deck.set_shader_parameter("grain", preload("res://assets/desk/grain.png"))
