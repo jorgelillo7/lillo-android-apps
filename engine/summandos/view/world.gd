@@ -128,6 +128,8 @@ var desk: SummandosDesk
 var toys: SummandosToys
 ## Soldiers along the crowd's front, as last drawn: {their number in the crowd: where they stand}.
 var front_rows := {}
+## The designed crowd's material.
+var crowd_paint: ShaderMaterial
 var stood_off := Vector3.ONE
 ## The leader's clip while the squad shoots.
 var leader_shoot := SHOOT
@@ -365,6 +367,7 @@ func _enlist(name: String) -> void:
 	var height: float = SummandosSoldiers.HEIGHTS[name]
 	var packed := SummandosSoldiers.scene(name)
 	var toy := SummandosSoldiers.material(palette)
+	crowd_paint = toy
 	# A crowd is only seen from behind, so it leaves its face out; each weapon has clips of its own.
 	for weapon in SummandosToys.HELD.size():
 		var spares := PackedStringArray(["face"])
@@ -399,6 +402,7 @@ static func _held(clip: String, weapon: int) -> String:
 ## The squad of designed soldiers behind (`x`, `z`), loose and round (SummandosSoldiers.crowd), moved
 ## aside as little as it takes to stand whole on the deck and on the screen.
 func _draw_loose(count: int, x: float, z: float) -> void:
+	crowd_paint.set_shader_parameter("wood", SummandosSoldiers.wood(palette, count))
 	var near := run_rig(rig, pull_back(count), close_rig) * SummandosSoldiers.stand_off(count)
 	var view := {"height": near.x, "back": near.y, "ahead": near.z, "look_y": 0.0}
 	var key := "loose%d/%s" % [count, near]

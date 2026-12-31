@@ -41,6 +41,9 @@ const STRAY_WHOLE := 0.24
 const TURN := 0.16
 const SIZE := 0.06
 const SHADOW_SIZE := 0.68
+## How much of the squad's colour the bare wood takes in a crowd of WHOLE, where each soldier is a few
+## pixels and the wood would wash the squad's colour out.
+const STAIN := 0.42
 
 
 static func exists(name: String) -> bool:
@@ -82,6 +85,11 @@ static func character(name: String, clip: String, height: float, palette: Dictio
 	body.scale = Vector3.ONE * height / SummandosModels.bounds(body).size.y
 	holder.set_meta("player", player)
 	return holder
+
+
+## The bare wood of a crowd of `count` (STAIN).
+static func wood(palette: Dictionary, count: int) -> Color:
+	return SummandosPalette.PENCIL_WOOD.lerp(palette.squad, STAIN * smoothstep(HUDDLE[0], WHOLE * 0.85, count))
 
 
 ## Soft round shadows for up to `capacity` members.

@@ -40,9 +40,9 @@ POSES = {
     "lead": "--who=crossbow --at=0.2 --turn=0.28 --tilt=0.1",
     "sky": "--who=barbarian --at=0.35 --squad=sky --turn=0.35",
     "orange": "--who=mage --at=0.5 --squad=orange --turn=0.45",
-    "sharpener": "--who=Skeleton_Warrior.glb --colour=2 --turn=-0.45",
-    "scissors": "--who=Skeleton_Rogue.glb --colour=1 --turn=-0.4",
-    "glue": "--who=Necromancer.glb --colour=4 --turn=-0.45",
+    "sharpener": "--who=Skeleton_Warrior.glb --turn=-0.45",
+    "scissors": "--who=Skeleton_Rogue.glb --turn=-0.4",
+    "glue": "--who=Necromancer.glb --turn=-0.45",
 }
 
 
@@ -175,7 +175,7 @@ def feature(folder: Path, locale: str, title: str, line: str) -> None:
         if i % 5 == 0:
             pen.text((x + 5 * k, top + 50 * k), str(i // 5), font=small, fill=(160, 92, 40), anchor="lm")
     for name, x, foot, tall in (("sky", 78, 428, 200), ("orange", 268, 426, 235), ("lead", 172, 452, 285),
-                                ("scissors", 772, 428, 200), ("glue", 958, 428, 222), ("sharpener", 868, 456, 262)):
+                                ("scissors", 772, 428, 200), ("glue", 955, 428, 222), ("sharpener", 868, 456, 262)):
         figure = pose(folder, name)
         figure = figure.resize((round(figure.width * tall * k / figure.height), tall * k), Image.LANCZOS)
         figure = sticker(figure, 3.5 * k, 5 * k)
