@@ -34,10 +34,10 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	var heading := LilloTheme.title(title, 56)
 	heading.add_theme_color_override("font_color", accent)
 	box.add_child(heading)
-	box.add_child(_text(version, reading, 24, Color(1, 1, 1, 0.7)))
+	box.add_child(_text(version, reading, 24, Color(LilloTheme.card_ink, 0.7)))
 	if story != "":
 		box.add_child(_gap(6))
-		box.add_child(_text(story, reading, 24, Color.WHITE))
+		box.add_child(_text(story, reading, 24, LilloTheme.card_ink))
 	box.add_child(grid)
 	for credit in credits:
 		var block := VBoxContainer.new()
@@ -49,14 +49,14 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 		what.add_theme_color_override("font_color", accent)
 		block.add_child(what)
 		if String(credit.get("who", "")) != "":
-			block.add_child(_text(credit.who, reading, 24, Color.WHITE))
+			block.add_child(_text(credit.who, reading, 24, LilloTheme.card_ink))
 		if String(credit.get("licence", "")) != "":
-			block.add_child(_text(credit.licence, reading, 24, Color(1, 1, 1, 0.8)))
+			block.add_child(_text(credit.licence, reading, 24, Color(LilloTheme.card_ink, 0.8)))
 		if credit.has("link"):
 			block.add_child(_link(String(credit.link), reading, accent))
 	if note != "":
 		box.add_child(_gap(16))
-		box.add_child(_text(note, reading, 24, Color(1, 1, 1, 0.85)))
+		box.add_child(_text(note, reading, 24, Color(LilloTheme.card_ink, 0.85)))
 	if privacy.size() == 2:
 		box.add_child(_gap(4))
 		box.add_child(_link(String(privacy[1]), reading, accent, String(privacy[0])))

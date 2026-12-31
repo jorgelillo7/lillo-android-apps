@@ -11,6 +11,13 @@ static func for_language(language: String) -> Dictionary:
 			"won": "¡Victoria!", "lost": "Derrota", "again": "Otra vez", "menu": "Niveles", "to_menu": "Menú",
 			"kills": "Bajas", "weapon": "ARMA", "weapons": {2: "PISTOLAS", 3: "BAZUCA"}, "desk_weapons": {2: "GRAPADORA", 3: "BOLI"}, "soldiers": "Soldados",
 			"detail": "%d soldados en pie · %d bajas enemigas",
+			"desk": {
+				"boss_names": {"Skeleton_Minion.glb": "Gomazas", "Skeleton_Rogue.glb": "Trasquilón", "Skeleton_Warrior.glb": "Muerdelápices",
+					"Skeleton_Mage.glb": "Fosforita", "Skeleton_Golem.glb": "Grapatrón", "Necromancer.glb": "Pegamoco", "Dragon.glb": "Compasaurio"},
+				"leaders": {"crossbow": "Lápiz", "barbarian": "Lápiz con pluma", "knight": "Lápiz marinero", "mage": "Lápiz mago"},
+				"marks": ["¡Casi!", "Bien", "Notable", "Sobresaliente"],
+				"bosses_help": "Cada 5 niveles, un jefe. No cae al chocar: se come soldados hasta que vacías su barra de vida. Cada rango sube hasta su jefe más duro. Fosforita, Pegamoco y Compasaurio lanzan bolas de tinta: apártate del círculo rojo.",
+			},
 			"modes": ["Recluta", "Soldado", "Capitán", "Leyenda"],
 			"mode_hints": ["+  −  ×2  ÷2", "%  y  sumas sencillas", "potencias, raíces y x", "dos pasos, sin fallar"],
 			"help_sections": [
@@ -75,6 +82,13 @@ static func for_language(language: String) -> Dictionary:
 		"won": "Victory!", "lost": "Defeat", "again": "Again", "menu": "Levels", "to_menu": "Menu",
 		"kills": "Kills", "weapon": "WEAPON", "weapons": {2: "PISTOLS", 3: "BAZOOKA"}, "desk_weapons": {2: "STAPLER", 3: "PEN"}, "soldiers": "Soldiers",
 		"detail": "%d soldiers standing · %d enemies down",
+		"desk": {
+			"boss_names": {"Skeleton_Minion.glb": "Big Rubber", "Skeleton_Rogue.glb": "Snipsalot", "Skeleton_Warrior.glb": "Pencil Muncher",
+				"Skeleton_Mage.glb": "Lady Glow", "Skeleton_Golem.glb": "Staplejaw", "Necromancer.glb": "Gluey Goo", "Dragon.glb": "Compassaurus"},
+			"leaders": {"crossbow": "Pencil", "barbarian": "Feather Pencil", "knight": "Sailor Pencil", "mage": "Wizard Pencil"},
+			"marks": ["So close!", "Good", "Very good", "Excellent"],
+			"bosses_help": "A boss every 5 levels. It does not fall on contact: it eats soldiers until you empty its health bar. Each rank climbs to its toughest boss. Lady Glow, Gluey Goo and Compassaurus throw balls of ink: step out of the red ring.",
+		},
 		"modes": ["Recruit", "Soldier", "Captain", "Legend"],
 		"mode_hints": ["+  −  ×2  ÷2", "%  and small sums", "powers, roots and x", "two steps, no mistakes"],
 		"help_sections": [
@@ -133,3 +147,12 @@ static func for_language(language: String) -> Dictionary:
 		"daily": "Daily level", "daily_new": "new today!", "daily_done": "today %d/3 · %d days",
 		"daily_record": "Daily levels won: %d",
 	})
+
+
+## `texts` with the names and words of the notebook look (its "desk") in place of the game's own.
+static func on_paper(texts: Dictionary) -> Dictionary:
+	var words := texts.duplicate(true)
+	words.merge(texts.desk, true)
+	# The third section of the help is the bosses'.
+	words.help_sections[2].body = texts.desk.bosses_help
+	return words

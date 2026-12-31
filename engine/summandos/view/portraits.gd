@@ -16,30 +16,33 @@ static var _waiting := {}
 
 ## A picture of `look`'s boss (SummandosLevel.boss_look), or of a leader when it has a `tint` (its
 ## colour), a `clip` and `spares`, filled in once rendered; `host` must be in
-## the scene tree, to render it.
-static func portrait(look: Dictionary, host: Node) -> TextureRect:
+## the scene tree, to render it. `sit`, when given, builds the model instead (SummandosCast.sitter).
+static func portrait(look: Dictionary, host: Node, sit := Callable()) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var key := "%s/%s" % [look.model, look.get("tint", look.get("colour"))]
+	if sit.is_valid():
+		key += "/desk"
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _done.has(key):
 		picture.texture = _done[key]
 	elif _waiting.has(key):
 		_waiting[key].append(picture)
 	else:
 		_waiting[key] = [picture]
-		_render.call_deferred(look, key, host)
+		_render.call_deferred(look, key, host, sit)
 	return picture
 
 
 ## `host` is untyped: a typed parameter errors on a freed node before the validity check below.
-static func _render(look: Dictionary, key: String, host) -> void:
+static func _render(look: Dictionary, key: String, host, sit := Callable()) -> void:
 	if not is_instance_valid(host) or not host.is_inside_tree():
 		_waiting.erase(key)
 		return
 	var height := 2.0
-	var body := SummandosModels.character(look.model, look.get("clip", "Idle_Combat"), height,
+	var body: Node3D = sit.call(look, height) if sit.is_valid() else SummandosModels.character(look.model, look.get("clip", "Idle_Combat"), height,
 		look.tint if look.has("tint") else SummandosPalette.BOSS_COLOURS[look.colour], false, look.get("spares", []))
 	if body == null:
 		_waiting.erase(key)
@@ -64,7 +67,7 @@ static func _render(look: Dictionary, key: String, host) -> void:
 	viewport.add_child(environment)
 	var camera := Camera3D.new()
 	camera.fov = 30.0
-	var framing: Vector2 = FRAMING.get(look.model, DEFAULT_FRAMING)
+	var framing: Vector2 = FRAMING.get(look.model, DEFAULT_FRAMING) if not sit.is_valid() else SummandosCast.FRAMING
 	camera.position = Vector3(0, height * (framing.x + 0.02), height * framing.y)
 	viewport.add_child(camera)
 	host.add_child(viewport)
@@ -74,7 +77,11 @@ static func _render(look: Dictionary, key: String, host) -> void:
 	if not is_instance_valid(viewport):
 		_waiting.erase(key)
 		return
-	var texture := ImageTexture.create_from_image(viewport.get_texture().get_image())
+	var image := viewport.get_texture().get_image()
+	if sit.is_valid():
+		# Drawn far smaller than they are taken, their ink outline needs it.
+		image.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(image)
 	viewport.queue_free()
 	_done[key] = texture
 	for picture in _waiting.get(key, []):

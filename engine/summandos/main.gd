@@ -45,6 +45,8 @@ var dragging := false
 var capturing := LilloArgs.has("--shot")
 var autosteer := OS.get_cmdline_user_args().has("--autosteer")
 var world: SummandosWorld
+## One of SummandosSoldiers for the notebook look, or empty; set before entering the tree.
+var soldier := LilloArgs.value("--soldier")
 var ui: SummandosUi
 var audio: LilloAudio
 var levels := SummandosLevelsAhead.new()
@@ -78,6 +80,8 @@ func _ready() -> void:
 		difficulty = maxi(0, MODES.find(LilloArgs.value("--difficulty", "", args))) as SummandosLevel.Mode
 	if LilloArgs.has("--lang", args):
 		texts = SummandosTexts.for_language(LilloArgs.value("--lang", "", args))
+	if SummandosSoldiers.exists(soldier):
+		texts = SummandosTexts.on_paper(texts)
 	level_number = int(LilloArgs.value("--level", str(level_number), args))
 	audio = LilloAudio.new(_sounds())
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -86,15 +90,16 @@ func _ready() -> void:
 	var leader := LilloArgs.value("--leader", SummandosLeaders.worn(), args)
 	world = SummandosWorld.new(palette, texts)
 	world.leader_name = leader
-	world.soldier_name = LilloArgs.value("--soldier", "", args)
+	world.soldier_name = soldier
 	add_child(world)
 	var map := LilloLevelMap.new(SummandosLevel.LEVELS_PER_MODE,
 		func(n: int) -> int: return SummandosProgress.stars(difficulty, n),
 		func(n: int) -> bool: return SummandosProgress.unlocked(difficulty, n),
-		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": Color(palette.outline, 0.7),
+		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": SummandosStationery.INK if SummandosSoldiers.exists(soldier) else Color(palette.outline, 0.7),
 			"star": palette.weapon, "arrow": palette.squad, "arrow_lip": palette.squad_dark})
 	ui = SummandosUi.new(palette, texts, map, SummandosPalette.swatches(theme_name), squad_choice, audio)
 	ui.leader_name = leader
+	ui.soldier_name = soldier
 	ui.boss_of = func(number: int) -> Dictionary: return SummandosLevel.boss_look(difficulty, number)
 	add_child(ui)
 	add_child(LilloCapture.new())

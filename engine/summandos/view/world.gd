@@ -384,6 +384,7 @@ func _enlist(name: String) -> void:
 			view.custom_aabb = AABB(Vector3(-20, -2, -1e4), Vector3(40, 8, 2e4))
 	leader = SummandosSoldiers.character(name, RUN, height * SummandosSoldiers.LEADER_SCALE, palette)
 	SummandosToys.arm(leader, 0)
+	SummandosCast.put_hat(leader, leader_name, palette)
 	leader_shoot = SHOOT
 	leader_player = leader.get_meta("player")
 	soldier_shadows = SummandosSoldiers.shadows(SOLDIER_CAPACITY + 1)
@@ -501,16 +502,16 @@ func _dress_boss(level: SummandosLevel) -> void:
 		boss_model = null
 	var look := level.boss if not level.boss.is_empty() else {"model": "Skeleton_Warrior.glb", "colour": 0, "height": BOSS_HEIGHT}
 	var colour: Color = SummandosPalette.BOSS_COLOURS[look.colour]
-	boss_extent = SummandosModels.boss_extent(SummandosToys.BOSS if toys else String(look.model))
+	boss_extent = SummandosModels.boss_extent(SummandosCast.boss_file(look.model) if toys else String(look.model))
 	boss_height = float(look.height)
 	boss_rig_key = ""
 	if level.waves.any(func(wave: Dictionary) -> bool: return wave.get("boss", false)):
 		if toys:
-			boss_model = SummandosToys.boss_model(boss_height, colour, palette)
+			boss_model = SummandosCast.boss(look, "Walking_B", boss_height, palette, true)
 		else:
 			boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
 	boss_player = null
-	boss_title = SummandosModels.boss_name(look, texts)
+	boss_title = texts.boss_names[look.model] if toys else SummandosModels.boss_name(look, texts)
 	if boss_model:
 		boss_model.visible = false
 		add_child(boss_model)
@@ -791,7 +792,10 @@ func _enemy_offsets(count: int) -> PackedVector3Array:
 func draw_idle() -> void:
 	soldiers_view.play("default")
 	if soldier_shadows:
-		_draw_loose(12, 0.0, 0.6)
+		# The menu's cards would hide them: its own pencil stands in front of it instead.
+		soldiers_view.show_points(PackedVector3Array())
+		soldier_shadows.show_points(PackedVector3Array())
+		leader.visible = false
 	else:
 		soldiers_view.show_at(Vector3.ZERO, _offsets(12).duplicate(), true)
 	enemies_view.show_points(PackedVector3Array())
@@ -832,6 +836,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	if leader_player and leader_player.current_animation != (leader_shoot if shooting else RUN):
 		leader_player.play(leader_shoot if shooting else RUN, 0.2)
 	if soldier_shadows:
+		leader.visible = true
 		SummandosToys.arm(leader, held)
 		_draw_loose(mini(run.soldiers, SOLDIER_CAPACITY), x, run.z)
 	else:

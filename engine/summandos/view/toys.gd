@@ -1,11 +1,10 @@
 ## Everything that moves in the desk world besides the squad: ink blots for enemies, what the three
-## weapons shoot, the sharpener that stands in for every boss, and the chalk of the gates. Drawn when the
+## weapons shoot, what flies off a boss, and the chalk of the gates. Drawn when the
 ## game runs with `--soldier=<name>`; it reads a SummandosRun and never changes it.
 class_name SummandosToys
 extends Node3D
 
 const MODELS := "res://assets/desk/toys.glb"
-const BOSS := "Sharpener.glb"
 ## The soldiers' weapon parts (tools/blender/soldiers.py), by SummandosArsenal's weapon.
 const HELD := ["crossbow", "stapler", "pen"]
 ## Seconds between two spurts of shavings off a boss being shot, and between two damage numbers.
@@ -154,18 +153,6 @@ func dust(at: Vector3, colour: Color) -> void:
 	for i in 14:
 		crumbs.throw(at + Vector3(randf_range(-1.6, 1.6), randf_range(-0.5, 0.5), 0), Vector3(randf_range(-2, 2), randf_range(1, 4), SummandosRun.SPEED * 0.8),
 			randf_range(0.1, 0.2), 0.7, palette.chalk, 13.0, 6.0)
-
-
-## The sharpener as a boss: `height` tall in `colour`, looking at the squad.
-static func boss_model(height: float, colour: Color, colours: Dictionary) -> Node3D:
-	var model := SummandosModels.character(BOSS, "Walking_B", height, colour, true)
-	if model == null:
-		return null
-	var look := colours.duplicate()
-	look.squad = colour
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = SummandosSoldiers.material(look, 1.35)
-	return model
 
 
 ## A ball of ink for the bosses that throw from afar.

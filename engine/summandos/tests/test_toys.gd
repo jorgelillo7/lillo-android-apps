@@ -166,22 +166,51 @@ func test_far_boards_read_as_big_behind_a_big_squad() -> void:
 	assert_gte(heights[1], heights[0])
 
 
-func test_the_sharpener_stands_in_for_every_boss_and_fits_the_screen() -> void:
-	var extent: Vector3 = SummandosModels.BOSS_EXTENTS[SummandosToys.BOSS]
-	for height in [5.0, 7.0, 9.0]:
-		for upright in [true, false]:
-			var rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosSoldiers.RIG_SIDEWAYS
-			var fov := SummandosWorld.FOV_UPRIGHT if upright else SummandosWorld.FOV_SIDEWAYS
-			var aspect := 0.45 if upright else 2.2
-			var hud := 0.2 if upright else 0.28
-			var view := SummandosWorld.fight_rig(rig, height, extent, fov, upright, aspect, hud)
-			assert_gte(SummandosWorld.room_for(view, height, extent, fov, upright, aspect, hud), 0.0, "%.0f m, upright %s" % [height, upright])
+func test_every_boss_has_its_piece_of_stationery_and_fits_the_screen() -> void:
+	assert_eq(SummandosCast.BOSSES.keys(), SummandosLevel.BOSS_MODELS, "the game's own bosses, by their own ids")
+	var files := {}
+	for boss: String in SummandosCast.BOSSES:
+		var file := SummandosCast.boss_file(boss)
+		files[file] = true
+		assert_true(SummandosModels.BOSS_EXTENTS.has(file), file)
+		var extent: Vector3 = SummandosModels.BOSS_EXTENTS[file]
+		for height in [5.0, 7.0, 9.0]:
+			for upright in [true, false]:
+				var rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosSoldiers.RIG_SIDEWAYS
+				var fov := SummandosWorld.FOV_UPRIGHT if upright else SummandosWorld.FOV_SIDEWAYS
+				var aspect := 0.45 if upright else 2.2
+				var hud := 0.2 if upright else 0.28
+				var view := SummandosWorld.fight_rig(rig, height, extent, fov, upright, aspect, hud)
+				assert_gte(SummandosWorld.room_for(view, height, extent, fov, upright, aspect, hud), 0.0, "%s %.0f m, upright %s" % [file, height, upright])
+		var model := SummandosCast.boss({"model": boss, "colour": 0}, "Idle_Combat", 2.0, SummandosPalette.named("sunset"))
+		var player: AnimationPlayer = model.get_meta("player")
+		for clip in ["Walking_B", "2H_Melee_Attack_Chop", "Idle_Combat"]:
+			assert_true(player.has_animation(clip), "%s %s" % [file, clip])
+		var triangles := 0
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			triangles += _triangles(part.mesh)
+		assert_lte(triangles, 2600, file)
+		model.free()
+	assert_eq(files.size(), SummandosCast.BOSSES.size(), "no two alike")
+
+
+func test_a_boss_keeps_its_id_and_takes_its_name_on_paper() -> void:
+	for language in ["es", "en"]:
+		var plain := SummandosTexts.for_language(language)
+		var paper := SummandosTexts.on_paper(plain)
+		for boss: String in SummandosLevel.BOSS_MODELS:
+			assert_true(paper.boss_names.has(boss), "%s %s" % [language, boss])
+		assert_eq(paper.leaders.keys(), plain.leaders.keys(), language)
+		assert_eq(paper.marks.size(), 4, language)
+		for boss: String in plain.boss_names:
+			assert_ne(paper.boss_names[boss], plain.boss_names[boss], boss)
 	var world := _world("pencil")
+	world.texts = SummandosTexts.on_paper(world.texts)
 	for number in [5, 10, 15, 20]:
 		var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, number)
 		world.reset(level)
-		assert_eq(world.boss_extent, extent)
-		assert_eq(world.boss_title, SummandosModels.boss_name(level.boss, world.texts), "it keeps the boss's name")
+		assert_eq(world.boss_extent, SummandosModels.BOSS_EXTENTS[SummandosCast.boss_file(level.boss.model)])
+		assert_eq(world.boss_title, world.texts.boss_names[level.boss.model])
 
 
 func test_a_phone_can_carry_what_repeats() -> void:

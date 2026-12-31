@@ -32,7 +32,7 @@ func _init(title: String, swatches: Dictionary, selected: String, close_text: St
 			face.border_width_left = 6
 			face.border_width_right = 6
 			face.border_width_bottom = 6
-			face.border_color = Color.WHITE
+			face.border_color = LilloTheme.card_ink
 		for state in ["normal", "hover", "pressed"]:
 			swatch.add_theme_stylebox_override(state, face)
 		swatch.pressed.connect(func() -> void: picked.emit(name))

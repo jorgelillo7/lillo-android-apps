@@ -258,11 +258,20 @@ func test_a_card_follows_a_turn_of_the_phone() -> void:
 
 
 func test_every_new_card_fits_both_ways_round() -> void:
+	await _check_cards_fit("")
+
+
+func test_every_card_fits_in_the_notebook_look_too() -> void:
+	await _check_cards_fit("pencil")
+
+
+func _check_cards_fit(soldier: String) -> void:
 	for size in [Vector2i(720, 1280), Vector2i(720, 864), Vector2i(720, 800), Vector2i(1280, 720), Vector2i(800, 720)]:
 		var port := SubViewport.new()
 		port.size = size
 		add_child_autofree(port)
 		var game := Main.instantiate()
+		game.soldier = soldier
 		port.add_child(game)
 		var ui: SummandosUi = game.ui
 		var worst := {"taken": LilloGate.new(LilloGate.Op.PERCENT, 150), "other": LilloGate.new(LilloGate.Op.MULTIPLY, 12),
