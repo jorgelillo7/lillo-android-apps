@@ -241,27 +241,30 @@ CARDS = {
 }
 
 
+def cut_out(draw):
+    """What `draw` draws on a CELL-wide sheet, cut out of white paper a little outside its lines."""
+    s = Sheet((CELL, CELL))
+    draw(s)
+    # Shrunk a little, so the paper left round the drawing stays in its cell.
+    art = s.reduced().resize((340, 340), Image.LANCZOS)
+    cell = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+    cell.alpha_composite(art, (22, 30))
+    solid = cell.getchannel("A").point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    # The holes inside a drawing are paper too: only what the outside reaches is cut away.
+    outside = solid.copy()
+    ImageDraw.floodfill(outside, (0, 0), 128)
+    body = outside.point(lambda v: 0 if v == 128 else 255)
+    cut = body.filter(ImageFilter.GaussianBlur(9)).point(lambda v: 255 if v > 26 else 0).filter(ImageFilter.GaussianBlur(1.2))
+    merged = Image.new("RGBA", (CELL, CELL), (255, 253, 246, 255))
+    merged.alpha_composite(cell)
+    merged.putalpha(cut)
+    return merged
+
+
 def cutouts():
     sheet = Image.new("RGBA", (CELL * COLUMNS, CELL * ROWS), (255, 255, 255, 0))
     for i, draw in enumerate(CARDS.values()):
-        s = Sheet((CELL, CELL))
-        draw(s)
-        # Shrunk a little, so the paper left round the drawing stays in its cell.
-        art = s.reduced().resize((340, 340), Image.LANCZOS)
-        cell = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
-        cell.alpha_composite(art, (22, 30))
-        solid = cell.getchannel("A").point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
-        # The holes inside a drawing are paper too: only what the outside reaches is cut away.
-        outside = solid.copy()
-        ImageDraw.floodfill(outside, (0, 0), 128)
-        body = outside.point(lambda v: 0 if v == 128 else 255)
-        cut = body.filter(ImageFilter.GaussianBlur(9)).point(lambda v: 255 if v > 26 else 0).filter(ImageFilter.GaussianBlur(1.2))
-        card = Image.new("RGBA", (CELL, CELL), (255, 253, 246, 0))
-        card.putalpha(cut)
-        merged = Image.new("RGBA", (CELL, CELL), (255, 253, 246, 255))
-        merged.alpha_composite(cell)
-        merged.putalpha(cut)
-        sheet.paste(merged, (i % COLUMNS * CELL, i // COLUMNS * CELL))
+        sheet.paste(cut_out(draw), (i % COLUMNS * CELL, i // COLUMNS * CELL))
     return sheet
 
 

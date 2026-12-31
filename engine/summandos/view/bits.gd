@@ -46,6 +46,11 @@ func _init(mesh: Mesh, paint: ShaderMaterial, capacity: int) -> void:
 	clear()
 
 
+## The dark edge of a streak or a star.
+func paint_edge(colour: Color) -> void:
+	_paint.set_shader_parameter("edge", colour)
+
+
 ## Takes everything out of the air.
 func clear() -> void:
 	thrown = 0

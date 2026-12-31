@@ -1,6 +1,6 @@
-## What the squad shoots in the desk world, by weapon: stubby pencils on streaks of the squad's own paint
-## from the ruler crossbow, big staples in pairs from the stapler (×2) and crumpled pages of the notebook
-## with a trail of every colour from the pen (×3). A picture of the fire and no more: how hard the squad
+## What the squad shoots in the desk world, always on a streak of the squad's own colour, by weapon: stubby
+## pencils like the soldiers from the ruler crossbow, big staples in pairs with a double streak from the
+## stapler (×2) and crumpled pages of the notebook with a broken one from the pen (×3). A picture of the fire and no more: how hard the squad
 ## hits is SummandosRun's. The stream leaves the whole front of the crowd and thickens with it. Shots fly
 ## low, under LOW metres, so none crosses the numbers on a gate.
 class_name SummandosArsenal
@@ -13,19 +13,21 @@ const BOUNCE := 0.45
 ## Each weapon: shots a second from a handful of soldiers and from a CROWD, their speed (m/s) and size, and
 ## the width and the seconds of the streak behind each.
 const WEAPONS := [
-	{"few": 22.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.4, "tail": 0.17},
-	{"few": 18.0, "many": 66.0, "speed": 34.0, "size": 0.85, "wide": 0.55, "tail": 0.12},
-	{"few": 13.0, "many": 46.0, "speed": 24.0, "size": 0.95, "wide": 0.62, "tail": 0.2},
+	{"few": 22.0, "many": 100.0, "speed": 30.0, "size": 1.0, "wide": 0.52, "tail": 0.17},
+	{"few": 18.0, "many": 66.0, "speed": 34.0, "size": 0.85, "wide": 0.8, "tail": 0.12},
+	{"few": 13.0, "many": 46.0, "speed": 24.0, "size": 0.95, "wide": 0.8, "tail": 0.24},
 ]
 const CROWD := 420.0
 ## The hop of whoever shot, in seconds, and how wide a stream stays when its target is narrower, a share of
 ## the squad's own front.
 const HOP := 0.16
 const SPREAD := 0.45
-## The staples' streak, apart from every squad's colour and from the ruler.
-const ELECTRIC := Color("#2E6BFF")
 
+## The squad's colour, on every streak and hit, and the dark one that edges them, the soldiers' own band for
+## the pale squads.
 var streak: Color
+var edge: Color
+## The squad's colour and its neighbours, for the scraps a paper ball bursts into.
 var confetti_colours: Array
 var stubs: SummandosBits
 var strokes: SummandosBits
@@ -43,10 +45,10 @@ var hops := {}
 
 
 func _init(meshes: Dictionary, palette: Dictionary) -> void:
-	# White paint would not show on white paper, nor a white core in it.
-	streak = palette.squad_dark if Color(palette.squad).get_luminance() > SummandosPalette.BRIGHT_SQUAD else palette.squad
-	confetti_colours = palette.confetti
-	var rim := Color(palette.outline).lerp(palette.ink, 0.35)
+	streak = palette.squad
+	edge = edge_for(palette)
+	confetti_colours = [streak, streak.lightened(0.4), streak, streak.darkened(0.25)]
+	var rim := Color(palette.outline)
 	strokes = SummandosBits.soft(SummandosBits.Soft.STROKE, 80)
 	pops = SummandosBits.soft(SummandosBits.Soft.PUFF, 36)
 	stars = SummandosBits.soft(SummandosBits.Soft.STAR, 40)
@@ -56,6 +58,8 @@ func _init(meshes: Dictionary, palette: Dictionary) -> void:
 	var scrap := BoxMesh.new()
 	scrap.size = Vector3(0.22, 0.015, 0.14)
 	confetti = SummandosBits.solid(scrap, SummandosBits.Solid.TUMBLE, 120, palette)
+	for each in [strokes, stars]:
+		each.paint_edge(edge)
 	pools = [strokes, pops, stubs, staples, balls, stars, confetti]
 	for each in pools:
 		add_child(each)
@@ -66,6 +70,11 @@ func reset() -> void:
 	owed = 0.0
 	for each in pools:
 		each.clear()
+
+
+## The dark edge of a shot in `palette`'s squad colour: what lifts it off the ruler whatever the squad.
+static func edge_for(palette: Dictionary) -> Color:
+	return SummandosSoldiers.trim(palette).darkened(0.55)
 
 
 ## Which of WEAPONS stands for `damage`: the ruler, the stapler from ×2, the pen from ×3.
@@ -118,11 +127,10 @@ func _throw(kind: int, from: Vector3, to: Vector3, after: float) -> void:
 	var weapon: Dictionary = WEAPONS[kind]
 	var life := maxf(0.08, (to.z - from.z) / weapon.speed)
 	var speed := (to - from) / life
-	var paint: Color = [streak, ELECTRIC, confetti_colours[shots % confetti_colours.size()]][kind]
 	shots += 1
-	pops.throw(from + Vector3(0, 0.05, 0.2), Vector3(0, 0.8, 9.0), [0.6, 0.6, 0.85][kind], 0.12, Color.WHITE, 0.0, 0.0, Vector3.ZERO, after)
+	pops.throw(from + Vector3(0, 0.05, 0.2), Vector3(0, 0.8, 9.0), [0.6, 0.6, 0.85][kind], 0.12, streak.lightened(0.5), 0.0, 0.0, Vector3.ZERO, after)
 	var lasts: float = life + weapon.tail
-	strokes.throw(from, speed, weapon.wide, lasts, paint, weapon.tail, 0.0, Vector3(life / lasts, 0, 0), after)
+	strokes.throw(from, speed, weapon.wide, lasts, streak, weapon.tail, 0.0, Vector3(life / lasts, kind, 0), after)
 	match kind:
 		0:
 			stubs.throw(from, speed, weapon.size, life, Color.WHITE, 0.0, 9.0, Vector3.ZERO, after)
@@ -135,5 +143,5 @@ func _throw(kind: int, from: Vector3, to: Vector3, after: float) -> void:
 				var out := Vector3(randf_range(-1, 1), randf_range(0.8, 1.5), randf_range(-0.8, 0.4)) * 3.6
 				confetti.throw(Vector3(to.x, 0.5, to.z), out, randf_range(0.9, 1.5), 0.7, confetti_colours[(shots + c) % confetti_colours.size()],
 					9.0, 9.0, Vector3(0.04, 0, 0), after + life)
-	stars.throw(Vector3(to.x, to.y + randf_range(0.0, 0.3), to.z - 0.3), Vector3.ZERO, [1.0, 1.0, 1.5][kind] * randf_range(0.8, 1.2), 0.17, paint, 0.0, 0.0,
+	stars.throw(Vector3(to.x, to.y + randf_range(0.0, 0.3), to.z - 0.3), Vector3.ZERO, [1.0, 1.0, 1.5][kind] * randf_range(0.8, 1.2), 0.17, streak, 0.0, 0.0,
 		Vector3.ZERO, after + life)

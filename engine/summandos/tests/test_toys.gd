@@ -85,6 +85,29 @@ func test_a_wave_is_drawn_nearer_only_within_reach() -> void:
 	assert_lt(SummandosBlots.drawn_at(SummandosRun.RANGE), SummandosRun.RANGE * 0.55)
 
 
+## Whoever plays sees at a glance that the shots are his: every weapon, squad colour and theme.
+func test_every_shot_takes_the_squad_s_colour() -> void:
+	var meshes := SummandosDesk.meshes_of(SummandosToys.MODELS)
+	for theme in SummandosPalette.NAMES:
+		for squad in SummandosPalette.SQUADS:
+			var colours := SummandosPalette.named(theme, squad)
+			var arsenal: SummandosArsenal = autofree(SummandosArsenal.new(meshes, colours))
+			var name := "%s, %s" % [squad, theme]
+			assert_eq(arsenal.streak, colours.squad, name)
+			assert_eq(arsenal.confetti_colours[0], colours.squad, name)
+			for scrap: Color in arsenal.confetti_colours:
+				assert_almost_eq(scrap.h, Color(colours.squad).h, 0.02, name)
+			var painted: PackedColorArray = arsenal.stubs.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var paint := Color(colours.squad).srgb_to_linear()
+			var hue := 0
+			for colour in painted:
+				hue += int(absf(colour.h - paint.h) < 0.03 and absf(colour.s - paint.s) < 0.06)
+			assert_gt(hue, painted.size() / 10, "the pencils shot are the soldiers' colour: " + name)
+			for deck in ["ruler", "ruler_grain"]:
+				var apart := maxf(LilloColours.worst_difference(arsenal.edge, colours[deck]), LilloColours.worst_difference(colours.squad, colours[deck]))
+				assert_gt(apart, SummandosPalette.MIN_DIFFERENCE, "%s against the %s" % [name, deck])
+
+
 func test_a_bigger_squad_fires_a_thicker_stream_from_its_whole_front() -> void:
 	for kind in SummandosArsenal.WEAPONS.size():
 		assert_gt(SummandosArsenal.rate(kind, 200), SummandosArsenal.rate(kind, 20) * 1.4)
