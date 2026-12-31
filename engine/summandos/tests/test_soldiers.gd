@@ -27,7 +27,7 @@ func test_a_bigger_squad_covers_more_ground_with_smaller_soldiers() -> void:
 	var size := INF
 	for count in [15, 50, 100, 200, 350, 500, 600]:
 		var stand := SummandosSoldiers.stand_off(count)
-		var crowd := SummandosSoldiers.crowd(count, 5.0 * stand, 4.6 * stand, 0.3)
+		var crowd := SummandosSoldiers.crowd(count, 5.0 * stand.y, 4.6 * stand.y, 0.3)
 		var box := AABB(crowd.points[0], Vector3.ZERO)
 		for point: Vector3 in crowd.points:
 			box = box.expand(point)

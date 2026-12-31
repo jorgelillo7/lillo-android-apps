@@ -1,5 +1,5 @@
 """Builds the desk world round the ruler, in assets/desk/:
-- desk.glb: a ring of the notebook's spiral and the small things lying on its pages (rubber, crayon,
+- desk.glb: the small things lying on the notebook's pages (rubber, crayon,
   drawing pin, paper clip, paper ball, sticky notes);
 - toys.glb: the ink blot, what the three weapons shoot, the two weapons lying on the track and the
   bits that fly (ink drop, wood shaving, chalk).
@@ -22,14 +22,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import soldiers as kit  # noqa: E402
 
 OUT = os.path.join(kit.GAME, "assets", "desk")
-
-
-def coil() -> kit.Soldier:
-    """One ring of the notebook's spiral, 1 across, standing over the fold it goes through."""
-    s = kit.Soldier()
-    arc = [(0, 0.5 * math.cos(a), 0.62 * math.sin(a)) for a in (math.radians(d) for d in range(-20, 201, 22))]
-    s.tube(arc, [(0.17, 0.17)] * len(arc), 7, kit.paint("AEBBD0", kit.METAL), "root", Vector((1, 0, 0)))
-    return s
 
 
 def rubber() -> kit.Soldier:
@@ -80,6 +72,32 @@ def paper_ball(sides: int, rings: int) -> kit.Soldier:
     s.ball((0, 0, 0.5), (0.5, 0.5, 0.5), kit.paint("FFFFFF"), "root", sides, rings)
     chance = random.Random(5)
     s.points = [Vector((0, 0, 0.5)) + (p - Vector((0, 0, 0.5))) * chance.choice((0.82, 0.92, 1.0, 1.08)) for p in s.points]
+    return s
+
+
+def wad() -> kit.Soldier:
+    """What the pen blows: a sheet of the notebook crumpled into a ball. Every facet is flat and has a
+    white of its own, and the page's blue lines and red margin run across some of them."""
+    s = kit.Soldier()
+    s.grounded = False
+    chance = random.Random(12)
+    whites = ("FFFFFF", "FFFFFF", "F4F8FF", "D5E0F5", "B4C4E8")
+    ball = kit.Soldier()
+    ball.ball((0, 0, 0), (0.5, 0.5, 0.5), kit.paint("FFFFFF"), "root", 7, 5)
+    ball.points = [p * chance.choice((0.74, 0.9, 1.04, 1.2)) for p in ball.points]
+    for n, face in enumerate(ball.faces):
+        corners = [ball.points[i] for i in face]
+        halves = [corners] if len(corners) == 3 else [[corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]]
+        for half in halves:
+            s.add(half, [(0, 1, 2)], kit.paint(chance.choice(whites)), "root")
+        if n % 2 == 0:
+            half = halves[0]
+            up = (half[1] - half[0]).cross(half[2] - half[0]).normalized() * 0.012
+            ink = kit.paint("F2606E" if n % 8 == 0 else "3E8FE8")
+            for share in (0.34, 0.62):
+                line = [half[0].lerp(half[1], share) + up, half[0].lerp(half[1], share + 0.13) + up,
+                        half[0].lerp(half[2], share + 0.13) + up, half[0].lerp(half[2], share) + up]
+                s.add(line, [(0, 1, 2, 3)], ink, "root")
     return s
 
 
@@ -137,13 +155,19 @@ def stub() -> kit.Soldier:
 
 
 def staple() -> kit.Soldier:
-    """One big staple flying along -y, legs first."""
+    """One big staple flying along -y, legs first: flat faces and square corners, so it catches the light."""
     s = kit.Soldier()
     s.grounded = False
-    shiny = kit.paint("F2F7FF", kit.METAL)
-    s.box((0, 0.2, 0), (0.62, 0.17, 0.17), 0.03, shiny, "root")
+
+    def bar(x0, x1, y0, y1, top):
+        corners = [Vector((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (-0.09, 0.09)]
+        faces = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))
+        for n, face in enumerate(faces):
+            s.add([corners[i] for i in face], [(0, 1, 2, 3)], kit.paint(top if n == 5 else "8FA6CC"), "root")
+
+    bar(-0.36, 0.36, 0.14, 0.34, "FFFFFF")
     for side in (-1, 1):
-        s.box((side * 0.23, -0.07, 0), (0.16, 0.5, 0.17), 0.03, shiny, "root")
+        bar(side * 0.27 - 0.09, side * 0.27 + 0.09, -0.36, 0.14, "E4EEFF")
     return s
 
 
@@ -183,8 +207,8 @@ def lying(weapon, lift: float) -> kit.Soldier:
 
 
 PACKS = {
-    "desk": {"coil": coil, "rubber": rubber, "crayon": crayon, "pin": pin, "clip": clip, "paper": lambda: paper_ball(9, 6), "notes": notes},
-    "toys": {"blot": blot, "stub": stub, "staple": staple, "ball": lambda: paper_ball(8, 5), "drop": drop, "curl": curl,
+    "desk": {"rubber": rubber, "crayon": crayon, "pin": pin, "clip": clip, "paper": lambda: paper_ball(9, 6), "notes": notes},
+    "toys": {"blot": blot, "stub": stub, "staple": staple, "ball": wad, "drop": drop, "curl": curl,
              "stapler": lambda: lying(kit.stapler, 0.17), "pen": lambda: lying(kit.pen, 0.2)},
 }
 

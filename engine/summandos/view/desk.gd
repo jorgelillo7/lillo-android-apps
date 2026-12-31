@@ -17,7 +17,7 @@ func _init(colours: Dictionary) -> void:
 	var meshes := meshes_of(MODELS)
 	plain = SummandosDeskPlain.new(palette, meshes)
 	add_child(plain)
-	notebook = SummandosNotebook.new(palette, meshes.coil)
+	notebook = SummandosNotebook.new(palette)
 	add_child(notebook)
 
 
@@ -57,6 +57,42 @@ static func painted(mesh: Mesh, colour: Color) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var result := ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return result
+
+
+## `mesh` inside a dark shell `width` thick seen only round its edge: an outline that costs no draw call,
+## for small things that must stand off whatever is behind them.
+static func rimmed(mesh: Mesh, width: float, colour: Color) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	# Corners of the same point must move together, or the shell opens at every sharp edge.
+	var out := {}
+	for i in at.size():
+		var key := at[i].snappedf(0.001)
+		out[key] = out.get(key, Vector3.ZERO) + normals[i]
+	var count := at.size()
+	var paint := colour.srgb_to_linear()
+	for i in count:
+		var away := (out[at[i].snappedf(0.001)] as Vector3).normalized()
+		at.append(at[i] + away * width)
+		normals.append(away)
+		colours.append(paint)
+		uvs.append(Vector2.ZERO)
+	for i in range(0, faces.size(), 3):
+		faces.append_array([count + faces[i], count + faces[i + 2], count + faces[i + 1]])
+	var shelled := []
+	shelled.resize(Mesh.ARRAY_MAX)
+	shelled[Mesh.ARRAY_VERTEX] = at
+	shelled[Mesh.ARRAY_NORMAL] = normals
+	shelled[Mesh.ARRAY_COLOR] = colours
+	shelled[Mesh.ARRAY_TEX_UV] = uvs
+	shelled[Mesh.ARRAY_INDEX] = faces
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shelled)
 	return result
 
 

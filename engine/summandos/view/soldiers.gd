@@ -20,21 +20,24 @@ const WIDEST := 9.3
 ## A bigger squad always covers more ground, with everyone drawn: each soldier is drawn at his full size
 ## in a crowd of HUDDLE[0] and shrinks, with the space he takes, towards the last of SIZES at HUDDLE's last.
 const HUDDLE := [60, 200, 600]
-const SIZES := [1.0, 0.8, 0.62]
+const SIZES := [1.0, 0.76, 0.62]
 ## The smallest a soldier is drawn, a share of his size: past it fewer are drawn. Only a big squad on a
 ## short sideways screen gets there.
 const SMALLEST := 0.42
 ## The camera sideways (height, behind, ahead), further back than the game's own, whose squad runs
 ## below the screen's edge.
 const RIG_SIDEWAYS := Vector3(8.5, 11.0, 11.0)
-## How much further the camera stands behind a crowd of WHOLE, from none at HUDDLE's second.
-const STAND_OFF := 0.3
+## How much higher, further behind and further ahead the camera looks for a crowd of WHOLE, from none at
+## HUDDLE's first: higher, and looking nearer, it shows more of the ground the crowd covers.
+const STAND_OFF := Vector3(0.62, 0.34, 0.0)
 const WHOLE := 600
 ## How far behind the leader the first soldier runs.
 const BEHIND := 0.55
 ## How much each soldier strays from his place (a share of the spacing), turns (radians) and differs
 ## in size.
 const STRAY := 0.12
+## The same in a crowd of WHOLE, where a neat pattern would show.
+const STRAY_WHOLE := 0.24
 const TURN := 0.16
 const SIZE := 0.06
 const SHADOW_SIZE := 0.68
@@ -103,9 +106,9 @@ static func light(palette: Dictionary) -> Color:
 	return Color.WHITE.lerp(palette.sun, 0.6 - float(palette.squad_glow) * 0.5)
 
 
-## How many times further than usual the camera stands for `count` soldiers.
-static func stand_off(count: int) -> float:
-	return 1.0 + STAND_OFF * smoothstep(HUDDLE[1] * 0.75, WHOLE, count)
+## How many times the camera's usual height, distance and look-ahead it takes for `count` soldiers.
+static func stand_off(count: int) -> Vector3:
+	return Vector3.ONE + STAND_OFF * smoothstep(HUDDLE[0], WHOLE * 0.85, count)
 
 
 ## How big each of `count` soldiers is drawn, a share of his full size.
@@ -118,7 +121,8 @@ static func size_in(count: int) -> float:
 ## Where `count` soldiers stand behind their leader (at the origin, looking down +z), in a loose crowd
 ## no deeper than `depth`, inside the ground in view: `half_view` wide each way beside the leader and
 ## `narrowing` less for each metre behind him, never over WIDEST across. A small crowd is an oval; a big
-## one squares up until it fills the deck. Returns `points`, and each one's `scales` and `yaws`.
+## one squares up until it fills the deck. Returns `points`, each one's `scales` and `yaws`, and `front`, the
+## numbers of those with nobody before them.
 static func crowd(count: int, depth: float, half_view: float, narrowing: float) -> Dictionary:
 	var shown := count
 	var size := size_in(count)
@@ -148,8 +152,13 @@ static func crowd(count: int, depth: float, half_view: float, narrowing: float) 
 		var angle := i * PI * (3.0 - sqrt(5.0))
 		var way := Vector2(cos(angle), sin(angle))
 		var r := sqrt((i + 0.5) / shown) / pow(pow(absf(way.x), corners) + pow(absf(way.y), corners), 1.0 / corners)
-		var stray := Vector3(random.randf_range(-1, 1), 0, random.randf_range(-1, 1)) * STRAY * SPREAD * closer
+		var stray := Vector3(random.randf_range(-1, 1), 0, random.randf_range(-1, 1)) * lerpf(STRAY, STRAY_WHOLE, square) * SPREAD * closer
 		points.append(Vector3(r * way.x * wide, 0, r * way.y * deep - deep - BEHIND) + stray)
 		scales.append(closer * (1.0 + random.randf_range(-SIZE, SIZE)))
 		yaws.append(PI + random.randf_range(-TURN, TURN))
-	return {"points": points, "scales": scales, "yaws": yaws}
+	var foremost := {}
+	for i in shown:
+		var lane := roundi(points[i].x / (SPREAD * closer))
+		if not foremost.has(lane) or points[foremost[lane]].z < points[i].z:
+			foremost[lane] = i
+	return {"points": points, "scales": scales, "yaws": yaws, "front": foremost.values()}

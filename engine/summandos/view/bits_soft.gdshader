@@ -2,7 +2,8 @@
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_disabled, depth_draw_never;
 uniform float clock = 0.0;
-// 0 a splat on the ground, 1 a puff facing the camera, 2 a painted stroke behind a shot.
+// 0 a splat on the ground, 1 a puff facing the camera, 2 a painted streak behind a shot, white-hot in its
+// middle, 3 the star of a hit.
 uniform int look = 0;
 varying float age;
 varying float luck;
@@ -21,15 +22,16 @@ void vertex() {
 		vec2 p = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy;
 		world = start + vec3(p.x, 0.0, p.y) * size * smoothstep(-0.1, 0.12, age);
 		VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
-	} else if (look == 1) {
+	} else if (look == 1 || look == 3) {
 		vec3 at = start + speed * passed * (1.0 - 0.45 * age);
 		at.y -= 0.5 * MODEL_MATRIX[1].y * passed * passed;
 		VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz + vec3(VERTEX.xy, 0.0) * size * (0.45 + 0.75 * sqrt(age));
 	} else {
-		// The shot lands after MODEL_MATRIX[2].x of the stroke's life; its tail follows it in.
+		// The shot lands after MODEL_MATRIX[2].x of the streak's life; its tail, MODEL_MATRIX[1].y seconds
+		// long, follows it in.
 		float landed = MODEL_MATRIX[2].x * life;
 		float head = min(passed, landed);
-		float tail = max(0.0, passed - 0.16);
+		float tail = max(0.0, passed - MODEL_MATRIX[1].y);
 		vec3 ahead = normalize(speed);
 		vec3 side = vec3(ahead.z, 0.0, -ahead.x);
 		world = start + speed * mix(min(tail, landed), head, VERTEX.y + 0.5) + side * VERTEX.x * size;
@@ -50,10 +52,18 @@ void fragment() {
 	} else if (look == 1) {
 		float lumps = 0.78 + 0.12 * sin(atan(p.y, p.x) * 5.0 + luck * 30.0);
 		ALPHA = 0.8 * (1.0 - smoothstep(lumps - 0.3, lumps, r)) * (1.0 - age) * (1.0 - age * 0.4);
-	} else {
-		// Bristles: the stroke breaks up towards its tail.
-		float bristle = 0.6 + 0.4 * sin(UV.x * 31.0 + luck * 20.0) * sin(UV.x * 13.0 + 1.0);
+	} else if (look == 2) {
+		// Narrow at the tail; white, then the paint, then a dark edge that lifts it off the wood.
 		float along = 1.0 - UV.y;
-		ALPHA = 0.75 * smoothstep(0.0, 0.75, along + (bristle - 0.8) * 0.5) * (1.0 - smoothstep(0.7, 1.0, abs(p.x))) * (1.0 - smoothstep(0.75, 1.0, age));
+		float off = abs(p.x) / mix(0.2, 1.0, sqrt(along));
+		float blur = fwidth(p.x) * 1.5;
+		ALBEDO = mix(mix(vec3(1.0), tint, smoothstep(0.3, 0.42, off)), tint * tint * 0.3, smoothstep(0.7, 0.8, off));
+		ALPHA = (1.0 - smoothstep(1.0 - blur, 1.0, off)) * smoothstep(0.0, 0.3, along);
+	} else {
+		float turn = atan(p.y, p.x) + luck * 6.28;
+		float edge = 0.62 + 0.36 * abs(fract(turn * 7.0 / 6.283) * 2.0 - 1.0);
+		float blur = fwidth(r) * 1.5;
+		ALBEDO = mix(vec3(1.0), tint, smoothstep(edge * 0.55, edge * 0.55 + 0.08, r));
+		ALPHA = (1.0 - smoothstep(edge - blur, edge, r)) * (1.0 - smoothstep(0.7, 1.0, age));
 	}
 }

@@ -32,8 +32,10 @@ func _init(colours: Dictionary, meshes: Dictionary) -> void:
 	ground.position = Vector3(0, -DROP, LENGTH * 0.4)
 	var paper := ShaderMaterial.new()
 	paper.shader = preload("res://view/paper.gdshader")
-	for part in ["paper", "line", "margin"]:
-		paper.set_shader_parameter(part, palette["paper" if part == "paper" else "paper_" + part])
+	for part in ["line", "margin"]:
+		paper.set_shader_parameter(part, palette["paper_" + part])
+	for i in 4:
+		paper.set_shader_parameter("tint_" + "abcd"[i], palette.pages[i])
 	ground.material_override = paper
 	add_child(ground)
 	# The ruler's thickness.

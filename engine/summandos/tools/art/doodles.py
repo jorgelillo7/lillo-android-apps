@@ -21,9 +21,9 @@ PAGE = (2048, 1024)
 CELL, COLUMNS, ROWS = 384, 4, 3
 FINE = 2  # everything is drawn this many times larger, then reduced
 
-SKY, SUN, SUN_LINE = "#7CC4F0", "#FFD04A", "#EE9626"
-GRASS, GRASS_LINE, HILL, HILL_LINE = "#9BD36F", "#4E9A45", "#6CC3A0", "#2F8A78"
-RED, RED_LINE, WOOD, INK, PAPER = "#F47C6A", "#C9463C", "#B87B4B", "#4A5A9C", "#FFFFFF"
+SKY, SKY_MID, SKY_LOW, SUN, SUN_LINE = "#35A7F2", "#74CFF7", "#C9F0FA", "#FFC928", "#F08A1D"
+GRASS, GRASS_LINE, HILL, HILL_LINE = "#83D348", "#3C8F37", "#3FBF93", "#1F7E6B"
+RED, RED_LINE, WOOD, INK, PAPER = "#FA5F55", "#BE332C", "#B87B4B", "#4A5A9C", "#FFFFFF"
 
 chance = random.Random(4)
 grain = np.random.default_rng(4)
@@ -130,11 +130,15 @@ def drawing():
     def wave(base, height, turns, shift):
         return [(x, base - height * math.sin(2 * math.pi * turns * x / wide + shift) - height * 0.35 * math.sin(2 * math.pi * (turns + 2) * x / wide + shift * 2)) for x in range(0, wide + 1, 16)]
 
-    top = [(x, 470 + 26 * math.sin(2 * math.pi * 5 * x / wide)) for x in range(0, wide + 1, 16)]
-    page.fill([(0, 0)] + top + [(wide, 0)], SKY, 15, 0.6, wash=0.18, cover=0.62)
+    def edge(y):
+        return [(x, y + 26 * math.sin(2 * math.pi * 5 * x / wide)) for x in range(0, wide + 1, 16)]
+
+    for above, below, colour, wash in ((0, 400, SKY, 0.5), (400, 640, SKY_MID, 0.5), (640, 1000, SKY_LOW, 0.55)):
+        top = [(wide, 0), (0, 0)] if above == 0 else edge(above)[::-1]
+        page.fill(edge(below) + top, colour, 15, 0.6, wash=wash, cover=0.74)
     for base, height, turns, shift, colour, edge in ((868, 44, 3, 0.6, HILL, HILL_LINE), (938, 26, 4, 2.4, GRASS, GRASS_LINE)):
         ridge = wave(base, height, turns, shift)
-        page.fill(ridge + [(wide, tall), (0, tall)], colour, 13, 0.9, wash=0.42)
+        page.fill(ridge + [(wide, tall), (0, tall)], colour, 13, 0.9, wash=0.62)
         page.line(ridge, edge, 10)
     return page.reduced()
 
@@ -206,7 +210,7 @@ def boat(s):
 
 
 def cloud(s, lobes):
-    s.shape(puffs(lobes), "#CDE8FA", "#4E9AD6", 11, wash=0.35, cover=0.5)
+    s.shape(puffs(lobes), "#FFFFFF", "#3E8FD6", 13, wash=0.9, cover=0.5)
 
 
 def sun(s):

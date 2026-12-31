@@ -5,7 +5,7 @@ class_name SummandosBits
 extends MultiMeshInstance3D
 
 enum Solid { TUMBLE, SHOT, SQUASH }
-enum Soft { SPLAT, PUFF, STROKE }
+enum Soft { SPLAT, PUFF, STROKE, STAR }
 
 var clock := 0.0
 var thrown := 0

@@ -1,5 +1,5 @@
 ## The notebook's standing page: what a child drew on it in crayon, with a sun (or moon) and clouds cut out
-## of paper and hung in front, the spiral where it meets the page below, and the drawings that pop up on
+## of paper and hung in front, and the drawings that pop up on
 ## both sides of the ruler as the squad comes near. All of it but the pages is two MultiMeshes and one sheet of
 ## drawings (assets/desk, tools/art/doodles.py).
 class_name SummandosNotebook
@@ -13,8 +13,6 @@ const DISTANCE := 172.0
 ## The standing page, in metres; its drawing repeats every DRAWING_WIDE of them.
 const PAGE := Vector2(560, 150)
 const DRAWING_WIDE := 250.0
-const COILS := 45
-const COIL_EVERY := 9.0
 ## What hangs before the page: its card (sky means sun or moon), x to the screen's left, height and size.
 const HUNG := [["sky", -29, 42, 27.0], ["cloud_a", 34, 45, 25.0], ["cloud_b", 1, 60, 17.0], ["cloud_b", 58, 64, 26.0], ["cloud_a", -57, 62, 25.0],
 	["cloud_a", 100, 44, 28.0], ["cloud_b", -98, 42, 28.0], ["cloud_b", 150, 60, 28.0], ["cloud_a", -146, 58, 30.0], ["cloud_a", -12, 88, 24.0], ["cloud_b", 40, 92, 24.0]]
@@ -31,7 +29,7 @@ var ahead := Node3D.new()
 var stands: Array[Transform3D] = []
 
 
-func _init(palette: Dictionary, coil: Mesh) -> void:
+func _init(palette: Dictionary) -> void:
 	add_child(ahead)
 	var page := MeshInstance3D.new()
 	var quad := QuadMesh.new()
@@ -50,16 +48,6 @@ func _init(palette: Dictionary, coil: Mesh) -> void:
 	page.material_override = drawn
 	_quiet(page)
 	ahead.add_child(page)
-	var rings: Array[Transform3D] = []
-	for i in COILS:
-		rings.append(Transform3D(Basis.from_scale(Vector3(9, 8, 8)), Vector3((i - (COILS - 1) * 0.5) * COIL_EVERY, -SummandosDeskPlain.DROP - 0.6, DISTANCE + 3.0)))
-	var metal := StandardMaterial3D.new()
-	metal.vertex_color_use_as_albedo = true
-	metal.vertex_color_is_srgb = false
-	metal.albedo_color = palette.coil
-	metal.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	metal.disable_fog = true
-	ahead.add_child(_many(coil, rings, [], metal))
 	ahead.add_child(_hung(palette))
 	popups = _popups(palette)
 	add_child(popups)

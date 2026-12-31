@@ -124,9 +124,9 @@ var soldier_shadows: LilloCrowdView
 ## big crowd of them (SummandosSoldiers.stand_off).
 var desk: SummandosDesk
 var toys: SummandosToys
-## Soldiers of the front rows, as last drawn: {their number in the crowd: where they stand}.
+## Soldiers along the crowd's front, as last drawn: {their number in the crowd: where they stand}.
 var front_rows := {}
-var stood_off := 1.0
+var stood_off := Vector3.ONE
 ## The leader's clip while the squad shoots.
 var leader_shoot := SHOOT
 ## The leader's AnimationPlayer when it is a model, to switch between running and shooting.
@@ -402,7 +402,7 @@ func _draw_loose(count: int, x: float, z: float) -> void:
 	if not formation_cache.has(key):
 		if formation_cache.size() > 64:
 			formation_cache.clear()
-		formation_cache[key] = SummandosSoldiers.crowd(count, _ground_behind(view) - SummandosSoldiers.BEHIND,
+		formation_cache[key] = SummandosSoldiers.crowd(count, _ground_behind(view, count) - SummandosSoldiers.BEHIND,
 			_half_view(view, 0.0) - EDGE, _half_view(view, 0.0) - _half_view(view, -1.0))
 	var crowd: Dictionary = formation_cache[key]
 	var points: PackedVector3Array = crowd.points.duplicate()
@@ -416,9 +416,9 @@ func _draw_loose(count: int, x: float, z: float) -> void:
 	var at := Vector3((left + right) * 0.5 if left > right else clampf(x, left, right), 0.0, z)
 	front_rows.clear()
 	for i in points.size():
-		if points[i].z > -SummandosSoldiers.BEHIND - 1.3:
-			front_rows[i] = points[i] + at
 		points[i] += at
+	for i: int in crowd.front:
+		front_rows[i] = points[i]
 	if points.is_empty():
 		front_rows[-1] = Vector3(x, 0.0, z)
 	var standing := points.duplicate()
@@ -437,12 +437,13 @@ func _draw_loose(count: int, x: float, z: float) -> void:
 	soldier_shadows.show_points(points, sizes)
 
 
-## How far behind the squad's leader the ground is still on screen for `view` (see screen_point).
-func _ground_behind(view: Dictionary) -> float:
+## How far behind the squad's leader the ground is still on screen for `view` (see screen_point): a big
+## squad of `count` runs on past the lower edge.
+func _ground_behind(view: Dictionary, count: int) -> float:
 	var size := get_viewport().get_visible_rect().size
 	var half := tan(deg_to_rad(camera.fov) * 0.5)
 	var half_h := half * size.y / size.x if camera.keep_aspect == Camera3D.KEEP_WIDTH else half
-	var lowest := atan2(view.height, view.back + view.ahead) + atan(half_h * 0.93)
+	var lowest := atan2(view.height, view.back + view.ahead) + atan(half_h * lerpf(0.93, 1.03, smoothstep(250, 450, count)))
 	return maxf(0.5, view.back - float(view.height) / tan(lowest))
 
 
@@ -820,7 +821,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		for i in squad_offsets.size():
 			var o := squad_offsets[i]
 			behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
-	var shooting := run.shooting()
+	var shooting := toys.firing if toys else run.shooting()
 	var held := SummandosArsenal.weapon_for(run.damage) if toys else 0
 	soldiers_view.play(_held(SHOOT if shooting else "default", held))
 	if leader_player and leader_player.current_animation != (leader_shoot if shooting else RUN):
@@ -902,7 +903,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		_draw_bullets(run, delta)
 	_draw_fireballs(run)
 	if soldier_shadows:
-		stood_off = lerpf(stood_off, SummandosSoldiers.stand_off(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
+		stood_off = stood_off.lerp(SummandosSoldiers.stand_off(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	pulled = lerpf(pulled, pull_back(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
 	var view := _view_for(fight)
@@ -1103,7 +1104,7 @@ func _hits(run: SummandosRun) -> void:
 ## overlap and lifted so they clear the row in front.
 func _grow_boards(row: Node3D, ahead: float) -> void:
 	# As the camera backs off for a big squad, far signs grow by as much, to read the same.
-	var board_now := board_at(ahead, board_growth * Vector2(stood_off, 1.0))
+	var board_now := board_at(ahead, board_growth * Vector2(stood_off.y, 1.0))
 	for side: Node3D in row.get_meta("sides"):
 		if not side.has_meta("board"):
 			continue

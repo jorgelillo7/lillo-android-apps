@@ -37,7 +37,7 @@ func test_without_the_option_nothing_of_the_desk_is_there() -> void:
 	assert_null(world.soldier_shadows)
 	assert_not_null(world.scenery)
 	_played(world, 3.0)
-	assert_eq(world.stood_off, 1.0, "the camera stands where it always did")
+	assert_eq(world.stood_off, Vector3.ONE, "the camera stands where it always did")
 	assert_eq(world.find_children("*", "MultiMeshInstance3D", true, false).filter(func(n: Node) -> bool: return n is SummandosBits).size(), 0)
 	assert_eq(world.weapon_text(2.0), "PISTOLAS ×2")
 	for board in [world.row_nodes[0].get_meta("sides")[0]]:
@@ -50,17 +50,49 @@ func test_the_look_never_changes_a_run() -> void:
 	assert_eq(_played(_world("pencil"), 24.0), plain)
 
 
-func test_every_enemy_of_a_wave_in_view_is_a_blot() -> void:
+func test_every_enemy_of_a_wave_is_a_blot_and_the_fallen_drop_soon_after() -> void:
 	var world := _world("pencil")
 	var level := SummandosLevel.stress()
 	level.waves = [{"z": 40.0, "count": 130, "hp": 3.0}]
 	var run := SummandosRun.new(level)
 	world.reset(level)
-	for i in 120:
+	var gone := -1
+	for i in 240:
 		run.step(1.0 / 30.0)
 		world.draw_run(run, 1.0 / 30.0)
 		var alive: int = 0 if run.waves.is_empty() else run.waves[0].count
-		assert_eq(world.toys.blots.view.multimesh.visible_instance_count, alive)
+		var drawn := world.toys.blots.view.multimesh.visible_instance_count
+		assert_between(drawn, alive, 130)
+		if run.waves.is_empty() and gone < 0:
+			gone = i
+		if gone >= 0 and i > gone + 45:
+			assert_eq(drawn, 0, "a wave shot down in the run is gone from the picture a second and a half later")
+	assert_gt(gone, 0)
+	assert_false(world.toys.firing)
+
+
+## The picture brings a wave closer, never past the squad nor out of order, and moves none that is far.
+func test_a_wave_is_drawn_nearer_only_within_reach() -> void:
+	var before := 0.0
+	for step in range(10, 700):
+		var away := step * 0.1
+		var drawn := SummandosBlots.drawn_at(away)
+		assert_gt(drawn, before - 0.001)
+		assert_lte(drawn, away + 0.001)
+		before = drawn
+	assert_eq(SummandosBlots.drawn_at(1.0), 1.0, "it touches the squad when the run says so")
+	assert_eq(SummandosBlots.drawn_at(60.0), 60.0)
+	assert_lt(SummandosBlots.drawn_at(SummandosRun.RANGE), SummandosRun.RANGE * 0.55)
+
+
+func test_a_bigger_squad_fires_a_thicker_stream_from_its_whole_front() -> void:
+	for kind in SummandosArsenal.WEAPONS.size():
+		assert_gt(SummandosArsenal.rate(kind, 200), SummandosArsenal.rate(kind, 20) * 1.4)
+		assert_eq(SummandosArsenal.rate(kind, 5000), float(SummandosArsenal.WEAPONS[kind].many), "up to what a phone draws")
+	var crowd := SummandosSoldiers.crowd(200, 6.0, 5.0, 0.3)
+	var xs: Array = crowd.front.map(func(i: int) -> float: return crowd.points[i].x)
+	var all: Array = Array(crowd.points).map(func(p: Vector3) -> float: return p.x)
+	assert_gt(xs.max() - xs.min(), (all.max() - all.min()) * 0.9)
 
 
 func test_ink_stays_apart_from_every_squad_and_the_ruler_for_everyone() -> void:
@@ -101,10 +133,10 @@ func test_shots_fly_below_the_numbers_on_the_gates() -> void:
 ## With the camera standing back for a big squad, a far sign's letters are as tall as they are today.
 func test_far_boards_read_as_big_behind_a_big_squad() -> void:
 	var heights := []
-	for stand in [1.0, SummandosSoldiers.stand_off(600)]:
-		var rig: Vector3 = SummandosWorld.RIG_UPRIGHT * stand
+	for stand in [Vector3.ONE, SummandosSoldiers.stand_off(600)]:
+		var rig: Vector3 = SummandosWorld.RIG_UPRIGHT * (stand as Vector3)
 		var view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
-		var board := SummandosWorld.board_at(50.0, Vector2(SummandosWorld.BOARD_GROWTH * stand, SummandosWorld.BOARD_LIFT))
+		var board := SummandosWorld.board_at(50.0, Vector2(SummandosWorld.BOARD_GROWTH * stand.y, SummandosWorld.BOARD_LIFT))
 		var letters := SummandosWorld.GATE_FONT * SummandosWorld.LABEL_PIXEL * 0.7 * board.x
 		heights.append(SummandosWorld.screen_point(view, Vector3(2, board.y - letters * 0.5, 50), SummandosWorld.FOV_UPRIGHT, true, 0.45).y
 			- SummandosWorld.screen_point(view, Vector3(2, board.y + letters * 0.5, 50), SummandosWorld.FOV_UPRIGHT, true, 0.45).y)

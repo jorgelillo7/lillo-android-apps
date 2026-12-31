@@ -25,6 +25,8 @@ var number_wait := 0.0
 ## The boss's health when the last damage number rose.
 var hurt_from := -1.0
 var number_side := 1.0
+## Whether the squad was shooting when last drawn.
+var firing := false
 ## Where the boss was last seen alive, or Vector3.INF.
 var boss_at := Vector3.INF
 
@@ -50,6 +52,7 @@ func reset() -> void:
 	hurt_from = -1.0
 	number_wait = NUMBER_EVERY
 	boss_at = Vector3.INF
+	firing = false
 
 
 ## Draws the waves, the shots and what flies off them. `muzzles` as in SummandosArsenal.shoot; `boss` is the
@@ -65,15 +68,20 @@ func draw(run: SummandosRun, muzzles: Dictionary, boss: Node3D, boss_height: flo
 	elif boss_at != Vector3.INF:
 		_fall_apart(boss_at, boss_height)
 		boss_at = Vector3.INF
-	if not run.shooting():
+	firing = false
+	if run.state != SummandosRun.State.RUNNING or run.soldiers <= 0:
+		return
+	var mob := blots.front()
+	if not mob.is_empty():
+		firing = true
+		arsenal.shoot(run.damage, run.soldiers, muzzles, mob.at, mob.wide, delta)
 		return
 	var wave := run.target()
-	var front := Vector3(SummandosWorld.world_x(wave.x), 0.45, wave.z)
-	if not wave.boss:
-		arsenal.shoot(run.damage, muzzles, front, minf(2.2, 0.25 * sqrt(wave.count)), delta)
+	if not wave.get("boss", false):
 		return
-	front.y = 1.1
-	arsenal.shoot(run.damage, muzzles, front, boss_height * 0.2, delta)
+	firing = true
+	var front := Vector3(SummandosWorld.world_x(wave.x), 1.1, wave.z)
+	arsenal.shoot(run.damage, run.soldiers, muzzles, front, boss_height * 0.2, delta)
 	_chip(front, boss_height, delta)
 	_count_damage(wave, boss, boss_height, delta)
 
