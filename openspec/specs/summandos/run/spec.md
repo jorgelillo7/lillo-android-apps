@@ -66,18 +66,18 @@ The squad of the first levels read as a cluster of hoods with the bottom third o
 
 ### Requirement: A squad of thousands costs no more than what is drawn
 
-The squad SHALL be drawn as at most 600 soldiers, and only those SHALL be worked out each frame; its
+The squad SHALL be drawn as at most 1,600 soldiers, and as many as the screen shows, and only those SHALL be worked out each frame; its
 count SHALL show the real number.
 
 #### Scenario: a huge squad
-- **WHEN** a squad of 56,560 is drawn **THEN** 600 soldiers are placed, in the same rows as before, and the count reads 56560
+- **WHEN** a squad of 56,560 is drawn **THEN** no more than 1,600 soldiers are placed and the count reads 56560
 - *Verifies:* `test_a_squad_of_thousands_places_only_the_soldiers_it_draws`
 
 ### Requirement: Taking a gate is felt
 
 When the squad passes a gate its count SHALL run from the old number to the new one in under half
-a second, fast first and never past it, and flash a gain colour or a loss colour (with a burst
-round the leader and the gate's operation rising over it); the phone SHALL give a short tick for a
+a second, fast first and never past it, and flash a gain colour or a loss colour (with a puff
+of chalk and the gate's operation rising over it); the phone SHALL give a short tick for a
 gain and a longer one for a loss, unless Vibration is off in the settings.
 
 #### Scenario: count-up and flash

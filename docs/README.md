@@ -54,7 +54,7 @@ Design decisions of apps that needed a plan before coding:
 [`plans/lillomon-strategy.md`](plans/lillomon-strategy.md) and [`plans/lillomon-gang.md`](plans/lillomon-gang.md)
 (what is built is in [`openspec/specs/lillomon/`](../openspec/specs/lillomon/), its figures in its OPERATIONS);
 [`plans/league-cards-2.0.md`](plans/league-cards-2.0.md) and [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md) (both superseded by 3.0),
-[`plans/slipper-art-pass.md`](plans/slipper-art-pass.md), [`plans/summandos-art-pass.md`](plans/summandos-art-pass.md),
+[`plans/slipper-art-pass.md`](plans/slipper-art-pass.md),
 [`plans/whos-lying-art-pass.md`](plans/whos-lying-art-pass.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
 
 Shared scripts: [`scripts/README.md`](../scripts/README.md). Branding: [`branding/`](../branding).

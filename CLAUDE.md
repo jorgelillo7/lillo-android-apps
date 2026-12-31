@@ -52,11 +52,11 @@ wrapper, is a Kotlin app of one module: its row is the first column without `dom
 | SDK levels | from the version catalog (targetSdk 37) | from Godot's export template (targetSdk 36 with Godot 4.7.2) |
 | Build | `./gradlew :apps:<app>:app:bundleRelease`, R8, baseline profile | `scripts/engine-export.sh [--arm64\|--aab] engine/<game>`, slim engine from `engine-profile.py` |
 | Upload key | `apps/<app>/keystore.properties`, also in the app's GitHub environment | `engine/<game>/keystore.properties`, on the Mac only |
-| Release | Release workflow builds and uploads from `master` | `scripts/engine-release.sh engine/<game>` uploads from the Mac (the bundle carries bought models); the workflow only promotes and publishes the listing |
+| Release | Release workflow builds and uploads from `master` | `scripts/engine-release.sh engine/<game>` uploads from the Mac (where the slim engine is built); the workflow only promotes and publishes the listing |
 | Play listing | `apps/<app>/app/src/main/play/` | `engine/<game>/play/src/main/play/` (a thin `play/` Gradle module) |
 | Smoke test | `apps/<app>/tools/smoke_test.sh`, by test tag; CI runs it | `engine/<game>/tools/smoke_test.sh`, by screen position (Godot draws everything itself); run it on the Mac before an upload |
 | Screenshots | `scripts/capture_lib.sh` on the emulator | `scripts/engine-shot.sh`, off-screen on the Mac |
-| Assets | vector drawables, generated icons | models fetched by `scripts/engine-assets.sh`; bought packs never in the repo |
+| Assets | vector drawables, generated icons | models and pictures from scripts in the game's `tools/`; bought packs never in the repo |
 | Skills | `new-android-app`, `release-android-app`, `upgrade-android-deps` | `engine-game`, `slim-engine` |
 
 Details for games: `engine/README.md` and each game's `OPERATIONS.md`.
@@ -222,7 +222,7 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   Identity Federation from `master`). Details: docs/publishing-on-google-play.md §6.
   Publish the listing together with the release that adds what it describes. A new app goes into
   the workflow's `app` choices (`scripts/check_registrations.py`, in CI's Lint job, fails naming any registration still missing; the list is in `docs/adding-a-new-app.md`). An engine game is uploaded from the Mac with
-  `scripts/engine-release.sh engine/<game>` (its bundle carries bought models); the workflow
+  `scripts/engine-release.sh engine/<game>` (its slim engine is built there); the workflow
   promotes it and publishes its listing.
 - **Baseline profiles**: each app has `apps/<app>/baselineprofile` (`jorgelillo.android.baselineprofile`,
   on `:core:baselineprofile`: startup plus the app's main journeys by test tag). The generated

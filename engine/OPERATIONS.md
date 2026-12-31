@@ -8,7 +8,7 @@ What every game shares; each game's own commands are in its `OPERATIONS.md`. Run
 scripts/godot.sh --version                                   # pinned Godot, downloaded on first use
 scripts/godot.sh --path engine/<game>                        # open a project in the editor
 scripts/engine-test.sh engine/core                           # a project's tests, headless
-scripts/engine-assets.sh engine/<game>                       # fetch its models (pinned, checksummed)
+scripts/engine-assets.sh engine/<game>                       # fetch its models, if it lists any (pinned, checksummed)
 scripts/engine-shot.sh engine/<game> out.png 3 -- --levels   # screenshot (--landscape, --progress f.cfg)
 .venv/bin/python scripts/engine_icon_preview.py engine/<game> out.png   # icon at every size
 scripts/engine-template.sh engine/<game>                     # slim engine from its engine-profile.py
@@ -44,8 +44,7 @@ openjdk@21`, or `ENGINE_JAVA_HOME`): Android Studio's JDK 25 is too new for it.
 Packs bought from their authors (KayKit Skeletons EXTRA) may be CC0, but they are paid for and
 never go in this public repo. They are unpacked in `~/Projects/documentation/assets/<pack>/`;
 models.txt names them with a `~/` source, which `scripts/engine-assets.sh` copies in when this
-Mac has it and skips elsewhere, where the game draws a free stand-in. CI therefore never sees
-them, and the store screenshots are taken on this Mac.
+Mac has it and skips elsewhere, where the game needs a free stand-in. No game ships one today.
 
 `scripts/check_paid_assets.py` keeps them out, by name (a model with a `~/` source may only be
 committed as its `.import`) and by content (`engine/paid-assets.sha256`, the checksum of every
@@ -74,7 +73,7 @@ base: `720x720` (1:1), `800x720` and `720x800` (10:9), `960x720` and `720x960` (
 
 Change the version and checksums at the top of `scripts/godot.sh` and
 `scripts/godot-templates.sh` (Godot), or `scripts/engine-test.sh` (GUT). A new Godot can
-simplify meshes differently: look at Summandos' squad and skeletons and El Gran Llorón's fans
+simplify meshes differently: look at Summandos' squad and ink blots and El Gran Llorón's fans
 again, since their triangle budgets (`SQUAD_TRIANGLES`, `ENEMY_TRIANGLES`, `FAN_TRIANGLES`) sit
 just above a level of this version's simplifier, and a figure that no longer fits drops to the
 next level down.

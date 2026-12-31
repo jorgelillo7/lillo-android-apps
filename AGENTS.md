@@ -12,9 +12,10 @@ needs beyond it.
   runnable as `/Applications/Blender.app/Contents/MacOS/Blender -b -P <script> -- <args>`;
 - what they make: `engine/<game>/assets/<area>/` (League Cards' footballers live in
   `assets/players/`);
-- third-party files the scripts read are fetched, not committed, and pinned in the game's
+- third-party files the scripts read are fetched, not committed, and pinned by URL and SHA-256 in the
+  script that reads them (Summandos' `soldiers.py`); a model a game ships as it came goes in
   `assets/models/models.txt` (`<file> <sha256> <url> <animations kept>`, read by
-  `scripts/engine-assets.sh`); see Summandos' file for the format and comments.
+  `scripts/engine-assets.sh`; no game has one today).
 
 **Rigs in use.**
 - League Cards' footballer is Kenney's Animated Characters `characterMedium.fbx` (CC0, committed
@@ -22,7 +23,8 @@ needs beyond it.
   Mixamo's names without the prefix (Hips, Spine, Neck, Head, LeftUpLeg, RightLeg, RightFoot…), so
   any humanoid library retargets onto it by name. `view/models.gd` loads the clips into one
   library and builds a kick from the idle pose in code; a real kick clip replaces that.
-- Summandos uses KayKit characters on KayKit's `Rig_Medium` (the Golem on `Rig_Large`).
+- Summandos' pencils are our own meshes on KayKit's `Rig_Medium` with its clips (`soldiers.py`); its
+  bosses share a small rig and three clips of our own (`sharpener.py`).
 
 **Libraries.** CC0 only, from the author: KayKit Character Animations 1.2 and Quaternius'
 Universal Animation Library 1 and 2 are on OpenGameArt as direct zips

@@ -127,7 +127,7 @@ ahead, and the next row's operations SHALL stand clear above the row in front.
 ### Requirement: The endless run opens after every rank and goes on until a level is lost
 
 Once the last level of Recruit, Soldier, Captain and Legend has been won, or the menu's
-crossbowman has been tapped seven times in a row (a hidden shortcut, like Android's developer
+pencil has been tapped seven times in a row (a hidden shortcut, like Android's developer
 options), the menu SHALL offer Endless with the record underneath; until then its button SHALL
 show dimmed, saying under its name how to open it, and a tap SHALL explain it instead of
 starting a run. The store description and the How to play card SHALL mention it too, saying it
@@ -142,7 +142,7 @@ the record when they beat it. Each next level SHALL be generated while the curre
 - *Verifies:* `test_endless_opens_once_every_rank_is_finished_and_keeps_the_record`
 
 #### Scenario: the secret way in
-- **WHEN** the menu's crossbowman is tapped seven times in quick succession (under 1.5 s apart) **THEN** the last three taps say how many are left, the seventh opens Endless without finishing the ranks and says so; once open, seven taps say it already is
+- **WHEN** the menu's pencil is tapped seven times in quick succession (under 1.5 s apart) **THEN** the last three taps say how many are left, the seventh opens Endless without finishing the ranks and says so; once open, seven taps say it already is
 - **WHEN** a pause longer than 1.5 s breaks the taps **THEN** the count starts again
 - *Verifies:* `test_the_secret_taps_open_endless_without_finishing_the_ranks`,
   `test_seven_quick_taps_unlock_and_count_down_on_the_way`, `test_a_pause_starts_the_count_again`
