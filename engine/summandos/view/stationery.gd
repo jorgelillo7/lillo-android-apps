@@ -1,6 +1,6 @@
-## The screens' look in the notebook world, on with `--soldier=<name>`: cards are squared sheets torn out of
-## the notebook and taped down, buttons are pieces of card coloured in with crayon, icons are stickers
-## (assets/desk, tools/art/stationery.py), and what is written on paper is written in ink.
+## The screens' look: cards are squared sheets torn out of the notebook and taped down, buttons are pieces of
+## card coloured in with crayon, icons are stickers (assets/desk, tools/art/stationery.py), and what is written
+## on paper is written in ink.
 class_name SummandosStationery
 extends RefCounted
 
@@ -9,9 +9,6 @@ const DIR := "res://assets/desk/"
 const STICKERS := ["pencil", "ruler", "compass", "crown", "infinity", "board", "target", "monster", "star", "calendar", "abacus"]
 const COLUMNS := 4
 const STICKER := 192
-## The sticker in the place of each of the game's own pictures (SummandosUi.art).
-const IN_PLACE_OF := {"badge-recruit": "pencil", "badge-soldier": "ruler", "badge-captain": "compass", "badge-legend": "crown",
-	"badge-endless": "infinity", "icon-gate": "board", "icon-aim": "target", "icon-boss": "monster", "icon-stars": "star"}
 ## The crayon of each rank's button, Recruit to Legend, and Endless's.
 const RANKS := ["green", "blue", "orange", "red", "purple"]
 const INK := Color("#27306B")
@@ -28,16 +25,11 @@ func _init(colours: Dictionary) -> void:
 	paper = Color.WHITE.lerp(palette.card, 0.55)
 
 
-## Gives core's cards this look; undress() gives them back.
+## Gives core's cards this look.
 func dress_cards(font: Font) -> void:
 	LilloTheme.card_frame = _nine("sheet", Vector4(80, 64, 80, 64), Vector4(46, 58, 46, 40), true)
 	LilloTheme.card_ink = INK
 	LilloTheme.card_theme = on_paper(font)
-
-
-static func undress_cards() -> void:
-	LilloTheme.card_ink = Color.WHITE
-	LilloTheme.card_theme = null
 
 
 ## The theme of what is written on paper: ink, without the outline letters need over a scene.

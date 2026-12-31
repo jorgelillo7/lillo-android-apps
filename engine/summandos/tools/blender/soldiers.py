@@ -1,9 +1,10 @@
-"""Builds assets/soldiers/<name>.glb: the squad's soldiers, designed for the chase camera (behind and
-above), where the back and the top of the head are all the player sees.
+"""Builds assets/soldiers/pencil.glb, the squad's soldier, designed for the chase camera (behind and
+above), where the back and the top of the head are all the player sees. The other builders here use its kit
+(Soldier, paint, mesh_of).
 
 Every shape is made here, from lathes, tubes and rounded boxes; only the skeleton and its clips come
-from KayKit's Rogue_Hooded.glb (Kay Lousberg, CC0), pinned in assets/models/models.txt and fetched by
-scripts/engine-assets.sh. One mesh, one material, no texture:
+from KayKit's Rogue_Hooded.glb (Kay Lousberg, CC0), fetched from its repository pinned to a commit and
+checked by its SHA-256. One mesh, one material, no texture:
 - vertex colour: the part's own colour (or a grey for a part in the squad's colour) with the soft
   shade of its creases and of its lower half baked in;
 - UV.x: 1 where the squad's colour goes, 0 elsewhere;
@@ -15,20 +16,24 @@ behind; the other clips are KayKit's own.
 
 Usage (repo root):
     /Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/soldiers.py
-    ... -- trooper      builds only that one
 """
 
+import hashlib
 import math
 import os
 import sys
+import tempfile
+import urllib.request
 
 import bpy
 from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 GAME = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SOURCE = os.path.join(GAME, "assets", "models", "Rogue_Hooded.glb")
-OUT = os.path.join(GAME, "assets", "soldiers")
+SOURCE = ("https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/"
+          "672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue_Hooded.glb")
+SOURCE_SHA256 = "93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545"
+OUT = os.path.join(GAME, "assets", "soldiers", "pencil.glb")
 CLIPS = ["Running_A", "2H_Ranged_Shooting", "Cheer"]
 # Clips are sampled at this rate: KayKit's lengths are whole numbers of frames at it.
 FPS = 30
@@ -57,12 +62,8 @@ def squad(tone: float = 1.0, shine: float = PLASTIC) -> tuple:
 STEEL = paint("A9BAD3", METAL)
 DARK_STEEL = paint("6C7A96", METAL)
 GOLD = paint("FFB92E", METAL)
-CREAM = paint("FFF1D2", PLASTIC)
-CANVAS = paint("DDA45C")
-CANVAS_DARK = paint("A8693A")
 LEATHER = paint("6B3B22", PLASTIC)
 DARK = paint("33242B", PLASTIC)
-SKIN = paint("F7C59B")
 WOOD = paint("B8703A", PLASTIC)
 EYE = paint("1B1420", PLASTIC)
 
@@ -192,32 +193,6 @@ class Soldier:
         colours += [stretches[0], stretches[-1]]
         self.add(points, faces, colours, bone, place)
 
-    def sheet(self, rows: list, thickness: float, paints: list, bone) -> None:
-        """A closed cloth: `rows` of points from top to bottom, doubled `thickness` towards the body
-        (-y), one material per row of faces."""
-        columns = len(rows[0])
-        points = [Vector(p) for row in rows for p in row]
-        points += [p - Vector((0, thickness, 0)) for p in points]
-        back = len(rows) * columns
-        faces, colours = [], []
-        for r in range(len(rows) - 1):
-            for c in range(columns - 1):
-                a, b = r * columns + c, r * columns + c + 1
-                faces += [(b, a, a + columns, b + columns), (back + a, back + b, back + b + columns, back + a + columns)]
-                colours += [paints[r]] * 2
-            for c, flip in ((0, False), (columns - 1, True)):
-                a = r * columns + c
-                face = (a, back + a, back + a + columns, a + columns)
-                faces.append(face[::-1] if flip else face)
-                colours.append(paints[r])
-        for r, flip in ((0, True), (len(rows) - 1, False)):
-            for c in range(columns - 1):
-                a = r * columns + c
-                face = (a, back + a, back + a + 1, a + 1)
-                faces.append(face[::-1] if flip else face)
-                colours.append(paints[min(r, len(rows) - 2)])
-        self.add(points, faces, colours, bone)
-
     def limbs(self, sleeve, glove, trousers, boot, arm=0.135, leg=0.15, hand=0.17) -> None:
         """Arms along x in the rest pose and legs with big boots."""
         for s, side in ((1, "l"), (-1, "r")):
@@ -258,99 +233,10 @@ def torso(p: Vector) -> dict:
     return {"spine": 1.0 - share, "chest": share}
 
 
-def cape_weight(p: Vector) -> dict:
-    share = min(0.6, max(0.0, (1.05 - p.z) * 1.1))
-    return {"chest": 1.0 - share, "hips": share}
-
-
 def in_hand() -> Matrix:
     """From a weapon's own space (x forward, y up, z to the soldier's right) to the right hand's place
     in the rest pose, where the arm points sideways."""
     return Matrix(((-1, 0, 0, -0.883), (0, -1, 0, 0), (0, 0, 1, 1.049), (0, 0, 0, 1)))
-
-
-def trooper() -> Soldier:
-    """A round-helmet toy trooper: glossy dome with a brass comb, a fat canvas pack with a bedroll
-    and a shiny mess tin, and a brass-belled pop-gun on the shoulder."""
-    s = Soldier()
-    s.lathe([(0.0, 0.42), (0.36, 0.44), (0.43, 0.62), (0.43, 0.74), (0.40, 0.98), (0.27, 1.2), (0.0, 1.26)], 10,
-            [LEATHER, squad(0.62, CLOTH), LEATHER, squad(0.72, CLOTH), squad(0.72, CLOTH), squad(0.72, CLOTH)], torso, squash=(1, 0.86))
-    s.limbs(squad(0.72, CLOTH), CREAM, CANVAS_DARK, LEATHER)
-    # Head and helmet, tipped back so the face shows from the front.
-    s.ball((0, -0.05, 1.52), (0.52, 0.5, 0.38), SKIN, "head", 12, 4)
-    s.eyes(-0.55, 1.47, 0.18, 0.07)
-    tip = Matrix.Translation((0, 0, 1.6)) @ Matrix.Rotation(math.radians(-15), 4, "X")
-    s.lathe([(0.52, -0.02), (0.7, -0.06), (0.735, 0.03), (0.645, 0.09), (0.64, 0.24), (0.56, 0.48), (0.36, 0.67), (0.0, 0.75)], 16,
-            [DARK, STEEL, STEEL, squad(), squad(), squad(), squad()], "head", tip)
-    arc = [math.radians(a) for a in range(-12, 212, 22)]
-    ridge, width = [], 0.115
-    for angle in arc:
-        out = Vector((0, -math.cos(angle) * 0.675, 0.09 + math.sin(angle) * 0.7))
-        ridge.append(out)
-    s.tube(ridge, [(width, 0.075)] * len(ridge), 6, GOLD, "head", place=tip)
-    # Goggles pushed up on the front.
-    for side in (-1, 1):
-        s.lathe([(0.15, 0.0), (0.16, 0.08), (0.11, 0.1), (0.0, 0.08)], 8, [GOLD, GOLD, DARK], "head",
-                tip @ Matrix.Translation((side * 0.19, -0.58, 0.27)) @ Matrix.Rotation(math.radians(72), 4, "X"))
-    # Pack, bedroll and mess tin.
-    s.box((0, 0.56, 0.92), (0.74, 0.46, 0.62), 0.1, CANVAS, "chest")
-    s.box((0, 0.6, 1.17), (0.8, 0.52, 0.2), 0.07, CANVAS_DARK, "chest")
-    s.tube([(-0.5, 0.72, 1.36), (-0.44, 0.72, 1.36), (0.44, 0.72, 1.36), (0.5, 0.72, 1.36)],
-           [(0.1, 0.1), (0.15, 0.15), (0.15, 0.15), (0.1, 0.1)], 9, [LEATHER, paint("E3BE82"), LEATHER], "chest", Vector((0, 0, 1)))
-    s.lathe([(0.2, 0.0), (0.21, 0.05), (0.14, 0.09), (0.0, 0.1)], 9, STEEL, "chest",
-            Matrix.Translation((0, 0.78, 0.86)) @ Matrix.Rotation(math.radians(-90), 4, "X"))
-    # The pop-gun: a fat tube beside the head, its bell to the back.
-    gun = in_hand() @ Matrix.Translation((0, 0.36, 0.4)) @ Matrix.Rotation(math.radians(90), 4, "Y")
-    s.lathe([(0.0, -0.6), (0.24, -0.8), (0.33, -0.8), (0.19, -0.48), (0.19, 0.42), (0.26, 0.44), (0.26, 0.64), (0.17, 0.64), (0.0, 0.5)], 9,
-            [DARK, GOLD, GOLD, DARK_STEEL, GOLD, GOLD, GOLD, DARK], "handslot.r", gun)
-    s.box((0.02, 0.1, 0.2), (0.12, 0.4, 0.14), 0.03, LEATHER, "handslot.r", in_hand())
-    return s
-
-
-def plume() -> Soldier:
-    """A little knight-archer: mirror-bright helmet, gold trim, a big plume and a short cape in the
-    squad's colour, and a wide crossbow."""
-    s = Soldier()
-    s.lathe([(0.0, 0.42), (0.38, 0.44), (0.44, 0.62), (0.42, 0.72), (0.40, 0.98), (0.28, 1.2), (0.0, 1.26)], 10,
-            [DARK_STEEL, squad(0.7, CLOTH), GOLD, STEEL, STEEL, STEEL], torso, squash=(1, 0.86))
-    s.limbs(DARK_STEEL, LEATHER, DARK, STEEL)
-    def slot(angle: float) -> tuple:
-        """The opening he looks out of, across the front of the helmet."""
-        return DARK if math.sin(angle) < math.sin(math.radians(-32)) else STEEL
-    s.lathe([(0.40, 1.22), (0.60, 1.26), (0.635, 1.39), (0.645, 1.45), (0.645, 1.67), (0.58, 1.92), (0.38, 2.13), (0.0, 2.23)], 16,
-            [DARK, GOLD, STEEL, slot, STEEL, STEEL, STEEL], "head", turn=math.radians(11.25))
-    s.eyes(-0.645, 1.56, 0.17, 0.07, CREAM)
-    s.tube([(0, -0.65, 1.66), (0, -0.57, 1.95), (0, -0.33, 2.17)], [(0.075, 0.05)] * 3, 5, GOLD, "head")
-    path = [(0, -0.30, 2.14), (0, -0.26, 2.38), (0, -0.1, 2.57), (0, 0.16, 2.66), (0, 0.44, 2.62), (0, 0.7, 2.46), (0, 0.88, 2.2), (0, 0.94, 1.92)]
-    s.tube(path, [(0.08, 0.08), (0.15, 0.15), (0.2, 0.21), (0.235, 0.25), (0.245, 0.25), (0.22, 0.22), (0.15, 0.15), (0.02, 0.02)], 8,
-           [GOLD] + [squad(tone, SILK) for tone in (0.95, 1.05, 0.85, 1.1, 0.88, 1.2)], "head")
-    for side, name in ((1, "l"), (-1, "r")):
-        s.lathe([(0.24, -0.1), (0.28, -0.08), (0.27, 0.0), (0.17, 0.14), (0.0, 0.18)], 9, [GOLD, GOLD, STEEL, STEEL], f"upperarm.{name}",
-                Matrix.Translation((side * 0.4, 0, 1.17)) @ Matrix.Rotation(math.radians(side * 24), 4, "Y"))
-    rows = []
-    for t in (0.0, 0.35, 0.82, 1.0):
-        half = 0.33 + 0.27 * t
-        row = []
-        for c in range(5):
-            u = c / 2 - 1
-            row.append((-u * half, 0.42 + 0.32 * t - 0.12 * u * u + (0.07 if c % 2 else 0.0) * t, 1.22 - 0.78 * t))
-        rows.append(row)
-    s.sheet(rows, 0.05, [squad(0.9, CLOTH), squad(0.9, CLOTH), GOLD], cape_weight)
-    wide_crossbow(s, WOOD, LEATHER, GOLD)
-    return s
-
-
-def wide_crossbow(s: Soldier, stock, limbs, trim) -> None:
-    """A wide toy crossbow held level, its bow well out past the head."""
-    hand = in_hand()
-    s.box((0.12, 0.07, 0.1), (1.0, 0.15, 0.15), 0.04, stock, "handslot.r", hand)
-    s.box((-0.4, 0.04, 0.1), (0.2, 0.26, 0.17), 0.05, stock, "handslot.r", hand)
-    s.tube([(0.16, 0.16, -0.5), (0.46, 0.16, -0.26), (0.56, 0.16, 0.15), (0.46, 0.16, 0.56), (0.16, 0.16, 0.84)],
-           [(0.07, 0.07), (0.11, 0.09), (0.13, 0.1), (0.11, 0.09), (0.07, 0.07)], 6, limbs, "handslot.r", Vector((1, 0, 0)), hand)
-    for z in (-0.52, 0.88):
-        s.ball((0.13, 0.16, z), (0.12, 0.12, 0.12), trim, "handslot.r", 6, 4, hand)
-    s.tube([(-0.1, 0.19, 0.1), (0.62, 0.19, 0.1), (0.82, 0.19, 0.1)], [(0.035, 0.035), (0.035, 0.035), (0.004, 0.004)], 5,
-           [CREAM, trim], "handslot.r", Vector((0, 0, 1)), hand)
 
 
 def hexagon(radius: float, z: float, cut: float = 0.2) -> list:
@@ -484,9 +370,6 @@ def pencil() -> Soldier:
     s.part = "pen"
     pen(s, "handslot.r", hand @ Matrix.Translation((0.15, 0.14, 0.2)) @ Matrix.Scale(1.15, 4))
     return s
-
-
-SOLDIERS = {"trooper": trooper, "plume": plume, "pencil": pencil}
 
 
 def shades(points: list, normals: list, faces: list) -> list:
@@ -645,10 +528,23 @@ def carry(rig: bpy.types.Object, running: list, shooting: list) -> list:
     return result
 
 
+def fetch() -> str:
+    """KayKit's character, downloaded into a temporary folder and checked."""
+    with urllib.request.urlopen(SOURCE) as response:
+        data = response.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != SOURCE_SHA256:
+        sys.exit(f"checksum mismatch for the rig: expected {SOURCE_SHA256}, got {got}")
+    path = os.path.join(tempfile.mkdtemp(prefix="summandos-rig-"), "rig.glb")
+    with open(path, "wb") as out:
+        out.write(data)
+    return path
+
+
 def load_rig() -> tuple:
     """KayKit's skeleton without its meshes and helpers, and the clips' poses."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=SOURCE)
+    bpy.ops.import_scene.gltf(filepath=fetch())
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     for obj in [o for o in bpy.data.objects if o != rig]:
         bpy.data.objects.remove(obj)
@@ -687,20 +583,16 @@ def load_rig() -> tuple:
     return rig
 
 
-def build(name: str) -> None:
+def build() -> None:
     rig = load_rig()
-    for body in mesh_of(name, SOLDIERS[name]()):
+    for body in mesh_of("pencil", pencil()):
         body.parent = rig
         body.modifiers.new("rig", "ARMATURE").object = rig
-    os.makedirs(OUT, exist_ok=True)
-    out = os.path.join(OUT, f"{name}.glb")
-    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animation_mode="NLA_TRACKS",
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_animation_mode="NLA_TRACKS",
                               export_force_sampling=False, export_yup=True, export_vertex_color="ACTIVE",
                               export_all_vertex_colors=False, export_materials="EXPORT", export_optimize_animation_size=True)
-    print(f"wrote {out} ({os.path.getsize(out)} bytes)")
+    print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")
 
 
 if __name__ == "__main__":
-    picked = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for soldier_name in picked or SOLDIERS:
-        build(soldier_name)
+    build()

@@ -4,13 +4,13 @@ extends GutTest
 
 func test_a_portrait_whose_host_is_freed_before_it_renders_is_dropped() -> void:
 	var look := SummandosLevel.boss_look(SummandosLevel.Mode.NORMAL, 5)
-	var key := "%s/%d" % [look.model, look.colour]
+	var key := SummandosPortraits.boss_key(look)
 	SummandosPortraits._done.erase(key)
 	# Headless, a picture asked for by an earlier test waits for a frame that is never drawn.
 	SummandosPortraits._waiting.erase(key)
 	var host := Node.new()
 	add_child(host)
-	var picture := SummandosPortraits.portrait(look, host)
+	var picture := SummandosPortraits.boss(look, host, SummandosPalette.named("sunset"))
 	autofree(picture)
 	assert_true(SummandosPortraits._waiting.has(key), "the picture waits for its render")
 	host.free()

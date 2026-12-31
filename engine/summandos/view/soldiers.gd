@@ -1,17 +1,17 @@
-## The squad's designed soldiers (assets/soldiers, built by tools/blender/soldiers.py), drawn instead
-## of the crossbowmen when the game is run with `--soldier=<name>`: their look, the loose round crowd
-## they run in and the soft shadow under each.
+## The squad's soldiers, stubby pencils (assets/soldiers/pencil.glb, built by tools/blender/soldiers.py): their
+## look, the loose round crowd they run in and the soft shadow under each.
 class_name SummandosSoldiers
 extends RefCounted
 
-const DIR := "res://assets/soldiers/"
+const FILE := "res://assets/soldiers/pencil.glb"
 const SHADER := preload("res://view/toy.gdshader")
 const SHADOW := preload("res://view/ground_shadow.gdshader")
-## Each soldier's height drawn, in metres: a crest or a point rises over the same body.
-const HEIGHTS := {"trooper": 0.79, "plume": 0.91, "pencil": 1.03}
+## How tall a soldier is drawn, in metres.
+const HEIGHT := 1.03
 ## How much bigger the leader is than his soldiers.
 const LEADER_SCALE := 1.5
-## The part of a soldier that is the whole of him in few triangles, for the ranks of a big crowd.
+## The parts of the model: the whole of him, and again in few triangles for the ranks of a big crowd.
+const BODY_PART := "pencil"
 const FAR_PART := "far"
 const OUTLINE_WIDTH := 2.6
 ## The outline yields to the faces it touches where two parts meet (outline.gdshader's depth_push).
@@ -26,9 +26,6 @@ const SIZES := [1.0, 0.76, 0.62]
 ## The smallest a soldier is drawn, a share of his size: past it fewer are drawn. Only a big squad on a
 ## short sideways screen gets there.
 const SMALLEST := 0.42
-## The camera sideways (height, behind, ahead), further back than the game's own, whose squad runs
-## below the screen's edge.
-const RIG_SIDEWAYS := Vector3(8.5, 11.0, 11.0)
 ## How much higher and further behind the camera looks for a crowd of WHOLE, from none at HUDDLE's first: higher,
 ## and looking nearer, it shows more of the ground the crowd covers. Past FAR's first it moves away along its
 ## own line instead: [soldiers, times as far, degrees steeper].
@@ -55,19 +52,8 @@ const PLAIN := [260, 380]
 const FINE_OUTLINE := 0.6
 
 
-static func exists(name: String) -> bool:
-	return HEIGHTS.has(name) and ResourceLoader.exists(DIR + name + ".glb")
-
-
-static func has_far_part(name: String) -> bool:
-	var body := scene(name).instantiate()
-	var has := body.find_child(FAR_PART, true, false) != null
-	body.free()
-	return has
-
-
-static func scene(name: String) -> PackedScene:
-	return load(DIR + name + ".glb")
+static func scene() -> PackedScene:
+	return load(FILE)
 
 
 ## The crowd's material in the palette's squad colour, outlined, the outline `rim` times as thick.
@@ -82,15 +68,15 @@ static func material(palette: Dictionary, rim := 1.0) -> ShaderMaterial:
 	toy.set_shader_parameter("shade_tint", tint * (Color(0.58, 0.64, 0.86) if pale else Color(0.62, 0.5, 0.66)))
 	toy.set_shader_parameter("wood", SummandosPalette.PENCIL_WOOD)
 	toy.set_shader_parameter("trim", trim(palette))
-	LilloMaterials.outlined(toy, palette.outline, SummandosModels.outline_width() * OUTLINE_WIDTH / SummandosModels.OUTLINE_WIDTH * rim)
+	LilloMaterials.outlined(toy, palette.outline, OUTLINE_WIDTH * SummandosModels.outline_scale() * rim)
 	(toy.next_pass as ShaderMaterial).set_shader_parameter("depth_push", OUTLINE_PUSH)
 	return toy
 
 
-## The soldier `name` playing `clip`, `height` tall, looking down +z.
-static func character(name: String, clip: String, height: float, palette: Dictionary) -> Node3D:
+## A soldier playing `clip`, `height` tall, looking down +z.
+static func character(clip: String, height: float, palette: Dictionary) -> Node3D:
 	var holder := Node3D.new()
-	var body: Node3D = scene(name).instantiate()
+	var body: Node3D = scene().instantiate()
 	holder.add_child(body)
 	for part: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = material(palette)

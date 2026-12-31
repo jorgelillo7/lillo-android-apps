@@ -1,4 +1,4 @@
-## What the squad shoots in the desk world, always on a streak of the squad's own colour, by weapon: stubby
+## What the squad shoots, always on a streak of the squad's own colour, by weapon: stubby
 ## pencils like the soldiers from the ruler crossbow, big staples in pairs with a double streak from the
 ## stapler (×2) and paper darts folded out of the notebook with a tapered ribbon from the pen (×3). A picture of the fire and no more: how hard the squad
 ## hits is SummandosRun's. The stream leaves the whole front of the crowd and thickens with it. Shots fly

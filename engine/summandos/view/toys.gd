@@ -1,6 +1,5 @@
-## Everything that moves in the desk world besides the squad: ink blots for enemies, what the three
-## weapons shoot, what flies off a boss, and the chalk of the gates. Drawn when the
-## game runs with `--soldier=<name>`; it reads a SummandosRun and never changes it.
+## Everything that moves in the notebook besides the squad: ink blots for enemies, what the three weapons shoot,
+## what flies off a boss, and the chalk of the gates. It reads a SummandosRun and never changes it.
 class_name SummandosToys
 extends Node3D
 
@@ -162,9 +161,11 @@ func dust(at: Vector3, colour: Color) -> void:
 
 
 ## The red ground where a ball of ink will land, drawn over everything but the ball.
-func danger() -> StandardMaterial3D:
-	var red := LilloMaterials.flat(palette.landing, true)
-	red.no_depth_test = true
+func danger() -> ShaderMaterial:
+	var red := ShaderMaterial.new()
+	red.shader = preload("res://view/danger.gdshader")
+	red.set_shader_parameter("colour", palette.landing)
+	red.set_shader_parameter("radius", SummandosRun.FIREBALL_RADIUS)
 	red.render_priority = WARNING_PRIORITY
 	return red
 

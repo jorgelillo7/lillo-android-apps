@@ -26,7 +26,7 @@ func test_every_boss_fight_fits_under_the_hud() -> void:
 		var fov := SummandosWorld.FOV_UPRIGHT if upright else SummandosWorld.FOV_SIDEWAYS
 		var run_rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosWorld.RIG_SIDEWAYS
 		for look in looks:
-			var extent := SummandosModels.boss_extent(look.model)
+			var extent: Vector3 = SummandosModels.BOSS_EXTENTS[SummandosCast.boss_file(look.model)]
 			var view := SummandosWorld.fight_rig(run_rig, look.height, extent, fov, upright, aspect, hud)
 			var room := SummandosWorld.room_for(view, look.height, extent, fov, upright, aspect, hud)
 			assert_gte(room, 0.0, "%s, %s %.1f m" % [screen, look.model, look.height])
@@ -47,29 +47,21 @@ func test_screen_points_follow_the_camera() -> void:
 ## BOSS_EXTENTS matches the bosses as their clips move them (top and half-width within 6 %).
 func test_boss_extents_match_the_models() -> void:
 	for file in SummandosModels.BOSS_EXTENTS:
-		if SummandosModels.available(file) != file:
-			continue
 		var measured := _reach(file)
-		if measured == Vector3.ZERO:
-			continue
 		var table: Vector3 = SummandosModels.BOSS_EXTENTS[file]
 		assert_almost_eq(table.x, measured.x, 0.06, "%s top" % file)
 		assert_almost_eq(table.y, measured.y, 0.06, "%s half-width" % file)
 
 
 ## (top, half-width, reach towards the squad) of `file` over its walk and its blow, as shares of
-## the height it is drawn at; zero when its skin cannot be measured.
+## the height it is drawn at.
 func _reach(file: String) -> Vector3:
 	var height := 2.4
-	var holder := SummandosModels.character(file, "Walking_B", height, Color.RED, true)
-	if holder == null or not holder.has_meta("player"):
-		return Vector3.ZERO
+	var holder := SummandosModels.character(file, "Walking_B", height, true)
 	var player: AnimationPlayer = holder.get_meta("player")
 	var box := AABB()
 	var first := true
 	for clip in ["Walking_B", "2H_Melee_Attack_Chop"]:
-		if not player.has_animation(clip):
-			continue
 		var length := player.get_animation(clip).length
 		player.play(clip)
 		for i in 8:
@@ -86,8 +78,6 @@ func _reach(file: String) -> Vector3:
 				box = piece if first else box.merge(piece)
 				first = false
 	holder.free()
-	if box.size.y <= 0.0:
-		return Vector3.ZERO
 	return Vector3(box.end.y, maxf(-box.position.x, box.end.x), -box.position.z) / height
 
 

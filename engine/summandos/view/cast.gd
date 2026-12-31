@@ -1,14 +1,16 @@
-## Who plays each part in the desk world: every boss of the game as a piece of stationery, and every leader
-## as the squad's own pencil in a hat of his own. The game's ids (SummandosLevel.BOSS_MODELS,
-## SummandosLeaders.ALL) and what is saved with them stay as they are; only the picture changes.
+## Who plays each part: every boss as a piece of stationery, and every leader as the squad's own pencil in a hat
+## of his own. The rules know the bosses by ids of their own (SummandosLevel.BOSS_MODELS), and saves the leaders
+## by theirs (SummandosLeaders.ALL); this is where they get their picture.
 class_name SummandosCast
 extends RefCounted
 
-## The model (assets/bosses) in the place of each boss.
+## The model (assets/bosses) of each boss.
 const BOSSES := {
 	"Skeleton_Minion.glb": "Eraser.glb", "Skeleton_Rogue.glb": "Scissors.glb", "Skeleton_Warrior.glb": "Sharpener.glb",
 	"Skeleton_Mage.glb": "Highlighter.glb", "Skeleton_Golem.glb": "Stapler.glb", "Necromancer.glb": "Glue.glb", "Dragon.glb": "Compass.glb",
 }
+## The boss of a level that does not say which.
+const DEFAULT_BOSS := "Skeleton_Warrior.glb"
 ## The colour of each boss: its paint, its bar and its frame. One hue each, none of them the purple of the
 ## blots and of the gates that take away.
 const COLOURS := {
@@ -25,26 +27,22 @@ const HATS_FILE := "res://assets/soldiers/hats.glb"
 const GLASS_PART := "glass"
 ## How tall a boss is drawn on a stage framed for a humanoid, a share of it.
 const STAGE := 0.82
-## The portraits' framing (SummandosPortraits.FRAMING): the whole figure, for its shape is its name.
-const FRAMING := Vector2(0.52, 2.35)
 
 
 ## The model file `boss` (one of BOSSES) is drawn by.
 static func boss_file(boss: String) -> String:
-	return BOSSES.get(boss, "Sharpener.glb")
+	return BOSSES[boss]
 
 
-## The colour of the boss of `look` (SummandosLevel.boss_look); the game's own when not `desk`.
-static func colour(look: Dictionary, desk := true) -> Color:
-	return COLOURS.get(look.model, COLOURS["Skeleton_Warrior.glb"]) if desk else SummandosPalette.BOSS_COLOURS[look.colour]
+## The colour of the boss of `look` (SummandosLevel.boss_look).
+static func colour(look: Dictionary) -> Color:
+	return COLOURS[look.model]
 
 
 ## The boss of `look` (SummandosLevel.boss_look) playing `clip`, `height` tall, in its colour; `facing_us`
 ## turns it to look down -z.
 static func boss(look: Dictionary, clip: String, height: float, palette: Dictionary, facing_us := false) -> Node3D:
-	var model := SummandosModels.character(boss_file(look.model), clip, height, Color.WHITE, facing_us)
-	if model == null:
-		return null
+	var model := SummandosModels.character(boss_file(look.model), clip, height, facing_us)
 	var colours := palette.duplicate()
 	colours.squad = colour(look)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -61,8 +59,8 @@ static func boss(look: Dictionary, clip: String, height: float, palette: Diction
 
 
 ## The squad's soldier dressed as the leader called `name`, playing `clip`, `height` tall and looking down +z.
-static func leader(soldier: String, name: String, clip: String, height: float, palette: Dictionary) -> Node3D:
-	var model := SummandosSoldiers.character(soldier, clip, height, palette)
+static func leader(name: String, clip: String, height: float, palette: Dictionary) -> Node3D:
+	var model := SummandosSoldiers.character(clip, height, palette)
 	# Empty-handed: what he carries hides his face from the front.
 	SummandosToys.arm(model, -1)
 	put_hat(model, name, palette)
@@ -94,15 +92,10 @@ static func put_hat(model: Node3D, name: String, palette: Dictionary) -> void:
 	hook.add_child(hat)
 
 
-## Whoever `look` asks for (SummandosPortraits.portrait), ready to have his picture taken.
-static func sitter(look: Dictionary, height: float, soldier: String, palette: Dictionary) -> Node3D:
-	if not look.has("tint"):
-		var figure := boss(look, "Idle_Combat", height, palette)
-		# The stapler's shape is in its side.
-		if figure and look.model == "Skeleton_Golem.glb":
-			figure.rotation.y = 0.75
-		return figure
-	for name: String in SummandosLeaders.ALL:
-		if SummandosLeaders.ALL[name].model == look.model:
-			return leader(soldier, name, look.clip, height * 0.92, palette)
-	return leader(soldier, SummandosLeaders.FIRST, look.clip, height, palette)
+## The boss of `look` as it sits for its portrait.
+static func sitting(look: Dictionary, height: float, palette: Dictionary) -> Node3D:
+	var figure := boss(look, "Idle_Combat", height, palette)
+	# The stapler's shape is in its side.
+	if look.model == "Skeleton_Golem.glb":
+		figure.rotation.y = 0.75
+	return figure

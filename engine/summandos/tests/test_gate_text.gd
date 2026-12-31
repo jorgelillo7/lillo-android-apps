@@ -30,7 +30,7 @@ func test_every_gate_text_fits_its_gate() -> void:
 							lines[gate.note] = sizes.y
 					else:
 						var weapon := "%s ×%d" % [texts.weapons[int(side.weapon)], int(side.weapon)]
-						lines[weapon] = SummandosWorld.fit_font_size(weapon, 110, SummandosWorld.GATE_TEXT_WIDTH)
+						lines[weapon] = SummandosToys.name_size(weapon)
 					for line in lines:
 						if SummandosWorld.text_width(line, lines[line]) > SummandosWorld.GATE_TEXT_WIDTH:
 							too_wide.append("%s (mode %d level %d)" % [line, picked[0], picked[1]])

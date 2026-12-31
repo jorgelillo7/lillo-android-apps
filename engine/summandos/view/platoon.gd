@@ -1,4 +1,4 @@
-## The squad of designed soldiers (SummandosSoldiers), up to CAPACITY of them. Each stands where the crowd's
+## The squad (SummandosSoldiers), up to CAPACITY of them. Each stands where the crowd's
 ## formation puts him and the whole crowd is moved as one, so running costs nothing for each soldier: only a new
 ## formation, or a hop, places anybody again. In a big crowd only the front row carries its weapon, and the rest are a
 ## simpler mesh.
@@ -40,10 +40,9 @@ func _init(palette: Dictionary) -> void:
 	_full_outline = (paint.next_pass as ShaderMaterial).get_shader_parameter("width")
 
 
-## Bakes soldier `name`; `host` is in the tree.
-func enlist(host: Node, name: String) -> void:
-	var packed := SummandosSoldiers.scene(name)
-	var height: float = SummandosSoldiers.HEIGHTS[name]
+## Bakes the soldiers' poses; `host` is in the tree.
+func enlist(host: Node) -> void:
+	var packed := SummandosSoldiers.scene()
 	for clip: String in [SummandosWorld.RUN, SummandosWorld.SHOOT]:
 		for weapon in SummandosToys.HELD.size():
 			# A crowd is only seen from behind, so it leaves its face out.
@@ -51,11 +50,9 @@ func enlist(host: Node, name: String) -> void:
 			for other in SummandosToys.HELD.size():
 				if other != weapon:
 					spares.append(SummandosToys.HELD[other])
-			_armed_meshes["%s/%d" % [clip, weapon]] = LilloPoseBaker.bake(host, packed, clip, POSES, height, spares, SummandosWorld.SQUAD_TRIANGLES)
-		var spares := PackedStringArray(["face"] + SummandosToys.HELD)
-		if SummandosSoldiers.has_far_part(name):
-			spares.append(name)
-		_plain_meshes[clip] = LilloPoseBaker.bake(host, packed, clip, POSES, height, spares, PLAIN_TRIANGLES)
+			_armed_meshes["%s/%d" % [clip, weapon]] = LilloPoseBaker.bake(host, packed, clip, POSES, SummandosSoldiers.HEIGHT, spares, SummandosWorld.SQUAD_TRIANGLES)
+		var spares := PackedStringArray(["face", SummandosSoldiers.BODY_PART] + SummandosToys.HELD)
+		_plain_meshes[clip] = LilloPoseBaker.bake(host, packed, clip, POSES, SummandosSoldiers.HEIGHT, spares, PLAIN_TRIANGLES)
 	for i in POSES:
 		_armed.append(_view(_armed_meshes[SummandosWorld.RUN + "/0"][i], ARMED / POSES))
 		_plain.append(_view(_plain_meshes[SummandosWorld.RUN][i], CAPACITY / POSES))

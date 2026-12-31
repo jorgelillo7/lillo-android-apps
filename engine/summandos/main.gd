@@ -3,9 +3,8 @@
 ## once (stress is the 1,000-unit performance test, reachable only from here;
 ## `--difficulty=easy|normal|adult|expert --level=<n>` pick a level, `--autosteer` takes the better gate),
 ## `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--paused` pauses any of
-## these runs a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card,
+## these runs a moment after it starts, `--levels` opens the level map, `--about` the About card,
 ## `--settings` the Settings card, `--help-card` How to play, `--palette=sunset|night` and `--squad=<colour>` override the saved choices,
-## `--soldier=<name>` draws the squad with one of SummandosSoldiers, a prototype reachable only from here,
 ## `--colours` opens the squad colour picker, `--leaders` the leaders, `--bosses` the bosses, `--practice`
 ## the practice card, `--result` a made-up result (`--lost` for a lost one, with `--daily` today's), and
 ## `--lang=es|en` overrides the phone's language, and LilloCapture's `--shot=<png> --after=<s>
@@ -35,7 +34,7 @@ var practice_written := SummandosLevel.Written.NUMBERS
 var _daily_shown := 0
 ## An endless run that has beaten the record so far (it is saved at every level won).
 var endless_beat := false
-## Seven quick taps on the menu's crossbowman open endless mode, like Android's developer options.
+## Seven quick taps on the menu's pencil open endless mode, like Android's developer options.
 var secret := LilloSecretTaps.new()
 var mode := "play"
 var run: SummandosRun
@@ -45,8 +44,6 @@ var dragging := false
 var capturing := LilloArgs.has("--shot")
 var autosteer := OS.get_cmdline_user_args().has("--autosteer")
 var world: SummandosWorld
-## One of SummandosSoldiers for the notebook look, or empty; set before entering the tree.
-var soldier := LilloArgs.value("--soldier")
 var ui: SummandosUi
 var audio: LilloAudio
 var levels := SummandosLevelsAhead.new()
@@ -80,8 +77,6 @@ func _ready() -> void:
 		difficulty = maxi(0, MODES.find(LilloArgs.value("--difficulty", "", args))) as SummandosLevel.Mode
 	if LilloArgs.has("--lang", args):
 		texts = SummandosTexts.for_language(LilloArgs.value("--lang", "", args))
-	if SummandosSoldiers.exists(soldier):
-		texts = SummandosTexts.on_paper(texts)
 	level_number = int(LilloArgs.value("--level", str(level_number), args))
 	audio = LilloAudio.new(_sounds())
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -90,16 +85,14 @@ func _ready() -> void:
 	var leader := LilloArgs.value("--leader", SummandosLeaders.worn(), args)
 	world = SummandosWorld.new(palette, texts)
 	world.leader_name = leader
-	world.soldier_name = soldier
 	add_child(world)
 	var map := LilloLevelMap.new(SummandosLevel.LEVELS_PER_MODE,
 		func(n: int) -> int: return SummandosProgress.stars(difficulty, n),
 		func(n: int) -> bool: return SummandosProgress.unlocked(difficulty, n),
-		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": SummandosStationery.INK if SummandosSoldiers.exists(soldier) else Color(palette.outline, 0.7),
+		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": SummandosStationery.INK,
 			"star": palette.weapon, "arrow": palette.squad, "arrow_lip": palette.squad_dark})
 	ui = SummandosUi.new(palette, texts, map, SummandosPalette.swatches(theme_name), squad_choice, audio)
 	ui.leader_name = leader
-	ui.soldier_name = soldier
 	ui.boss_of = func(number: int) -> Dictionary: return SummandosLevel.boss_look(difficulty, number)
 	add_child(ui)
 	add_child(LilloCapture.new())
@@ -160,12 +153,6 @@ func _ready() -> void:
 		ui.show_screen("settings")
 	elif args.has("--help-card"):
 		ui.show_screen("help")
-	elif args.has("--cast"):
-		var bosses := []
-		for number in [5, 10, 15, 20]:
-			bosses.append(SummandosLevel.boss_look(SummandosLevel.Mode.EASY, number))
-		ui.show_cast([palette.squad, SummandosPalette.named(theme_name, "orange").squad,
-			SummandosPalette.named(theme_name, "sky").squad], bosses)
 	else:
 		_show_menu()
 
@@ -216,7 +203,7 @@ func _pick_endless() -> void:
 		ui.toast(notice)
 
 
-## A tap on the menu's crossbowman: the last few of seven quick ones count down, the seventh opens
+## A tap on the menu's pencil: the last few of seven quick ones count down, the seventh opens
 ## endless mode.
 func _tap_hero() -> void:
 	if SummandosProgress.endless_unlocked():

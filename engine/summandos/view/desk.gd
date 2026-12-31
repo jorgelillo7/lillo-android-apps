@@ -1,4 +1,4 @@
-## The world round the ruler deck, drawn with the designed soldiers: the ruler lies across an open
+## The world round the ruler deck: the ruler lies across an open
 ## notebook. SummandosDeskPlain is the page below with the things lying on it; SummandosNotebook the page
 ## standing behind, the spiral between them and the drawings that pop up beside the ruler. It travels
 ## with the camera, so it costs the same few draw calls for the whole run.

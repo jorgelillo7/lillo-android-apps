@@ -1,4 +1,4 @@
-## Takes a picture, on nothing, of someone of the notebook look, for the icon and the store:
+## Takes a picture, on nothing, of a leader or a boss, for the icon and the store:
 ##   scripts/godot.sh --path engine/summandos --script res://tools/pose.gd -- --who=<leader or boss model> \
 ##     --out=<png> [--clip=Cheer --at=0.4 --turn=0.3 --tilt=0 --squad=default --size=1024]
 extends SceneTree
@@ -25,7 +25,7 @@ func _take() -> void:
 	if is_boss:
 		figure = SummandosCast.boss({"model": who}, clip, 2.0, palette)
 	else:
-		figure = SummandosCast.leader("pencil", who, clip, 2.0, palette)
+		figure = SummandosCast.leader(who, clip, 2.0, palette)
 	var tilt := Node3D.new()
 	tilt.rotation.z = float(LilloArgs.value("--tilt", "0"))
 	figure.rotation.y = float(LilloArgs.value("--turn", "0.3"))

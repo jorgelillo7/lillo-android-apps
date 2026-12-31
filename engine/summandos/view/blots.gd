@@ -1,4 +1,4 @@
-## The waves drawn as living ink blots instead of skeletons. Each wave keeps its blots, which close ranks
+## The waves, drawn as living ink blots. Each wave keeps its blots, which close ranks
 ## as their front falls; one that falls is squashed flat, bursts into drops and leaves a splat on the ruler
 ## that soon fades. The run says where and how many there are; the picture brings the fight closer: a wave
 ## within reach is drawn nearer than it is (drawn_at), and its fallen drop over a moment, still charging,
@@ -6,6 +6,9 @@
 class_name SummandosBlots
 extends Node3D
 
+## The most blots on the track at once, and how far ahead of the squad, in metres, a wave shows.
+const CAPACITY := 700
+const VISIBLE_AHEAD := 70.0
 ## How tall a blot stands in a big wave, and how much bigger in a small one (COUNTED or fewer).
 const SIZE := 0.76
 const FEW := 1.35
@@ -45,7 +48,7 @@ func _init(meshes: Dictionary, palette: Dictionary) -> void:
 	paint.shader = preload("res://view/ink.gdshader")
 	paint.set_shader_parameter("ink", ink)
 	paint.set_shader_parameter("shine", palette.ink_shine)
-	view = LilloCrowdView.new(meshes.blot, paint, SummandosWorld.ENEMY_CAPACITY)
+	view = LilloCrowdView.new(meshes.blot, paint, CAPACITY)
 	view.custom_aabb = AABB(Vector3(-10, -1, -1e4), Vector3(20, 4, 2e4))
 	add_child(view)
 	drops = SummandosBits.solid(meshes.drop, SummandosBits.Solid.TUMBLE, 140, palette)
@@ -93,7 +96,7 @@ func draw(run: SummandosRun, delta: float) -> Vector3:
 	bursts_left = BURSTS
 	for w in run.waves.size():
 		var wave: Dictionary = run.waves[w]
-		if wave.boss or wave.z - run.z > SummandosWorld.VISIBLE_AHEAD:
+		if wave.boss or wave.z - run.z > VISIBLE_AHEAD:
 			continue
 		if not mobs.has(first + w):
 			mobs[first + w] = _gather(wave.count)
@@ -117,7 +120,7 @@ func draw(run: SummandosRun, delta: float) -> Vector3:
 		var step := 1.0 - exp(-CLOSE_UP * delta)
 		for i in at.size():
 			at[i] = at[i].lerp(rows[i], step)
-			if points.size() < SummandosWorld.ENEMY_CAPACITY:
+			if points.size() < CAPACITY:
 				var x := clampf(mob.from.x + at[i].x, -SummandosWorld.TRACK_WIDTH * 0.5 + 0.35, SummandosWorld.TRACK_WIDTH * 0.5 - 0.35)
 				points.append(Vector3(x, 0.02, mob.from.z + at[i].z))
 				sizes.append(mob.size[i])
@@ -162,7 +165,7 @@ func _gather(count: int) -> Dictionary:
 		size.append(SIZE / 0.87 * spread * randf_range(0.86, 1.14))
 	var columns := clampi(ceili(sqrt(count * 0.8)), 1, int(WIDTH / (SPACING.x * spread)))
 	return {"at": _places(count, columns, spread).duplicate(), "size": size, "spread": spread, "columns": columns, "from": Vector3.ZERO,
-		"away": SummandosWorld.VISIBLE_AHEAD, "alive": count, "first": count, "owed": 0.0}
+		"away": VISIBLE_AHEAD, "alive": count, "first": count, "owed": 0.0}
 
 
 ## Where `count` blots stand behind their wave's front, in loose rows of `columns`.

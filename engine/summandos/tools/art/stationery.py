@@ -1,4 +1,4 @@
-"""Draws what the screens of the notebook look are made of, in assets/desk/:
+"""Draws what the screens are made of, in assets/desk/:
 - sheet.png: a squared sheet torn out of the notebook and taped at its corners, a 9-slice for every card;
 - slip.png: a small strip of plain paper, for the run's counts;
 - button-<colour>.png: a piece of card coloured in with crayon, a 9-slice for the buttons;

@@ -1,52 +1,58 @@
-## Head-and-shoulders pictures of the bosses, rendered once from their 3D model in its colour and
-## kept, for the boss bar and the level map. Without the models the picture stays empty.
+## Pictures of the bosses and the leaders, each rendered once from its 3D model and kept, for the boss bar, the
+## level map and the cards.
 class_name SummandosPortraits
 extends RefCounted
 
 const PIXELS := 192
-## Where the camera looks (a share of the model's height) and how far back it stands (times the
-## height), by model; a humanoid skeleton's head is at the default.
-const FRAMING := {"Dragon.glb": Vector2(0.88, 1.4)}
-const DEFAULT_FRAMING := Vector2(0.68, 1.35)
+## How tall a sitter is, in metres.
+const HEIGHT := 2.0
+## Where the camera looks (a share of the figure's height) and how far back it stands (times the height): the
+## whole figure, for its shape is its name.
+const FRAMING := Vector2(0.52, 2.35)
 
-## "model/colour" -> ImageTexture, and the pictures still waiting for one.
+## key -> ImageTexture, and the pictures still waiting for one.
 static var _done := {}
 static var _waiting := {}
 
 
-## A picture of `look`'s boss (SummandosLevel.boss_look), or of a leader when it has a `tint` (its
-## colour), a `clip` and `spares`, filled in once rendered; `host` must be in
-## the scene tree, to render it. `sit`, when given, builds the model instead (SummandosCast.sitter).
-static func portrait(look: Dictionary, host: Node, sit := Callable()) -> TextureRect:
+## A picture of `look`'s boss (SummandosLevel.boss_look), filled in once rendered; `host` must be in the scene
+## tree, to render it.
+static func boss(look: Dictionary, host: Node, palette: Dictionary) -> TextureRect:
+	return _picture(boss_key(look), host, SummandosCast.sitting.bind(look, HEIGHT, palette))
+
+
+## The same of the leader called `name`, cheering in the squad's colour.
+static func leader(name: String, host: Node, palette: Dictionary) -> TextureRect:
+	return _picture("%s/%s" % [name, palette.squad], host,
+		SummandosCast.leader.bind(name, "Cheer", HEIGHT * 0.92, palette))
+
+
+static func boss_key(look: Dictionary) -> String:
+	return look.model
+
+
+static func _picture(key: String, host: Node, sit: Callable) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var key := "%s/%s" % [look.model, look.get("tint", look.get("colour"))]
-	if sit.is_valid():
-		key += "/desk"
-		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _done.has(key):
 		picture.texture = _done[key]
 	elif _waiting.has(key):
 		_waiting[key].append(picture)
 	else:
 		_waiting[key] = [picture]
-		_render.call_deferred(look, key, host, sit)
+		_render.call_deferred(key, host, sit)
 	return picture
 
 
 ## `host` is untyped: a typed parameter errors on a freed node before the validity check below.
-static func _render(look: Dictionary, key: String, host, sit := Callable()) -> void:
+static func _render(key: String, host, sit: Callable) -> void:
 	if not is_instance_valid(host) or not host.is_inside_tree():
 		_waiting.erase(key)
 		return
-	var height := 2.0
-	var body: Node3D = sit.call(look, height) if sit.is_valid() else SummandosModels.character(look.model, look.get("clip", "Idle_Combat"), height,
-		look.tint if look.has("tint") else SummandosPalette.BOSS_COLOURS[look.colour], false, look.get("spares", []))
-	if body == null:
-		_waiting.erase(key)
-		return
+	var body: Node3D = sit.call()
 	(body.get_meta("player") as AnimationPlayer).pause()
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(PIXELS, PIXELS)
@@ -67,20 +73,18 @@ static func _render(look: Dictionary, key: String, host, sit := Callable()) -> v
 	viewport.add_child(environment)
 	var camera := Camera3D.new()
 	camera.fov = 30.0
-	var framing: Vector2 = FRAMING.get(look.model, DEFAULT_FRAMING) if not sit.is_valid() else SummandosCast.FRAMING
-	camera.position = Vector3(0, height * (framing.x + 0.02), height * framing.y)
+	camera.position = Vector3(0, HEIGHT * (FRAMING.x + 0.02), HEIGHT * FRAMING.y)
 	viewport.add_child(camera)
 	host.add_child(viewport)
-	camera.look_at(Vector3(0, height * framing.x, 0))
+	camera.look_at(Vector3(0, HEIGHT * FRAMING.x, 0))
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(viewport):
 		_waiting.erase(key)
 		return
 	var image := viewport.get_texture().get_image()
-	if sit.is_valid():
-		# Drawn far smaller than they are taken, their ink outline needs it.
-		image.generate_mipmaps()
+	# Drawn far smaller than they are taken, their ink outline needs it.
+	image.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(image)
 	viewport.queue_free()
 	_done[key] = texture

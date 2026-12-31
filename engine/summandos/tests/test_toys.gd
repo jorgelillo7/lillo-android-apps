@@ -1,14 +1,12 @@
 extends GutTest
 
-## The desk world drawn with `--soldier=pencil`: blots, shots, boards and boss, and that none of it is there,
-## nor changes a run, without the option.
+## The notebook's blots, shots, boards and bosses, and that drawing them never changes a run.
 
 const TEXTS := ["es", "en"]
 
 
-func _world(soldier: String) -> SummandosWorld:
+func _world() -> SummandosWorld:
 	var world := SummandosWorld.new(SummandosPalette.named("sunset"), SummandosTexts.for_language("es"))
-	world.soldier_name = soldier
 	add_child_autofree(world)
 	return world
 
@@ -30,28 +28,13 @@ func _played(world: SummandosWorld, seconds: float) -> Array:
 	return seen
 
 
-func test_without_the_option_nothing_of_the_desk_is_there() -> void:
-	var world := _world("")
-	assert_null(world.toys)
-	assert_null(world.desk)
-	assert_null(world.platoon)
-	assert_not_null(world.scenery)
-	_played(world, 3.0)
-	assert_eq(world.stood_off, Vector3.ONE, "the camera stands where it always did")
-	assert_eq(world.find_children("*", "MultiMeshInstance3D", true, false).filter(func(n: Node) -> bool: return n is SummandosBits).size(), 0)
-	assert_eq(world.weapon_text(2.0), "PISTOLAS ×2")
-	for board in [world.row_nodes[0].get_meta("sides")[0]]:
-		assert_false(board.has_meta("chalk"))
-
-
 func test_the_look_never_changes_a_run() -> void:
 	var plain := _played(null, 24.0)
-	assert_eq(_played(_world(""), 24.0), plain)
-	assert_eq(_played(_world("pencil"), 24.0), plain)
+	assert_eq(_played(_world(), 24.0), plain)
 
 
 func test_every_enemy_of_a_wave_is_a_blot_and_the_fallen_drop_soon_after() -> void:
-	var world := _world("pencil")
+	var world := _world()
 	var level := SummandosLevel.stress()
 	level.waves = [{"z": 40.0, "count": 130, "hp": 3.0}]
 	var run := SummandosRun.new(level)
@@ -130,7 +113,7 @@ func test_ink_stays_apart_from_every_squad_and_the_ruler_for_everyone() -> void:
 func test_each_weapon_has_its_shots_and_its_name_fits() -> void:
 	assert_eq([1.0, 2.0, 3.0, 6.0].map(SummandosArsenal.weapon_for), [0, 1, 2, 2])
 	for language in TEXTS:
-		var names: Dictionary = SummandosTexts.for_language(language).desk_weapons
+		var names: Dictionary = SummandosTexts.for_language(language).weapons
 		for times in [2, 3]:
 			var text := "%s ×%d" % [names[times], times]
 			var size := SummandosToys.name_size(text)
@@ -167,7 +150,7 @@ func test_far_boards_read_as_big_behind_a_big_squad() -> void:
 
 
 func test_every_boss_has_its_piece_of_stationery_and_fits_the_screen() -> void:
-	assert_eq(SummandosCast.BOSSES.keys(), SummandosLevel.BOSS_MODELS, "the game's own bosses, by their own ids")
+	assert_eq(SummandosCast.BOSSES.keys(), SummandosLevel.BOSS_MODELS, "every boss, by its id")
 	var files := {}
 	for boss: String in SummandosCast.BOSSES:
 		var file := SummandosCast.boss_file(boss)
@@ -176,13 +159,13 @@ func test_every_boss_has_its_piece_of_stationery_and_fits_the_screen() -> void:
 		var extent: Vector3 = SummandosModels.BOSS_EXTENTS[file]
 		for height in [5.0, 7.0, 9.0]:
 			for upright in [true, false]:
-				var rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosSoldiers.RIG_SIDEWAYS
+				var rig := SummandosWorld.RIG_UPRIGHT if upright else SummandosWorld.RIG_SIDEWAYS
 				var fov := SummandosWorld.FOV_UPRIGHT if upright else SummandosWorld.FOV_SIDEWAYS
 				var aspect := 0.45 if upright else 2.2
 				var hud := 0.2 if upright else 0.28
 				var view := SummandosWorld.fight_rig(rig, height, extent, fov, upright, aspect, hud)
 				assert_gte(SummandosWorld.room_for(view, height, extent, fov, upright, aspect, hud), 0.0, "%s %.0f m, upright %s" % [file, height, upright])
-		var model := SummandosCast.boss({"model": boss, "colour": 0}, "Idle_Combat", 2.0, SummandosPalette.named("sunset"))
+		var model := SummandosCast.boss({"model": boss}, "Idle_Combat", 2.0, SummandosPalette.named("sunset"))
 		var player: AnimationPlayer = model.get_meta("player")
 		for clip in ["Walking_B", "2H_Melee_Attack_Chop", "Idle_Combat"]:
 			assert_true(player.has_animation(clip), "%s %s" % [file, clip])
@@ -194,18 +177,16 @@ func test_every_boss_has_its_piece_of_stationery_and_fits_the_screen() -> void:
 	assert_eq(files.size(), SummandosCast.BOSSES.size(), "no two alike")
 
 
-func test_a_boss_keeps_its_id_and_takes_its_name_on_paper() -> void:
-	for language in ["es", "en"]:
-		var plain := SummandosTexts.for_language(language)
-		var paper := SummandosTexts.on_paper(plain)
-		for boss: String in SummandosLevel.BOSS_MODELS:
-			assert_true(paper.boss_names.has(boss), "%s %s" % [language, boss])
-		assert_eq(paper.leaders.keys(), plain.leaders.keys(), language)
-		assert_eq(paper.marks.size(), 4, language)
-		for boss: String in plain.boss_names:
-			assert_ne(paper.boss_names[boss], plain.boss_names[boss], boss)
-	var world := _world("pencil")
-	world.texts = SummandosTexts.on_paper(world.texts)
+func test_every_boss_has_a_name_of_its_own_in_every_language() -> void:
+	for language in TEXTS:
+		var names: Dictionary = SummandosTexts.for_language(language).boss_names
+		assert_eq(names.keys(), SummandosLevel.BOSS_MODELS, language)
+		var seen := {}
+		for name: String in names.values():
+			seen[name] = true
+		assert_eq(seen.size(), names.size(), language)
+		assert_eq(SummandosTexts.for_language(language).leaders.keys(), SummandosLeaders.ALL.keys(), language)
+	var world := _world()
 	for number in [5, 10, 15, 20]:
 		var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, number)
 		world.reset(level)
@@ -229,7 +210,7 @@ func _triangles(mesh: Mesh) -> int:
 
 ## The drawings that pop up at the sides never reach over the ruler, so never cover a gate or the squad.
 func test_the_pop_up_drawings_stay_off_the_ruler() -> void:
-	var stands := _world("pencil").desk.notebook.stands
+	var stands := _world().desk.notebook.stands
 	assert_gt(stands.size(), 0)
 	for place in stands:
 		assert_gt(absf(place.origin.x) - place.basis.get_scale().x * 0.5, SummandosWorld.TRACK_WIDTH * 0.5)

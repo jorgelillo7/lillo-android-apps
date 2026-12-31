@@ -34,13 +34,23 @@ def rubber() -> kit.Soldier:
 
 
 def crayon() -> kit.Soldier:
+    """A wax crayon in a paper sleeve: a cone with a blunt point, two stripes and a wavy band near each end."""
     s = kit.Soldier()
-    wax, sleeve = kit.squad(0.95, kit.SILK), kit.squad(1.15)
-    turn = Matrix.Translation((0, 0, 0.17)) @ Matrix.Rotation(math.radians(90), 4, "Y")
-    s.lathe([(0.0, -1.0), (0.17, -1.0), (0.17, -0.82), (0.18, -0.8), (0.18, 0.5), (0.17, 0.52), (0.165, 0.68), (0.075, 0.98), (0.0, 1.0)], 9,
-            [wax, wax, wax, sleeve, wax, wax, wax, wax], "root", turn)
-    for x in (-0.66, 0.36):
-        s.lathe([(0.184, x - 0.04), (0.184, x + 0.04)], 9, kit.DARK, "root", turn)
+    wax, paper, stripe, sides = kit.squad(1.0, kit.SILK), kit.paint("FFF3D6"), kit.squad(1.0), 12
+    turn = Matrix.Translation((0, 0, 0.18)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    s.lathe([(0.0, -1.0), (0.165, -1.0), (0.165, -0.86), (0.18, -0.86), (0.18, 0.66), (0.165, 0.66), (0.165, 0.7), (0.15, 0.71), (0.045, 0.98), (0.0, 1.0)], sides,
+            [wax, wax, paper, paper, paper, wax, wax, wax, wax], "root", turn)
+    for end in (-1, 1):
+        middle = -0.1
+        for x, wide, look in ((0.7, 0.05, stripe), (0.6, 0.025, kit.DARK)):
+            at = middle + end * x
+            s.lathe([(0.183, at - wide), (0.183, at + wide)], sides, look, "root", turn)
+        points, count = [], 24
+        for i in range(count):
+            a = math.tau * i / count
+            for edge in (-0.035, 0.035):
+                points.append((0.184 * math.cos(a), 0.184 * math.sin(a), middle + end * 0.46 + edge + 0.035 * math.cos(6 * a)))
+        s.add(points, [(2 * i, 2 * ((i + 1) % count), 2 * ((i + 1) % count) + 1, 2 * i + 1) for i in range(count)], [kit.DARK] * count, "root", turn)
     return s
 
 

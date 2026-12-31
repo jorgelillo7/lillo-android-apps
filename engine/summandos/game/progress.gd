@@ -63,7 +63,7 @@ static func next_boss(mode: SummandosLevel.Mode, path := LilloSettings.PATH) -> 
 
 
 ## Endless mode opens once every rank's last level has been won, or through the secret taps on the
-## menu's crossbowman (unlock_endless).
+## menu's pencil (unlock_endless).
 static func endless_unlocked(path := LilloSettings.PATH) -> bool:
 	if LilloSettings.read("endless_open", false, path):
 		return true

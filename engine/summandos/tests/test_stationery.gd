@@ -1,76 +1,47 @@
 extends GutTest
 
-## The screens of the notebook look (SummandosStationery, SummandosCast).
+## The screens' look (SummandosStationery, SummandosCast).
 
 const Main := preload("res://main.tscn")
-## Models of the published game's characters and weapons, none of which has a part in the notebook.
-const OLD := ["assets/models", "assets/weapons"]
 
 
-func after_each() -> void:
-	SummandosStationery.undress_cards()
-
-
-func _game(soldier: String) -> Node:
+func _game() -> Node:
 	var port := SubViewport.new()
 	port.size = Vector2i(720, 1560)
 	add_child_autofree(port)
 	var game := Main.instantiate()
-	game.soldier = soldier
 	port.add_child(game)
 	return game
-
-
-## The files behind every model in the tree under `node`.
-func _files(node: Node) -> Array:
-	var files := {}
-	for part: Node in node.find_children("*", "", true, false):
-		if part.scene_file_path != "":
-			files[part.scene_file_path] = true
-	return files.keys()
-
-
-func test_no_old_figure_is_left_on_any_screen() -> void:
-	var game := _game("pencil")
-	var ui: SummandosUi = game.ui
-	var shows := {
-		"menu": ui.show_screen.bind("menu"), "leaders": ui.show_leaders, "bosses": ui.show_bosses, "help": ui.show_screen.bind("help"),
-		"levels": ui.show_screen.bind("levels"),
-		"weapon": ui.show_weapon.bind(3.0, "x"),
-		"won": ui.show_result.bind("x", true, 10, 10, 3, true),
-		"lost": ui.show_result.bind("x", false, 0, 10, 0, true),
-	}
-	for name: String in shows:
-		shows[name].call()
-		await wait_process_frames(4)
-		for file: String in _files(game):
-			for old: String in OLD:
-				assert_false(old in file, "%s: %s" % [name, file])
-	assert_false(ui.key_art.visible, "nor the old painting")
 
 
 func test_the_winner_is_the_player_s_own_pencil() -> void:
 	for squad: String in SummandosPalette.swatches("sunset"):
 		var palette := SummandosPalette.named("sunset", squad)
 		for leader: String in SummandosLeaders.ALL:
-			var winner := SummandosCast.leader("pencil", leader, "Cheer", 1.0, palette)
+			var winner := SummandosCast.leader(leader, "Cheer", 1.0, palette)
 			var body: MeshInstance3D = winner.find_child("pencil", true, false)
 			assert_eq((body.material_override as ShaderMaterial).get_shader_parameter("team"), palette.squad, "%s %s" % [squad, leader])
 			assert_eq(winner.find_child("hat", true, false) != null, leader != SummandosLeaders.FIRST, leader)
 			winner.free()
 
 
-func test_without_the_option_the_screens_stay_as_they_were() -> void:
-	_game("pencil")
-	assert_eq(LilloTheme.card_ink, SummandosStationery.INK)
-	var game := _game("")
-	assert_null(game.ui.desk)
-	assert_eq(LilloTheme.card_ink, Color.WHITE)
-	assert_null(LilloTheme.card_theme)
-	assert_true(game.ui.key_art.visible)
-	if SummandosModels.scene("Rogue_Hooded.glb"):
-		assert_true(_files(game).any(func(file: String) -> bool: return "assets/models" in file), "the published figures are back")
-	assert_eq(game.texts, SummandosTexts.for_language(OS.get_locale_language()))
+## Beside a boss's bar the weapon stands over its name; without one it takes one short line, no taller than the
+## words, so the card has no empty band.
+func test_the_hud_card_closes_up_round_the_weapon() -> void:
+	var ui: SummandosUi = _game().ui
+	ui.show_screen("run")
+	ui.update_hud("x", "x", 0.0, -1.0, false, 0.5)
+	await wait_process_frames(2)
+	var bare := ui.hud_plate.get_combined_minimum_size()
+	ui.show_weapon(2.0, ui.texts.weapons[2] + " ×2")
+	await wait_process_frames(2)
+	var armed := ui.hud_plate.get_combined_minimum_size()
+	assert_lt(armed.y - bare.y, 40.0)
+	assert_lt(armed.x, 500.0, "clear of the pause button")
+	ui.update_hud("x", "x", 0.0, 0.5, false, 0.5)
+	await wait_process_frames(2)
+	assert_true(ui.weapon_badge.vertical)
+	assert_eq(ui.progress_bar.custom_minimum_size.x, SummandosUi.PROGRESS_WIDTH)
 
 
 func _light(colour: Color) -> float:
