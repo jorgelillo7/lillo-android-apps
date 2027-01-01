@@ -1,4 +1,5 @@
 Todo nuevo: ahora se juega en un cuaderno ✏️
+- Arreglo para las rayas que salían en la pantalla de algunos móviles
 - Tu pelotón son lápices que corren por una regla
 - Los enemigos son manchas de tinta
 - Siete jefes nuevos salidos del estuche, cada uno con su cara y su color

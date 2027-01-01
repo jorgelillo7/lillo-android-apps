@@ -1,4 +1,5 @@
 Chutar es más fácil 🎯
+- Arreglo para las rayas que salían en la pantalla de algunos móviles
 - Un círculo enseña dónde puede caer el tiro mientras apuntas
 - El rival espera a que elijas hacia dónde tirarte: sin prisas
 - Menos pasos hasta el primer penalti

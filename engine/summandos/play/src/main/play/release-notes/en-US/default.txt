@@ -1,4 +1,5 @@
 All new: the game now lives in a notebook ✏️
+- A fix for the lines some phones showed across the screen
 - Your squad is a crowd of pencils running along a ruler
 - The enemies are ink blots
 - Seven new bosses out of the pencil case, each with its own face and colour

@@ -1,4 +1,5 @@
 Shooting is easier 🎯
+- A fix for the lines some phones showed across the screen
 - A circle shows where the shot can land while you aim
 - The rival waits until you pick a side to dive: no rush
 - Fewer steps to the first penalty
