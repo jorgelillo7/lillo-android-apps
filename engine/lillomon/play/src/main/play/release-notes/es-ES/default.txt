@@ -1,5 +1,4 @@
-Beta 0.30.2
-- Cada técnica te dice si es fuerte, floja o súper fuerte contra el rival, desde el primer encuentro
-- Toca la placa del rival y verás qué elemento gana a cuál
-- Bestiario ordenado: los legendarios, al final
+Beta 0.30.3
+- Arreglo para las rayas horizontales que salían en la pantalla de algunos móviles
+- De la 0.30.2: cada técnica te dice si es fuerte, floja o súper fuerte contra el rival
 - Y de la 0.30: la pachanga de Alovera, cuatro maestros de técnicas y zonas nuevas
