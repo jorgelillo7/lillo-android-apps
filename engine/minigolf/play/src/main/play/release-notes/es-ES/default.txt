@@ -1,4 +1,5 @@
 Compite contra ti ⛳
+- Arreglo para las rayas que salían en la pantalla de algunos móviles
 - Contrarreloj: tu mejor carrera corre a tu lado como fantasma
 - Al acabar un hoyo ves cuánto te faltó para la medalla
 - Días seguidos jugando la ronda del día: no pierdas la racha

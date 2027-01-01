@@ -113,7 +113,7 @@ Short, one line each. Add to it whenever something bites.
 - **A cold Android emulator can fail to create the Vulkan surface** on an app's first launch.
   Launch again before blaming the build.
 - **Broken horizontal lines at even heights, on some phones only, are the GPU driver** (Adreno 7xx
-  and 8xx under Vulkan, [godot#115217](https://github.com/godotengine/godot/issues/115217)): blended
+  and 8xx under Vulkan, a Realme 14 Pro among them, [godot#115217](https://github.com/godotengine/godot/issues/115217)): blended
   drawing into a target the exact size of the screen. No emulator or Mac shows it. Multisampling
   avoids it: `anti_aliasing/quality/msaa_2d=1`, and `msaa_3d` where the main screen draws 3D.
 - **The Mac window can't be taller than the screen**: Godot store screenshots (1080x2424) are drawn

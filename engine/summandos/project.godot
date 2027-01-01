@@ -8,7 +8,7 @@ config/quit_on_go_back=false
 config/name="Summandos"
 config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"
-config/version="1.5"
+config/version="1.5.1"
 config/icon="res://assets/icons/main_192.png"
 
 [display]
@@ -23,6 +23,10 @@ window/stretch/aspect="expand"
 [rendering]
 
 renderer/rendering_method="mobile"
+; Some Adreno drivers corrupt blended drawing straight to the screen (stripes at the GPU's tile
+; edges, godotengine/godot#115217); multisampling takes another path and avoids it.
+anti_aliasing/quality/msaa_2d=1
+anti_aliasing/quality/msaa_3d=1
 textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
