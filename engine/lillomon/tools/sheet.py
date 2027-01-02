@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 GAME = Path(__file__).resolve().parent.parent
-COLUMNS, WIDE, TALL, GAP, TOP = 7, 212, 250, 8, 200
+WIDE, TALL, GAP, TOP = 212, 250, 8, 200
 NIGHT, PAPER, GOLD, INK, MUTED = (43, 35, 64), (248, 246, 234), (255, 214, 92), (43, 35, 64), (120, 110, 130)
 GROUNDS = {"OLD_ONES": (222, 212, 240), "LEGEND_PAGES": (255, 232, 160)}
 WORDS = {"es": {"title": "LOS %d LILLOMON", "OLD_ONES": "Los Antiguos", "LEGEND_PAGES": "Legendarios"},
@@ -58,6 +58,11 @@ class Bestiary:
         return out
 
 
+def abreast(count: int) -> int:
+    """How many creatures go in a row: of six to eight, what leaves the fewest holes in the last one, and the most of those."""
+    return min(range(8, 5, -1), key=lambda columns: -count % columns)
+
+
 def draw(game: Path, lang: str, hide: bool) -> Image.Image:
     book = Bestiary(game)
     pages = book.pages()
@@ -66,8 +71,9 @@ def draw(game: Path, lang: str, hide: bool) -> Image.Image:
     def font(size):
         return ImageFont.truetype(str(game / "assets" / "fonts" / "Jersey15-Regular.ttf"), size)
 
-    rows = -(-len(pages) // COLUMNS)
-    sheet = Image.new("RGB", (COLUMNS * (WIDE + GAP) + GAP + 40, TOP + rows * (TALL + GAP) + 30), NIGHT)
+    columns = abreast(len(pages))
+    rows = -(-len(pages) // columns)
+    sheet = Image.new("RGB", (columns * (WIDE + GAP) + GAP + 40, TOP + rows * (TALL + GAP) + 30), NIGHT)
     pen = ImageDraw.Draw(sheet)
     pen.text((28, 16), WORDS[lang]["title"] % len(pages), font=font(100), fill=GOLD)
     x = 30
@@ -78,7 +84,7 @@ def draw(game: Path, lang: str, hide: bool) -> Image.Image:
     for i, one in enumerate(pages):
         name, elements = book.species[one]
         apart = one in ground
-        x, y = 24 + (i % COLUMNS) * (WIDE + GAP), TOP + (i // COLUMNS) * (TALL + GAP)
+        x, y = 24 + (i % columns) * (WIDE + GAP), TOP + (i // columns) * (TALL + GAP)
         pen.rounded_rectangle((x, y, x + WIDE, y + TALL), 12, fill=GROUNDS[ground[one]] if apart else PAPER)
         art = Image.open(game / "assets" / "creatures" / (one + ".png")).convert("RGBA")
         art = art.crop(art.getbbox())

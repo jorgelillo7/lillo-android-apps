@@ -26,7 +26,7 @@ skipped, and the script says so.
 ## What it measures
 
 - **Duels**: every creature a finished game can field (last forms that grew from another, the
-  legendaries that can be caught, the ones somebody hands over) against every other, one against one,
+  legendaries that can be caught, the ones of one form that somebody hands over, as `LillomonAlbum.given()` lists them) against every other, one against one,
   the bot that thinks against the game's own foe on normal. The figure is fights won of 100.
 - **In a team**: random teams of five against the six Old Ones on hard, healed every three as the game
   does. The figure is how many more visits of 100 the teams with that creature win than the average.
@@ -34,7 +34,9 @@ skipped, and the script says so.
   or not, its don, its highest figure.
 
 Both come from `tools/playthrough.gd` (`rank`, `teams`, `climb`), so a change to a creature shows in
-the next run with no other step.
+the next run with no other step, and a new creature is measured as soon as it is in the bestiary.
+
+The picture with every creature, not only the strongest, is `tools/sheet.py`, in the skill `lillomon-cards`.
 
 ## Before running
 

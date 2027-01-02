@@ -27,7 +27,7 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "right: standing at rest; winding up to attack, crouching back toward the viewer; attacking, lunging away toward the "
   "upper left; recoiling after being hit, flinching back toward the viewer.")
 ## What the model gets wrong about one creature, said to it.
-NOTES = {}
+NOTES = {name: " Top row:" + poses.NOTES[name] + " Bottom row:" + backs.NOTES[name] for name in ("tortugon", "legajin", "legajon")}
 
 
 def split(sheet):

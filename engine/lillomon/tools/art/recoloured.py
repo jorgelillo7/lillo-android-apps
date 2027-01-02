@@ -383,6 +383,133 @@ def adela():
     return sheet
 
 
+RUTH_HAIR = {(238, 175, 77): (88, 58, 44), (196, 134, 57): (68, 44, 36), (254, 208, 130): (132, 90, 66), (165, 103, 35): (52, 34, 32), (151, 88, 48): (42, 28, 30),
+             (166, 94, 77): (52, 34, 32)}
+RUTH_COAT = {(240, 245, 246): (246, 204, 92), (221, 219, 220): (224, 172, 52), (179, 179, 186): (192, 138, 42), (159, 159, 166): (182, 128, 40),
+             (131, 132, 134): (152, 104, 38), (104, 104, 107): (114, 74, 34), (112, 88, 85): (114, 74, 34)}
+RUTH_COAT_LOW = {(203, 63, 61): (224, 172, 52), (152, 49, 55): (192, 138, 42), (119, 21, 38): (114, 74, 34), (131, 28, 64): (114, 74, 34), (104, 36, 43): (114, 74, 34)}
+RUTH_BAG = {(54, 71, 111): (84, 48, 42), (61, 99, 157): (112, 66, 52), (85, 135, 190): (144, 90, 66), (77, 99, 130): (98, 58, 48)}
+RUTH_LEGS = {(247, 206, 164): (62, 52, 68), (242, 163, 121): (48, 40, 56), (226, 141, 98): (48, 40, 56), (254, 208, 130): (62, 52, 68), (151, 88, 48): (36, 30, 44),
+             (152, 49, 55): (36, 30, 44), (165, 103, 35): (36, 30, 44)}
+RUTH_GLASSES = (204, 152, 62)
+RUTH_BUTTON = (70, 44, 42)
+RUTH_LOCKS = {DOWN: [(24, 5, 8), (25, 5, 9), (26, 5, 9), (27, 4, 9), (28, 4, 8), (29, 4, 8), (30, 5, 9), (31, 5, 10), (32, 5, 10), (33, 4, 9), (34, 4, 8), (35, 5, 8), (36, 6, 8),
+                     (24, 22, 25), (25, 21, 25), (26, 21, 25), (27, 21, 26), (28, 22, 26), (29, 22, 26), (30, 21, 25), (31, 20, 25), (32, 20, 25), (33, 21, 26), (34, 22, 26),
+                     (35, 22, 25), (36, 22, 24)]}
+
+ARCHIVERO_HAIR = {(60, 49, 53): (104, 68, 48), (43, 39, 34): (62, 40, 32), (79, 73, 81): (144, 100, 70), (23, 24, 29): (50, 32, 28)}
+ARCHIVERO_KNIT = {(250, 143, 52): (186, 108, 66), (231, 143, 57): (164, 88, 52), (209, 111, 42): (138, 70, 42), (195, 93, 31): (122, 60, 38), (175, 66, 35): (106, 50, 34),
+                  (138, 69, 26): (106, 50, 34), (148, 58, 44): (84, 40, 32), (163, 75, 61): (106, 50, 34)}
+ARCHIVERO_BEARD = ((74, 48, 36), (96, 64, 46))
+
+
+def face_left(sheet):
+    """The four frames facing left, as the mirror of those facing right."""
+    for frame in range(4):
+        box = (frame * FW, RIGHT * FH, frame * FW + FW, RIGHT * FH + FH)
+        sheet.paste(sheet.crop(box).transpose(Image.FLIP_LEFT_RIGHT), (frame * FW, LEFT * FH))
+
+
+def ruth():
+    """Ruth, a grown-up: joven's sheet with long wavy dark brown hair, thin light-gold glasses, a wide smile, a mustard coat to
+    the calf with dark buttons, dark tights and a brown shoulder bag."""
+    sheet = Image.open(ACTORS / "joven.png").convert("RGBA")
+    skin = {(247, 206, 164), (242, 163, 121), (226, 141, 98), (254, 208, 130)}
+
+    def off_skin(px, x, y):
+        return not any(px[x + dx, y + dy][:3] in skin for dx, dy in ((1, 0), (-1, 0)) if 0 <= x + dx < sheet.width)
+    swap(sheet, RUTH_LEGS, rows=(56, 59))
+    swap(sheet, RUTH_COAT_LOW, rows=(39, 57), test=off_skin)
+    swap(sheet, RUTH_COAT, rows=(24, 41))
+    swap(sheet, RUTH_BAG, rows=(24, 48))
+    sleeve = {(247, 206, 164): (224, 172, 52), (254, 208, 130): (224, 172, 52), (242, 163, 121): (192, 138, 42), (226, 141, 98): (192, 138, 42),
+              (151, 88, 48): (114, 74, 34), (152, 49, 55): (114, 74, 34), (219, 150, 122): (192, 138, 42)}
+    swap(sheet, sleeve, rows=(36, 41))
+    swap(sheet, RUTH_HAIR, rows=(0, 37))
+    px = sheet.load()
+    cloth, seam = RUTH_COAT[(221, 219, 220)], RUTH_COAT[(104, 104, 107)]
+    for facing, frame, x0, y0 in frames(sheet):
+        for x in range(9, 22):
+            for y in (39, 40):
+                if px[x0 + x, y0 + y][:3] == seam and px[x0 + x - 1, y0 + y][3] and px[x0 + x + 1, y0 + y][3]:
+                    px[x0 + x, y0 + y] = cloth + (255,)
+    dark, mid, shine = RUTH_HAIR[(151, 88, 48)], RUTH_HAIR[(238, 175, 77)], RUTH_HAIR[(254, 208, 130)]
+    dots = {}
+    for y, first, last in RUTH_LOCKS[DOWN]:
+        for x in range(first, last + 1):
+            dots[(x, y)] = dark if x in (first, last) or y == 36 else shine if (x + y) % 5 == 0 else mid
+    gold, teeth = RUTH_GLASSES, (252, 250, 246)
+    for a, b in ((8, 13), (17, 22)):
+        dots |= {(x, 16): gold for x in range(a, b + 1)} | {(x, 21): gold for x in range(a + 1, b)}
+        dots |= {(x, y): gold for x in (a, b) for y in (17, 18, 19, 20)}
+    dots |= {(x, 18): gold for x in (14, 15, 16)}
+    dots |= {(x, 23): teeth for x in range(13, 18)} | {(12, 22): (168, 72, 70), (18, 22): (168, 72, 70)} | {(x, 24): (168, 72, 70) for x in range(13, 18)}
+    dots |= {(15, y): RUTH_BUTTON for y in (30, 35, 40, 45, 50)} | {(16, y): RUTH_COAT[(179, 179, 186)] for y in range(28, 54)}
+    paint(sheet, DOWN, dots)
+    side = {(x, 16): gold for x in range(20, 25)} | {(x, 21): gold for x in range(20, 24)} | {(x, y): gold for x in (20, 24) for y in range(17, 21)}
+    side |= {(x, 17): gold for x in (17, 18, 19)} | {(22, 23): teeth, (23, 23): teeth, (22, 24): (168, 72, 70)}
+    paint(sheet, RIGHT, side)
+    face_left(sheet)
+    waves = {(x, y): shine for x, y in ((9, 18), (10, 19), (11, 20), (20, 17), (19, 18), (18, 19), (10, 25), (11, 26), (12, 27), (20, 24), (19, 25), (18, 26), (13, 31), (14, 32), (17, 31))}
+    paint(sheet, UP, waves | {(x + 1, y + 1): RUTH_HAIR[(196, 134, 57)] for x, y in waves})
+    return sheet
+
+
+def archivero():
+    """Alberto of the archive, a grown-up: vecino's sheet with short brown hair brushed up and aside at the front, a full dark brown
+    beard, a friendly smile and a rust-brown knitted jumper."""
+    sheet = Image.open(ACTORS / "vecino.png").convert("RGBA")
+    swap(sheet, ARCHIVERO_HAIR, rows=(0, 30))
+    swap(sheet, ARCHIVERO_KNIT, rows=(30, 47))
+    beard, light = ARCHIVERO_BEARD
+    knit, rib, edge = ARCHIVERO_KNIT[(231, 143, 57)], ARCHIVERO_KNIT[(209, 111, 42)], ARCHIVERO_KNIT[(148, 58, 44)]
+    px = sheet.load()
+    worn = set(ARCHIVERO_KNIT.values())
+    for facing, frame, x0, y0 in frames(sheet):
+        for y in range(34, 46):
+            for x in range(1, FW - 1):
+                here = px[x0 + x, y0 + y][:3]
+                beside = [px[x0 + x + dx, y0 + y][:3] for dx in (1, -1)]
+                if here == knit and y % 3 == 0 and x % 2 and all(c in worn for c in beside):
+                    px[x0 + x, y0 + y] = rib + (255,)
+    collar = {(x, 31): edge for x in range(12, 19)} | {(x, 32): rib for x in range(11, 20)} | {(x, y): knit for y in (33, 34, 35) for x in range(11, 20)}
+    collar |= {(x, y): knit for x in (14, 15, 16) for y in range(36, 46)} | {(x, y): rib for x in (13, 17) for y in range(34, 46)} | {(15, y): rib for y in range(35, 46, 3)}
+    jaw = {(x, y): beard for y, first, last in ((24, 7, 8), (25, 7, 9), (26, 8, 10), (27, 8, 22), (28, 9, 21), (29, 10, 20), (30, 12, 18)) for x in range(first, last + 1)}
+    jaw |= {(x, y): beard for y, first, last in ((24, 22, 23), (25, 21, 23), (26, 20, 22)) for x in range(first, last + 1)}
+    jaw |= {(x, 25): beard for x in range(12, 19)} | {(11, 26): beard, (19, 26): beard} | {(x, 26): (252, 250, 246) for x in range(13, 18)} | {(12, 26): beard, (18, 26): beard}
+    jaw |= {(x, 28): light for x in (11, 14, 17, 20)}
+    hair, dark, shine = ARCHIVERO_HAIR[(60, 49, 53)], ARCHIVERO_HAIR[(43, 39, 34)], ARCHIVERO_HAIR[(79, 73, 81)]
+    tuft = {(x, 11): hair for x in range(11, 21)} | {(x, 10): hair for x in range(13, 21)} | {(x, 9): dark for x in range(14, 21)}
+    tuft |= {(21, 10): dark, (21, 11): dark, (13, 9): dark, (12, 10): dark, (11, 10): dark, (10, 11): dark, (16, 10): shine, (17, 10): shine, (15, 11): shine}
+    paint(sheet, DOWN, collar | jaw | tuft)
+    side = {(x, y): beard for y, first, last in ((23, 16, 17), (24, 16, 18), (25, 16, 19), (26, 16, 20), (27, 17, 25), (28, 18, 24), (29, 19, 23)) for x in range(first, last + 1)}
+    side |= {(x, 25): beard for x in (22, 23, 24, 25)} | {(23, 26): (252, 250, 246), (24, 26): (252, 250, 246), (21, 26): beard, (22, 26): beard, (25, 26): beard}
+    side |= {(x, 11): hair for x in range(14, 26)} | {(x, 10): hair for x in range(17, 26)} | {(x, 9): dark for x in range(18, 26)}
+    side |= {(26, 10): dark, (26, 11): dark, (17, 9): dark, (16, 10): dark, (15, 10): dark, (21, 10): shine, (20, 11): shine}
+    paint(sheet, RIGHT, side)
+    face_left(sheet)
+    return sheet
+
+
+def archivero_cafe():
+    """Alberto of the archive at his coffee: a white cup held in front of him, with its steam."""
+    sheet = archivero()
+    ink, white, shade, steam = (34, 32, 52), (250, 248, 240), (206, 204, 206), (226, 230, 232)
+    cup = {(x, y): ink for x in range(0, 8) for y in range(0, 7)} | {(x, y): white for x in range(1, 7) for y in range(1, 6)}
+    cup |= {(6, y): shade for y in range(1, 6)} | {(x, 1): (112, 70, 44) for x in range(2, 6)} | {(8, 2): ink, (9, 3): ink, (8, 4): ink}
+    cup |= {(2, -2): steam, (3, -3): steam, (4, -2): steam, (5, -3): steam}
+    knit, edge = ARCHIVERO_KNIT[(231, 143, 57)], ARCHIVERO_KNIT[(148, 58, 44)]
+    skin, dim = (247, 206, 164), (226, 141, 98)
+    hand = {(x, y): skin for x in (7, 8) for y in (2, 3, 4)} | {(x, 5): dim for x in (7, 8)}
+    arm = {(x, y + (x - 9) // 2): knit if y < 5 else edge for x in range(9, 13) for y in (1, 2, 3, 4, 5)}
+    paint(sheet, DOWN, {(x + 11, y + 36): c for (x, y), c in (cup | arm | hand).items()})
+    grip = {(x, y): skin for x in (0, 1) for y in (2, 3, 4)} | {(x, 5): dim for x in (0, 1)}
+    fore = {(x, y): knit if y < 5 else edge for x in range(-5, 0) for y in (2, 3, 4, 5)}
+    paint(sheet, RIGHT, {(x + 20, y + 35): c for (x, y), c in (cup | fore | grip).items()})
+    face_left(sheet)
+    return sheet
+
+
 # ---------------------------------------------------------------- fight figures
 
 
@@ -520,7 +647,7 @@ def figures(out):
     print("made trainers/paqui.png", made["paqui"].size)
 
 
-SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo, "adela": adela}
+SHEETS = {"paqui": paqui, "tabernero": tabernero, "alberto": alberto, "pablo": pablo, "adela": adela, "ruth": ruth, "archivero": archivero, "archivero_cafe": archivero_cafe}
 
 
 def main(names, out=None):

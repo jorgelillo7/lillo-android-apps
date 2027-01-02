@@ -258,6 +258,10 @@ const FAMILIES := {
 	"trebolada": {"es": "Trebolada", "en": "Clover Shower", "of": "pattyreina", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [40, 50, 60]},
 	"peonza": {"es": "Peonza", "en": "Spinning Top", "of": "piruetina", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "state": "despeinado", "chance": [50, 60, 70]},
+	"huesodemas": {"es": "Hueso de más", "en": "Spare Bone", "of": "tortugon", "element": "roca", "power": [65, 95, 130], "cost": [6, 10, 16],
+		"stat": "defence", "by": 1, "on": "self", "chance": [40, 50, 60]},
+	"papeleo": {"es": "Papeleo", "en": "Red Tape", "of": "legajon", "element": "oscuridad", "power": [55, 80, 120], "cost": [6, 10, 16],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [50, 60, 70]},
 }
 
 

@@ -888,6 +888,11 @@ func goal_line(save: LillomonSave) -> String:
 		line += "\n▸ " + texts.t("andariegos_goal") % save.wayfarers().size()
 	if LillomonJousts.sought(save.flags):
 		line += "\n▸ " + texts.t("dudu_goal")
+	if save.fossil() == "ready":
+		line += "\n▸ " + texts.t("fossil_goal_ready")
+	elif save.fossil() == "asked":
+		var left: Array = ON_ERRAND.filter(func(thing: String) -> bool: return not save.flags.get("has_" + thing, false))
+		line += "\n▸ " + texts.t("fossil_goal") % ", ".join(left.map(func(thing: String) -> String: return texts.t("falta_" + thing)))
 	return line
 
 
@@ -1312,11 +1317,13 @@ func show_demo_end(save: LillomonSave, version: String) -> void:
 	column.add_child(credits)
 
 
-## The things kept for good that the bag shows under what is carried.
+## The things that are not used up and the bag shows under what is carried: the ones kept for good, and those carried
+## for somebody until they are handed in.
 const KEPT := ["antifaz"]
+const ON_ERRAND := LillomonSave.FOSSIL_PIECES + [LillomonSave.FOSSIL_FILE]
 
 
-## The bag: every item carried, with what it does, then the things kept for good. A tap on one that helps a creature asks
+## The bag: every item carried, with what it does, then the things kept for good and those on an errand. A tap on one that helps a creature asks
 ## which. `note` is said under the title.
 func show_bag(save: LillomonSave, note := "") -> void:
 	_up = func() -> void: show_team(save)
@@ -1329,7 +1336,7 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(purse)
 	var carried: Array = LillomonItems.ORDER.filter(func(item: String) -> bool: return int(save.bag.get(item, 0)) > 0)
-	var keeps := KEPT.any(func(kept: String) -> bool: return save.flags.get("has_" + kept, false))
+	var keeps := (KEPT + ON_ERRAND).any(func(kept: String) -> bool: return save.flags.get("has_" + kept, false))
 	var said := LillomonWidgets.text(note if note != "" else (texts.t("empty_bag") if carried.is_empty() and not keeps else ""), 22,
 		LillomonPalette.ACCENT if note != "" else LillomonPalette.MUTED)
 	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1342,10 +1349,10 @@ func show_bag(save: LillomonSave, note := "") -> void:
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)
-	for kept: String in KEPT:
+	for kept: String in KEPT + ON_ERRAND:
 		if save.flags.get("has_" + kept, false):
-			var row := LillomonWidgets.item_row(kept, 0, texts, texts.t("kept"))
-			row.pressed.connect(func() -> void: show_bag(save, texts.t("kept_note")))
+			var row := LillomonWidgets.item_row(kept, 0, texts, texts.t("on_errand" if kept in ON_ERRAND else "kept"))
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("on_errand_note" if kept in ON_ERRAND else "kept_note")))
 			column.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 

@@ -26,7 +26,7 @@ func _initialize() -> void:
 		var exits: Array = LillomonMaps.MAPS[map].exits
 		world.show_map(map, Vector2i(exits[0].at[0], exits[0].at[1]) if not exits.is_empty() else Vector2i.ONE, "down")
 		for find: Dictionary in LillomonMaps.finds(map):
-			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
+			world.add_find(find.id, Vector2i(find.at[0], find.at[1]), find.get("shown", ""))
 		for one: Dictionary in LillomonMaps.obstacles(map):
 			world.add_obstacle(one.id, Vector2i(one.at[0], one.at[1]), one.kind)
 		await _frames(2)

@@ -113,6 +113,16 @@ const TOLD_TECHNIQUES := "told_techniques"
 const DUMMY_STAMP := "hogaza"
 const DUMMY_FOUND := "dummy_found"
 const DUMMY_JOINED := "dummy_joined"
+## The fossil of the museum: asked for, and joined once it is put together. Its pieces and its file are kept as
+## "has_" flags until they are handed in.
+const FOSSIL_ASKED := "fossil_asked"
+const FOSSIL_JOINED := "fossil_joined"
+const FOSSIL_PIECES := ["fosil_pata", "fosil_caparazon", "fosil_costilla"]
+const FOSSIL_FILE := "expediente"
+## The steps of that file at the archive: sent for a stamp, stamped, and handed over.
+const FILE_SENT := "file_sent"
+const FILE_STAMPED := "file_stamped"
+const FILE_GIVEN := "file_given"
 ## Set when the Last Stage is won, until its ending has been told to the end.
 const ENDING_OWED := "ending_owed"
 ## The creature left at a station's counter, with the day it was left: {creature, day}.
@@ -343,6 +353,38 @@ func dummy() -> String:
 	if not stamps.has(DUMMY_STAMP):
 		return ""
 	return "found" if flags.get(DUMMY_FOUND, false) else "missing"
+
+
+## Where the fossil of the museum stands: "" before it is asked for, then "asked", "ready" with every piece and the
+## file carried, and "joined" when it has been put together and has come along.
+func fossil() -> String:
+	if flags.get(FOSSIL_JOINED, false):
+		return "joined"
+	if not flags.get(FOSSIL_ASKED, false):
+		return ""
+	return "ready" if fossil_pieces() == FOSSIL_PIECES.size() and flags.get("has_" + FOSSIL_FILE, false) else "asked"
+
+
+## The pieces of the fossil that are still to be found while it is asked for, in the order of FOSSIL_PIECES.
+func fossil_missing() -> Array:
+	return [] if fossil() in ["", "joined"] else FOSSIL_PIECES.filter(func(piece: String) -> bool: return not flags.get("has_" + piece, false))
+
+
+## How many pieces of the fossil are carried.
+func fossil_pieces() -> int:
+	return FOSSIL_PIECES.filter(func(piece: String) -> bool: return flags.get("has_" + piece, false)).size()
+
+
+## Where the fossil's file stands at the archive: "" before the museum asks, then "wanted", "sent" for its stamp,
+## "stamped", and "given" for good.
+func file() -> String:
+	if flags.get(FILE_GIVEN, false):
+		return "given"
+	if flags.get(FILE_STAMPED, false):
+		return "stamped"
+	if flags.get(FILE_SENT, false):
+		return "sent"
+	return "wanted" if flags.get(FOSSIL_ASKED, false) else ""
 
 
 func goal() -> Array:

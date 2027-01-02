@@ -8,7 +8,9 @@ const DIPLOMA := "album_diploma"
 ## Where aunt Tere lives: she hands over every first creature a game never had.
 const STARTERS_AT := "granja"
 ## The creatures somebody of the story hands over once, whatever the maps say, and where.
-const HANDED := {"parlotin": "valleaguado", "huchin": "meco", "chupetoso": "chalet"}
+const HANDED := {"parlotin": "valleaguado", "huchin": "meco", "chupetoso": "chalet", "tortugon": "palacio", "legajin": "alcala"}
+## Those handed over at the end of an errand, whose page says what to look for in a line of its own, `clue_<species>`.
+const ERRANDS := ["tortugon", "legajin"]
 ## The one the scout hands over, once a day and for good.
 const SIGNED := "parlotin"
 ## The level a creature handed over to be raised comes at.
@@ -190,7 +192,7 @@ static func grows_from(species: String) -> String:
 
 ## The clue of the page of `species` for `save`, which never met it: {key (of the texts), map,
 ## from, temper}, each "" when the clue does not say it. A place is only named once the player has
-## been there, and the form it grows from only once that one was met. One handed over says whether
+## been there, and the form it grows from only once that one was met. One of ERRANDS has its own line there, with no map. One handed over says whether
 ## its giver must be beaten, and, while the Lillostela is not won, that it waits for it.
 static func clue(save: LillomonSave, species: String) -> Dictionary:
 	var out := {"key": "", "map": "", "from": "", "temper": ""}
@@ -207,6 +209,9 @@ static func clue(save: LillomonSave, species: String) -> Dictionary:
 		var map: String = given()[species].map
 		if not known.has(map):
 			out.key = "clue_given_far"
+			return out
+		if ERRANDS.has(species):
+			out.key = "clue_" + species
 			return out
 		var gift: Dictionary = given()[species]
 		out.key = ("clue_lost" if gift.lost else "clue_given_beat" if gift.beat else "clue_given") + ("_later" if gift.after and not save.won_league() else "")

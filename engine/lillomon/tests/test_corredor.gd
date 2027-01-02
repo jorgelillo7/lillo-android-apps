@@ -83,7 +83,7 @@ func test_the_palace_stands_over_its_square_and_a_nest_on_every_tower_of_the_wal
 	assert_eq(LillomonAtlasSheet.side("alcala", "palacio"), Vector2i.LEFT)
 	var pictures: Array = LillomonTiles.buildings("palacio").map(func(b: Dictionary) -> String: return b.picture.get_file().get_basename())
 	pictures.sort()
-	assert_eq(pictures, ["bernardas_7", "muralla_este_14", "muralla_oeste_12", "palacio_14"])
+	assert_eq(pictures, ["bernardas_7", "muralla_este_14", "muralla_oeste_12", "museo_9", "palacio_14"])
 	for x: int in [14, 15]:
 		for y in range(13, 18):
 			assert_true(LillomonMaps.walkable("palacio", Vector2i(x, y)), "through the arch at (%d, %d)" % [x, y])

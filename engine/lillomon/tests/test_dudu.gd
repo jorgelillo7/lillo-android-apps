@@ -111,7 +111,7 @@ func test_their_pages_open_those_found_once_after_the_two_of_the_bar() -> void:
 	assert_eq(order.slice(123, 126), ["galletin", SMALL, KING])
 	var numbers := LillomonScreens.page_numbers()
 	assert_eq([numbers[SMALL], numbers[KING]], [125, 126])
-	assert_eq([numbers["cubitin"], numbers["galletin"], numbers["cortadon"], numbers["mayriton"], numbers["ballenares"]], [123, 124, 138, 144, 147])
+	assert_eq([numbers["cubitin"], numbers["galletin"], numbers["cortadon"], numbers["mayriton"], numbers["ballenares"]], [123, 124, 141, 147, 150])
 	assert_eq(LillomonBestiary.ONCE_PAGES[0], SMALL)
 	assert_eq(LillomonBestiary.SPECIES.keys().slice(134, 136), [SMALL, KING], "written after everybody before them, so nobody's place in the list moves")
 	assert_eq(LillomonBestiary.LEGEND_PAGES[-1], "ballenares")

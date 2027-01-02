@@ -77,7 +77,7 @@ func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
 			var at := Vector2i(find.at[0], find.at[1])
 			assert_false(ids.has(find.id), "%s is one thing" % find.id)
 			ids[find.id] = true
-			assert_true(LillomonItems.ORDER.has(find.item) or LillomonScreens.KEPT.has(find.get("keeps", "")), "%s holds something the bag knows" % find.id)
+			assert_true(LillomonItems.ORDER.has(find.item) or (LillomonScreens.KEPT + LillomonScreens.ON_ERRAND).has(find.get("keeps", "")), "%s holds something the bag knows" % find.id)
 			assert_true(LillomonMaps.walkable(map, at), "%s lies on open ground" % find.id)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s is not under a tree's top" % find.id)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.RIGHT), "T", "%s is not under the lean of the trees to its right" % find.id)
@@ -758,11 +758,21 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
 
 
-func test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends() -> void:
+## What the two of Alcalá bring of a line that a child also brings back after the Lillostela or another friend has: too few lines are left that nobody carries.
+const COME_BACK_TOO := {"ruth": ["miliarin", "alpargaton", "graveron"], "archivero": ["mangaviento", "siestal", "incunablo"]}
+## The one last form of a friend's whose first form a child brings to their first fight: the two are far apart in size and in the
+## game. Nobody else has such an exception.
+const FIRST_FORM_OF_A_CHILD := {"archivero": ["grafiton"]}
+
+
+func test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_friends() -> void:
 	var whose := {}
+	var first_met := {}
 	for id: String in LillomonMaps.graded():
 		var first: Array = LillomonTrials.person(id).team
 		assert_true(LillomonGang.BACK.has(id), "%s comes back" % id)
+		for member: Array in first:
+			first_met[LillomonBestiary.base_of(member[0])] = id
 		var star: Array = [[LillomonGang.STARS[id]]] if LillomonGang.STARS.has(id) else []
 		for member: Array in first + LillomonGang.BACK[id] + LillomonJousts.knight(id).team + star:
 			var line: String = LillomonBestiary.base_of(member[0])
@@ -771,6 +781,13 @@ func test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_fr
 	for id: String in LillomonGang.FRIENDS:
 		for member: Array in LillomonGang.FRIENDS[id]:
 			var line: String = LillomonBestiary.base_of(member[0])
+			if FIRST_FORM_OF_A_CHILD.get(id, []).has(member[0]):
+				assert_eq(first_met.get(line, ""), "gabriel", "an exception nobody needs any more is taken out")
+				assert_ne(line, member[0], "and it is never the very creature the child brings")
+				continue
+			assert_false(first_met.has(line), "no child brings %s to their first fight" % member[0])
+			if COME_BACK_TOO.get(id, []).has(member[0]):
+				continue
 			assert_eq(whose.get(line, id), id, "the line of %s is carried by one of them alone" % member[0])
 			whose[line] = id
 
