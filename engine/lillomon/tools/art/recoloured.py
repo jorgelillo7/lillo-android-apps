@@ -410,6 +410,16 @@ def face_left(sheet):
         sheet.paste(sheet.crop(box).transpose(Image.FLIP_LEFT_RIGHT), (frame * FW, LEFT * FH))
 
 
+def shorten(sheet, rows):
+    """Takes those rows out of every frame and lowers what is above them, so the figure is shorter and its feet stay put."""
+    kept = [y for y in range(FH) if y not in rows]
+    for _, _, x0, y0 in frames(sheet):
+        cell = sheet.crop((x0, y0, x0 + FW, y0 + FH))
+        sheet.paste((0, 0, 0, 0), (x0, y0, x0 + FW, y0 + FH))
+        for to, y in enumerate(kept, len(rows)):
+            sheet.paste(cell.crop((0, y, FW, y + 1)), (x0, y0 + to))
+
+
 def ruth():
     """Ruth, a grown-up: joven's sheet with long wavy dark brown hair, thin light-gold glasses, a wide smile, a mustard coat to
     the calf with dark buttons, dark tights and a brown shoulder bag."""
@@ -452,6 +462,7 @@ def ruth():
     face_left(sheet)
     waves = {(x, y): shine for x, y in ((9, 18), (10, 19), (11, 20), (20, 17), (19, 18), (18, 19), (10, 25), (11, 26), (12, 27), (20, 24), (19, 25), (18, 26), (13, 31), (14, 32), (17, 31))}
     paint(sheet, UP, waves | {(x + 1, y + 1): RUTH_HAIR[(196, 134, 57)] for x, y in waves})
+    shorten(sheet, (42, 47, 52, 55))
     return sheet
 
 

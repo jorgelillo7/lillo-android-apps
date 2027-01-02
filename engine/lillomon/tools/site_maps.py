@@ -162,7 +162,7 @@ SPALL={'paracuellos':(7,0),'cuesta':(6,1),'berrocales':(6,2),'avalon':(8,1),'tor
 'alcala':(11,2),'isla':(12,2),'complutum':(11,3),'cerros':(11,4),'los_hueros':(10,5),'villalbilla':(11,5),'carcavas':(12,5),
 'lossantos':(13,4),'ermita':(13,3),'galiana':(13,2),'apeadero':(13,1),'llanos':(12,1),'meco':(11,1),
 'tractores':(15,0),'villanueva':(15,-1),'alovera':(16,-1),'azuqueca':(16,0),'carrizal':(16,1),'puente_arabe':(17,0),'guadalajara':(18,0),'calle_mayor':(18,1),'sanroque':(19,1),'campina':(19,0),'hita':(19,-1)}
-# Under the sky and left out: they open with the ninth stamp or later, and the page does not show them.
+# Under the sky and left out: they open with the ninth stamp or later. The whole map only hints at sol (hidden).
 UNSHOWN={'lago','feria','noria','rusa','sol'}
 TOWN=[('casco','Coslada',0),('realsitio','San Fernando',1),('mejorada','Mejorada',2),('torrejon','Torrejón',3),('paracuellos','Paracuellos',4),
 ('alcala','Alcalá',5),('lossantos','Los Santos',6),('meco','Meco',7),('rivas','Rivas',8),('villa','Vallecas',9),('vicalvaro','Vicálvaro',None),('velilla','Velilla',None),
@@ -197,6 +197,17 @@ def extra(d,out,pos,im,at,says):
     box=tag(d,(x1+pad*3+wide/2+fs*.3,y2),says,fs,W)
     for k,(x,y) in pos.items():
         if hit(box,(x,y,x+im[k].width,y+im[k].height)): print('frame name over',k)
+HIDDEN_SAYS={'es':'Desafío final','en':'Final challenge'}
+def hidden(d,out,pos,im,says):
+    """The last place, in the dark and named only as what it is, with a trail of dots to it from albufera, in Vallecas."""
+    W=out.width; p=pic('sol').convert('L'); w=int(W*.042); p=p.resize((w,w*p.height//p.width),Image.LANCZOS)
+    p=Image.merge('RGB',[p.point([a+(b-a)*v//255 for v in range(256)]) for a,b in ((18,40),(44,88),(44,78))])
+    x,y=int(W*.03),int(out.height*.56); b=max(3,int(W*.0012)); dot=max(3,int(W*.001)); step=int(W*.0062)
+    d.rectangle((x-b,y-b,x+w+b-1,y+p.height+b-1),fill=(22,52,48)); out.paste(p,(x,y))
+    edge,top,foot=int(W*.0026),y+p.height//2,pos['albufera'][1]+im['albufera'].height//2
+    for cx,cy in [(i,top) for i in range(x-step,edge,-step)]+[(edge,i) for i in range(top,foot,step)]:
+        d.rectangle((cx-dot,cy-dot,cx+dot,cy+dot),fill=(160,188,140))
+    tag(d,(x+w/2,y-int(W*.0092)),says,W*.017,W)
 def missing():
     """The outdoor places of the game (those the atlas gives a spot) that the page neither shows nor leaves out."""
     under=set(re.findall(r'"(\w+)": \{"at": \[',open(G+'game/atlas.gd').read()))
@@ -216,7 +227,7 @@ if __name__=='__main__':
     at={k:town(d,pos,im,k,t,n,W) for k,t,n in TOWN}
     tags(pos,im,at)
     for lang,n in (('es','mapa'),('en','mapa-en')):
-        i=o.copy(); extra(ImageDraw.Draw(i),i,pos,im,at,EXTRA_SAYS[lang])
+        i=o.copy(); extra(ImageDraw.Draw(i),i,pos,im,at,EXTRA_SAYS[lang]); hidden(ImageDraw.Draw(i),i,pos,im,HIDDEN_SAYS[lang])
         save(i,n,(720,1000,1600,2400),66)
         i.resize((5600,round(i.height*5600/W)),Image.LANCZOS).save(f'{OUT}/grande/{n}.webp',quality=74,method=6)
     size(32)
