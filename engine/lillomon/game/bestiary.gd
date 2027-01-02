@@ -6,14 +6,14 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 ## One-form creatures that are given or met once, with a technique of their own as a line's last form has.
-const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina"]
+const SINGULAR := ["huchin", "cubitin", "galletin", "travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas", "ballenares", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "tortugon"]
 ## The six that slept under the Corredor: nobody catches them and nobody meets them wild.
 ## The legendaries in the order of their pages, which close the bestiary: the three Wayfarers, then the one of the lists.
 const LEGEND_PAGES := ["mayriton", "travesierpe", "cantanoche", "ballenares"]
 ## The ordinary ones whose pages come after those met in the grass and on the road.
 const LATE_PAGES := ["cubitin", "galletin"]
 ## The first forms whose lines close the ordinary ones, before the Old Ones: found once, wild nowhere.
-const ONCE_PAGES := ["dudu", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty"]
+const ONCE_PAGES := ["dudu", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty", "tortugon", "legajin"]
 const OLD_ONES := ["cortadon", "teselonte", "alcarrion", "avutarca", "martinebla", "sietelomas"]
 
 ## What each don does, in the battle's own terms.
@@ -182,6 +182,9 @@ const SPECIES := {
 	"piruetina": {"name": "Piruetina", "m": 0.5, "element": "viento", "don": "caracter", "second": "rayo", "hp": 72, "attack": 86, "defence": 72, "speed": 100, "techniques": [["embestida", 1], ["rafaga", 1], ["amago", 5], ["calambre", 10], ["despeine", 14], ["soplido", 20], ["calambrazo", 26], ["descarga", 32]], "catch": 0.3, "evolves": "", "at": 0},
 	"patty": {"name": "Patty", "m": 0.3, "element": "luz", "don": "sacudida", "hp": 48, "attack": 44, "defence": 44, "speed": 54, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["pincho", 9], ["contraluz", 14], ["savia", 18], ["clarear", 24], ["enredo", 30]], "catch": 0.3, "evolves": "pattyreina", "at": 36},
 	"pattyreina": {"name": "Pattyreina", "m": 0.9, "element": "luz", "don": "sacudida", "second": "planta", "hp": 74, "attack": 68, "defence": 66, "speed": 92, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["pincho", 9], ["contraluz", 14], ["savia", 18], ["clarear", 24], ["enredo", 30]], "catch": 0.3, "evolves": "", "at": 0},
+	"tortugon": {"name": "Tortugón", "m": 2.0, "across": "length", "element": "roca", "don": "caparazon", "second": "tierra", "hp": 102, "attack": 82, "defence": 106, "speed": 36, "techniques": [["embestida", 1], ["pedrada", 1], ["guardia", 4], ["lodazo", 9], ["corral", 14], ["parapeto", 18], ["polvareda", 24], ["brio", 32]], "catch": 0.3, "evolves": "", "at": 0},
+	"legajin": {"name": "Legajín", "m": 0.3, "element": "oscuridad", "don": "tenaz", "hp": 50, "attack": 50, "defence": 52, "speed": 38, "techniques": [["mordisco", 1], ["susto", 1], ["guardia", 5], ["enredo", 10], ["coco", 14], ["contraluz", 20], ["acecho", 26], ["clarear", 32]], "catch": 0.3, "evolves": "legajon", "at": 34},
+	"legajon": {"name": "Legajón", "m": 1.3, "element": "oscuridad", "don": "tenaz", "second": "luz", "hp": 80, "attack": 76, "defence": 84, "speed": 60, "techniques": [["mordisco", 1], ["susto", 1], ["guardia", 5], ["enredo", 10], ["coco", 14], ["contraluz", 20], ["acecho", 26], ["clarear", 32]], "catch": 0.3, "evolves": "", "at": 0},
 }
 
 

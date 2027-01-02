@@ -182,6 +182,8 @@ var today := -1
 var _shown_day := -1
 ## Returns the hour of the day, 0 to 23; a test and `--hour` set their own.
 var clock := func() -> int: return Time.get_time_dict_from_system().hour
+## Returns the minute of that hour, 0 to 59; a test sets its own.
+var clock_minute := func() -> int: return Time.get_time_dict_from_system().minute
 ## True from a lost fight, settled as it ends, until the player wakes.
 var _waking := false
 ## True while the fight is one whose loss leaves the player where they stand, healed.
@@ -252,7 +254,7 @@ func _people() -> void:
 			world.remove_person(who.id)
 	for find: Dictionary in LillomonMaps.finds(world.map):
 		if not save.flags.get(LillomonMaps.FOUND + find.id, false) and not world.people.has(find.id):
-			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
+			world.add_find(find.id, Vector2i(find.at[0], find.at[1]), find.get("shown", ""))
 	for obstacle: Dictionary in LillomonMaps.obstacles(world.map):
 		if not save.flags.get(LillomonMaps.OPENED + obstacle.id, false) and not world.people.has(obstacle.id):
 			world.add_obstacle(obstacle.id, Vector2i(obstacle.at[0], obstacle.at[1]), obstacle.kind)

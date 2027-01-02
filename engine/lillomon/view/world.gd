@@ -603,9 +603,10 @@ func add_obstacle(id: String, at: Vector2i, kind: String) -> void:
 
 
 ## Lays a thing to be found on `at`: it is in the way, and the action button facing it takes it.
-func add_find(id: String, at: Vector2i) -> void:
+## `shown` is its own picture in assets/objects/, "" for the parcel most of them are.
+func add_find(id: String, at: Vector2i, shown := "") -> void:
 	var sprite := Sprite2D.new()
-	var drawn := "res://assets/objects/find.png"
+	var drawn := "res://assets/objects/%s.png" % (shown if shown != "" else "find")
 	sprite.texture = load(drawn) if ResourceLoader.exists(drawn) else _inked("find", FIND, FIND_INKS)
 	sprite.centered = false
 	sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height() - 2.0 * GRAIN)

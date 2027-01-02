@@ -28,7 +28,7 @@ const BACK := {
 		["dudurrey", 48, ["capaestelar", "contraluz", "amago"], ["capaestelar", "clarear", "susto"]]],
 }
 ## The friends who ask for a friendly once the Lillostela is won, by the actor who plays them: four of
-## their own and their star last, [species, level, plan (optional)], fought as written or raised to
+## their own and their star last, which for those not in STARS is the creature of their errand, [species, level, plan (optional)], fought as written or raised to
 ## the player's height.
 const FRIENDS := {
 	"manu": [["sedalia", 44, ["urdimbre", "polvareda", "guardia"]], ["radiogrillo", 45, ["interferencia", "quitamiedos", "amago"]], ["verbenal", 45, ["verbenazo", "coco", "amago"]],
@@ -39,6 +39,10 @@ const FRIENDS := {
 		["pretorion", 46, ["formacion", "quitamiedos", "brio"]], ["encajon", 48, ["piezasuelta", "contraluz", "guardia"]]],
 	"diego": [["huchin", 44, ["sablazo", "tembleque", "guardia"]], ["mapachorro", 45, ["mangazo", "bachazo", "amago"]], ["garrapinon", 45, ["caramelazo", "pelusilla", "guardia"]],
 		["extravion", 46, ["facturazo", "quitamiedos", "guardia"]], ["pelotazo", 48, ["chilena", "polvareda", "zancadilla"]]],
+	"ruth": [["praderon", 44, ["atolladero", "polvareda", "zancadilla"]], ["miliarin", 45, ["pedrada", "polvareda", "guardia"]], ["alpargaton", 45, ["alpargatazo", "lodazo", "zancadilla"]],
+		["graveron", 46, ["cantazo", "chorro", "guardia"]], ["tortugon", 48, ["huesodemas", "polvareda", "guardia"]]],
+	"archivero": [["mangaviento", 44, ["cernida", "pedrada", "fichar"]], ["grafiton", 45, ["firmazo", "contraluz", "amago"]], ["siestal", 45, ["sieston", "polvareda", "guardia"]],
+		["incunablo", 46, ["leccion", "rafaga", "amago"]], ["legajon", 48, ["papeleo", "contraluz", "guardia"]]],
 }
 ## The one each of these hands over, once, to whoever has beaten them where it says in `star_due`: a
 ## creature of one form at STAR_LEVEL, or the first form of a line at its level of STAR_FIRST, under

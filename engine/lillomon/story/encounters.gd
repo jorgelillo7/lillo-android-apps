@@ -119,6 +119,10 @@ func _interacted(kind: String, id: String) -> void:
 			await _shelf()
 		elif id == SOFA:
 			await _sofa()
+		elif id == STAMP_WINDOW:
+			await _stamp_window()
+		elif id == DESK_SIGN:
+			await _tell(texts.t("sign_mesa_nota" if _keeper_is_out() else id))
 		elif id == CHAMPION_DOOR:
 			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
@@ -220,6 +224,8 @@ func _interacted(kind: String, id: String) -> void:
 
 ## The day has turned with the game open: another trainer may be waiting.
 func _look_at_the_day() -> void:
+	if in_world and not world.locked:
+		_seat_the_keeper()
 	if in_world and _day() != _shown_day:
 		_mark_fights()
 		_show_goal()

@@ -620,17 +620,22 @@ func test_the_rabbit_is_one_child_s_star_and_on_nobody_else_s_bench() -> void:
 		assert_true(LillomonGang.team(id, 50).all(func(member: Array) -> bool: return LillomonBestiary.base_of(member[0]) != "liebarro"), "and the hare of the fields is nobody's (%s)" % id)
 
 
-func test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height() -> void:
-	assert_eq(LillomonGang.FRIENDS.keys(), ["manu", "alberto", "pablo", "diego"])
+func test_the_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height() -> void:
+	assert_eq(LillomonGang.FRIENDS.keys(), ["manu", "alberto", "pablo", "diego", "ruth", "archivero"])
 	var whose := {}
 	for id: String in LillomonGang.FRIENDS:
 		var written: Array = LillomonGang.FRIENDS[id]
 		assert_eq(written.size(), 5, id)
-		assert_eq(written[-1][0], LillomonGang.STARS[id], "their star last")
+		var errand: Dictionary = {"ruth": "tortugon", "archivero": "legajin"}
+		assert_eq(LillomonBestiary.base_of(written[-1][0]), errand.get(id, LillomonGang.STARS.get(id, "")), "their star last")
+		assert_ne(LillomonGang.STARS.has(id), errand.has(id), "handed over by the friendly or by their errand, never by both")
 		assert_has(written[-1][2], LillomonTechniques.signature(written[-1][0]), "with its own technique")
 		for member: Array in written:
 			assert_eq(LillomonBestiary.nexts(member[0]), [], "%s is a last form" % member[0])
 			var line: String = LillomonBestiary.base_of(member[0])
+			if [id, member[0]] == ["archivero", "siestal"]:
+				assert_eq(whose.get(line), "manu", "the one exception: a brother of two of the manager's")
+				continue
 			assert_eq(whose.get(line, id), id, "the line of %s is one friend's alone" % member[0])
 			whose[line] = id
 		var low: Array = LillomonGang.friend_team(id, 1)
@@ -1019,9 +1024,9 @@ func test_the_pages_of_the_bestiary_go_starters_ordinary_found_once_old_ones_and
 	assert_eq([numbers["mapillo"], numbers["mapachorro"]], [111, 112])
 	assert_eq([numbers["vellocin"], numbers["abejarrayo"]], [113, 122])
 	assert_eq([numbers["cubitin"], numbers["galletin"]], [123, 124], "then the two of the bar")
-	assert_eq(order.slice(137, 143), LillomonBestiary.OLD_ONES)
-	assert_eq(order.slice(143), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
-	assert_eq(order.slice(124, 137), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty", "pattyreina"], "those found once close the ordinary ones")
+	assert_eq(order.slice(140, 146), LillomonBestiary.OLD_ONES)
+	assert_eq(order.slice(146), ["mayriton", "travesierpe", "cantanoche", "ballenares"], "the three Wayfarers, then the one of the lists")
+	assert_eq(order.slice(124, 140), ["dudu", "dudurrey", "chupetoso", "pelotazo", "derrapon", "encajon", "tumbon", "relaton", "palosaurio", "algodogo", "piruetina", "patty", "pattyreina", "tortugon", "legajin", "legajon"], "those found once close the ordinary ones")
 	assert_eq(numbers["praderon"], numbers["barrizal"] + 1, "a form added to a line takes the page after it, and the later ones move")
 	var legends: Array = LillomonMaps.legends() + LillomonJousts.GIVES
 	legends.sort()

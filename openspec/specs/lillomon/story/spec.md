@@ -596,6 +596,63 @@ same day they say so and heal nobody.
   `test_the_dummy_is_found_by_standing_behind_the_sofa_and_goes_to_the_box_of_a_full_team`,
   `test_the_goal_follows_the_story`
 
+### Requirement: The fossil of the museum and its file
+
+In the square of the palace, by the door of the archaeology museum, Ruth SHALL ask for three pieces of a
+fossil and its file, and each time say how many are carried and one rumour: about a piece still missing, a different one each
+time while more than one is, naming its place and something that stands there, and that the way is shut to
+whoever has no lantern yet. Near each piece somebody who already stood there says where they saw it, before their usual
+words, only while it is asked for and missing. Each piece lies in sight, drawn as what it is. The
+pieces lie in the hills, in the gullies and in the Roman galleries, each where a walker gets with nobody's
+help, and what was picked up before she asked counts. The file is at the archive: a house by Alcalá's station that says
+itself that the real one is elsewhere. Asked for it, Alberto from the Archive SHALL want an ink stamp on it,
+which the window of the town hall gives with nobody behind it; with the stamp he finds the file on his own
+desk, hands it over, and a Legajín at level 24 with it. Before Ruth has asked, he and the window say only their
+own. With the three pieces and the file Ruth SHALL put the fossil together, one bone is left over, nobody asks,
+and it wakes: Tortugón comes along at level 25 with no fight. Each joins the team, or the box when the team is full, once.
+
+Both errands SHALL be optional: they shut no way, leave the goal of the Way as it is, and need no save format. While the
+fossil is asked for, a line of its own under that goal says what is missing, and then that it can be taken to Ruth. The pieces
+and the file are shown in the bag as carried for somebody, take no place in it, and leave it when handed in.
+
+#### Scenario: from the first word to the last bone
+- **WHEN** Ruth asks, the pieces are picked up, the archive sends for the stamp, the window stamps and the file and the pieces are brought **THEN** each step says its own, three pieces without the file are not enough, a Legajín and then a Tortugón join at their levels, the pieces and the file leave the bag, it is kept, and afterwards all three go back to their usual lines and give nothing twice
+- **WHEN** the archive or the window is asked before Ruth has asked **THEN** they say their usual and nothing is kept
+- **WHEN** the team is full **THEN** both go to the box
+- **WHEN** the bag is opened with a piece **THEN** it is shown as carried for somebody
+- *Verifies:* `test_the_fossil_wakes_once_its_three_pieces_and_its_file_are_brought`,
+  `test_before_the_museum_asks_the_archive_and_the_window_say_only_their_own_and_pieces_may_be_found_first`,
+  `test_a_full_team_sends_both_to_the_box`,
+  `test_the_pieces_lie_where_a_walker_gets_with_no_test_of_others_and_are_gone_once_picked`,
+  `test_the_bag_shows_what_is_carried_for_the_museum_until_it_is_handed_in`
+
+#### Scenario: the clues
+- **WHEN** Ruth is spoken to several times **THEN** the rumours of the missing pieces take turns, the one of a piece carried is told no more, with all three carried she asks for the paper, and without the lantern she says the way is shut
+- **WHEN** the birdwatcher of the hills, the fossil hunter of the gullies or the scholar of the galleries is spoken to **THEN** each says where the piece near them lies only while it is asked for and missing, and then their usual
+- **WHEN** the goal is read **THEN** under the goal of the Way it says what is missing for the fossil, only while it is asked for
+- *Verifies:* `test_ruth_tells_a_different_rumour_each_time_and_only_of_the_pieces_still_missing`,
+  `test_a_rumour_names_the_place_of_its_piece_and_says_when_the_way_to_it_is_shut`,
+  `test_somebody_by_each_piece_says_where_it_is_only_while_it_is_asked_for_and_missing`,
+  `test_the_goal_says_what_is_missing_for_the_fossil_under_the_goal_of_the_way`
+
+#### Scenario: the coffee
+- **WHEN** the phone's clock is from 11:00 to before 11:30 **THEN** the keeper of the archive is at a café table a few steps from his desk with a cup, attends to nobody and says he is back at half past eleven, something else each time he is pressed, and the note on his desk says the same hours; he is at his desk the rest of the day
+- **WHEN** the errand of the file is half done then **THEN** nothing of it is lost: the stamp can be put meanwhile, and it goes on at his desk afterwards; his friendly keeps the same hours
+- **WHEN** the hour comes while the player is on his map **THEN** he goes at their next step, never onto the tile they stand on, and spoken to beside his coffee once it is over he says so and goes
+- **WHEN** he hands his creature over **THEN** its level is his own grade, 24
+- *Verifies:* `test_the_keeper_of_the_archive_has_coffee_from_eleven_to_half_past_by_the_phone_s_clock`,
+  `test_he_says_something_else_each_time_he_is_pressed_over_his_coffee`,
+  `test_the_errand_of_the_file_waits_through_his_coffee`,
+  `test_he_comes_and_goes_with_the_clock_while_the_player_walks_by_and_never_onto_them`,
+  `test_his_friendly_keeps_the_same_hours`,
+  `test_his_legajin_is_of_his_own_grade`
+
+#### Scenario: with the Lillostela won
+- **WHEN** either errand is waiting for its next word **THEN** that word comes before the friendly, and with it done the friendly is asked for and its winner is given no creature again
+- *Verifies:* `test_an_errand_going_on_comes_before_the_friendly`,
+  `test_with_the_lillostela_won_each_asks_for_a_friendly_and_hands_nothing_over_twice`,
+  `test_they_are_two_new_people_and_the_one_of_the_blue_car_is_another`
+
 ### Requirement: The eighth stamp, in Rivas
 
 South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
@@ -2038,9 +2095,12 @@ gives. Before the Lillostela nothing of this shows: they bring the team they alw
 rematch with one of them SHALL bring the six once they have come back.
 
 No line of creatures (a creature and all it grows into) SHALL be carried by two of the special
-trainers and the four friends of the friendlies, in the four a child first brings, the six they come
+trainers and the friends of the friendlies, in the four a child first brings, the six they come
 back with, their mounts at the Jousts, a friend's five or the star any of them hands over: who meets
-them all meets a different team each time. The captain of the Big Match, the cousins and the champion
+them all meets a different team each time. One exception: three of Ruth's five (the milestone,
+the espadrille and the boulder) and two of Alberto from the Archive's (the book and the hovering kestrel) are also in a child's
+comeback or mount, never in a child's first four; his Siestal is of the line of two of the manager's; and his grown Grafitón is
+the one last form whose first form a child, Gabriel, brings small to a first fight. Nobody else has such an exception. The captain of the Big Match, the cousins and the champion
 are outside this rule.
 
 The sixth, who waits in Meco, SHALL open his first fight with the rag rabbit he sleeps with, which is
@@ -2050,12 +2110,12 @@ stays in both teams as one more.
 
 #### Scenario: the teams that come back
 - **WHEN** the teams are read **THEN** there is one for every special trainer of the maps, in the maps' order, and each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
-- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them, the rabbit's line is on nobody's bench but its owner's, and the hare of the fields is on nobody's
+- **WHEN** the teams they first bring, the teams that come back, the mounts of the Jousts, the friends' teams and the stars are read together **THEN** no line of creatures is in the hands of two of them but for those of the two of Alcalá named above, of which no child brings to a first fight more than Gabriel's small Garabato, the rabbit's line is on nobody's bench but its owner's, and the hare of the fields is on nobody's
 - **WHEN** the sixth's teams are read **THEN** the rag rabbit opens his first fight, grown into its king with seven stamps, and the king closes the six he comes back with
 - **WHEN** the fourth of Coslada, never beaten, is beaten after the Lillostela **THEN** she brought six with her rabbit in its last form and its own technique, one level under the player's best, and the first pin, the polished pin and her present are given, and the pass counts her among those to meet
 - *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`,
   `test_the_rabbit_is_one_child_s_star_and_on_nobody_else_s_bench`,
-  `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_four_friends`,
+  `test_no_line_of_creatures_is_carried_by_two_of_the_children_and_the_friends`,
   `test_dudurrey_rides_first_in_arturo_s_last_bout_and_the_rabbit_is_in_his_fights_in_meco`,
   `test_the_fourth_of_coslada_comes_back_with_six_and_her_rabbit_in_its_last_form`
 
@@ -2068,21 +2128,21 @@ stays in both teams as one more.
   `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
 
 
-### Requirement: Friendlies with four friends after the Lillostela
+### Requirement: Friendlies with six friends after the Lillostela
 
-Once the Lillostela is won, four friends who stand on the maps for other business (the manager in the
-Casco, the one by the car on the hump, the mayor of Villanueva and the one who deals in the park) SHALL
+Once the Lillostela is won, six friends who stand on the maps for other business (the manager in the
+Casco, the one by the car on the hump, the mayor of Villanueva, the one who deals in the park, and the two of the museum and the archive of Alcalá) SHALL
 each ask for a friendly before anything else when spoken to, until one is won that day. Each brings
-four creatures of their own, all last forms, and a fifth of one form with its own technique, their
-star, of lines no other of the four carries, each fighting to a plan of its own, all five two
+four creatures of their own, all last forms, and a fifth, a last form with its own technique, their
+star, of lines no other of the six carries but for the Siestal of the archive, each fighting to a plan of its own, all five two
 levels over the player's best, nobody under the level written nor past the highest. The fight is a leader's, in the street. No coin SHALL be asked for, staked or paid.
 Losing SHALL cost nothing: the game stays where it stood, healed, and the friendly can be asked for
 again the same day. Said no, the friend goes on with their usual business in the same talk. Before
 the Lillostela, and while the one who deals is held in Meco, nothing of this shows.
 
-#### Scenario: the four and their teams
-- **WHEN** the teams are read **THEN** there are four friends with four last forms and their star each, no line in two teams, the creatures written at any height and each with a plan it knows, all five two levels over the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
-- *Verifies:* `test_four_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
+#### Scenario: the six and their teams
+- **WHEN** the teams are read **THEN** there are six friends with four last forms and their star each, no line in two teams but for that Siestal, the creatures written at any height and each with a plan it knows, all five two levels over the player's best and nobody under the level written, and each has lines to ask twice, for a friendly lost and for one won, in both languages
+- *Verifies:* `test_the_friends_have_four_of_their_own_and_their_star_for_a_friendly_at_the_player_s_height`
 
 #### Scenario: a friendly a day
 - **WHEN** one of them is spoken to with the Lillostela won and the friendly is won **THEN** the four fought as a leader's team at the player's height, the day is kept, no coin changed hands, the same day they only say their usual lines, and the day after they ask again
@@ -2095,8 +2155,8 @@ the Lillostela, and while the one who deals is held in Meco, nothing of this sho
 ### Requirement: A star handed over once
 
 Eight people SHALL each hand over, once, a creature of one form that only they carry, at level 40: three
-of the special trainers when their comeback is won, the four friends when a friendly of theirs is
-won, and the captain of the Big Match once the match is won. A ninth, the princess of the Port, SHALL
+of the special trainers when their comeback is won, four of the friends when a friendly of theirs is
+won (the star of the two of Alcalá is the creature of their errand, and is not given again), and the captain of the Big Match once the match is won. A ninth, the princess of the Port, SHALL
 hand over when her comeback is won the first form of her rabbit's line of two, at a level under the
 one it grows at, so that both of its pages are had. It SHALL be given in the same talk as
 that win, or, to a game that had already won it, the next time that person is spoken to, before

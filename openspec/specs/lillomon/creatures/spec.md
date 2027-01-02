@@ -278,7 +278,7 @@ from. The numbers SHALL be the same whether or not the Old Ones are shown, and a
 keeps creatures by id, SHALL hold what it saw and caught whatever the numbers are.
 
 #### Scenario: the sections and the lines
-- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 and 126 the rag rabbit and its king, 127 the dummy, 128 to 135 the eight of one form that somebody carries, 136 and 137 the princess's rabbit and its queen, 138 to 143 the Old Ones, 144 to 146 the three Wayfarers and 147 the wheat whale, each species once
+- **WHEN** the order is read **THEN** the first nine pages are the starters' lines, 123 and 124 the two of the bar, 125 and 126 the rag rabbit and its king, 127 the dummy, 128 to 135 the eight of one form that somebody carries, 136 and 137 the princess's rabbit and its queen, 138 the tortoise of the museum, 139 and 140 the two of the archive, 141 to 146 the Old Ones, 147 to 149 the three Wayfarers and 150 the wheat whale, each species once
 - **WHEN** a form is added to a line **THEN** it takes the page after that line and the later pages move by one
 - **WHEN** any creature that grows is read **THEN** only its own line stands between it and what it grows into
 - **WHEN** a game saved with creatures seen and caught is read again **THEN** it holds the same ones
@@ -300,11 +300,36 @@ before they came stays signed.
 
 #### Scenario: the line and its pages
 - **WHEN** the line is read **THEN** it is of two, of one element and then two with the first kept, the queen's figures add up to the king's with another pair of elements, only she has a technique of her own, neither lives on any map and the dealer has neither
-- **WHEN** the pages are numbered **THEN** theirs are 136 and 137, after the eight's and before the Old Ones'
+- **WHEN** the pages are numbered **THEN** theirs are 136 and 137, after the eight's and before the tortoise's
 - **WHEN** what one game can have is worked out **THEN** both are in it for every first creature, the clue of the small one is that of a gift whose giver must be beaten, and a diploma signed before stays signed and is not signed twice
 - *Verifies:* `test_the_line_is_of_two_and_the_queen_stands_with_the_king_of_blankets`,
   `test_their_pages_come_after_the_eight_and_before_the_old_ones`,
   `test_the_bestiary_reaches_both_and_a_diploma_already_signed_is_kept`
+
+### Requirement: The tortoise of the museum and the papers of the archive
+
+Tortugón (rock and earth) SHALL have one form, and Legajín (darkness) SHALL grow at 34 into Legajón (darkness
+and light). None of them lives in grass or water or is put up in the back room, nobody of the road
+carries one, and only their own two friends bring them to a friendly. Tortugón's figures add up to what the
+others of one form that somebody hands over do, and the line of two to what the princess's rabbit and its queen
+do. The last forms SHALL have a technique of their own each: Spare Bone, of rock, which may raise
+its own defence, and Red Tape, of darkness, which may slow the foe. Their pages come after the
+queen's: 138, 139 and 140. How each is had is in the story spec ("The fossil of the museum and its file").
+The page never met of Tortugón and of Legajín SHALL have a clue of its own once their town was visited: the museum, and
+the archive by the station. A bestiary completed before they existed SHALL keep everything, its diploma too, show the
+three as missing, and be signed no second time.
+
+#### Scenario: the three and their pages
+- **WHEN** their data are read **THEN** the figures, elements, techniques and pages are those above, none lives on any map, the dealer has none, each has its pictures, and one game can have them all
+- *Verifies:* `test_the_two_lines_live_nowhere_and_stand_with_their_peers`,
+  `test_the_pages_of_the_bestiary_go_starters_ordinary_found_once_old_ones_and_legendaries`,
+  `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`
+
+#### Scenario: their clues, and a bestiary completed before them
+- **WHEN** the pages are opened with none of them met **THEN** the first two say the museum and the archive of Alcalá once visited and only that somebody has it before, and Legajón's that it grows from Legajín once that one was met
+- **WHEN** a game with every other page and the diploma is opened **THEN** only the three are missing, the diploma stays, and aunt Tere does not sign again, neither then nor with the three had
+- *Verifies:* `test_the_pages_never_met_say_where_to_look_for_each_of_the_three`,
+  `test_a_bestiary_completed_before_them_keeps_it_all_and_is_signed_no_second_time`
 
 ### Requirement: Eight creatures of one form that somebody carries
 
@@ -334,7 +359,7 @@ for one that somebody hands over, that somebody of that town carries one, the to
 visited, that whoever carries it must be beaten where that is so, and, while the Lillostela is not
 won, that it waits for it where it does (the first creatures not chosen, the one of the back room,
 the stars of those who fight again after it, the lost one of the Jousts); with more than one giver
-the clue is of the one met first; for a grown form that lives nowhere the player has been, that it comes from another one, named with
+the clue is of the one met first; one handed over at the end of an errand says in a line of its own what to look for; for a grown form that lives nowhere the player has been, that it comes from another one, named with
 the temperament it takes where the line branches, once that one was met; while it was not, one that
 also lives wild reads as living where the player has not been, and one that only grows as coming
 from another. A legendary, the one that swims under the wheat and an

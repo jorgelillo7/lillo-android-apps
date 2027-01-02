@@ -924,13 +924,9 @@ func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: Stri
 	return [won, fallen]
 
 
-## The creatures of one form that somebody hands over.
+## The creatures somebody hands over, as the album counts them.
 static func given() -> Array:
-	var out: Array = [Game.DEAL_BRINGS]
-	for map: String in LillomonMaps.MAPS:
-		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
-			out.append_array(person.get("offers", []))
-	return out
+	return LillomonAlbum.given().keys()
 
 
 ## The creatures a finished game can field: every last form that grew from another, the

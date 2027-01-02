@@ -112,7 +112,7 @@ func test_what_the_grass_does_not_hold_is_handed_over_by_somebody_of_a_map() -> 
 	assert_eq(LillomonAlbum.back_room_only(), ["madejo"], "the one first form only the back room has")
 	for handed: String in [game.MASCOT, game.DEAL_BRINGS, game.DUMMY]:
 		assert_true(LillomonAlbum.HANDED.has(handed), "%s is handed over by the story" % handed)
-	assert_eq(LillomonAlbum.HANDED.size(), 3)
+	assert_eq(LillomonAlbum.HANDED.size(), 5)
 	assert_true(given.parlotin.again and given.madejo.again, "the two that can be had again")
 	assert_false(given.cubitin.again or given.huchin.again)
 	assert_true(LillomonBackRoom.never("parlotin"), "the one handed out for ever is never put up in the back room")
@@ -334,6 +334,10 @@ func test_the_clue_of_a_gift_says_what_it_waits_for_and_whether_its_giver_must_b
 			var clue: Dictionary = LillomonAlbum.clue(game.save, species)
 			if LillomonAlbum.source(species) != "given":
 				assert_true(str(clue.key).begins_with("clue_lives"), "%s also lives wild, and the clue is of what can be done now" % species)
+				continue
+			if LillomonAlbum.ERRANDS.has(species):
+				assert_eq([clue.key, clue.map], ["clue_" + species, ""], "the end of an errand has a line of its own")
+				assert_false(gift.beat or gift.after, "and waits for no fight and no Lillostela")
 				continue
 			var open := true
 			var fought := false

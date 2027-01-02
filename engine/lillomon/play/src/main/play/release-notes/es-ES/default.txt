@@ -1,4 +1,5 @@
-Beta 0.30.3
-- Arreglo para las rayas horizontales que salían en la pantalla de algunos móviles
-- De la 0.30.2: cada técnica te dice si es fuerte, floja o súper fuerte contra el rival
-- Y de la 0.30: la pachanga de Alovera, cuatro maestros de técnicas y zonas nuevas
+Beta 0.31.0
+- El museo de Alcalá busca tres trozos de un fósil. Ruth cuenta rumores de dónde están
+- En el Archivo, Alberto guarda el expediente. De once a once y media, café
+- Tres lillomon nuevos: ya son 150
+- Dos amigos más para un amistoso con la Lillostela ganada

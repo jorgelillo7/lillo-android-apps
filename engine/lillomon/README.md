@@ -13,7 +13,7 @@ connection.
 **In open testing on Google Play**: anyone can join from the
 [store page](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon). No production release yet.
 
-- 147 creatures that grow and change form, and a bestiary one game can complete.
+- 150 creatures that grow and change form, and a bestiary one game can complete.
 - Turn-based fights: ten elements, breath, temperaments, three difficulties.
 - Maps that follow the real towns; each stamp opens more road.
 - After the ending: trials, three legendaries, jousts, a beach tournament.

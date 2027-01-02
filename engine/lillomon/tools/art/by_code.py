@@ -6,8 +6,9 @@ ruff turned to the fur of its body, with its ear flowers set again where the cut
 slate body lighter, Algodogo's ears paler with a clean edge and a flatter topknot, a coral band round
 Piruetina's head, and Palosaurio's bark kept to its shoulder and its
 tail made one with its stick when it strikes, and seen from behind the specks off Encajón's cream back, its block
-back in its hand when it is hit, and Derrapón's smoke down from its hip to its shoe. Chupetoso's three poses from behind are made here from its
-front poses, the face painted over. Sisillo's band and these last five fronts go before their sheets are drawn, which copy them.
+back in its hand when it is hit, and Derrapón's smoke down from its hip to its shoe. The seams of Tortugón's shell are filled with pale plaster and the light
+between Legajón's sheets is made a lamp's yellow. Chupetoso's three poses from behind are made here from its
+front poses, the face painted over. Sisillo's band and these last five fronts, and those two, go before their sheets are drawn, which copy them.
 
   .venv/bin/python engine/lillomon/tools/art/by_code.py   (from the repo root)
 The step that follows the drawing: it reads each picture as drawn from source/as_drawn/ and writes the one the game
@@ -550,8 +551,28 @@ def patty_strike_back():
     out.save(OUT / "back" / "poses" / "patty.png")
 
 
+def tortugon():
+    """The seams between the plates of its shell filled with pale plaster, like a skeleton put together in a museum."""
+    im = Image.open(DRAWN / "tortugon.png").convert("RGBA"); p = im.load()
+    seam, plaster = (109, 67, 47, 255), (240, 214, 159, 255)
+    for y in range(23, 45):
+        for x in range(21, 58):
+            if p[x, y] == seam: p[x, y] = plaster
+    im.save(OUT / "tortugon.png")
+
+
+def legajon():
+    """The light between its sheets, as bright as a lamp: as drawn it is the yellow of old paper."""
+    im = Image.open(DRAWN / "legajon.png").convert("RGBA"); p = im.load()
+    for y in range(64):
+        for x in range(64):
+            if p[x, y] == (255, 251, 172, 255): p[x, y] = (255, 217, 74, 255)
+    im.save(OUT / "legajon.png")
+
+
 if __name__ == "__main__":
     garabato(); garabato_back(); porrazo(); pincers(); cardillo(); carlancon(); sisillo(); granducon(); taludin(); praderon(); chupetoso()
     derrapon(); relaton(); algodogo(); piruetina(); palosaurio(); palosaurio_strike(); encajon_back(); derrapon_back()
     patty(); pattyreina(); rabbit_mouths(); patty_strike_back()
+    tortugon(); legajon()
     print("done")

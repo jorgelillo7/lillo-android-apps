@@ -9,7 +9,7 @@ of texts.gd, checked to be there still), the notes and the friends' titles are w
 Writes one PNG a person, 1400 px wide and in Spanish, and two sheets with all of them, only into a new
 temporary folder or DIR. --game reads another checkout's `engine/lillomon`. --shared prints no picture:
 it lists each line of creatures (a creature and all it grows into) that two of the children and the
-four friends of the friendlies carry, whatever the set of teams, and exits 1 when there is any.
+friends of the friendlies carry, whatever the set of teams, and exits 1 when there is any.
 Needs Pillow.
 """
 import argparse
@@ -27,8 +27,11 @@ ELEMENTS = {
     "oscuridad": ("Oscuridad", "#5a4680"), "luz": ("Luz", "#e0b840"), "neutral": ("Normal", "#999999"),
 }
 CHILDREN = ["arturo", "emma", "amaya", "ruben", "bruno", "gabriel", "adela"]
-FRIENDS = ["javi", "primos", "luisin", "diego", "manu", "alberto", "pablo"]
-OF_THE_FRIENDLIES = ["diego", "manu", "alberto", "pablo"]
+FRIENDS = ["javi", "primos", "luisin", "diego", "manu", "alberto", "pablo", "ruth", "archivero"]
+OF_THE_FRIENDLIES = ["diego", "manu", "alberto", "pablo", "ruth", "archivero"]
+# Last forms these two may bring although a child comes back or jousts with one of the line, or another friend has it. Never one
+# of a child's first fight but for Grafitón, grown, whose first form Gabriel brings small. tests/test_maps.gd keeps the same list.
+COME_BACK_TOO = {"ruth": {"miliarin", "alpargaton", "graveron"}, "archivero": {"mangaviento", "siestal", "incunablo", "grafiton"}}
 # says: [key of texts.gd, the words taken from it]. rows: [heading, set of teams, id in it, size of a creature].
 # art: pictures under assets/ and how many times their size they are drawn (a backdrop: its width in px).
 PEOPLE = {
@@ -55,6 +58,14 @@ PEOPLE = {
                         "máquina y las entradas que no quiere nadie.", "También limonada: la primera es de la casa.", "En la trastienda pone cada día un lillomon raro."],
               "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "diego", 192]],
               "art": [["objects/mesa_negocios", 6], ["objects/mesa_limonada", 6]]},
+    "ruth": {"name": "Ruth", "inks": ["c8942a", "4a2f2a"], "figure": "trainers/ruth", "title": "La del Museo",
+             "says": ["ruth_pide", "Sin papel no es un fósil: es una piedra."],
+             "notes": ["Tiene medio fósil. El otro medio lo tiene", "el campo, en tres trozos."],
+             "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "ruth", 192]], "art": [["buildings/museo_9", 2]]},
+    "archivero": {"name": "Alberto\nel del Archivo", "inks": ["a4583a", "f2e6c4"], "figure": "trainers/archivero", "title": "El Guardián del Legajo",
+                  "says": ["archivero", "Aquí se guarda todo. Encontrarlo ya es otro departamento."],
+                  "notes": ["Funcionario A1, nivel 24. Lo que buscas", "está en su mesa. Él, de once a once y", "media, en el café."],
+                  "rows": [["El amistoso de cada día · con la Lillostela ganada", "friendly", "archivero", 192]], "art": [["objects/mesa_archivo", 6]]},
     "manu": {"name": "Manu", "inks": ["6fb4e0", "ffffff"], "figure": "trainers/manu", "title": "El Mánager del Lillomunio",
              "says": ["manu", "Un juego de mánager entre amigos. Bueno: entre amigos y Fabio."],
              "notes": ["Ficha. Cada día te pide un lillomon, se lo", "enseñas, lo apunta y te paga el mate.",
@@ -146,6 +157,8 @@ def shared(game: Game) -> dict:
     for person in CHILDREN + OF_THE_FRIENDLIES:
         for kind in ("maps", "back", "jousts") if person in CHILDREN else ("friendly",):
             for species in dict.fromkeys(s for s, _ in game.team(kind, person)):
+                if species in COME_BACK_TOO.get(person, ()):
+                    continue
                 who[game.first_of(species)][person].append(f"{game.creature(species)[0]} in {kind}")
         star = re.search(rf'"{person}": "(\w+)"', game.stars)
         if star:

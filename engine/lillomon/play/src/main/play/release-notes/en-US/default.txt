@@ -1,4 +1,5 @@
-Beta 0.30.3
-- A fix for the horizontal lines some phones showed across the screen
-- From 0.30.2: each technique says if it is strong, weak or super strong against the foe
-- And from 0.30: the kickabout in Alovera, four masters of techniques and places made anew
+Beta 0.31.0
+- The museum in Alcalá is after three pieces of a fossil. Ruth has heard rumours
+- Alberto keeps its file at the Archive. From eleven to half past, coffee
+- Three new lillomon: 150 in all
+- Two more friends for a friendly once you hold the Lillostela
