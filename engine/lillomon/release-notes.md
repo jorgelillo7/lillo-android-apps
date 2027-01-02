@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 64 | 0.31.1 | 2027-01-02 | Ruth's figure on the map is as tall as the other grown-ups. Nothing new to play. |
 | 63 | 0.31.0 | 2027-01-02 | Two errands in Alcalá, both optional. At the archaeology museum Ruth needs three pieces of a fossil and its file; she tells rumours of where they lie, and somebody near each has seen it. At the archive Alberto wants a stamp first, and is at his coffee from 11:00 to 11:30. Three new creatures, Tortugón, Legajín and Legajón: 150 creatures. The Old Ones and the legendaries move to pages 141 to 150; what was seen and caught does not change. Both ask for a friendly after the Lillostela. |
 | 62 | 0.30.3 | 2027-01-01 | The screen is drawn multisampled, which avoids the broken horizontal lines some phones showed over every picture (a fault of their graphics driver). Nothing new to play. |
 | 61 | 0.30.2 | 2026-12-30 | Each technique says on a tag whether it is strong or weak against the foe, from the first time a species is met. When both of the foe's elements count the same way the tag says so: super strong or super weak. The arrows are drawn anew, and the temperaments stand as a triangle. The foe's plate opens the chart of elements, with its own marked and what hits it hard above. In the bestiary those found once go with the ordinary ones, and the Old Ones and the legendaries close it: numbers from 125 on change, what was seen and caught does not. |
